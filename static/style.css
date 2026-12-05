@@ -1339,3 +1339,5 @@ html.wl-on,html.wl-on body{overflow:hidden}
 .wl-p{color:#e6efe8}.wl-orbit i{background:#fbe9a6}.wl-x{color:#fbe9a6}
 .wl-start{background:var(--metal-gold)!important;color:#2a1d03!important;border:1px solid var(--metal-gold-edge)!important;box-shadow:var(--metal-gold-shadow)!important;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 .side-link.sub.on{background:rgba(251,233,166,.16)!important;color:#fbe9a6!important;border:0!important;box-shadow:inset 3px 0 0 #e8c14e!important;text-shadow:none;border-radius:10px}
+
+.wl-stage{width:min(86vw,46vh,380px);height:auto;aspect-ratio:1/.851}.wl-logo{width:100%}
