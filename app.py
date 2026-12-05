@@ -231,7 +231,7 @@ def login_page(error=False, wait=0):
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
     [role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px;margin:0 0 12px}
     #plain-http{background:rgba(0,0,0,.3);color:#ffe3a0;padding:12px 16px;border-radius:10px;font-size:15px;text-align:left}</style></head>
-    <body><main><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="300" height="231"><h1 class="sr">Sign in</h1>
+    <body><main><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="300" height="255"><h1 class="sr">Sign in</h1>
     <p class="tag">Felixa Phantom monitors your community to keep people safe online.</p>
     <p id="plain-http" role="alert" hidden>Sign-in needs a secure connection. This page is open over plain http, so your browser would not keep
     your sign-in and you would land back here. Open the app over https, or on the computer that runs it at http://127.0.0.1 (same port).</p>""" + message + """

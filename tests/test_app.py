@@ -4807,10 +4807,10 @@ class Workplaces(AppCase):
         self.assertIn('alt="Felixa Phantom"', page)
         side = Image.open(self.app.BASE_DIR / 'static' / 'logo_side.png').convert('RGBA')
         self.assertEqual(side.getpixel((0, 0))[3], 0, 'the side-menu logo has no background: its corner is transparent')
-        for name in ('logo_stacked.png', 'logo_wide.png'):                                           # for light pages: the picture on its own black
+        for name in ('logo_stacked.png', 'logo_wide.png'):                                           # for light pages: the picture on its own white
             image = Image.open(self.app.BASE_DIR / 'static' / name).convert('RGB')
-            self.assertLess(sum(image.getpixel((0, 0))), 30, name)
-            self.assertLess(sum(image.getpixel((image.width - 1, image.height - 1))), 30, name)
+            self.assertGreater(sum(image.getpixel((0, 0))), 720, name)
+            self.assertGreater(sum(image.getpixel((image.width - 1, image.height - 1))), 720, name)
         self.assertEqual(self.client.get('/static/logo_wide.png').status_code, 200)
         self.assertNotIn('Not validated', page)
 
