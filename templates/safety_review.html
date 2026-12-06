@@ -24,6 +24,10 @@
 {% if i.questions %}<details class="ts-explain"><summary>Questions for the person who reads it</summary><ul class="ts-about">{% for q in i.questions %}<li>{{ q }}</li>{% endfor %}</ul></details>{% endif %}</li>{% endfor %}</ol>
 {% else %}<p>Nothing is held. No message in this chat matched a High Risk rule. That does not mean nothing happened: the rules only read certain wording.</p>{% endif %}</section>
 
+{% if hermit %}<section class="panel"><h2>Also found by the word rules of Hermit</h2>
+<p class="small-note">The same kind of reading as above, with more wordings: threats, coercion, hate and open abuse. Each is a question for a person, never a verdict, and none sets a black flag.</p>
+<ol class="sf-list">{% for i in hermit %}<li class="sf-item"><div class="sf-top"><i class="flag yellow">?</i><div><strong>{{ i.name }}</strong><span class="sf-sub">{{ i.behaviour }}</span></div></div>{% for q in i.quotes %}<blockquote class="ts-quote">{{ q.text }}<small>{{ q.when }}{% if q.source %} · {{ q.source }}{% endif %}</small></blockquote>{% endfor %}{% if i.more %}<p class="small-note">and {{ i.more }} more message{{ '' if i.more == 1 else 's' }}.</p>{% endif %}</li>{% endfor %}</ol></section>{% endif %}
+
 {% if safety.questions %}<section class="panel"><h2>Questions to ask</h2>
 <p class="small-note">A match can only start a question. Each shows the messages behind it.</p>
 <ol class="sf-list">{% for i in safety.questions %}<li class="sf-item"><div class="sf-top"><i class="flag yellow">?</i><div><strong>{{ i.name }}</strong><span class="sf-sub">{{ i.status_word }} · {{ i.detector }}</span></div></div>

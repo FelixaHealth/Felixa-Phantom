@@ -17,11 +17,15 @@ import datetime as _dt
 import store
 from vibe_check.common import parse_ts
 
-try:                                    # the engine files are installed beside the app (see fbsi/README.md); without them the module is simply absent
+try:                                    # the engine files are installed beside the app (see fbsi/README.md)
     from fbsi import be_acts, be_catalogue, be_detectors, be_safeguarding, org_signals
     AVAILABLE = True
 except ImportError:                     # pragma: no cover - depends on the machine
-    AVAILABLE = False
+    try:                                # without them, the same engine files that come with Hermit's rules (felixa_safety/, copied from Felixa-Hermit)
+        from felixa_safety import be_acts, be_catalogue, be_detectors, be_safeguarding, org_signals
+        AVAILABLE = True
+    except ImportError:
+        AVAILABLE = False
 
 GAP_HOURS = 3                    # a quiet stretch this long starts a new episode (a new conversation)
 MAX_QUOTE = 220

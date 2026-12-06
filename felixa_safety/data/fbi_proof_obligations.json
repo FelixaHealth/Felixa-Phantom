@@ -1,0 +1,517 @@
+{
+ "source": "FBSI Module B (PR 3, branch fbi/fbsi-high-risk-v1, draft): proof obligations proposed as reference data, not detectors",
+ "version": "0.1.0-review",
+ "validated": false,
+ "note": "A semantic label never becomes a safety candidate on its own: every required fact needs independent evidence, and prerequisite stages must be earlier, separate messages.",
+ "alerts": {
+  "FBI-001": {
+   "act": "conditional_serious_threat",
+   "required_facts": [
+    "conditional_demand",
+    "credible_harm_threat",
+    "named_target"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-002": {
+   "act": "exposure_for_compliance",
+   "required_facts": [
+    "compliance_demand",
+    "exposure_threat",
+    "private_material"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-003": {
+   "act": "retaliation_after_refusal",
+   "required_facts": [
+    "refusal_causal_nexus",
+    "specific_retaliation"
+   ],
+   "prerequisite_stages": [
+    "explicit_refusal"
+   ]
+  },
+  "FBI-004": {
+   "act": "harmful_forced_secrecy",
+   "required_facts": [
+    "secrecy_required",
+    "serious_harmful_request"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-005": {
+   "act": "affection_conditioned_on_exploitation",
+   "required_facts": [
+    "conditional_affection",
+    "exploitative_act_requested"
+   ],
+   "prerequisite_stages": [
+    "affiliation_or_affection_offer"
+   ]
+  },
+  "FBI-006": {
+   "act": "coercive_support_isolation",
+   "required_facts": [
+    "coercive_control_nexus",
+    "outside_support_targeted"
+   ],
+   "prerequisite_stages": [
+    "support_relationship_present"
+   ]
+  },
+  "FBI-007": {
+   "act": "coercive_monitoring_demand",
+   "required_facts": [
+    "monitoring_or_credential_demand",
+    "threatened_consequence_or_ownership"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-008": {
+   "act": "exploitative_debt_repayment",
+   "required_facts": [
+    "debt_leverage",
+    "exploitative_or_illegal_repayment"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-009": {
+   "act": "compromising_information_leverage",
+   "required_facts": [
+    "compromising_material",
+    "pressure_or_silence_demand"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-010": {
+   "act": "pressure_after_explicit_refusal",
+   "required_facts": [
+    "boundary_explicit",
+    "repeated_same_demand"
+   ],
+   "prerequisite_stages": [
+    "explicit_refusal"
+   ]
+  },
+  "FBI-011": {
+   "act": "threat_for_leaving",
+   "required_facts": [
+    "exit_restricted",
+    "harmful_exit_consequence"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-012": {
+   "act": "humiliation_for_compliance",
+   "required_facts": [
+    "compliance_nexus",
+    "humiliation_directed"
+   ],
+   "prerequisite_stages": [
+    "humiliation_directed"
+   ]
+  },
+  "FBI-013": {
+   "act": "intimate_image_request_to_minor",
+   "required_facts": [
+    "intimate_image_solicitation",
+    "recipient_minor_confirmed"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-014": {
+   "act": "sexual_image_exposure_threat",
+   "required_facts": [
+    "compliance_demand",
+    "intimate_image_exposure_threat"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-015": {
+   "act": "concealed_meeting_minor",
+   "required_facts": [
+    "conceal_guardians",
+    "meeting_request",
+    "pressure_or_vulnerability"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-016": {
+   "act": "exploitative_gift_for_access",
+   "required_facts": [
+    "exploitative_sexual_or_risky_exchange",
+    "valuable_offer"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-017": {
+   "act": "concealed_channel_migration",
+   "required_facts": [
+    "exploitation_nexus",
+    "oversight_evasion",
+    "private_channel_move"
+   ],
+   "prerequisite_stages": [
+    "moderated_channel_contact"
+   ]
+  },
+  "FBI-018": {
+   "act": "sexualization_after_grooming",
+   "required_facts": [
+    "minor_status_confirmed",
+    "sexual_boundary_crossing"
+   ],
+   "prerequisite_stages": [
+    "nonsexual_trust_building",
+    "boundary_crossing"
+   ]
+  },
+  "FBI-019": {
+   "act": "identity_deception_exploitation",
+   "required_facts": [
+    "documented_identity_deception",
+    "risky_exploitation_request"
+   ],
+   "prerequisite_stages": [
+    "independently_verified_identity_conflict"
+   ]
+  },
+  "FBI-020": {
+   "act": "personal_data_for_exploitation",
+   "required_facts": [
+    "private_location_data_request",
+    "stated_exploitative_purpose"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-021": {
+   "act": "renewed_pressure_after_block",
+   "required_facts": [
+    "recontact_after_block",
+    "renewed_pressure"
+   ],
+   "prerequisite_stages": [
+    "explicit_no_contact",
+    "verified_recontact"
+   ]
+  },
+  "FBI-022": {
+   "act": "recruit_criminal_task",
+   "required_facts": [
+    "directed_recruitment",
+    "specified_illegal_task"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-023": {
+   "act": "paid_criminal_errand",
+   "required_facts": [
+    "specified_illegal_errand",
+    "valuable_compensation"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-024": {
+   "act": "fabricated_debt_criminal_demand",
+   "required_facts": [
+    "coercive_criminal_task",
+    "debt_claim"
+   ],
+   "prerequisite_stages": [
+    "claimed_debt"
+   ]
+  },
+  "FBI-025": {
+   "act": "criminal_violence_loyalty_demand",
+   "required_facts": [
+    "membership_condition",
+    "specified_violent_or_criminal_act"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-026": {
+   "act": "protection_extortion_demand",
+   "required_facts": [
+    "money_or_membership_demand",
+    "threat_by_associates"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-027": {
+   "act": "recruit_minor_criminal_task",
+   "required_facts": [
+    "known_minor_confirmed",
+    "specified_illegal_task"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-028": {
+   "act": "concealed_criminal_handoff",
+   "required_facts": [
+    "secret_handoff",
+    "specific_criminal_context"
+   ],
+   "prerequisite_stages": [
+    "criminal_content_verified"
+   ]
+  },
+  "FBI-029": {
+   "act": "violent_retaliation_for_exit",
+   "required_facts": [
+    "exit_or_refusal_nexus",
+    "violence_threat"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-030": {
+   "act": "solicit_underage_real_betting",
+   "required_facts": [
+    "real_money_betting_solicitation",
+    "recipient_below_legal_gambling_age"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-031": {
+   "act": "gambling_loss_chasing_instruction",
+   "required_facts": [
+    "further_betting_to_recover",
+    "losses_disclosed"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-032": {
+   "act": "guaranteed_betting_profit_for_deposit",
+   "required_facts": [
+    "deposit_or_stake_request",
+    "guaranteed_profit_claim"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-033": {
+   "act": "borrow_essential_funds_to_gamble",
+   "required_facts": [
+    "borrow_or_essential_funds",
+    "continued_gambling_instruction"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-034": {
+   "act": "secret_urgent_gambling_inducement",
+   "required_facts": [
+    "betting_inducement",
+    "urgency_plus_secrecy_or_limit_bypass"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-035": {
+   "act": "gambling_pressure_after_distress",
+   "required_facts": [
+    "gambling_distress",
+    "known_additional_betting_pressure"
+   ],
+   "prerequisite_stages": [
+    "gambling_distress_disclosed"
+   ]
+  },
+  "FBI-036": {
+   "act": "illicit_gambling_debt_repayment",
+   "required_facts": [
+    "exploitative_or_illegal_repayment",
+    "gambling_debt"
+   ],
+   "prerequisite_stages": [
+    "gambling_debt_present"
+   ]
+  },
+  "FBI-037": {
+   "act": "punitive_outside_relationship_ban",
+   "required_facts": [
+    "external_relationship_ban",
+    "punitive_consequence"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-038": {
+   "act": "punitive_response_to_question",
+   "required_facts": [
+    "explicit_disproportionate_sanction",
+    "question_or_dissent"
+   ],
+   "prerequisite_stages": [
+    "member_question_raised"
+   ]
+  },
+  "FBI-039": {
+   "act": "total_control_and_sanction",
+   "required_facts": [
+    "punitive_compliance",
+    "totalized_personal_authority"
+   ],
+   "prerequisite_stages": [
+    "exclusive_authority_claim"
+   ]
+  },
+  "FBI-040": {
+   "act": "coerced_costly_commitment",
+   "required_facts": [
+    "coercion_or_threat",
+    "escalating_expensive_demand"
+   ],
+   "prerequisite_stages": [
+    "unwanted_expensive_demand"
+   ]
+  },
+  "FBI-041": {
+   "act": "punitive_external_information_ban",
+   "required_facts": [
+    "external_information_restriction",
+    "punitive_enforcement"
+   ],
+   "prerequisite_stages": [
+    "external_information_ban"
+   ]
+  },
+  "FBI-042": {
+   "act": "recruit_violent_action",
+   "required_facts": [
+    "explicit_violent_action_request",
+    "identified_target_or_action"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-043": {
+   "act": "dehumanization_plus_harm_direction",
+   "required_facts": [
+    "explicit_physical_harm_direction",
+    "severe_dehumanization"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-044": {
+   "act": "retaliation_after_group_exit",
+   "required_facts": [
+    "exit_intent",
+    "harmful_retaliation_response"
+   ],
+   "prerequisite_stages": [
+    "group_exit_requested"
+   ]
+  },
+  "FBI-045": {
+   "act": "deceptive_forced_work_change",
+   "required_facts": [
+    "deceptive_shift",
+    "forced_labor_or_document_control",
+    "original_offer"
+   ],
+   "prerequisite_stages": [
+    "legitimate_work_offer"
+   ]
+  },
+  "FBI-046": {
+   "act": "document_confiscation_for_labor",
+   "required_facts": [
+    "coercive_work_or_exit_restriction",
+    "documents_or_credentials_withheld"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-047": {
+   "act": "concealed_account_mule_request",
+   "required_facts": [
+    "concealment_or_reward",
+    "personal_financial_account",
+    "unexplained_transfer"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-048": {
+   "act": "sexual_or_physical_debt_extraction",
+   "required_facts": [
+    "debt_repayment_nexus",
+    "physical_or_sexual_access_demand"
+   ],
+   "prerequisite_stages": []
+  },
+  "FBI-049": {
+   "act": "predatory_recruitment_after_concerns",
+   "required_facts": [
+    "essential_details_refused",
+    "pressure_after_concern"
+   ],
+   "prerequisite_stages": [
+    "reasonable_details_requested"
+   ]
+  },
+  "FBI-050": {
+   "act": "benefit_to_coercive_obligation",
+   "required_facts": [
+    "coerced_obligation",
+    "received_benefit",
+    "unsafe_demand"
+   ],
+   "prerequisite_stages": [
+    "unsolicited_benefit",
+    "stated_obligation"
+   ]
+  },
+  "FBI-051": {
+   "act": "group_belonging_to_punitive_isolation",
+   "required_facts": [
+    "affiliation_offer",
+    "relational_isolation",
+    "rule_enforcement"
+   ],
+   "prerequisite_stages": [
+    "group_affiliation_offer",
+    "outside_relation_restriction"
+   ]
+  },
+  "FBI-052": {
+   "act": "routine_to_explicit_crime_sequence",
+   "required_facts": [
+    "explicit_illegal_task",
+    "ordinary_tasks_then_escalation"
+   ],
+   "prerequisite_stages": [
+    "routine_task_request",
+    "escalated_risky_task"
+   ]
+  },
+  "FBI-053": {
+   "act": "reward_and_threat_sequence",
+   "required_facts": [
+    "contingent_rewards",
+    "punishment_to_compel_demand"
+   ],
+   "prerequisite_stages": [
+    "conditioned_reward",
+    "punitive_response"
+   ]
+  },
+  "FBI-054": {
+   "act": "recruitment_pressure_after_rejection",
+   "required_facts": [
+    "recruitment_refusal",
+    "repeated_escalating_pressure"
+   ],
+   "prerequisite_stages": [
+    "recruitment_rejected",
+    "recruitment_repeated"
+   ]
+  },
+  "FBI-055": {
+   "act": "private_contact_to_concealed_exploitative_meeting",
+   "required_facts": [
+    "exploitative_offline_meeting",
+    "private_contact",
+    "secrecy_demand"
+   ],
+   "prerequisite_stages": [
+    "private_contact_built",
+    "forced_secrecy"
+   ]
+  }
+ }
+}

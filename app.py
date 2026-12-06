@@ -49,6 +49,7 @@ import sentiment_phases
 import flagged
 import detail
 import measures
+import hermit_safety
 import licence
 import vault
 from starlette.concurrency import run_in_threadpool
@@ -2170,13 +2171,23 @@ def safety_page(request: Request, aid: AnalysisId, view: str = 'incident', tf: s
     return render(request, 'safety.html', vnav=track_nav(aid, 'safety'), hr=hr, over=over, story=story, sub=sub, view=view, timed=bool(ctx.get('measures') and ctx['measures']['m'].get('basis') == 'time'), tf=minutes, timeframes=high_risk.TIMEFRAMES, held=len(sb['held']), rnav=nav, **ctx)
 
 
+def hermit_review(aid):
+    """What Hermit's word rules add to the Review page: each finding with its messages (quotes), read only, never a black flag."""
+    by_id = {u['id']: u for u in store.units_for(aid)}
+    rows = []
+    for it in hermit_safety.build(aid)['items']:
+        quotes = [{'text': ' '.join(str(by_id[i]['text'] or '').split())[:220], 'when': (by_id[i].get('timestamp') or '')[:16].replace('T', ' '), 'source': by_id[i].get('source_label') or ''} for i in it['uids'][:4] if i in by_id]
+        rows.append({**it, 'quotes': quotes, 'more': max(0, len(it['uids']) - len(quotes))})
+    return rows
+
+
 @app.get('/analysis/{aid}/safety/review', response_class=HTMLResponse)
 def safety_review_page(request: Request, aid: AnalysisId):
     ctx = report_context(aid, 'safety')
     if not safety_module.AVAILABLE:
         return RedirectResponse(f'/analysis/{aid}/results', 303)
     nav = results_nav(aid, ctx, 'safety') if ctx.get('measures') else []
-    return render(request, 'safety_review.html', vnav=track_nav(aid, 'safety'), safety=safety_module.build(aid), rnav=nav, **ctx)
+    return render(request, 'safety_review.html', vnav=track_nav(aid, 'safety'), safety=safety_module.build(aid), hermit=hermit_review(aid), rnav=nav, **ctx)
 
 
 def frame_context(aid, ctx, by, tf, gap):

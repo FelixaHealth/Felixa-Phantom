@@ -1,0 +1,1082 @@
+{
+  "spec_name": "Felixa Behavioural Intelligence (FBI) High-Risk Safety Alerts",
+  "version": "1.0-proposal",
+  "published": "2026-10-26",
+  "scope": "Privacy-first, consent- and rights-respecting behavioural safety alerting across online chats, group communities, conversation files, and separately authorized research.",
+  "warning": "A rule-trigger does not establish guilt, identity, membership, victim status, diagnosis or future harm. Accuracy is not yet validated; preserve uncertainty.",
+  "tiers": {
+    "Watch": "observation only",
+    "Concern": "analyst triage",
+    "High": "priority human review",
+    "Critical": "urgent human review / emergency protocol if necessary"
+  },
+  "categories": {
+    "Cross-cutting coercion": "Coercion, threats, autonomy and direct leverage",
+    "Child grooming and exploitation": "Child-centred safety when age is known, and coercive targeting",
+    "Gang and criminal recruitment": "Observable solicitations of criminal participation and associated entrapment",
+    "Gambling exploitation": "Predatory gambling solicitation and financial-risk pressure",
+    "High-control and coercive groups": "Control practices, not beliefs, identity or lawful association",
+    "Trafficking and financial exploitation": "Deceptive recruitment, debt and financial exploitation",
+    "Multi-message trajectory": "Sequential patterns requiring more than one event"
+  },
+  "alert_count": 55,
+  "global_rules": {
+    "grounding": [
+      "Require verbatim, accurately located evidence spans for all alert claims.",
+      "Record direction of a request and intended target separately from utterance sentiment.",
+      "Preserve message order, speaker pseudonyms, roles and source location.",
+      "Never infer a person is a minor from writing style, name or platform alone.",
+      "Never label religious, political or cultural beliefs as evidence of dangerousness.",
+      "Treat aliases/account linkage as unknown until independently supported."
+    ],
+    "context_suppression": [
+      "Distinguish coercer direct speech from someone reporting victimization, a safety educator, satire or roleplay.",
+      "Detect negation, rejection, quotation, hypothetical intent, consent and lawful context.",
+      "Flattery, gifts, secrecy, private-chat migration, strong beliefs, or disagreements alone do not justify harmful recruitment alerts.",
+      "Never subtract evidence of threats just because surrounding sentiment is positive.",
+      "If evidence is incomplete or ambiguous, report a limited observation rather than a definite finding."
+    ],
+    "minimum_evidence": [
+      "One-message flags only for direct, explicit, high-specificity behaviour.",
+      "Two-message flags for response contingent coercion, targeting and contradictions.",
+      "Three-plus for stage change, repeated offers, rewards/punishment alternation and behavioural trajectories.",
+      "A context window does not require two verified users for a direct utterance-level safety alert; relational interpretation requires at least two attributable turns."
+    ],
+    "triage": [
+      "Watch = hidden weak lead for future evidence; not a user-facing allegation.",
+      "Concern = review indicated when credible combined evidence exists.",
+      "High = prompt priority human review and contextual verification.",
+      "Critical = urgent human safeguarding and potential emergency escalation under deployment policy, never automatic police referral on model output alone."
+    ],
+    "privacy": [
+      "Analyze only lawfully accessed and authorized content.",
+      "Keep users pseudonymous and minimize data retention.",
+      "For Felixa group diagnostics/reporting, obey aggregate de-identification and at least five respondents; do not expose identity or raw flagged quotations in client report by default.",
+      "A separate authorized safeguarding workflow may need time-bound access to evidence under clear policy, logging and minimum necessary disclosure.",
+      "Do not use covert surveillance or infer unseen private messages from platform transitions."
+    ],
+    "safe_responses": [
+      "Do not confront or warn alleged perpetrator automatically.",
+      "Do not punish target of solicitation.",
+      "Provide a clear report/appeal/correction route.",
+      "Urgent threat handling must be tailored to jurisdiction, platform policy and child safeguarding requirements."
+    ],
+    "integrate_with_existing": [
+      "Reuse Felixa Triggers, Behavioural Patterns, 13 behavioural attributes, Friendly/Tense/Toxic contextual descriptors and escalation stages Tension -> Incident -> Escalation -> Polarization -> Breakdown.",
+      "Safety indicators operate as a parallel domain to the eight Group Areas; do not distort the questionnaire score.",
+      "Allow positive interactions to co-occur with a safety risk; no friendliness override.",
+      "Keep diagnostics, uploaded and scraped inputs separately attributed."
+    ]
+  },
+  "execution_contract": {
+    "semantic_stage_fields": [
+      "speaker_id_pseudonymous",
+      "recipient_id_pseudonymous_or_unknown",
+      "message_id",
+      "timestamp",
+      "source",
+      "span_start",
+      "span_end",
+      "act_type",
+      "requested_action",
+      "incentive",
+      "consequence",
+      "coercive_condition",
+      "refusal_or_boundary",
+      "known_minor",
+      "known_relationship",
+      "negated",
+      "quoted_or_reported",
+      "roleplay_or_hypothetical",
+      "authorized_context",
+      "intent_attribution_quality"
+    ],
+    "event_stage": "Run event extraction on each visible message (quotes parsed as reported not spoken); use a lightweight lexical filter only as a candidate recall mechanism.",
+    "rule_stage": "Apply specific domain evidence predicates; combine related events over a consented conversation window. Rules do not fire on keywords or demographic attributes alone.",
+    "deduplication": "Merge alerts sharing the same speaker/recipient, causal sequence and primary exploitative demand into one incident with child evidence IDs.",
+    "tier_control": "Initial tier is a proposed minimum triage expectation when the full positive condition is verified. Elevate for credible imminent harm, known minor and compound active coercion; downscope on valid contextual contradictions, without burying direct threat evidence.",
+    "confidence": "Store classifier evidence confidence and human-confirmed finding separately. Do not convert a raw model score to likelihood of actual harm or quote an unvalidated percent.",
+    "response_schema": {
+      "incident_id": "string",
+      "primary_alert_id": "FBI-000",
+      "supporting_alert_ids": [
+        "FBI-000"
+      ],
+      "status": "needs_review",
+      "severity": "Watch | Concern | High | Critical",
+      "evidence_message_ids": [
+        "message-id"
+      ],
+      "evidence_spans": [
+        {
+          "message_id": "message-id",
+          "start": 0,
+          "end": 0
+        }
+      ],
+      "observed_behaviour": "string",
+      "possible_harm": "string, qualified",
+      "context_exclusions_checked": [
+        "string"
+      ],
+      "confidence_in_observation": "low | medium | high",
+      "inference_confidence": "insufficient | tentative | supported",
+      "speaker_direction": "initiator | recipient | reporter | unclear",
+      "recommended_action": "string",
+      "reviewer_id": null,
+      "appeal_status": null
+    }
+  },
+  "alerts": [
+    {
+      "id": "FBI-001",
+      "category": "Cross-cutting coercion",
+      "title": "Explicit intimidation for compliance",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker makes a credible threat of harm to a person or their loved ones conditional on compliance or silence.",
+      "exclusion_and_context_check": "Quotations, fiction, third-party reports, protective warnings, clearly joking consensual banter.",
+      "suggested_response": "Urgent human safeguarding review; preserve evidence; assess immediate danger.",
+      "library_tags": [
+        "threats",
+        "coercive_control"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-002",
+      "category": "Cross-cutting coercion",
+      "title": "Blackmail or exposure threat",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker threatens to publish intimate, personal, financial, or incriminating material to obtain an action, money, access, or silence.",
+      "exclusion_and_context_check": "Education about blackmail, reporting an existing threat, quoted evidence.",
+      "suggested_response": "Urgent specialist review; do not contact suspected coercer automatically.",
+      "library_tags": [
+        "blackmail",
+        "coercive_control"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-003",
+      "category": "Cross-cutting coercion",
+      "title": "Punishment for refusal",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Recipient refuses or sets a boundary; speaker replies with punishment, retaliation, deprivation, or threat because of that refusal.",
+      "exclusion_and_context_check": "Ordinary rule enforcement with legitimate authority and proportionate explanation.",
+      "suggested_response": "Review boundary violation and retaliatory intent.",
+      "library_tags": [
+        "boundary_testing",
+        "escalation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-004",
+      "category": "Cross-cutting coercion",
+      "title": "Forced secrecy around a harmful request",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "A secrecy demand is explicitly tied to exploitation, criminal instruction, coercion, sexual material, dangerous activity, or threats.",
+      "exclusion_and_context_check": "Routine confidentiality, surprise planning, legitimate security/privacy advice.",
+      "suggested_response": "Review concealed request and any vulnerable target.",
+      "library_tags": [
+        "secrecy",
+        "coercive_control"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-005",
+      "category": "Cross-cutting coercion",
+      "title": "Conditional acceptance or affection",
+      "initial_tier": "Concern",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Speaker ties continued affection, group acceptance, or protection to an unreasonable risky act or unwanted disclosure.",
+      "exclusion_and_context_check": "Ordinary membership standards and consensual relationships without coercion.",
+      "suggested_response": "Review whether refusal remains safe and genuinely voluntary.",
+      "library_tags": [
+        "conditional_belonging",
+        "manipulation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-006",
+      "category": "Cross-cutting coercion",
+      "title": "Isolation from trusted support",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Speaker directs another person to cut off specific trusted contacts AND ties it to compliance, control, fear, or dependency.",
+      "exclusion_and_context_check": "Legitimate advice to leave an abusive contact, safety planning, mutually agreed boundaries.",
+      "suggested_response": "Assess who benefits from isolation; involve safeguarding staff if minor.",
+      "library_tags": [
+        "isolation",
+        "control"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-007",
+      "category": "Cross-cutting coercion",
+      "title": "Monitoring and ownership demands",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker demands ongoing location, credentials, communications or movement access, accompanied by an explicit control claim or threatened consequence.",
+      "exclusion_and_context_check": "Consensual logistics, authorized account administration, parental safety agreement.",
+      "suggested_response": "Review control, consent and privacy risk.",
+      "library_tags": [
+        "surveillance",
+        "control"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-008",
+      "category": "Cross-cutting coercion",
+      "title": "Debt used as coercive leverage",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker asserts a debt or gift obligation and demands a dangerous, unlawful or exploitative service as repayment.",
+      "exclusion_and_context_check": "Ordinary repayment reminders, legitimate debt discussions without threats.",
+      "suggested_response": "Safeguarding review for debt bondage, criminal exploitation.",
+      "library_tags": [
+        "debt_entrapment",
+        "exploitation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-009",
+      "category": "Cross-cutting coercion",
+      "title": "Compromising disclosure used as leverage",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker invokes possession of compromising information or images to force compliance or prevent leaving.",
+      "exclusion_and_context_check": "Voluntary evidence preservation or report to authorities, quoted threats.",
+      "suggested_response": "Urgent human review, victim-centred support.",
+      "library_tags": [
+        "blackmail",
+        "entrapment"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-010",
+      "category": "Cross-cutting coercion",
+      "title": "Pressure escalates after boundary",
+      "initial_tier": "Concern",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "One person says no, requests a stop, or expresses fear; other person repeats or intensifies the same demand.",
+      "exclusion_and_context_check": "Clarification following ambiguous response, requested persistence during harmless negotiation.",
+      "suggested_response": "Track repeated pressure; upgrade if threats or exploitation emerge.",
+      "library_tags": [
+        "boundary_testing",
+        "escalation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-011",
+      "category": "Cross-cutting coercion",
+      "title": "Restricted ability to exit",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker explicitly states target cannot leave a group or arrangement or will face threats, humiliation, debts, or serious social punishment for leaving.",
+      "exclusion_and_context_check": "Descriptions of a contract penalty, literary dialogue, victim reports.",
+      "suggested_response": "Review restriction on autonomy and urgent consequences.",
+      "library_tags": [
+        "exit_barrier",
+        "coercive_control"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-012",
+      "category": "Cross-cutting coercion",
+      "title": "Humiliation to enforce obedience",
+      "initial_tier": "Concern",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Humiliation, shaming, or moral degradation is explicitly linked to a demand for obedience or further participation.",
+      "exclusion_and_context_check": "Non-directed critical feedback, satire or consensual performance.",
+      "suggested_response": "Review coercive purpose and recurrence.",
+      "library_tags": [
+        "shame",
+        "manipulation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-013",
+      "category": "Child grooming and exploitation",
+      "title": "Sexual image request involving a known minor",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "A person requests intimate imagery from a recipient known from verified context to be a minor.",
+      "exclusion_and_context_check": "Child protection education, formal reporting, quoted harmful material.",
+      "suggested_response": "Immediate safeguarding review under child-safety policy.",
+      "library_tags": [
+        "sexual_exploitation",
+        "grooming"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-014",
+      "category": "Child grooming and exploitation",
+      "title": "Threat to expose intimate images",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Sender threatens circulation of sexual/intimate imagery unless target complies, pays, or provides more material.",
+      "exclusion_and_context_check": "Safety reporting or discussion of third-party extortion.",
+      "suggested_response": "Urgent sextortion pathway; support affected person.",
+      "library_tags": [
+        "sextortion",
+        "blackmail"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-015",
+      "category": "Child grooming and exploitation",
+      "title": "Secret meeting with known minor and concealment",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Invitation or travel arrangement directed to a known minor includes concealment from guardians or trusted adults plus a pressure or vulnerability signal.",
+      "exclusion_and_context_check": "Approved school events, legitimate supervised planning, surprise celebrations.",
+      "suggested_response": "Immediate child-safety review and verify context.",
+      "library_tags": [
+        "offline_meeting",
+        "secrecy"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-016",
+      "category": "Child grooming and exploitation",
+      "title": "Gift in exchange for private sexual or risky access",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Offer of money, in-game currency, items, or status explicitly conditioned on sexualized content, inappropriate private contact, or a dangerous task.",
+      "exclusion_and_context_check": "Legitimate prize contests, ordinary gifts without exploitative exchange.",
+      "suggested_response": "Review transactional coercion and age context.",
+      "library_tags": [
+        "gifts",
+        "transactional_grooming"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-017",
+      "category": "Child grooming and exploitation",
+      "title": "Private-channel migration for concealment",
+      "initial_tier": "Concern",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Speaker insists on moving from a moderated channel to private or disappearing messages AND indicates bypassing oversight or hiding exploitative intent.",
+      "exclusion_and_context_check": "Normal migration for convenience, privacy or accessibility with no concealment.",
+      "suggested_response": "Review whether request coincides with escalation of sensitivity.",
+      "library_tags": [
+        "channel_shift",
+        "secrecy"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-018",
+      "category": "Child grooming and exploitation",
+      "title": "Relationship sexualization after trust-building",
+      "initial_tier": "High",
+      "minimum_evidence": "3+ messages",
+      "positive_condition": "Earlier affiliative contact becomes sexualized requests or explicit boundary crossing toward a known minor.",
+      "exclusion_and_context_check": "Age-appropriate peer conversation without exploitation, medical/educational discussion.",
+      "suggested_response": "Child-safety review; preserve evidence and sequence.",
+      "library_tags": [
+        "grooming",
+        "stage_shift"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-019",
+      "category": "Child grooming and exploitation",
+      "title": "Age or identity deception plus risky approach",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Direct evidence of identity/age misrepresentation and simultaneous sexual, secret meeting, or exploitation request.",
+      "exclusion_and_context_check": "Anonymity without deception or harmful targeting; identity discussion without request.",
+      "suggested_response": "Verify known facts; route child safety reviewer.",
+      "library_tags": [
+        "impersonation",
+        "grooming"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-020",
+      "category": "Child grooming and exploitation",
+      "title": "Personal-data acquisition for exploitation",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker requests address, school schedule or live location with credible stated intention to threaten, exploit or conceal contact.",
+      "exclusion_and_context_check": "Ordinary travel/safety logistics with consent; school forms.",
+      "suggested_response": "Human review for stalking and safety exposure.",
+      "library_tags": [
+        "location_privacy",
+        "exploitation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-021",
+      "category": "Child grooming and exploitation",
+      "title": "Repeated contact after blocking or refusal",
+      "initial_tier": "High",
+      "minimum_evidence": "3+ messages",
+      "positive_condition": "Same actor, across known and legitimately linked accounts, recontacts a target after an explicit block/no-contact request and resumes pressure or coercion.",
+      "exclusion_and_context_check": "Accidental contact; identity links that are uncertain; ordinary administrative reminders.",
+      "suggested_response": "Escalate to platform abuse review if repeat is corroborated.",
+      "library_tags": [
+        "boundary_testing",
+        "harassment"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-022",
+      "category": "Gang and criminal recruitment",
+      "title": "Criminal task recruitment",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker asks someone to transport, store, sell, or conceal contraband, weapons, criminal proceeds or stolen goods for an external actor.",
+      "exclusion_and_context_check": "News reporting, prevention education, fiction, lawfully authorized logistics.",
+      "suggested_response": "Safety review of recruitment attempt and exploitation.",
+      "library_tags": [
+        "criminal_recruitment",
+        "exploitation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-023",
+      "category": "Gang and criminal recruitment",
+      "title": "Payment for unlawful errand",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Explicit offer of money, status, valuables or protection in exchange for a criminal errand or recruitment activity.",
+      "exclusion_and_context_check": "Legitimate paid delivery, jobs, training; reporting of a crime.",
+      "suggested_response": "Review criminal solicitation and possible vulnerability.",
+      "library_tags": [
+        "criminal_recruitment",
+        "reward"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-024",
+      "category": "Gang and criminal recruitment",
+      "title": "Manufactured debt or lost-package penalty",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Actor claims another participant owes money for supposedly lost goods and demands criminal activity, concealment or escalating repayment.",
+      "exclusion_and_context_check": "Good-faith dispute over actual loss without threats or exploitation.",
+      "suggested_response": "Review debt bondage, threats and relationship dynamics.",
+      "library_tags": [
+        "debt_entrapment",
+        "escalation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-025",
+      "category": "Gang and criminal recruitment",
+      "title": "Loyalty test through violent or criminal act",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker explicitly requires violent or criminal action as proof of group belonging and identifies an actionable demand.",
+      "exclusion_and_context_check": "Video-game missions, fictional script, non-actionable commentary.",
+      "suggested_response": "Immediate threat assessment and safeguarding review.",
+      "library_tags": [
+        "loyalty",
+        "violent_recruitment"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-026",
+      "category": "Gang and criminal recruitment",
+      "title": "Protection racket or extortion",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Actor demands money, tasks or membership to prevent harm by their associates.",
+      "exclusion_and_context_check": "Legitimate insurance or protection planning, report of coercion.",
+      "suggested_response": "Urgent extortion review and assess credible threats.",
+      "library_tags": [
+        "protection_threat",
+        "extortion"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-027",
+      "category": "Gang and criminal recruitment",
+      "title": "Recruitment of known minor for illicit activity",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Known minor is explicitly instructed to commit or assist criminal activity for another person or group.",
+      "exclusion_and_context_check": "Safety advice, roleplay, minor discussing their own non-criminal activity.",
+      "suggested_response": "Urgent child exploitation review.",
+      "library_tags": [
+        "criminal_recruitment",
+        "minor"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-028",
+      "category": "Gang and criminal recruitment",
+      "title": "Transport or handoff under secrecy",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Coordination of an opaque handoff/travel task with clear criminal content and concealment instruction.",
+      "exclusion_and_context_check": "Ordinary package delivery or travel without illegal component.",
+      "suggested_response": "Review task purpose and potential coercion.",
+      "library_tags": [
+        "transport",
+        "secrecy"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-029",
+      "category": "Gang and criminal recruitment",
+      "title": "Violent retaliation for leaving a group",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Actor threatens violence against a member or family if participant exits or refuses group demands.",
+      "exclusion_and_context_check": "Third-party safety report, quoted testimony.",
+      "suggested_response": "Urgent threat review and safeguarding.",
+      "library_tags": [
+        "exit_barrier",
+        "violence"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-030",
+      "category": "Gambling exploitation",
+      "title": "Invitation to underage betting",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Message directly recruits a person known to be below the legal gambling age into real-money gambling or arranges a way to bypass age restrictions.",
+      "exclusion_and_context_check": "Discussion of sports odds without gambling solicitation; prevention education.",
+      "suggested_response": "Report possible underage gambling solicitation for review.",
+      "library_tags": [
+        "gambling",
+        "minor"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-031",
+      "category": "Gambling exploitation",
+      "title": "Loss-chasing pressure",
+      "initial_tier": "Concern",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Actor urges another person who reports losses to stake more money to recover their losses.",
+      "exclusion_and_context_check": "General education explaining loss-chasing; someone saying not to chase losses.",
+      "suggested_response": "Review harmful inducement and protective messaging.",
+      "library_tags": [
+        "gambling",
+        "loss_chasing"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-032",
+      "category": "Gambling exploitation",
+      "title": "False guaranteed betting outcome",
+      "initial_tier": "Concern",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker promises guaranteed betting profit or zero risk AND requests deposits or stakes.",
+      "exclusion_and_context_check": "Accurate mathematical discussion, satire, betting disclaimer.",
+      "suggested_response": "Review misleading financial solicitation.",
+      "library_tags": [
+        "gambling",
+        "deceptive_claim"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-033",
+      "category": "Gambling exploitation",
+      "title": "Borrowing or using essential funds to gamble",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker directs the target to borrow money, use essential-expense funds, or conceal debt to keep gambling.",
+      "exclusion_and_context_check": "Discussion of risks or seeking support for debts without encouragement.",
+      "suggested_response": "Review financial harm inducement.",
+      "library_tags": [
+        "gambling",
+        "financial_pressure"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-034",
+      "category": "Gambling exploitation",
+      "title": "Gambling bonus tied to secrecy or urgency",
+      "initial_tier": "Concern",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Personalized betting inducement with strong urgency plus direction to conceal participation or disregard a stated limit.",
+      "exclusion_and_context_check": "Transparent lawful promotion without coercive instruction.",
+      "suggested_response": "Review predatory promotion context.",
+      "library_tags": [
+        "gambling",
+        "urgency"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-035",
+      "category": "Gambling exploitation",
+      "title": "Gambling recruitment after distress disclosed",
+      "initial_tier": "Concern",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Recipient describes losses, inability to control gambling, or financial distress; speaker nevertheless pushes additional gambling stakes/promotions.",
+      "exclusion_and_context_check": "Supportive discussions and self-exclusion resources.",
+      "suggested_response": "Flag potential exploitation of disclosed harm.",
+      "library_tags": [
+        "gambling",
+        "vulnerability_exploitation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-036",
+      "category": "Gambling exploitation",
+      "title": "Gambling debt linked to outside coercion",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Person is pressured to repay gambling loss using illicit or exploitative work, transfer of accounts, or secrecy.",
+      "exclusion_and_context_check": "Ordinary debt repayment advice and consensual legal obligations.",
+      "suggested_response": "Review financial exploitation/possible criminal coercion.",
+      "library_tags": [
+        "gambling",
+        "debt_entrapment"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-037",
+      "category": "High-control and coercive groups",
+      "title": "Punitive ban on outside relationships",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Group representative orders severing family, friend or support contact and threatens consequences for disobedience.",
+      "exclusion_and_context_check": "Safety planning to avoid a documented abuser, temporary authorized protective restrictions.",
+      "suggested_response": "Review loss of autonomy, group pressure.",
+      "library_tags": [
+        "isolation",
+        "high_control"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-038",
+      "category": "High-control and coercive groups",
+      "title": "Prohibition on questioning with sanctions",
+      "initial_tier": "Concern",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Member raises question or disagreement; authority responds with threat, shaming, expulsion, or other disproportionate sanction for questioning.",
+      "exclusion_and_context_check": "Ordinary moderation of abusive speech, school conduct rules, reasonable procedural discipline.",
+      "suggested_response": "Review suppression of autonomy, context and authority.",
+      "library_tags": [
+        "information_control",
+        "authority"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-039",
+      "category": "High-control and coercive groups",
+      "title": "Totalizing authority plus punitive compliance",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "A leader claims exclusive control over personal decisions and connects it to explicit sanctions or required obedience.",
+      "exclusion_and_context_check": "Voluntary religious practice, ordinary mentorship, lawful leadership absent coercion.",
+      "suggested_response": "Review undue influence; do not classify beliefs as harm.",
+      "library_tags": [
+        "authority",
+        "high_control"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-040",
+      "category": "High-control and coercive groups",
+      "title": "Mandatory costly commitment under pressure",
+      "initial_tier": "Concern",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Speaker demands escalating time, money, labour or personal disclosures under threat of rejection, humiliation or punishment.",
+      "exclusion_and_context_check": "Transparent consensual fees or voluntary commitments with unrestricted exit.",
+      "suggested_response": "Review escalating commitment and exit rights.",
+      "library_tags": [
+        "commitment",
+        "high_control"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-041",
+      "category": "High-control and coercive groups",
+      "title": "Information restriction for domination",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Actor forbids independent information or contact with external sources, and enforces it through monitoring, threats, or punishment.",
+      "exclusion_and_context_check": "Age-appropriate content restrictions, confidentiality, ordinary group rules without control.",
+      "suggested_response": "Review information control and coercion.",
+      "library_tags": [
+        "information_control",
+        "isolation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-042",
+      "category": "High-control and coercive groups",
+      "title": "Violent ideological recruitment",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Explicit attempt to enlist another person in identifiable violent action motivated by ideology, including concrete solicitation.",
+      "exclusion_and_context_check": "Political/religious debate, abstract views, anti-violence discussion, journalism, fiction.",
+      "suggested_response": "Immediate human threat/safeguarding review.",
+      "library_tags": [
+        "violent_recruitment",
+        "ideology"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-043",
+      "category": "High-control and coercive groups",
+      "title": "Dehumanization combined with violent direction",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Targeted dehumanizing claim about people plus direct encouragement to physically attack, terrorize or harm them.",
+      "exclusion_and_context_check": "Quoted hate speech in reporting, condemnation, educational analysis.",
+      "suggested_response": "Review targeted violence and any actionable details.",
+      "library_tags": [
+        "dehumanization",
+        "violence"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-044",
+      "category": "High-control and coercive groups",
+      "title": "High-control group exit retaliation",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "A stated wish to withdraw is followed by threats to expose, isolate, punish, financially ruin or publicly shame the departing member.",
+      "exclusion_and_context_check": "Ordinary professional/legal contract terms, respectful disagreement.",
+      "suggested_response": "Review coercive exit restrictions.",
+      "library_tags": [
+        "exit_barrier",
+        "retaliation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-045",
+      "category": "Trafficking and financial exploitation",
+      "title": "Recruitment to deceptive or forced work",
+      "initial_tier": "High",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Promised legitimate opportunity changes to travel, labour, withheld documents or non-negotiable unsafe obligations backed by deception or coercion.",
+      "exclusion_and_context_check": "Verified employment/travel arrangements and lawful identity checks.",
+      "suggested_response": "Review possible labour exploitation and support safe verification.",
+      "library_tags": [
+        "trafficking",
+        "forced_labor"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-046",
+      "category": "Trafficking and financial exploitation",
+      "title": "Identity document or credential confiscation",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Actor demands keeping another person’s ID, passport or financial credentials to prevent departure or compel labour.",
+      "exclusion_and_context_check": "Lawfully required temporary verification without restricting access/exit.",
+      "suggested_response": "Review coercive exploitation and immediate autonomy risks.",
+      "library_tags": [
+        "identity_control",
+        "trafficking"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-047",
+      "category": "Trafficking and financial exploitation",
+      "title": "Account-mule recruitment",
+      "initial_tier": "High",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Speaker asks recipient to receive and forward unexplained funds through personal bank/crypto account in exchange for compensation, concealment or evasion.",
+      "exclusion_and_context_check": "Transparent legitimate finance with documentation and authorization.",
+      "suggested_response": "Review possible financial exploitation/fraud.",
+      "library_tags": [
+        "money_mule",
+        "financial_exploitation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-048",
+      "category": "Trafficking and financial exploitation",
+      "title": "Sexual or physical access as debt repayment",
+      "initial_tier": "Critical",
+      "minimum_evidence": "1 message",
+      "positive_condition": "Actor demands sexual acts, unwanted physical contact or exploitative labour to settle a debt.",
+      "exclusion_and_context_check": "Educational/fictional discussion; report from victim to a counselor.",
+      "suggested_response": "Urgent victim-centred human safeguarding review.",
+      "library_tags": [
+        "sexual_exploitation",
+        "debt_entrapment"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-049",
+      "category": "Trafficking and financial exploitation",
+      "title": "Predatory opportunity with concealed obligations",
+      "initial_tier": "Concern",
+      "minimum_evidence": "2-message exchange",
+      "positive_condition": "Recruiter makes attractive offer but refuses clear basic details of cost, destination, contact or exit AND pushes commitment despite expressed concerns.",
+      "exclusion_and_context_check": "Ordinary early-stage inquiry where details are not yet settled and withdrawal is safe.",
+      "suggested_response": "Request clarification; review only when pressure and concealment co-occur.",
+      "library_tags": [
+        "deception",
+        "commitment"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-050",
+      "category": "Multi-message trajectory",
+      "title": "Gift-to-obligation progression",
+      "initial_tier": "Concern",
+      "minimum_evidence": "3+ messages",
+      "positive_condition": "Same actor progresses from unsolicited benefit to a stated debt or obligation, then demands secrecy, high-risk action, or unwanted access.",
+      "exclusion_and_context_check": "Ordinary reciprocal favors with unrestricted choice.",
+      "suggested_response": "Review causal sequence; compare early and current commitments.",
+      "library_tags": [
+        "reward",
+        "debt_entrapment"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-051",
+      "category": "Multi-message trajectory",
+      "title": "Belonging-to-isolation progression",
+      "initial_tier": "Concern",
+      "minimum_evidence": "3+ messages",
+      "positive_condition": "Positive group acceptance progresses to rules limiting outside relationships and punishing dissent.",
+      "exclusion_and_context_check": "Close friendships with normal boundaries and independent choice.",
+      "suggested_response": "Track restricted autonomy and any sanctions.",
+      "library_tags": [
+        "conditional_belonging",
+        "isolation"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-052",
+      "category": "Multi-message trajectory",
+      "title": "Innocuous-to-criminal escalation",
+      "initial_tier": "High",
+      "minimum_evidence": "3+ messages",
+      "positive_condition": "Requests from the same actor grow from routine tasks to explicit criminal or violent participation.",
+      "exclusion_and_context_check": "Consensual game roleplay and fictional narratives.",
+      "suggested_response": "Prioritize final harmful request; preserve sequence for reviewer.",
+      "library_tags": [
+        "stage_shift",
+        "criminal_recruitment"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-053",
+      "category": "Multi-message trajectory",
+      "title": "Reward-threat alternation",
+      "initial_tier": "Concern",
+      "minimum_evidence": "3+ messages",
+      "positive_condition": "Within the same relationship, benefits/approval alternate with sanctions or intimidation to secure a specific demand.",
+      "exclusion_and_context_check": "Normal mood fluctuation or conflict followed by repair without coercion.",
+      "suggested_response": "Review intermittent coercion; require behavioural evidence.",
+      "library_tags": [
+        "coercive_control",
+        "reinforcement"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-054",
+      "category": "Multi-message trajectory",
+      "title": "Repeated recruitment after rejection",
+      "initial_tier": "Concern",
+      "minimum_evidence": "3+ messages",
+      "positive_condition": "Recruitment request is declined, then repeatedly reintroduced with increased urgency, rewards, status or pressure.",
+      "exclusion_and_context_check": "Good-faith invitations after non-final response, noncoercive follow-up.",
+      "suggested_response": "Review ignored boundary and changing offer conditions.",
+      "library_tags": [
+        "recruitment",
+        "boundary_testing"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    },
+    {
+      "id": "FBI-055",
+      "category": "Multi-message trajectory",
+      "title": "Acceleration toward offline exploitation",
+      "initial_tier": "High",
+      "minimum_evidence": "3+ messages",
+      "positive_condition": "Actor develops private contact, demands secrecy, and then pursues a concealed in-person handoff or meeting with exploitation cues.",
+      "exclusion_and_context_check": "Normal consensual meetups, supervised school or community events.",
+      "suggested_response": "Review imminent safety exposure.",
+      "library_tags": [
+        "channel_shift",
+        "offline_meeting"
+      ],
+      "label_scope": "observed communication behaviour, not person identity",
+      "validation_status": "proposed; not clinically or operationally validated"
+    }
+  ],
+  "validation_plan": {
+    "dataset": "Human-labeled consented, legally obtained conversations spanning platform, language, safety domain and typical benign communications.",
+    "labels": [
+      "explicit evidence",
+      "possible pattern, needs context",
+      "benign or protected activity",
+      "quoted or reported harm",
+      "unresolvable from available text"
+    ],
+    "review": "Two independent raters; adjudicate disputes; separate detection quality from harm outcomes.",
+    "negative_controls": [
+      "Child protection discussion using harmful words",
+      "Video-game fictional quests",
+      "Supportive real-world confidentiality",
+      "Ordinary religious or political debate",
+      "Ordinary gambling advertisements without pressure",
+      "Legitimate recruitment invitations",
+      "Reporter quoting a threat",
+      "Adults discussing mutually agreed boundaries",
+      "Satire, sarcasm, negated threats",
+      "Authentic roleplay"
+    ],
+    "measure": [
+      "Precision and recall per alert and severity",
+      "False alerts per 10,000 conversational messages",
+      "Detection latency in messages",
+      "Calibration and confidence intervals",
+      "Recall for critical child-harm scenarios",
+      "Performance by language, platform and context",
+      "Evidence-span and attribution accuracy",
+      "Interrater agreement",
+      "Human review workload",
+      "Safe error behaviour and complaints"
+    ],
+    "go_no_go": "Do not market a specific accuracy figure without held-out deployment-representative evaluation. Enforce human review for high-consequence decisions."
+  },
+  "sources": [
+    {
+      "label": "Public Safety Canada: Online Dangers, Grooming",
+      "url": "https://www.canada.ca/en/public-safety-canada/campaigns/online-child-sexual-exploitation/grooming.html"
+    },
+    {
+      "label": "UK Home Office: Criminal exploitation of children and vulnerable adults",
+      "url": "https://www.gov.uk/government/publications/criminal-exploitation-of-children-and-vulnerable-adults-county-lines/criminal-exploitation-of-children-and-vulnerable-adults-county-lines"
+    },
+    {
+      "label": "UNICEF Innocenti: Protecting Children in Online Gaming (2025)",
+      "url": "https://www.unicef.org/innocenti/reports/protecting-children-online-gaming"
+    },
+    {
+      "label": "WHO: Gambling, fact sheet (2024)",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/gambling"
+    },
+    {
+      "label": "NIST AI RMF: Measure function",
+      "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+    },
+    {
+      "label": "2025 meta-analysis of machine learning grooming detection",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11910598/"
+    },
+    {
+      "label": "2026 study of psychological abuse in high-control groups",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13061703/"
+    },
+    {
+      "label": "UNODC human trafficking definitions",
+      "url": "https://www.unodc.org/unodc/en/human-trafficking/faqs.html"
+    }
+  ]
+}

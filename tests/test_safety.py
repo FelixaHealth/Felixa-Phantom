@@ -5,7 +5,7 @@ import safety_module
 from tests.test_app import AppCase
 
 if safety_module.AVAILABLE:
-    from fbsi import be_detectors, be_safeguarding
+    from safety_module import be_detectors, be_safeguarding          # the engine files, from fbsi/ or from the copy that comes with Hermit's rules
 
 CHAT = """message,timestamp
 Morning all,2026-11-09T09:00:00

@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 
 import cyber_rules
+import hermit_safety
 import store
 
 CATEGORIES = [
@@ -26,7 +27,7 @@ assert TOTAL == 45
 VIBE = {'threat': 'Threats', 'harassment': 'Harassment', 'hate_speech': 'Hate Speech', 'bullying': 'Bullying', 'profanity': 'Profanity', 'insult': 'Personal Attacks'}
 FBSI = {'D01': 'Threats', 'D03': 'Manipulation', 'D06': 'Social Exclusion', 'D07': 'Personal Attacks', 'D15': 'Blackmail', 'D16': 'Coercion', 'D17': 'Coercion', 'D18': 'Bullying'}
 TONE = {'Aggressive': 'Aggression'}
-READ = set(VIBE.values()) | set(FBSI.values()) | set(TONE.values()) | set(cyber_rules.BEHAVIOURS)
+READ = set(VIBE.values()) | set(FBSI.values()) | set(TONE.values()) | set(cyber_rules.BEHAVIOURS) | (hermit_safety.READS if hermit_safety.AVAILABLE else set())
 
 
 def _incognito(aid) -> bool:
@@ -110,6 +111,12 @@ def build(aid, safety=None) -> dict:
                     u = base.get(uid)
                     if u:
                         add(beh, uid, u['text'], _when(u, hide), u.get('source_label') or '')
+    if hermit_safety.AVAILABLE:                                 # Hermit's word rules: they add matches, they take none away
+        for beh, uids in hermit_safety.build(aid)['by_behaviour'].items():
+            for uid in uids:
+                u = base.get(uid)
+                if u:
+                    add(beh, uid, u['text'], _when(u, hide), u.get('source_label') or '')
     cat_of = {b: c for c, bs in CATEGORIES for b in bs}
     by_uid: dict = {}
     for beh, slot in found.items():
