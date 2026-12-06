@@ -109,7 +109,7 @@ class Licence(VaultCase):
         client = self.signed_in()
         self.master.status = {**STATUS, 'state': 'locked', 'reason': 'suspended', 'message': 'This account is paused by the Felixa team.'}
         for visit in self.vault._VISITS.values():
-            visit.gate.checked = -10 ** 9
+            visit.gate.checked = float("-inf")         # long ago, whatever the machine's uptime (the app times this with time.monotonic())
         r = client.get('/', headers={'accept': 'text/html'})
         self.assertEqual((r.status_code, r.headers['location']), (303, '/vault/open?paused=1'))
         self.assertIn('paused by the Felixa team', client.get('/vault/open?paused=1').text)

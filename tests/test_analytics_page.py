@@ -1,9 +1,15 @@
 """The Analytics page: the whole set-up on one page, then Run Analysis."""
+import pathlib
+import sys
 import unittest
 
-import analysis
-import rules
-from tests.test_app import AppCase
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'tests'))
+
+import analysis  # noqa: E402
+import rules  # noqa: E402
+from test_app import AppCase  # noqa: E402
 
 
 class Analytics(AppCase):
