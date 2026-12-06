@@ -149,8 +149,11 @@ def open_session(blob: bytes | None = None, gate=None) -> str:
             (folder / DB_NAME).chmod(0o600)
         tok = config.WORKSPACE.set(str(folder))
         try:
+            import maintenance
             import store
             store.init_db()
+            if data is not None:
+                maintenance.expire()                    # messages past the retention time go when the workspace is opened; the numbers stay
         finally:
             config.WORKSPACE.reset(tok)
     except BaseException:

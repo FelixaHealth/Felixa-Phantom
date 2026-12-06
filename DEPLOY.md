@@ -48,3 +48,13 @@ The Claude login (Claude Code, no key) is off on a hosted app, because the progr
 ## What a check costs
 
 The engine step shows the price of the check on every engine, from the published price lists (Claude prices read from Anthropic's page, dated on screen) and the size of your messages, as a range. The local model and the word rules are free; the Claude login is included in your plan and shows what the same check would cost at API prices. Update the numbers in `prices.py` when the price lists change.
+
+## How long messages are kept, and what stays
+
+The server keeps nothing between visits: a person's workspace lives on their own device (see the device vault). The messages in it, and every result that quotes them (ratings with their reasons, findings, full Vibe Check runs), are deleted for good when the workspace is opened and 30 days have passed since the last upload or check. Settings changes the time for that workspace (7, 14, 30, 90 or 365 days, or "Until I delete them"); `FELIXA_RETENTION_DAYS` sets the default for a new one. A workplace with a task running is never touched. The workspace file is vacuumed after a deletion, so the copy kept on the device gets smaller.
+
+What stays is only numbers: the scores and counts of each Vibe Check and Measures check, and a fixed, versioned record of each check (`check_facts`, see `facts.py`): messages per day, tone counts and means, first-half and second-half means, a member count and the dates. No message text, names or file names. Trends, the forecast and the progress report are built from these, so they keep working after the messages are gone. The numbers of a check are saved before its messages are deleted.
+
+## The progress report
+
+Each workplace's Report page has "Download progress report": one HTML file that reads as a report (how the score moved, where it is heading, what to try next, the table of checks) and carries a machine-readable block of the numbers of every check, with a checksum. The block holds scores, counts and dates only: no messages, no names of people, no file names, no reader or model names. "Add an earlier progress report" on the same page puts those checks back into a workplace, on this device or another, so trends and the forecast continue after a cleared browser, a new phone or a new computer. A file that was changed after it was made, comes from another product or version, holds too many checks or has dates in the future is refused with a plain reason. Checks already in the workplace (same date) are skipped. The server stores nothing of the report.
