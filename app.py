@@ -225,6 +225,7 @@ def login_page(error=False, wait=0):
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.16) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.04) 1px 3px),linear-gradient(180deg,#58c08f 0%,#2f9a6a 26%,#1f7d52 55%,#27895a 78%,#14603d 100%)}
     main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
@@ -289,6 +290,7 @@ def vault_page(error='', paused=''):
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.22) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.04) 1px 3px),linear-gradient(180deg,#58c08f 0%,#2f9a6a 26%,#1f7d52 55%,#27895a 78%,#14603d 100%)}
     main{box-sizing:border-box;padding:24px;width:min(400px,92vw);text-align:center}.logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto 10px}
@@ -546,7 +548,7 @@ app.add_middleware(BodyLimit)
 
 PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/logo.png': 'logo_wide.png', '/logo-side.png': 'logo_side.png',
                 '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/manifest.webmanifest': 'manifest.webmanifest',
-                '/icon-maskable-192.png': 'icon-maskable-192.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/sw.js': 'sw.js'}
+                '/icon-maskable-192.png': 'icon-maskable-192.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/sw.js': 'sw.js', '/pwa.js': 'pwa.js'}
 
 
 VAULT_OPEN = ('/vault/', '/health', '/static/', '/login', '/logout')          # what works with no workspace open
@@ -615,7 +617,7 @@ async def protect_online_workspace(request: Request, call_next):
     if path == '/health':
         return harden(await call_next(request), path, request)
     if path in PUBLIC_ICONS:                                            # the tab icon and the logo must load on the sign-in page too
-        return harden(FileResponse(BASE_DIR / 'static' / PUBLIC_ICONS[path], media_type='application/manifest+json' if path.endswith('.webmanifest') else None, headers={'Cache-Control': 'no-cache' if path == '/sw.js' else 'public, max-age=86400'}), '/static/', request)
+        return harden(FileResponse(BASE_DIR / 'static' / PUBLIC_ICONS[path], media_type='application/manifest+json' if path.endswith('.webmanifest') else None, headers={'Cache-Control': 'no-cache' if path in ('/sw.js', '/pwa.js') else 'public, max-age=86400'}), '/static/', request)
     if cross_site(request):
         return harden(HTMLResponse('Invalid request origin.', status_code=403), path, request)
     password = os.getenv('FELIXA_PASSWORD', '')

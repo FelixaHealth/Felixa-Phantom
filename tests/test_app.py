@@ -5066,6 +5066,17 @@ class InstallableApp(AppCase):
         self.assertIn('beforeinstallprompt', js)
 
 
+    def test_the_sign_in_and_opening_pages_offer_the_install_before_sign_in(self):
+        for page in (self.app.login_page().body.decode(), ):
+            self.assertIn('<link rel="manifest" href="/manifest.webmanifest">', page)
+            self.assertIn('src="/pwa.js"', page)
+        js = self.client.get('/pwa.js')
+        self.assertEqual((js.status_code, js.headers['cache-control']), (200, 'no-cache'))
+        self.assertIn("register('/sw.js')", js.text)
+        self.assertEqual(open(self.app.__file__, encoding='utf-8').read().count('<script src="/pwa.js" defer>'), 2,
+                         'both pages before sign-in (sign-in and opening the workspace) carry it')
+
+
 class WelcomeScreen(AppCase):
     def test_every_page_carries_the_welcome_screen_and_its_script(self):
         page = self.client.get('/').text
