@@ -299,9 +299,10 @@ HOW_IT_WORKS = [
      'with a rough forecast based on your past checks.'),
     ('How far to trust it', 'A language model makes these judgement calls. Use the results to start a conversation, '
      'and never to judge a person. The scores describe wording only. A very large upload is sampled evenly instead of read in full, and the report says when that happened.'),
-    ('Measures, alerts and badges', 'The four measures reuse the 0 to 3 ratings, so they cost no extra model time. A message counts when the model rated the tone 2 or 3. '
-     'Conflict counts openly hostile wording, and Empathy counts care and understanding. Passive-aggressive counts sarcasm without open hostility, '
-     'so friendly banter can count. Escalation looks for moments when the mood heats up fast. Alerts and badges follow fixed rules, and each one shows the numbers behind it. '
+    ('Measures, alerts and badges', 'Heated language comes from the 0 to 3 ratings and counts messages rated 2 or 3. '
+     'Conflict, Empathy and Passive-aggressive are read the way Felixa Hermit reads them, in one extra pass. '
+     'Conflict counts wording that opposes or blames the other side, and Empathy counts care and understanding. Passive-aggressive counts indirect digs and sarcasm. '
+     'Heated language looks for moments when the mood heats up fast. Alerts and badges follow fixed rules, and each one shows the numbers behind it. '
      'The cut-offs are our own starting points, not tested norms. Every number here describes wording in these messages, not people.'),
 ]
 METHOD_NOTE = ' '.join(text for _heading, text in HOW_IT_WORKS)

@@ -819,7 +819,7 @@ def home_view(aid):
     if not ctx['has_results']:                    # the same cards, empty, until the first analysis has run
         return {'ctx': {'answers': [], 'families': None}, 'kpi': {}, 'vibe': None, 'health': None, 'sentiment': None, 'alerts': 0, 'badges': 0, 'flagged': 0, 'read': 0, 'sources': 0,
                 'model': '', 'empty': True, 'modules': [{'key': k, 'name': n, 'value': None, 'chip': '', 'tone': 'none', 'line': '', 'area': ''}
-                                                         for k, n in (('escalation', 'Escalation'), ('conflict', 'Conflict'), ('empathy', 'Empathy'), ('passive', 'Passive-aggressive'))]}
+                                                         for k, n in (('escalation', 'Heated language'), ('conflict', 'Conflict'), ('empathy', 'Empathy'), ('passive', 'Passive-aggressive'))]}
     ms, vibe = ctx.get('measures'), ctx['vibe'] if ctx['vibe'] and ctx['vibe'].get('status') == 'ok' else None
     kp = {}
     if ctx.get('measures'):
@@ -1443,7 +1443,7 @@ async def source_remove(aid: AnalysisId, request: Request):
 
 
 EVALUATE = (('vibe', 'Vibe Check', 'How friendly the chat feels, out of 10'), ('sentiment', 'Sentiment', 'Friendly, neutral and unfriendly messages'),
-            ('health', 'Health Score', 'One number, 0 to 100'), ('escalation', 'Escalation', 'Moments the mood heats up'), ('conflict', 'Conflict', 'Aggressive or disrespectful wording'),
+            ('health', 'Health Score', 'One number, 0 to 100'), ('escalation', 'Heated language', 'Moments the mood heats up'), ('conflict', 'Conflict', 'Aggressive or disrespectful wording'),
             ('empathy', 'Empathy', 'Care and understanding'), ('passive', 'Passive-aggressive', 'Digs and sarcasm'))
 VIBE_PARTS, TONE_PARTS = {'vibe', 'sentiment'}, {'health', 'escalation', 'conflict', 'empathy', 'passive'}
 
@@ -2054,7 +2054,7 @@ TRACK_VIEWS = ('trends', 'escalation', 'conflict', 'empathy', 'deescalation', 's
 
 def track_nav(aid, current):
     """The view buttons of the Track page: one page, one button for each way of looking at the chat. (key, label, href, current?)"""
-    items = [('trends', 'Trends'), ('escalation', 'Escalation'), ('conflict', 'Conflict'), ('empathy', 'Empathy'), ('deescalation', 'Deescalation')]
+    items = [('trends', 'Trends'), ('escalation', 'Heated language'), ('conflict', 'Conflict'), ('empathy', 'Empathy'), ('deescalation', 'Deescalation')]
     out = [(k, label, f'/analysis/{aid}/track/{k}', current == k) for k, label in items]
     if safety_module.AVAILABLE:
         out.append(('safety', 'High Risk', f'/analysis/{aid}/safety', current == 'safety'))

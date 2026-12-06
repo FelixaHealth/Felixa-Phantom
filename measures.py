@@ -39,7 +39,7 @@ HEALTH_TONE = {'Excellent': 'good', 'Good': 'good', 'Fair': 'info', 'Needs atten
 TONE_WORDS = {'good': 'A good sign', 'info': 'Neutral', 'warn': 'Worth a look', 'bad': 'Look at this first'}      # the icon in words, for the PDF and the CSV
 KINDS = ('hostile', 'care', 'dig', 'heated', 'polite', 'encouraging', 'funny')      # the flags counted for every message
 KEYS = ('escalation', 'conflict', 'empathy', 'passive')            # the four measures, in the order they are shown
-NAMES = {'escalation': 'Escalation', 'conflict': 'Conflict', 'empathy': 'Empathy', 'passive': 'Passive-aggressive'}
+NAMES = {'escalation': 'Heated language', 'conflict': 'Conflict', 'empathy': 'Empathy', 'passive': 'Passive-aggressive'}
 KIND_OF = {'conflict': 'hostile', 'empathy': 'care', 'passive': 'dig', 'escalation': 'heated'}
 
 # ---- following the conversation -----------------------------------------------------------------
@@ -133,7 +133,7 @@ def message_flags(ratings, tracks=None) -> dict:
     """What one message contributes. `ratings` maps each of the 13 tones to 0..3 (bad values count as 0).
     `tracks` is the yes or no of the Hermit readers for the message ({'conflict', 'empathy', 'passive'}, see felixa_tracks): when a check read them, Conflict, Empathy and
     Passive-aggressive count that way, as in Hermit, and a message can be both a conflict and a dig. Without them (a check made before they existed) those three come from the tones, as they did.
-    `heated` (the basis of Escalation) is always worked out from the tones."""
+    `heated` (the basis of Heated language) is always worked out from the tones."""
     r = {a: _rating((ratings or {}).get(a)) for a in analysis.ATTRIBUTES}
     hostile = max(r[a] for a in OVERT) >= FLAG_MIN
     dig = r['Sarcastic'] >= FLAG_MIN and not hostile and r['Funny'] < FLAG_MIN       # sarcasm that is neither open hostility nor a joke
@@ -422,8 +422,8 @@ def reading(m):
 
 # ---- the cards ----------------------------------------------------------------------------------
 CARD_TEXT = {
-    'escalation': ('Escalation', 'How quickly the mood heats up.'),
-    'conflict': ('Conflict', 'How much of the talk is openly hostile.'),
+    'escalation': ('Heated language', 'How quickly the mood heats up.'),
+    'conflict': ('Conflict', 'How much of the talk opposes, disputes or blames.'),
     'empathy': ('Empathy', 'How much of the talk shows care and understanding.'),
     'passive': ('Passive-aggressive', 'Sarcasm without open hostility. Friendly banter can count too.'),
 }
@@ -479,14 +479,14 @@ def cards(m) -> list:
                 card['headline'] = f'{said}, the biggest {where_phrase(big_i, big_i, len(stretches))}.' if len(flagged) > 1 else f'{said}, {where_phrase(big_i, big_i, len(stretches))}.'
             card['trend'] = ''
             hottest = max((s['rates']['heated'] for s in stretches), default=0.0)
-            card['note'] = ('The mood was already tense when the messages start. Escalation only counts a rise.' if m['opening_heated'] and m['verdicts'] else
+            card['note'] = ('The mood was already tense when the messages start. Heated language only counts a rise.' if m['opening_heated'] and m['verdicts'] else
                             'Some parts were heated, but none climbed above the parts before it, so no part is flagged.' if m['verdicts'] and not flagged and whole(hottest) >= 30 else '')
             card['count'] = len(flagged) if m['verdicts'] else None
             if m['opening_heated'] and m['verdicts'] and not flagged:       # hot from the first part: a rise could not be seen, so no green mark
                 card['tone'] = 'info'
         else:
             word = level_word(kind, rate(o, kind), m['scale'])
-            what = {'hostile': 'were openly hostile.', 'care': 'showed care or understanding.', 'dig': 'had sarcasm without open hostility.'}[kind]
+            what = {'hostile': 'showed conflict.', 'care': 'showed care or understanding.', 'dig': 'had sarcasm without open hostility.'}[kind]
             card.update({'level': word, 'tone': _tone(kind, word), 'headline': _messages(o[kind], o['n'], what), 'count': o[kind], 'of': o['n'],
                          'trend': _trend_text(m['trend'][kind], kind, m), 'note': ''})
             if m['n'] < MIN_VERDICT:                                      # too few messages to call it good or bad: a neutral mark
@@ -629,14 +629,14 @@ def alert_catalog() -> list:
         ('Alerts about the whole chat', [
             ('Vibe Check flagged serious messages', 'High or Medium', 'Messages scored 7 or more out of 10, or several flagged ones.'),
             ('The mood heated up fast', 'High or Medium', 'A part of the chat where heated messages climbed well above the usual level.'),
-            ('Many messages were openly hostile', 'High', 'A large share of messages were aggressive, rude, disrespectful or judgmental.'),
-            ('Some messages were openly hostile', 'Medium', 'A noticeable share of hostile messages.'),
+            ('Many messages showed conflict', 'High', 'A large share of messages were aggressive, rude, disrespectful or judgmental.'),
+            ('Some messages showed conflict', 'Medium', 'A noticeable share of hostile messages.'),
             ('Sarcastic wording is common', 'Medium', 'A noticeable share of messages with sarcasm.'),
             ('Hostile wording is picking up', 'Medium', 'Hostile messages grew from the start to the end of the chat.'),
             ('Sarcastic wording is growing', 'Medium', 'Sarcasm grew from the start to the end of the chat.'),
             ('Fewer messages show care', 'Medium', 'Care and understanding faded over the chat.'),
             ('The overall mood slipped since your last check', 'Medium', 'The health score fell clearly compared with your last check.'),
-            ('Hostile wording is higher than at your last check', 'Medium', 'More hostile messages than last time.')]),
+            ('Conflict wording is higher than at your last check', 'Medium', 'More hostile messages than last time.')]),
         ('Good news', [
             ('Care is growing', 'Good', 'More messages show care and understanding.'),
             ('Hostility is easing', 'Good', 'Fewer hostile messages.'),
@@ -753,10 +753,10 @@ def alerts(m, vibe=None, comparison=None, cov=None) -> tuple:
                 latest = tk is m['last3']
                 recent = 'recent messages' if m['basis'] == 'time' else 'messages in the last part'
                 if floor_ok and _clears(count, tk['n'], scaled(CONFLICT_HIGH)):
-                    level, title = 'high', (f'Many {recent} were openly hostile' if latest else 'Many messages were openly hostile')
+                    level, title = 'high', (f'Many {recent} showed conflict' if latest else 'Many messages showed conflict')
                     step = "Say what a good conversation looks like here. Spotlight a few messages that show it, with their authors' OK. What gets celebrated gets repeated."
                 elif floor_ok and _clears(count, tk['n'], scaled(CONFLICT_MEDIUM)):
-                    level, title = 'medium', (f'Some {recent} were openly hostile' if latest else 'Some messages were openly hostile')
+                    level, title = 'medium', (f'Some {recent} showed conflict' if latest else 'Some messages showed conflict')
                     step = 'Welcome calm replies when a thread gets sharp, and thank whoever steadies it.'
                 detail = f'{count:,} {of} were rated aggressive, rude, disrespectful or judgmental (about {whole(rate(tk, kind))} in 100).'
                 rising_title, rising_text = 'Hostile wording is picking up', 'Openly hostile messages went from {a} of {n1} early on to {b} of {n2} lately.'
@@ -816,10 +816,10 @@ def alerts(m, vibe=None, comparison=None, cov=None) -> tuple:
                                 'Say what you noticed. A public thank you keeps it going.', base))
         c = ch.get('conflict')
         if c and c['strong_verdict'] == 'better' and not any(a['key'] in ('conflict', 'conflict_down') for a in found):
-            found.append(_alert('good', 'conflict_down', 'Hostility is lower than at your last check', f'{whole(c["last"])} in 100 messages were openly hostile, down from {whole(c["first"])} at your last check.',
+            found.append(_alert('good', 'conflict_down', 'Conflict is lower than at your last check', f'{whole(c["last"])} in 100 messages showed conflict, down from {whole(c["first"])} at your last check.',
                                 'Thank everyone who helped reset the tone.', base))
         elif c and c['strong_verdict'] == 'worse' and not any(a['key'] == 'conflict' for a in found) and whole(c['last']) >= whole(scaled(RISING_FLOOR)):
-            found.append(_alert('medium', 'conflict', 'Hostile wording is higher than at your last check', f'{whole(c["last"])} in 100 messages were openly hostile, up from {whole(c["first"])} at your last check.',
+            found.append(_alert('medium', 'conflict', 'Conflict wording is higher than at your last check', f'{whole(c["last"])} in 100 messages showed conflict, up from {whole(c["first"])} at your last check.',
                                 'Open the next session with one thing that went well. A small ritual sets the tone early.', base))
 
     if m['has_series']:
@@ -858,11 +858,11 @@ def alerts(m, vibe=None, comparison=None, cov=None) -> tuple:
 
 # ---- badges -------------------------------------------------------------------------------------
 BADGES = (
-    ('courteous', 'Courteous', 'Clearly polite wording in at least 20 messages in 100, and fewer than 3 in 100 openly hostile.'),
+    ('courteous', 'Courteous', 'Clearly polite wording in at least 20 messages in 100, and fewer than 3 in 100 showing conflict.'),
     ('supportive', 'Supportive', 'Care or understanding in at least 12 messages in 100.'),
     ('encouraging', 'Encouraging', 'Encouraging wording in at least 12 messages in 100.'),
     ('lighthearted', 'Light-hearted', 'Funny wording in at least 12 messages in 100.'),
-    ('calm', 'Calm waters', 'No heated moments, fewer than 10 in 100 messages heated, and fewer than 3 in 100 openly hostile. Needs every message to be read.'),
+    ('calm', 'Calm waters', 'No heated moments, fewer than 10 in 100 messages heated, and fewer than 3 in 100 showing conflict. Needs every message to be read.'),
     ('cools', 'Cools fast', 'A heated moment that settled soon after it began. You do not need to aim for one. Needs every message to be read.'),
     ('noflags', 'No serious flags', 'Vibe Check read at least 30 messages, flagged fewer than 1 serious message in 200, and none scored 7 or more. Needs every message to be read.'),
 )
@@ -903,7 +903,7 @@ def badges(m, vibe=None, cov=None) -> tuple:
     out.append(make('lighthearted', _clears(o['funny'], n, BADGE_FUNNY), f'Funny wording in {o["funny"]:,} of {n:,} messages.'))
     cant = "Can't tell yet: only part of the chat was read." if not full else ''
     needs_line = cant or ('' if m['verdicts'] else f'Needs a timeline of at least {MIN_VERDICT} messages.')
-    out.append(make('calm', m['verdicts'] and not m['episodes'] and hostile_low and 100 * o['heated'] / n < BADGE_CALM_HEATED, f'No heated moments, and {o["hostile"]:,} of {n:,} messages openly hostile.', needs_line))
+    out.append(make('calm', m['verdicts'] and not m['episodes'] and hostile_low and 100 * o['heated'] / n < BADGE_CALM_HEATED, f'No heated moments, and {o["hostile"]:,} of {n:,} messages showing conflict.', needs_line))
     cooled = _cooled(m)
     evidence = ''
     if cooled is not None:                  # the figure behind the badge: how hot it got, and how far it fell back
