@@ -7,6 +7,7 @@ trend and forecast. Everything runs on a local Ollama model; no cloud API or key
 import base64
 import csv
 import datetime
+import contextlib
 import hashlib
 import zipfile
 import io
@@ -57,6 +58,7 @@ import report_export
 import store
 import cloud
 import linkfetch
+import maintenance
 import voice
 import workplace
 from model import local_model_ready, local_models
@@ -66,7 +68,16 @@ from vibe_check.common import long_date, parse_ts
 
 log = logging.getLogger('bei')
 BASE_DIR = config.BASE_DIR
-app = FastAPI(title=config.PRODUCT, docs_url=None, redoc_url=None, openapi_url=None)
+@contextlib.asynccontextmanager
+async def lifespan(_app):
+    stop = maintenance.start()                       # deletes messages past the retention time, in the background (see maintenance.py)
+    try:
+        yield
+    finally:
+        stop()
+
+
+app = FastAPI(title=config.PRODUCT, docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
 SESSION_COOKIE = '__Host-felixa_session'
 SESSION_SECONDS = 30 * 24 * 60 * 60            # a sign-in lasts 30 days, so the password is typed about once a month; FELIXA_SESSION_DAYS changes it
@@ -911,7 +922,8 @@ def settings_page(request: Request):
                   default_sensitivity=store.setting('default_sensitivity') if store.setting('default_sensitivity') in store.SENSITIVITIES else 'medium',
                   default_incognito=store.setting('default_incognito') == '1', sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
-                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')))
+                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')),
+                  retention_days=store.retention_days(), retention_choices=store.RETENTION_CHOICES)
 
 
 @app.post('/update')
@@ -939,6 +951,11 @@ async def settings_save(request: Request):
     store.set_setting('default_engine', engine)
     store.set_setting('default_sensitivity', sens)
     store.set_setting('default_incognito', '1' if form.get('default_incognito') else '0')
+    if 'retention_days' in form:
+        keep = str(form.get('retention_days', '')).strip()
+        if not keep.isdigit() or int(keep) not in store.RETENTION_CHOICES:
+            return redirect('/settings', 'Choose how long messages are kept from the list.')
+        store.set_setting('retention_days', keep)
     return redirect('/settings', 'Settings saved. New workplaces and new checks start with them.')
 
 

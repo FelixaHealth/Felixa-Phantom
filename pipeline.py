@@ -9,6 +9,7 @@ import analysis
 import cloud
 import rules
 import config
+import facts
 import measures
 import store
 from model import local_model_call
@@ -77,6 +78,7 @@ def _behaviour(aid, call, progress, limit=None) -> tuple:
         rated = analysis.rate_units(aid, call, progress, limit=limit)
         analysis.calculate_metrics(aid)
         measures.save_snapshot(aid, rated)                      # the numbers of this check, kept before the guidance step so a cancel there cannot lose them
+        facts.record(aid)                                       # the fixed, versioned numbers (facts.py) that progress reports and forecasts read
     except analysis.AnalysisError as e:
         return None, [str(e)]
     except Exception:

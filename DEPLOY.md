@@ -48,3 +48,11 @@ The Claude login (Claude Code, no key) is off on a hosted app, because the progr
 ## What a check costs
 
 The engine step shows the price of the check on every engine, from the published price lists (Claude prices read from Anthropic's page, dated on screen) and the size of your messages, as a range. The local model and the word rules are free; the Claude login is included in your plan and shows what the same check would cost at API prices. Update the numbers in `prices.py` when the price lists change.
+
+## How long messages are kept, and what stays
+
+The messages of a workplace, and every result that quotes them (ratings with their reasons, findings, full Vibe Check runs), are deleted for good after a retention time: 30 days after the last upload or check, unless Settings says otherwise (7, 14, 30, 90 or 365 days, or "Until I delete them"). `FELIXA_RETENTION_DAYS` sets the default for a new deployment. A background job checks every 6 hours (`FELIXA_MAINTENANCE=0` switches it off, `FELIXA_MAINTENANCE_SECONDS` changes the gap) and never touches a workplace with a task queued or running.
+
+What stays is only numbers: the scores and counts of each Vibe Check and Measures check, and a fixed, versioned record of each check (`check_facts`, see `facts.py`): messages per day, tone counts and means, the first-half and second-half means, a member count, and the dates. No message text, names or file names. Progress, trends, the forecast and report PDFs are built from these, so they keep working after the messages are gone. The numbers of a check are saved before its messages are deleted.
+
+After a deletion the job runs `VACUUM` so the volume gets the space back (it needs about as much free disk as the database). Keep volume backups for no longer than the retention time, because a backup holds the messages deleted since it was taken.
