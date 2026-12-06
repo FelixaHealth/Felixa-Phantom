@@ -87,13 +87,13 @@ class Pages(AppCase):
         ot = high_risk.over_time(aid, hr)
         story = high_risk.stories(aid, hr)
         self.assertTrue(story['cards'] or story['outside'])
-        self.assertIn('Not in an escalation incident', page.text) if story['outside'] else None
+        self.assertIn('Not in an incident', page.text) if story['outside'] else None
         for node in (story['outside'] or {'nodes': []})['nodes']:
             self.assertTrue(node['types'])
         if ot:
             self.assertTrue(ot['svg_a'].startswith('<svg'))
             self.assertLessEqual(sum(d['count'] for d in ot['days']), len(hr['uids']))
-            for needle in ('By incident', 'Escalation starts', 'Turns into conflict'):
+            for needle in ('By incident', 'Incident starts', 'Turns into conflict'):
                 self.assertIn(needle, page.text, needle)
         self.assertEqual(len(hr['categories']), 9)
         names = {b['name'] for c in hr['categories'] for b in c['behaviours']}

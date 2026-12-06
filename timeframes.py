@@ -4,7 +4,7 @@
 cards and the figures of the Track pages work on them unchanged:
 
 * by timeframe: one bar for each stretch of time (5 minutes up to a month). Stretches with no message are left out. `tf` 0 picks the size that gives about 8 to 24 bars.
-* by incident: one bar for each escalation incident (`incidents.find`), with its context messages. Its flag is the incident's own: yellow where escalation starts, red where it
+* by incident: one bar for each incident (`incidents.find`), with its context messages. Its flag is the incident's own: yellow where an incident starts, red where it
   turns into conflict.
 
 A chat without usable times has no timeframe view; it falls back to the incident view, and to the old equal slices only when there are fewer than two incidents too."""
