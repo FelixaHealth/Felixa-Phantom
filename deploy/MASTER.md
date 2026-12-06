@@ -4,4 +4,10 @@ The master is Hermit's owner dashboard. For Phantom it handles onboarding, payme
 
 **Phantom never sends results to the master.** No messages, names, scores, flags, charts or counts from an analysis leave the Phantom server except to Claude for reading (with the person's tick). The master holds who the customer is, what they bought and whether it is paid, nothing about what they analysed.
 
-Status: the master side (customer onboarding, payments, delivery) does not exist yet in the Hermit repository: its master only handles contributors and invites today. Until it is built, Phantom runs on its own with the one shared password.
+How it works (the same as Hermit):
+1. A person asks for access on `www.felixahealth.com/phantom`. You get an e-mail and the request appears in the Master.
+2. In the Master you approve it with a setup: reader (`claude` or `local`), options, caps for 7 / 30 / 365 days, trial, price. The person gets the code by e-mail.
+3. They open Phantom (phone, installed app or website), enter the code once per device and use it. The device keeps the token and the workspace; this server keeps nothing between visits.
+4. Phantom asks the master for the status at the start of a visit and every few minutes, and tells it only "one analysis used" (a number and a reference). Payments are written by hand in the Master's ledger; a pause or an ended trial shows the "Access paused" screen, and the person can still download their backup.
+
+Settings: `FELIXA_MASTER_URL` (the master address), `FELIXA_REQUEST_URL` (the request page).

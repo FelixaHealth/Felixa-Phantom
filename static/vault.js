@@ -36,16 +36,51 @@
   if (open) {
     var msg = document.getElementById('vault-msg'), choose = document.getElementById('vault-choose');
     var show = function (text) { if (text) { msg.textContent = text; } choose.hidden = false; };
+    var licensed = open.hasAttribute('data-licence'), KEY = 'phantom.licence';
+    var codeBox = document.getElementById('lic-code'), pausedBox = document.getElementById('lic-paused'), why = document.getElementById('lic-why');
+    var token = function () { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+    var askCode = function (text) {
+      choose.hidden = true; if (pausedBox) { pausedBox.hidden = true; }
+      msg.textContent = text || 'Welcome.'; codeBox.hidden = false;
+    };
+    var showPaused = function (text, blobAvailable) {
+      choose.hidden = true; codeBox.hidden = true; pausedBox.hidden = false;
+      msg.textContent = 'Access paused'; why.textContent = text || 'Access is paused.';
+      document.getElementById('lic-backup').hidden = !blobAvailable;
+    };
     var start = function (blob) {
       msg.textContent = 'Opening your workspace.'; choose.hidden = true;
-      fetch('/vault/open', { method: 'POST', body: blob || new Blob([]), credentials: 'same-origin' })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-        .then(function (x) { if (x.ok) { location.href = safeNext(); } else { show((x.j && x.j.error) || 'The workspace could not be opened.'); } })
+      var headers = {}; if (licensed) { headers['X-Phantom-Licence'] = token(); }
+      fetch('/vault/open', { method: 'POST', body: blob || new Blob([]), credentials: 'same-origin', headers: headers })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+        .then(function (x) {
+          if (x.ok) { location.href = safeNext(); return; }
+          if (licensed && x.status === 401 && x.j && x.j.error === 'code_needed') { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter the code the Felixa team sent you.'); return; }
+          if (licensed && x.status === 402) { get('workspace').then(function (b) { pendingBlob = b || null; showPaused(x.j.status && x.j.status.message, !!b); }); return; }
+          show((x.j && x.j.error) || 'The workspace could not be opened.');
+        })
         .catch(function () { show('The server could not be reached.'); });
     };
+    var pendingBlob = null;
+    if (licensed) {
+      document.getElementById('lic-go').addEventListener('click', function () {
+        var code = document.getElementById('lic-input').value;
+        fetch('/vault/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }), credentials: 'same-origin' })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (x) {
+            if (!x.ok) { msg.textContent = (x.j && x.j.error) || 'The code could not be used.'; return; }
+            try { localStorage.setItem(KEY, x.j.token); } catch (e) { msg.textContent = 'This browser cannot keep your sign-in.'; return; }
+            get('workspace').then(function (b) { start(b || null); }).catch(function () { start(null); });
+          })
+          .catch(function () { msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
+      });
+      document.getElementById('lic-again').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter a new code.'); });
+    }
     document.getElementById('vault-new').addEventListener('click', function () { start(null); });
     document.getElementById('vault-file').addEventListener('change', function (e) { if (e.target.files[0]) { start(e.target.files[0]); } });
     if (new URLSearchParams(location.search).get('choose')) { show('Choose how to open your workspace.'); return; }
+    if (licensed && new URLSearchParams(location.search).get('paused')) { showPaused('', true); return; }
+    if (licensed && !token()) { askCode(''); return; }
     get('workspace').then(function (b) { if (b) { start(b); } else { show(''); msg.textContent = 'Welcome.'; } })
       .catch(function () { show('This browser cannot keep a workspace. Restore one from a backup file.'); });
     return;

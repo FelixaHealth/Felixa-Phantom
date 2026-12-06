@@ -11,8 +11,9 @@ services:
       FELIXA_NO_LOCAL_MODEL: "1"
       FELIXA_VAULT: "1"             # nothing of a customer is kept here: each visit lives in memory and the device keeps the workspace (see ../vault.py)
       FELIXA_ANTHROPIC_API_KEY: ${FELIXA_ANTHROPIC_API_KEY:?set FELIXA_ANTHROPIC_API_KEY in .env}
-      FELIXA_PASSWORD: ${FELIXA_PASSWORD:?set FELIXA_PASSWORD in .env (at least 12 characters)}
-      FELIXA_USERNAME: ${FELIXA_USERNAME:-felixa}
+      FELIXA_MASTER_URL: ${FELIXA_MASTER_URL:?set FELIXA_MASTER_URL in .env (the Felixa master, like Hermit)}   # who may use the app, which reader, options and caps
+      FELIXA_REQUEST_URL: ${FELIXA_REQUEST_URL:-https://www.felixahealth.com/phantom}                           # where a person asks for access
+      FELIXA_PASSWORD: ${FELIXA_PASSWORD:-}                  # not needed with the master; leave empty
       FELIXA_ALLOWED_HOSTS: ${PHANTOM_DOMAIN:?set PHANTOM_DOMAIN in .env}
       FORWARDED_ALLOW_IPS: "*"
     volumes: [ "phantom-data:/data" ]

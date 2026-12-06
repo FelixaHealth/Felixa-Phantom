@@ -49,7 +49,9 @@ import sentiment_phases
 import flagged
 import detail
 import measures
+import licence
 import vault
+from starlette.concurrency import run_in_threadpool
 import timeframes
 import pipeline
 import prices
@@ -266,9 +268,19 @@ def login_post(request: Request, username: str = Form(''), password: str = Form(
     return response
 
 
-def vault_page(error=''):
+def vault_page(error='', paused=''):
     """The page where a visit opens its workspace: from this device (a script sends it) or a new one."""
     message = f'<p role="alert">{error}</p>' if error else ''
+    lic = licence.enabled()
+    ask = licence.request_url()
+    ask_link = f'<a class="file" href="{ask}">I need a code: request access</a>' if ask else ''
+    code_box = ('''<div id="lic-code" hidden><p>Enter the code the Felixa team sent you.</p>
+    <input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX" maxlength="14">
+    <button type="button" id="lic-go">Continue</button>''' + ask_link + '''</div>
+    <div id="lic-paused" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
+    <button type="button" id="lic-again">Enter a new code</button></div>''') if lic else ''
+    if paused:
+        message = f'<p role="alert">{paused}</p>'
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -278,20 +290,43 @@ def vault_page(error=''):
     p{line-height:1.5;color:#eef6f0;margin:0 0 14px}[role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px}
     button,.file{box-sizing:border-box;display:block;width:100%;padding:13px;margin:10px 0 0;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;text-align:center;color:#2a1d03;border:1px solid #9a7008;
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
-    .file{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:none}.file input{display:none}[hidden]{display:none!important}</style></head>
-    <body><main data-vault-open><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    .file{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:none}.file input{display:none}[hidden]{display:none!important}
+    input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
+    <body><main data-vault-open""" + (' data-licence="1"' if lic else '') + """><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>
-    <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div></main>
+    <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
     <script src="/static/vault.js"></script></body></html>""", status_code=200)
 
 
 @app.get('/vault/open', response_class=HTMLResponse)
-def vault_open_get():
+def vault_open_get(request: Request, paused: int = 0):
     if not vault.enabled():
         return RedirectResponse('/', status_code=303)
-    return vault_page()
+    why = ''
+    if paused:
+        visit = vault.get(request.cookies.get(vault.COOKIE, ''))
+        why = (visit.gate.st.get('message') if visit and visit.gate else '') or 'Access is paused.'
+    return vault_page(paused=why)
+
+
+@app.post('/vault/activate')
+async def vault_activate(request: Request):
+    """The code from the Felixa team, passed on to the master. The device token that comes back goes to the browser and is not kept here."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    try:
+        code = str((await request.json()).get('code', ''))[:40]
+    except ValueError:
+        code = ''
+    if not code.strip():
+        return JSONResponse({'error': 'Enter your code.'}, status_code=400)
+    status, answer = licence.activate(code)
+    if status == 200 and answer.get('token'):
+        return JSONResponse({'token': answer['token'], 'status': licence.summary(answer)})
+    why = {404: 'This code is not valid or has run out.', 429: 'Too many tries. Try again later.', 0: 'The Felixa team cannot be reached. Try again soon.'}
+    return JSONResponse({'error': why.get(status, 'The code could not be used.')}, status_code=400 if status else 503)
 
 
 @app.post('/vault/open')
@@ -308,11 +343,22 @@ async def vault_open_post(request: Request):
         if len(body) > vault.max_bytes() + 4096:
             return JSONResponse({'error': 'The workspace file is too large.'}, status_code=413)
     vault.close(request.cookies.get(vault.COOKIE, ''))
+    gate = None
+    if licence.enabled():
+        device = request.headers.get('x-phantom-licence', '')[:200]
+        status, answer = licence.status(device) if device else (401, {})
+        if status == 0:
+            return JSONResponse({'error': 'The Felixa team cannot be reached. Try again soon.'}, status_code=503)
+        if status != 200 or answer.get('product') not in (None, licence.PRODUCT):
+            return JSONResponse({'error': 'code_needed'}, status_code=401)
+        gate = licence.Gate(device, answer, time.monotonic())
+        if gate.locked:
+            return JSONResponse({'error': 'paused', 'status': licence.summary(answer)}, status_code=402)
     try:
-        token = vault.open_session(body or None)
+        token = vault.open_session(body or None, gate)
     except ValueError as why:
         return JSONResponse({'error': str(why)}, status_code=400)
-    response = JSONResponse({'ok': True})
+    response = JSONResponse({'ok': True, 'status': licence.summary(gate.st) if gate else None})
     response.set_cookie(vault.COOKIE, token, max_age=None, secure=True, httponly=True, samesite='strict', path='/')
     return response
 
@@ -508,11 +554,41 @@ async def device_vault(request: Request, call_next):
         if request.method == 'GET' and 'text/html' in request.headers.get('accept', 'text/html'):
             return RedirectResponse('/vault/open?next=' + quote(path if path.startswith('/') and not path.startswith('//') else '/', safe='/'), status_code=303)
         return JSONResponse({'error': 'vault_closed'}, status_code=401)
-    mark = config.WORKSPACE.set(str(visit.folder))
+    gate = visit.gate
+    if gate is not None:
+        if not await run_in_threadpool(gate.refresh, time.monotonic()):          # the master no longer knows this device
+            vault.close(request.cookies.get(vault.COOKIE, ''))
+            return RedirectResponse('/vault/open', status_code=303) if request.method == 'GET' else JSONResponse({'error': 'vault_closed'}, status_code=401)
+        if gate.locked:
+            if request.method == 'GET' and 'text/html' in request.headers.get('accept', 'text/html'):
+                return RedirectResponse('/vault/open?paused=1', status_code=303)
+            return JSONResponse({'error': 'paused', 'message': gate.st.get('message')}, status_code=402)
+        need = licence_feature(request.method, path)
+        if need and not gate.allows(need):
+            return HTMLResponse('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not included</title>'
+                                '<body style="font:17px system-ui;max-width:420px;margin:12vh auto;padding:0 20px"><h2>Not included in your plan</h2>'
+                                '<p>This part of Felixa Phantom is not switched on for your organisation. Ask the Felixa team to add it.</p><p><a href="/">Back</a></p></body>', status_code=403)
+    mark, gmark = config.WORKSPACE.set(str(visit.folder)), CURRENT_GATE.set(gate)
     try:
         return await call_next(request)
     finally:
+        CURRENT_GATE.reset(gmark)
         config.WORKSPACE.reset(mark)
+
+
+CURRENT_GATE = contextvars.ContextVar('phantom_gate', default=None)
+LICENCE_FEATURES = ((re.compile(r'^/analysis/[^/]+/(run-ai|run-vibe)$'), 'analysis'), (re.compile(r'^/new$'), 'analysis'),
+                    (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-text|upload|raw-csv)$'), 'upload'),
+                    (re.compile(r'^/analysis/[^/]+/track/'), 'tracks'), (re.compile(r'^/analysis/[^/]+/safety'), 'highrisk'),
+                    (re.compile(r'^/analysis/[^/]+/(report\.pdf|flagged\.csv)$'), 'pdf'))
+
+
+def licence_feature(method: str, path: str):
+    """The option of the master's setup a request needs, or None."""
+    for pattern, key in LICENCE_FEATURES:
+        if pattern.match(path):
+            return key
+    return None
 
 
 @app.middleware('http')
@@ -525,6 +601,10 @@ async def protect_online_workspace(request: Request, call_next):
     if cross_site(request):
         return harden(HTMLResponse('Invalid request origin.', status_code=403), path, request)
     password = os.getenv('FELIXA_PASSWORD', '')
+    if not password and licence.enabled() and vault.enabled():           # access is the master's code and the visit's own workspace: no shared password
+        if unexpected_host(request):
+            return harden(HTMLResponse('Unexpected host name. List it in FELIXA_ALLOWED_HOSTS.', status_code=400), path, request)
+        return harden(await call_next(request), path, request)
     if not password:
         if os.getenv('FELIXA_REQUIRE_AUTH') == '1':
             return harden(HTMLResponse('Set FELIXA_PASSWORD before opening this workspace.', status_code=503), path, request)
@@ -1802,6 +1882,13 @@ WORKER = ThreadPoolExecutor(max_workers=1)    # one model call at a time on a sm
 JOB_LOCK = threading.Lock()
 
 
+def licence_gate():
+    """The licence of the visit that is being served, or None (no master set, or no visit)."""
+    if not licence.enabled():
+        return None
+    return CURRENT_GATE.get()
+
+
 def start_job(aid, kind):
     a = store.get_analysis(aid)
     if not a:
@@ -1820,11 +1907,24 @@ def start_job(aid, kind):
             return redirect(destination, 'That engine is not available here, so it cannot run. Choose another engine.')
     elif not local_model_ready(a['engine']):
         return redirect(destination, 'The model is still preparing. Please retry shortly.')
+    gate = licence_gate()
+    if gate is not None:
+        wanted = gate.st.get('engine')
+        local = not rules.is_rules(a['engine']) and not cloud.is_cloud(a['engine'])
+        if wanted == 'claude' and local or wanted == 'local' and cloud.is_cloud(a['engine']):
+            return redirect(destination, 'Your organisation uses the ' + ('Claude' if wanted == 'claude' else 'local') + ' reader. Choose that engine for this check.')
     with JOB_LOCK:
         if store.active_job(aid):
             return redirect(destination, 'A task is already in progress.')
         if store.count_active_jobs() >= MAX_QUEUED_JOBS:
             return redirect(destination, 'The queue is full. Please try again shortly.')
+        if gate is not None:                                                                       # one analysis is counted with the master: a number and a reference, nothing else
+            code, answer = licence.use(gate.token, f'{aid}-{int(time.time())}')
+            if code == 402:
+                gate.st = {**gate.st, **{k: v for k, v in answer.items() if k in ('state', 'reason', 'message', 'used', 'remaining', 'limits')}}
+                return redirect(destination, 'Your analysis limit for this period is used up. Contact the Felixa team to continue.')
+            if code not in (200, 0):
+                return redirect(destination, 'Your access could not be checked. Open your workspace again.')
         jid = store.create_job(aid, kind)
     WORKER.submit(contextvars.copy_context().run, pipeline.run_job, jid, aid, kind)       # the job works on the same visit's workspace
     return redirect(destination)

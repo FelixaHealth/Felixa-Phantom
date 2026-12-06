@@ -58,6 +58,7 @@ class Visit:
     def __init__(self, folder: Path, now: float):
         self.folder = folder
         self.last = now
+        self.gate = None                 # the licence of this visit (licence.Gate), kept in memory only
 
     @property
     def db(self) -> Path:
@@ -137,7 +138,7 @@ def check_blob(blob: bytes) -> bytes:
     return data
 
 
-def open_session(blob: bytes | None = None) -> str:
+def open_session(blob: bytes | None = None, gate=None) -> str:
     """Starts a visit with the person's workspace (or an empty one) and returns the random key for the cookie. ValueError for a workspace file that cannot be used."""
     data = check_blob(blob) if blob else None
     folder = Path(tempfile.mkdtemp(prefix='visit-', dir=root()))
@@ -157,7 +158,9 @@ def open_session(blob: bytes | None = None) -> str:
         raise
     token = secrets.token_urlsafe(32)
     with _LOCK:
-        _VISITS[_key(token)] = Visit(folder, CLOCK())
+        visit = Visit(folder, CLOCK())
+        visit.gate = gate
+        _VISITS[_key(token)] = visit
     return token
 
 

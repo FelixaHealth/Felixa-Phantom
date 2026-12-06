@@ -1,0 +1,93 @@
+"""Access for Felixa Phantom, the same way as Felixa Hermit: the Felixa master (FELIXA_MASTER_URL) decides who may use the app, which reader, which options and how many analyses.
+
+The person asks for access on the website, the Felixa team sets the organisation up in the master and mails a code. The code is entered here, once per device: the master answers
+with a device token that the BROWSER keeps (never this server) and sends with each visit. The server asks the master for the status at the start of a visit and again every few
+minutes, and counts one analysis with a bare number. Results, chats and names never go to the master.
+
+Without FELIXA_MASTER_URL nothing here is active and the app works as before."""
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+
+PRODUCT = 'phantom'
+EVERY = 300                  # seconds between two asks of the master during a visit at most
+TIMEOUT = 8
+
+
+def master() -> str:
+    return os.getenv('FELIXA_MASTER_URL', '').strip().rstrip('/')
+
+
+def enabled() -> bool:
+    return bool(master())
+
+
+def _call(method: str, path: str, body: dict | None = None, token: str = '') -> tuple[int, dict]:
+    """(status code, answer). 0 when the master cannot be reached."""
+    headers = {'Content-Type': 'application/json', 'Origin': os.getenv('FELIXA_PUBLIC_ORIGIN', '').strip()}
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
+    req = urllib.request.Request(master() + path, method=method, headers={k: v for k, v in headers.items() if v},
+                                 data=json.dumps(body).encode() if body is not None else None)
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return r.status, json.loads(r.read() or b'{}')
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read() or b'{}')
+        except ValueError:
+            return e.code, {}
+    except (urllib.error.URLError, OSError, ValueError):
+        return 0, {}
+
+
+def activate(code: str) -> tuple[int, dict]:
+    return _call('POST', '/api/license/activate', {'code': code, 'product': PRODUCT})
+
+
+def status(token: str) -> tuple[int, dict]:
+    return _call('GET', '/api/license/status', None, token)
+
+
+def use(token: str, ref: str) -> tuple[int, dict]:
+    """Counts one analysis. Only the number and a reference go to the master."""
+    return _call('POST', '/api/license/use', {'n': 1, 'ref': ref[:40]}, token)
+
+
+def request_url() -> str:
+    return os.getenv('FELIXA_REQUEST_URL', '').strip()
+
+
+def summary(st: dict) -> dict:
+    """What the page may show: no token, only the plain status."""
+    keep = ('org_name', 'state', 'reason', 'trial_ends', 'paid_until', 'limits', 'used', 'remaining', 'features', 'engine', 'message', 'pay_note', 'product')
+    return {k: st.get(k) for k in keep}
+
+
+class Gate:
+    """The licence of one visit, kept in memory with the visit and gone with it."""
+
+    def __init__(self, token: str, st: dict, now: float):
+        self.token, self.st, self.checked = token, st, now
+
+    def refresh(self, now: float, force: bool = False) -> bool:
+        """Asks the master again when the last answer is old. False when the master says the licence is gone (revoked device). An unreachable master keeps the last answer."""
+        if not force and now - self.checked < min(EVERY, int(self.st.get('check_again_s') or EVERY)):
+            return True
+        code, st = status(self.token)
+        if code == 200:
+            self.st, self.checked = st, now
+            return True
+        if code == 401:
+            return False
+        self.checked = now - EVERY + 30                      # unreachable: try again in 30 seconds, keep working meanwhile
+        return True
+
+    @property
+    def locked(self) -> bool:
+        return self.st.get('state') in ('locked', 'setup')
+
+    def allows(self, feature: str) -> bool:
+        return bool(self.st.get('features', {}).get(feature, True))
