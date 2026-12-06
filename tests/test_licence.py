@@ -208,3 +208,14 @@ class Launcher(unittest.TestCase):
         self.assertNotIn('FELIXA_PASSWORD', out)
         self.assertNotIn('volume', out)
         self.assertIn('FELIXA_ANTHROPIC_API_KEY', out)          # the next thing it asks for
+
+
+class MasterUnderAPath(unittest.TestCase):
+    def test_the_page_rule_names_the_site_when_the_master_lives_under_a_path(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {'FELIXA_MASTER_URL': 'https://www.example.com/master/'}):
+            import app
+            self.assertIn("connect-src 'self' https://www.example.com;", app.csp())
+            import licence
+            self.assertEqual(licence.master() + '/api/license/config', 'https://www.example.com/master/api/license/config')

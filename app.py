@@ -26,7 +26,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Annotated, List, Optional
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urlsplit
 
 from fastapi.exceptions import RequestValidationError
 from fastapi import Depends, FastAPI, File, Form, Path as PathParam, Request, UploadFile
@@ -422,7 +422,9 @@ CSP = ("default-src 'self'; script-src 'self' " + script_hash(LOGIN_SCRIPT) + ' 
 
 def csp() -> str:
     """The page rules. With a master set, the browser may also talk to that one address (training sharing goes there from the device)."""
-    origin = licence.master()
+    base = licence.master()
+    parts = urlsplit(base) if base else None
+    origin = f'{parts.scheme}://{parts.netloc}' if parts and parts.netloc else base          # the master may live under a path (www.example.com/master); the rule names the site
     return CSP.replace("img-src", f"connect-src 'self' {origin}; img-src", 1) if origin else CSP
 
 

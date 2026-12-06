@@ -6,7 +6,7 @@
 2. Variables (Settings, Variables):
    - `FELIXA_NO_LOCAL_MODEL` = `1`
    - `FELIXA_VAULT` = `1`
-   - `FELIXA_MASTER_URL` = `https://master.felixahealth.com`
+   - `FELIXA_MASTER_URL` = `https://www.felixahealth.com/master`
    - `FELIXA_REQUEST_URL` = `https://www.felixahealth.com/phantom`
    - `FELIXA_ANTHROPIC_API_KEY` = the Claude API key (console.anthropic.com)
    - `FELIXA_ALLOWED_HOSTS` = the domain from step 4 (for example `phantom.felixahealth.com`)

@@ -10,7 +10,6 @@ Only Caddy is public. Same server and same steps as `Felixa-Hermit/deploy`. Herm
 |---|---|---|
 | `phantom.felixahealth.com` | A | the server's public IP |
 | `hermit.felixahealth.com` | A | the server's public IP (Hermit's setup) |
-| `master.felixahealth.com` | A | the server's public IP (the master) |
 
 Caddy gets the https certificates by itself once the records point at the server. Phantom cannot live under `www.felixahealth.com/phantom`: its links start at `/`.
 
