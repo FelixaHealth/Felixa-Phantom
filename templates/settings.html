@@ -19,6 +19,10 @@
 <p>{% if hosted and not login_offered %}This app runs online, where your own Claude login cannot be used, because it lives on your computer. Use the Felixa engine, the word rules or an API key.{% elif not login_offered %}Your Claude login is switched off for this app.{% elif login_ready %}<strong class="ok-word">Ready.</strong> Claude Code is installed, so the Claude engines that use your login can run. They count against your own Claude usage.{% else %}<strong class="warn-word">Claude Code was not found.</strong> Install it from claude.com/claude-code, run <code>claude</code> once and sign in, then reload this page.{% endif %}</p>
 <p class="small-note">To try it, open a check's Engine step and press <em>Test my Claude login</em>.</p></div></div></section>
 
+{% if vault_on() %}<section class="panel set-card" id="workspace" aria-labelledby="set-workspace"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-workspace">Your workspace</h2><p>Your work is kept on this device. The server keeps it only while you use the app, and deletes it when you leave.</p></div></div>
+<div class="set-body"><p><a class="btn quiet" href="/vault/export?download=1">Download a backup</a> <button class="btn quiet" type="button" data-vault-close>Close and delete the server copy</button></p>
+<p class="small-note">The copy on this device stays. Open the app again on this device and your work comes back. To use another device, download a backup and restore it there.</p></div></section>
+{% endif %}
 <section class="panel set-card" id="install" aria-labelledby="set-install"><div class="set-head"><span class="set-ic c-orange">{{ icon('plus') }}</span><div><h2 id="set-install">Install as an app</h2><p>Felixa Phantom opens in its own window, with its own icon.</p></div></div>
 <div class="set-body"><p><strong>Chrome or Edge on a computer:</strong> press <em>Install app</em> in the left menu, or the install icon at the right end of the address bar.</p>
 <p><strong>Safari on a Mac:</strong> File, then Add to Dock.</p>

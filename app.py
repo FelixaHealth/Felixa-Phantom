@@ -4,7 +4,10 @@ Upload or paste any communication. Felixa Phantom rates 13 observable communicat
 evidence-linked guidance, and runs Vibe Check: friendliness, sentiment, toxicity, flagged messages,
 trend and forecast. Everything runs on a local Ollama model; no cloud API or key is used.
 """
+import atexit
 import base64
+import contextlib
+import contextvars
 import csv
 import datetime
 import hashlib
@@ -27,7 +30,7 @@ from urllib.parse import quote, unquote
 
 from fastapi.exceptions import RequestValidationError
 from fastapi import Depends, FastAPI, File, Form, Path as PathParam, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -46,6 +49,7 @@ import sentiment_phases
 import flagged
 import detail
 import measures
+import vault
 import timeframes
 import pipeline
 import prices
@@ -262,6 +266,86 @@ def login_post(request: Request, username: str = Form(''), password: str = Form(
     return response
 
 
+def vault_page(error=''):
+    """The page where a visit opens its workspace: from this device (a script sends it) or a new one."""
+    message = f'<p role="alert">{error}</p>' if error else ''
+    return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
+    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.22) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.04) 1px 3px),linear-gradient(180deg,#58c08f 0%,#2f9a6a 26%,#1f7d52 55%,#27895a 78%,#14603d 100%)}
+    main{box-sizing:border-box;padding:24px;width:min(400px,92vw);text-align:center}.logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto 10px}
+    p{line-height:1.5;color:#eef6f0;margin:0 0 14px}[role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px}
+    button,.file{box-sizing:border-box;display:block;width:100%;padding:13px;margin:10px 0 0;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;text-align:center;color:#2a1d03;border:1px solid #9a7008;
+    background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
+    .file{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:none}.file input{display:none}[hidden]{display:none!important}</style></head>
+    <body><main data-vault-open><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
+    <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
+    <button type="button" id="vault-new">Start a new workspace</button>
+    <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div></main>
+    <script src="/static/vault.js"></script></body></html>""", status_code=200)
+
+
+@app.get('/vault/open', response_class=HTMLResponse)
+def vault_open_get():
+    if not vault.enabled():
+        return RedirectResponse('/', status_code=303)
+    return vault_page()
+
+
+@app.post('/vault/open')
+async def vault_open_post(request: Request):
+    """Starts a visit. The body is the workspace file kept on the device (or empty for a new workspace)."""
+    if not vault.enabled():
+        return JSONResponse({'error': 'vault_off'}, status_code=404)
+    declared = request.headers.get('content-length')
+    if declared and declared.isdigit() and int(declared) > vault.max_bytes() + 4096:
+        return JSONResponse({'error': 'The workspace file is too large.'}, status_code=413)
+    body = b''
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > vault.max_bytes() + 4096:
+            return JSONResponse({'error': 'The workspace file is too large.'}, status_code=413)
+    vault.close(request.cookies.get(vault.COOKIE, ''))
+    try:
+        token = vault.open_session(body or None)
+    except ValueError as why:
+        return JSONResponse({'error': str(why)}, status_code=400)
+    response = JSONResponse({'ok': True})
+    response.set_cookie(vault.COOKIE, token, max_age=None, secure=True, httponly=True, samesite='strict', path='/')
+    return response
+
+
+@app.get('/vault/export')
+def vault_export(request: Request, download: int = 0):
+    """The workspace as a small file for the device to keep. 304 while it has not changed since the device's last copy."""
+    visit = vault.get(request.cookies.get(vault.COOKIE, '')) if vault.enabled() else None
+    if visit is None:
+        return JSONResponse({'error': 'vault_closed'}, status_code=401)
+    etag = '"' + visit.rev() + '"'
+    if not download and request.headers.get('if-none-match') == etag:
+        return Response(status_code=304, headers={'ETag': etag, 'Cache-Control': 'no-store'})
+    mark = config.WORKSPACE.set(str(visit.folder))
+    try:
+        data = vault.export_blob(visit)
+    finally:
+        config.WORKSPACE.reset(mark)
+    headers = {'ETag': etag, 'Cache-Control': 'no-store'}
+    if download:
+        headers['Content-Disposition'] = 'attachment; filename="FelixaPhantom_workspace.zip"'
+    return Response(data, media_type='application/zip', headers=headers)
+
+
+@app.post('/vault/close')
+def vault_close(request: Request):
+    """Ends the visit and deletes the server's copy at once. The copy on the device stays."""
+    vault.close(request.cookies.get(vault.COOKIE, ''))
+    response = JSONResponse({'ok': True})
+    response.delete_cookie(vault.COOKIE, secure=True, httponly=True, samesite='strict', path='/')
+    return response
+
+
 @app.post('/logout')
 def logout(request: Request):
     sign_in.end_session(request.cookies.get(SESSION_COOKIE, ''))
@@ -408,6 +492,29 @@ PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/
                 '/icon-maskable-192.png': 'icon-maskable-192.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/sw.js': 'sw.js'}
 
 
+VAULT_OPEN = ('/vault/', '/health', '/static/', '/login', '/logout')          # what works with no workspace open
+
+
+@app.middleware('http')
+async def device_vault(request: Request, call_next):
+    """With FELIXA_VAULT=1 every request works on the visit's own workspace folder; without one, a page sends the person to open theirs."""
+    if not vault.enabled():
+        return await call_next(request)
+    path = request.url.path
+    if path in PUBLIC_ICONS or path.startswith(VAULT_OPEN):
+        return await call_next(request)
+    visit = vault.get(request.cookies.get(vault.COOKIE, ''))
+    if visit is None:
+        if request.method == 'GET' and 'text/html' in request.headers.get('accept', 'text/html'):
+            return RedirectResponse('/vault/open?next=' + quote(path if path.startswith('/') and not path.startswith('//') else '/', safe='/'), status_code=303)
+        return JSONResponse({'error': 'vault_closed'}, status_code=401)
+    mark = config.WORKSPACE.set(str(visit.folder))
+    try:
+        return await call_next(request)
+    finally:
+        config.WORKSPACE.reset(mark)
+
+
 @app.middleware('http')
 async def protect_online_workspace(request: Request, call_next):
     path = request.url.path
@@ -441,13 +548,24 @@ async def protect_online_workspace(request: Request, call_next):
 app.mount('/static', StaticFiles(directory=BASE_DIR / 'static'), name='static')
 templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.globals.update(
-    product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
+    vault_on=vault.enabled, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
     asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js'))).hexdigest()[:8])
 
-store.init_db()
-store.interrupt_stale_jobs()
-config.sweep_uploads()
+if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
+    vault.wipe_all()
+
+    def _sweep_vault():
+        while True:
+            time.sleep(60)
+            with contextlib.suppress(Exception):
+                vault.sweep()
+    threading.Thread(target=_sweep_vault, daemon=True).start()
+    atexit.register(vault.wipe_all)            # a stopped server leaves no workspace behind
+else:
+    store.init_db()
+    store.interrupt_stale_jobs()
+    config.sweep_uploads()
 
 
 def redirect(url, msg=None):
@@ -1708,7 +1826,7 @@ def start_job(aid, kind):
         if store.count_active_jobs() >= MAX_QUEUED_JOBS:
             return redirect(destination, 'The queue is full. Please try again shortly.')
         jid = store.create_job(aid, kind)
-    WORKER.submit(pipeline.run_job, jid, aid, kind)
+    WORKER.submit(contextvars.copy_context().run, pipeline.run_job, jid, aid, kind)       # the job works on the same visit's workspace
     return redirect(destination)
 
 

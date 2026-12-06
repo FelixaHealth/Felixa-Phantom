@@ -20,5 +20,7 @@ Caddy gets the https certificates by itself once the records point at the server
 3. Open `https://phantom.felixahealth.com/health`: it shows `"ok": true` and `"claude_ready": true`. Sign in with `FELIXA_USERNAME` and `FELIXA_PASSWORD`.
 4. Backups: add `0 3 * * * /path/to/deploy/backup.sh` to cron.
 
+**Nothing is kept on the server.** With `FELIXA_VAULT=1` (set in the compose file) every visit gets a private workspace in memory. The person's browser keeps the real copy and sends it back on the next visit; the server deletes the visit when they close it, after 30 idle minutes (`FELIXA_VAULT_IDLE`), and when it restarts. Memory is the cost: a visit holds its database while it is open, so give the server enough memory for the number of people who work at the same time.
+
 Messages are sent to Anthropic to be read, and the page asks each person to tick a box first. One shared password, one replica (SQLite).
 See `../DEPLOY.md` for the Railway way and for every setting.

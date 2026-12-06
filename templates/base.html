@@ -54,4 +54,5 @@
 {% include "_welcome.html" %}
 <script src="/static/welcome.js?v={{ asset_v }}" defer></script>
 <script src="/static/app.js?v={{ asset_v }}" defer></script>
+{% if vault_on() %}<script src="/static/vault.js?v={{ asset_v }}" defer></script>{% endif %}
 </body></html>

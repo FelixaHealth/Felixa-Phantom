@@ -3,6 +3,7 @@
 Environment variables are read when called, not at import, so a test or a second instance can point
 at its own data directory and model server without re-importing anything.
 """
+import contextvars
 import os
 from pathlib import Path
 
@@ -26,8 +27,15 @@ def _int(name: str, default: int, minimum: int = 1) -> int:
         return default
 
 
+WORKSPACE = contextvars.ContextVar('felixa_workspace', default=None)      # the folder of the visit being served when the device vault is on (see vault.py)
+
+
 def data_dir() -> Path:
-    """The folder that holds the database. One the app creates is owner-only (the messages are in it); an existing one is left as it is."""
+    """The folder that holds the database. One the app creates is owner-only (the messages are in it); an existing one is left as it is.
+    With the device vault on, the folder of the visit that is being served."""
+    visit = WORKSPACE.get()
+    if visit:
+        return Path(visit)
     path = Path(os.getenv('FELIXA_DATA_DIR', str(BASE_DIR)))
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     return path

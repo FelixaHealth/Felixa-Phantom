@@ -5,9 +5,11 @@ services:
   phantom:
     build: ..
     restart: unless-stopped
+    shm_size: 1gb                      # the visits' workspaces live in memory
     ports: [ "127.0.0.1:8830:8080" ]
     environment:
       FELIXA_NO_LOCAL_MODEL: "1"
+      FELIXA_VAULT: "1"             # nothing of a customer is kept here: each visit lives in memory and the device keeps the workspace (see ../vault.py)
       FELIXA_ANTHROPIC_API_KEY: ${FELIXA_ANTHROPIC_API_KEY:?set FELIXA_ANTHROPIC_API_KEY in .env}
       FELIXA_PASSWORD: ${FELIXA_PASSWORD:?set FELIXA_PASSWORD in .env (at least 12 characters)}
       FELIXA_USERNAME: ${FELIXA_USERNAME:-felixa}
