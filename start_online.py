@@ -13,11 +13,15 @@ if not vault_mode:
     if not os.getenv("RAILWAY_VOLUME_MOUNT_PATH") and os.getenv("RAILWAY_ENVIRONMENT_ID"):
         sys.exit("Attach a persistent Railway volume at /data before deploying")
 claude_only = os.getenv("FELIXA_NO_LOCAL_MODEL", "").strip() == "1"
+from urllib.parse import urlsplit
+# FELIXA_OLLAMA_URL on another machine or service (the Phantom engine): this container starts no model server and downloads nothing; the model runs there.
+remote_model = (urlsplit(os.getenv("FELIXA_OLLAMA_URL", "").strip()).hostname or "") not in ("", "127.0.0.1", "localhost", "::1")
+no_model_server = claude_only or remote_model
 if claude_only and not (os.getenv("FELIXA_ANTHROPIC_API_KEY", "").strip() or os.getenv("ANTHROPIC_API_KEY", "").strip()):
     sys.exit("FELIXA_NO_LOCAL_MODEL=1 needs FELIXA_ANTHROPIC_API_KEY: with no local model, Claude is the only engine")
 model = os.getenv("FELIXA_LOCAL_MODEL", "").strip() or "qwen2.5:3b"    # hosted default; a blank variable counts as unset
 os.environ["FELIXA_LOCAL_MODEL"] = model    # the web app (a child process) asks for this variable, so it must name the model pulled below
-ollama = None if claude_only else subprocess.Popen(["ollama", "serve"])
+ollama = None if no_model_server else subprocess.Popen(["ollama", "serve"])
 web = None
 stopping = False
 def stop(*args):
@@ -29,7 +33,7 @@ def stop(*args):
 signal.signal(signal.SIGTERM, stop)
 signal.signal(signal.SIGINT, stop)
 try:
-    for _ in range(0 if claude_only else 60):
+    for _ in range(0 if no_model_server else 60):
         if ollama.poll() is not None or stopping:
             raise RuntimeError("Model server stopped")
         try:
@@ -38,7 +42,7 @@ try:
         except OSError:
             time.sleep(1)
     else:
-        if not claude_only:
+        if not no_model_server:
             raise RuntimeError("Model server failed to start")
     def prepare_model():
         old_model = os.getenv("FELIXA_REMOVE_OLD_MODEL", "")
@@ -47,7 +51,7 @@ try:
         result = subprocess.run(["ollama", "pull", model])
         if result.returncode:
             print("Model download failed; restart the service to retry", flush=True)
-    if not claude_only:
+    if not no_model_server:
         threading.Thread(target=prepare_model, daemon=True).start()
     web = subprocess.Popen([sys.executable, "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", os.getenv("PORT", "8080")])
     while not stopping and web.poll() is None and (ollama is None or ollama.poll() is None):

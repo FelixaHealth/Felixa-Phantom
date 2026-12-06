@@ -219,3 +219,11 @@ class MasterUnderAPath(unittest.TestCase):
             self.assertIn("connect-src 'self' https://www.example.com;", app.csp())
             import licence
             self.assertEqual(licence.master() + '/api/license/config', 'https://www.example.com/master/api/license/config')
+
+
+class RemoteEngine(unittest.TestCase):
+    def test_a_remote_ollama_means_this_container_starts_no_model_server(self):
+        src = open('start_online.py').read()
+        self.assertIn('remote_model', src)
+        self.assertIn('ollama = None if no_model_server', src)
+        self.assertIn('if not no_model_server:\n        threading.Thread', src)

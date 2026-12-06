@@ -36,6 +36,21 @@ A model of its own needs a big, costly machine and is slow on a server's process
 
 Things to know about this setup: your own Claude login (Claude Code) never works here, because the app switches it off whenever a password is set, so a hosted app cannot spend anyone's personal Claude usage. Every Claude check spends tokens from the API key's account. Messages are sent to Anthropic to be read, and the page asks each person to tick a box first. The app has one shared password, not separate accounts. Keep one replica, because the database is SQLite, and back up the volume.
 
+## The Phantom engine (Ollama) and the testing logins
+
+**The model.** Phantom engine = `qwen2.5:32b`. It is the only local model Hermit has measured (Tracks: 0.57 against 0.80 for Claude Sonnet and 0.76 for Haiku, on 24 made-up chats), and it is the base the Training Lab teaches. Hermit's own server default is `qwen2.5:14b` (about 10 GB of memory; 32b needs about 20 GB or a GPU). Use 14b only until a machine with enough memory is ready. Train in the Training Lab, then load the trained model under the same name or set `FELIXA_LOCAL_MODEL` to its new name.
+
+**Where it runs (no tunnel).** A second Railway service from the image `ollama/ollama`, with a volume at `/root/.ollama` and at least 24 GB of memory (a GPU host is much faster: on a processor alone a 32b check takes minutes). After the first start, open its shell once and run `ollama pull qwen2.5:32b`. Do not give this service a public domain: Phantom reaches it on Railway's private network.
+
+On the Phantom service set:
+- `FELIXA_OLLAMA_URL` = `http://<ollama-service-name>.railway.internal:11434`
+- `FELIXA_LOCAL_MODEL` = `qwen2.5:32b`
+- remove `FELIXA_NO_LOCAL_MODEL` (the local engine is then offered again)
+
+With a remote `FELIXA_OLLAMA_URL` the Phantom container starts no model server and downloads nothing. The Felixa master chooses per organisation whether it reads with Claude (API key) or with the Phantom engine.
+
+**Testing logins.** Your Claude login (Claude Code) and the OpenAI engines stay in the app for testing. The Claude login needs Claude Code installed and signed in on the same machine as the app, so it works on your own computer and not in a Railway container; on Railway use `FELIXA_ANTHROPIC_API_KEY` (and `FELIXA_OPENAI_API_KEY` for OpenAI). The paying customers use the API keys. Messages go to Claude or OpenAI only when the person ticks the box.
+
 ## With a model on the server
 
 
