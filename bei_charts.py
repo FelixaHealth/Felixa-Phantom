@@ -589,7 +589,7 @@ def pole_flag(sc, x, y, role) -> None:
 
 def incident_chart(bars, *, width=W, lane=None, tones=None):
     """One incident as stacked bars, a bar for each message or each stretch of minutes: openly hostile (red) on top of heated (yellow) on top of calm (grey).
-    The yellow flag marks the bar where escalation starts and the red flag the bar where it turns into conflict. `lane` ([(behaviour, {bar index: messages})]) adds a row of dots
+    The yellow flag marks the bar where an incident starts and the red flag the bar where it turns into conflict. `lane` ([(behaviour, {bar index: messages})]) adds a row of dots
     for each High Risk behaviour under the bars, in the same columns. None without bars."""
     n = len(bars)
     if not n:
@@ -611,7 +611,7 @@ def incident_chart(bars, *, width=W, lane=None, tones=None):
     bw = max(2.0, min(40.0, slot * 0.72))
     desc = 'Messages in each %s of the incident: %d openly hostile, %d heated, %d calm in all.' % ('bar', sum(b['hostile'] for b in bars), sum(b['heated'] for b in bars), sum(b['calm'] for b in bars))
     if flags_on:
-        desc += ' A yellow flag marks where escalation starts, a red flag where it turns into conflict and a green flag where someone calms it.'
+        desc += ' A yellow flag marks where an incident starts, a red flag where it turns into conflict and a green flag where someone calms it.'
     if lane:
         desc += ' Under the bars, a row for each High Risk behaviour shows where it appeared: ' + ', '.join(name for name, _ in lane) + '.'
     if tones:

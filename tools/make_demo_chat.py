@@ -1,7 +1,7 @@
 """Writes sample_data/demo_night_owls.csv: a made-up gaming-community chat that shows what Felixa can do.
 
 Everything in it is invented. It spans six weeks, so every timeframe (5 minutes to 1 month) has something to show, and it holds:
-calm and friendly stretches, banter with swearing, four escalation incidents (one calmed and it held, one calmed and the heat came back, one never calmed, one short one that fizzles),
+calm and friendly stretches, banter with swearing, four incidents (one calmed and it held, one calmed and the heat came back, one never calmed, one short one that fizzles),
 a hostile run with blackmail, coercion and threats (held for a person to read), a mentioned insult, a self-directed one, fake apologies, phishing and other cyber attacks, flooding,
 messages with several types, empathy and encouragement, passive-aggressive sarcasm, and three channels. Run:  python3 tools/make_demo_chat.py"""
 import csv

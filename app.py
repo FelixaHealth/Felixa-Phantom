@@ -2128,7 +2128,7 @@ def results_screen(request: Request, aid: AnalysisId, screen: str, compare: str 
 
 @app.get('/analysis/{aid}/incident/{n}', response_class=HTMLResponse)
 def incident_page(request: Request, aid: AnalysisId, n: int, step: int = incidents.DEFAULT_STEP, gap: int = incidents.DEFAULT_GAP, src: str = 'escalation'):
-    """One escalation incident taken apart: when it started, when it turned into conflict, every message in it, and a chart at the resolution asked for."""
+    """One incident taken apart: when it started, when it turned into conflict, every message in it, and a chart at the resolution asked for."""
     ctx = report_context(aid, 'incident')
     found = incidents.find(store.rated_text_units(aid), gap)
     item = next((x for x in found if x['n'] == n), None)
@@ -2215,7 +2215,7 @@ def frame_context(aid, ctx, by, tf, gap):
     n_inc = len(incidents.find(store.rated_text_units(aid), gap))
     options = [('time', 'By timeframe', timed, 'Needs times on the messages. This chat has none.'),
                ('messages', 'By messages', True, ''),
-               ('incident', 'By incident', n_inc >= 2, 'Needs at least two escalation incidents. This chat has ' + ('one.' if n_inc == 1 else 'none.'))]
+               ('incident', 'By incident', n_inc >= 2, 'Needs at least two incidents. This chat has ' + ('one.' if n_inc == 1 else 'none.'))]
     pick = {'options': options, 'by': r['by'], 'asked': by if by in ('time', 'incident') else 'time', 'tf': tf if tf in (timeframes.MSG_SIZES if r['by'] == 'messages' else timeframes.SIZES) else 0, 'frames': timeframes.MSG_FRAMES if r['by'] == 'messages' else timeframes.FRAMES, 'used': r['used'], 'bumped': r['bumped'], 'note': r['note'],
             'used_name': (f"{r['used']} messages" if r['by'] == 'messages' else timeframes.frame_name(r['used'])) if r['used'] else '', 'timed': timed, 'gaps': incidents.GAPS, 'gap': gap}
     return dict(ms, m=r['m']), de, black, green, pick

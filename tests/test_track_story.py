@@ -20,7 +20,7 @@ class Story(AppCase):
             if r.status_code == 404:
                 continue                                    # too few messages for a timeline: no track page at all
             self.assertIn('From heat to conflict', r.text)
-            self.assertIn('Yellow flag: escalation starts', r.text)
+            self.assertIn('Yellow flag: incident starts', r.text)
             self.assertIn('Red flag: it turns into conflict', r.text)
         r = self.client.get(f'/analysis/{aid}/track/empathy')
         self.assertNotIn('From heat to conflict', r.text, 'Empathy has no flags')

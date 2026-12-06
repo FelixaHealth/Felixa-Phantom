@@ -246,7 +246,7 @@ GENERIC = [
     {'key': 'red', 'examples': ['You never listen. You always do this.', 'This is useless and you know it.']},
     {'key': 'ease', 'examples': ['Sorry for snapping earlier. Let us sort it out together.', 'Thanks for saying that. I would like to talk it through.']}]
 STAGES = {'calm': ('Calm', 'People talk normally. Nothing is flagged.'),
-          'yellow': ('Yellow flag: escalation starts', 'The mood begins to heat up. Messages turn agitated, sarcastic or sharp, but not openly hostile yet.'),
+          'yellow': ('Yellow flag: incident starts', 'The mood begins to heat up. Messages turn agitated, sarcastic or sharp, but not openly hostile yet.'),
           'red': ('Red flag: it turns into conflict', 'Heat becomes open hostility: blame, insults, put-downs. This is the moment to step in.'),
           'ease': ('Easing', 'Someone steadies the conversation, and the hostile wording falls away.')}
 

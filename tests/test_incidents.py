@@ -62,7 +62,7 @@ class Pages(AppCase):
             self.assertIn(first.status_code, (200, 404))
             if first.status_code == 200:
                 self.assertIn('data-slider', first.text)
-                self.assertIn('Escalation starts', first.text)
+                self.assertIn('Incident starts', first.text)
                 self.assertIn('data-back', first.text)
                 self.assertIn('Back to Escalation', first.text)
                 self.assertIn('Back to High Risk', self.client.get(f'/analysis/{aid}/incident/1?src=safety').text)

@@ -226,7 +226,7 @@ def _time_buckets(ordered, stamps, uids, minutes):
 
 def over_time(aid, hr, mode='incident', minutes=0) -> dict:
     """The Over time views: one bar for each High Risk incident (A) and dots by category inside each (B). A High Risk incident is a run of matches that follow each other within the quiet gap.
-    A bar carries the flags of the escalation incident it sits in: yellow where it starts, red where it turns into conflict, green where someone calms it.
+    A bar carries the flags of the incident it sits in: yellow where it starts, red where it turns into conflict, green where someone calms it.
     {'svg_a', 'svg_b', 'days': [{'label','count','quotes','flags','incidents','detail'}], 'has_flags', 'n', 'gap'}; {} when nothing matched."""
     import incidents
     import measures
@@ -400,8 +400,8 @@ def _collapse(nodes, keep=2) -> list:
 
 
 def stories(aid, hr) -> dict:
-    """{'cards': [...], 'outside': {...} or None}: each escalation incident as a line of steps (first heated message, turn into conflict, High Risk matches, calm) with the
-    facts under it; and the High Risk messages that sit in no escalation incident. A node is {'flags': ['Y','R','D'], 'tones', 'types', 'held', 'banter', 'text', 'when'}.
+    """{'cards': [...], 'outside': {...} or None}: each incident as a line of steps (first heated message, turn into conflict, High Risk matches, calm) with the
+    facts under it; and the High Risk messages that sit in no incident. A node is {'flags': ['Y','R','D'], 'tones', 'types', 'held', 'banter', 'text', 'when'}.
     `held` is the black flag: the message is kept for a person to read in Review. A match that is not held is only a match."""
     import incidents
     try:
