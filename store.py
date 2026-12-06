@@ -151,6 +151,12 @@ CREATE TABLE IF NOT EXISTS web_sessions(
 );
 CREATE INDEX IF NOT EXISTS idx_measurehist_analysis ON measure_history(analysis_id);
 CREATE INDEX IF NOT EXISTS idx_units_analysis ON communication_units(analysis_id);
+CREATE TABLE IF NOT EXISTS unit_tracks(
+  unit_id INTEGER NOT NULL,
+  track TEXT NOT NULL,
+  flag INTEGER NOT NULL,
+  UNIQUE(unit_id, track)
+);
 CREATE INDEX IF NOT EXISTS idx_ratings_unit ON unit_ratings(unit_id);
 CREATE INDEX IF NOT EXISTS idx_jobs_analysis ON jobs(analysis_id);
 CREATE INDEX IF NOT EXISTS idx_vibe_analysis ON vibe_runs(analysis_id);
@@ -429,7 +435,18 @@ def rated_units(aid) -> list:
         unit['ratings'][row['attribute']] = row['rating']
     for unit in units:                                          # a unit stays an id, a date and ratings: the labels are used here and not handed on
         unit['ratings'] = context_rules.apply(unit['ratings'], labels[unit['id']])
+    with db() as c:                                             # the yes or no of Conflict, Empathy and Passive-aggressive (felixa_tracks), when the check read them: flags only, never text
+        for row in c.execute('SELECT ut.unit_id, ut.track, ut.flag FROM unit_tracks ut JOIN communication_units cu ON cu.id=ut.unit_id WHERE cu.analysis_id=?', (aid,)):
+            if row['unit_id'] in by_id:
+                by_id[row['unit_id']].setdefault('tracks', {})[row['track']] = bool(row['flag'])
     return units
+
+
+def save_tracks(aid, flags):
+    """Keeps {unit id: {track: True/False}} for the units of an analysis, in place of what an earlier check kept."""
+    with db() as c:
+        c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
+        c.executemany('INSERT INTO unit_tracks(unit_id,track,flag) VALUES(?,?,?)', [(uid, k, int(bool(v))) for uid, tr in flags.items() for k, v in tr.items()])
 
 
 def average_chars(aid, in_period=False):
@@ -539,6 +556,7 @@ def clear_evidence(aid):
     A queued or running task is never touched, so its worker still finds its row."""
     with UPLOAD_LOCK, db() as c:                                                    # not between the storing of a file and the note about it (see add_upload)
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
+        c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute("DELETE FROM sources WHERE analysis_id=? AND source_type IN ('raw_csv','upload_units')", (aid,))
@@ -557,6 +575,7 @@ def remove_source(aid, label, source_type) -> int:
             return 0
         marks = ','.join('?' * len(ids))
         c.execute(f'DELETE FROM unit_ratings WHERE unit_id IN ({marks})', ids)
+        c.execute(f'DELETE FROM unit_tracks WHERE unit_id IN ({marks})', ids)
         c.execute(f'DELETE FROM communication_units WHERE id IN ({marks})', ids)
         c.execute("DELETE FROM sources WHERE analysis_id=? AND label=? AND source_type IN ('raw_csv','upload_units')", (aid, label))
         for table in ('behavior_metrics', 'findings', 'vibe_runs'):
@@ -591,6 +610,7 @@ def delete_analysis(aid) -> bool:
         if c.execute("SELECT 1 FROM jobs WHERE analysis_id=? AND status IN ('queued','running')", (aid,)).fetchone():
             return False
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
+        c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute('DELETE FROM analyses WHERE id=?', (aid,))
