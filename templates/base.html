@@ -11,11 +11,19 @@
 <aside class="sidebar no-print" id="side" aria-label="Main">
 <a class="side-logo" href="/"><img src="/static/logo_side.png" alt="Felixa Phantom" width="200" height="170"></a>
 <nav class="side-nav" aria-label="Site">
+{% if cur %}<div class="side-wp"><a class="side-link{% if cur and (path.endswith('/workspace') or '/step/' in path) %} on{% endif %}" href="/analysis/{{ cur.id }}/workspace">{{ icon('building') }}<span>{{ cur.name or 'Workplace' }}</span></a><a class="side-add" href="/new" title="Add a workplace" aria-label="Add a workplace">{{ icon('plus') }}</a></div>{% else %}<div class="side-wp"><a class="side-link{% if path == '/new' %} on{% endif %}" href="/new">{{ icon('building') }}<span>Create a workplace</span></a></div>{% endif %}
 <a class="side-link{% if path == '/' and not request.query_params.get('w') %} on{% endif %}" href="/"{% if path == '/' and not request.query_params.get('w') %} aria-current="page"{% endif %}>{{ icon('home') }}<span>Overview</span></a>
-<a class="side-link{% if cur and (path.endswith('/workspace') or '/step/' in path) or path == '/new' %} on{% endif %}" href="{{ '/analysis/%d/workspace'|format(cur.id) if cur else '/new' }}">{{ icon('building') }}<span>Workplace</span></a>
-<a class="side-link{% if '/check/' in path or path.endswith('/analytics') %} on{% endif %}" href="{{ '/analysis/%d/analytics'|format(cur.id) if cur else '/new' }}">{{ icon('plussq') }}<span>Analyze</span></a>
-<a class="side-link{% if path.endswith('/results') or '/track/' in path or '/tone/' in path or '/category/' in path or '/incident/' in path or path.endswith('/safety') %} on{% endif %}" href="{{ '/analysis/%d/results'|format(cur.id) if cur else '/new' }}">{{ icon('chart') }}<span>Results</span></a>{% if cur %}<a class="side-link sub{% if '/results/vibe' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/vibe"><span>Vibe Check</span></a><a class="side-link sub{% if '/track/' in path or '/incident/' in path or '/safety' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/track/trends"><span>Track</span></a><a class="side-link sub{% if '/results/sentiment' in path or '/results/passive' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/sentiment"><span>Sentiment</span></a>{% endif %}
-<a class="side-link{% if path.endswith('/report') %} on{% endif %}" href="{{ '/analysis/%d/report'|format(cur.id) if cur else '/new' }}">{{ icon('file') }}<span>Reports</span></a>
+{% if cur %}<a class="side-link{% if '/check/' in path or path.endswith('/analytics') %} on{% endif %}" href="/analysis/{{ cur.id }}/analytics">{{ icon('plussq') }}<span>Analysis</span><b class="side-plus" aria-hidden="true">+</b></a>
+<p class="side-head">Results</p>
+<a class="side-link sub{% if path.endswith('/results') %} on{% endif %}" href="/analysis/{{ cur.id }}/results"><span>All results</span></a>
+<a class="side-link sub{% if '/results/vibe' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/vibe"><span>Vibe Check</span></a>
+<a class="side-link sub{% if '/results/sentiment' in path or '/results/passive' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/sentiment"><span>Sentiment</span></a>
+<a class="side-link sub{% if '/results/alerts' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/alerts"><span>Badges &amp; Alerts</span></a>
+{% if safety_on %}<a class="side-link sub{% if '/safety' in path or '/incident/' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/safety"><span>High Risk</span></a>{% endif %}
+<p class="side-head">Track</p>
+{% for k, label in [('trends','Trends'),('escalation','Escalation'),('conflict','Conflict'),('empathy','Empathy'),('deescalation','De-escalation')] %}<a class="side-link sub{% if '/track/' + k in path %} on{% endif %}" href="/analysis/{{ cur.id }}/track/{{ k }}"><span>{{ label }}</span></a>
+{% endfor %}<p class="side-head">Reports</p>
+<a class="side-link sub{% if path.endswith('/report') %} on{% endif %}" href="/analysis/{{ cur.id }}/report"><span>Full report</span></a>{% endif %}
 </nav>
 <div class="side-foot"><button class="side-link small" type="button" data-install hidden>{{ icon('plus') }}<span>Install app</span></button>{% if update_ready %}<a class="side-update" href="/settings#updates">{{ icon('spark') }}<span>Update ready</span></a>{% endif %}<a class="side-link small{% if path.startswith('/settings') %} on{% endif %}" href="/settings"{% if path.startswith('/settings') %} aria-current="page"{% endif %}>{{ icon('gear') }}<span>Settings</span></a>
 <button class="side-link small" type="button" data-help-open>{{ icon('help') }}<span>Help</span></button></div>

@@ -702,7 +702,7 @@ def render(request, name, **context):
         context['rail'] = check_steps_rail(row) if row is not None and row['status'] != 'draft' else {'steps': [], 'foot': None, 'setup': False}
     names = store.workplace_names()
     response = templates.TemplateResponse(request=request, name=name, context={'request': request, 'msg': unquote(flash) if flash else None,
-                                                                              'top_workplaces': names, 'cur': current_workplace(row if row is not None else context.get('focus'), names), 'update_ready': updater.cached_newer(), **context})
+                                                                              'top_workplaces': names, 'safety_on': safety_module.AVAILABLE, 'cur': current_workplace(row if row is not None else context.get('focus'), names), 'update_ready': updater.cached_newer(), **context})
     if flash:
         response.delete_cookie('flash')
     return response
