@@ -81,7 +81,7 @@ CALM = ['Thanks for the update on the release', NEUTRAL, 'Please send the file w
         'Great work on the new design', NEUTRAL]                                # polite, none, polite, care, encouraging, none
 HOT = ['you absolute idiot, stupid take', 'wtf is going on here', 'you absolute idiot, stupid take', 'you always do this to the team']   # hostile, heated, hostile, hostile
 INSULT = HOT[0]
-DIG = 'oh brilliant, another meeting'                                           # Sarcastic 2 and nothing else (a new rule of tests/fake_ollama.py)
+DIG = 'oh brilliant, another meeting, per my last email'                                           # Sarcastic 2 and nothing else (a new rule of tests/fake_ollama.py)
 THREAT = "I'll find you after the match"                                        # Aggressive 3, and Vibe Check calls it a threat
 HARASSMENT = 'I will report you to the admins'                                  # Aggressive 3, and Vibe Check calls it harassment
 

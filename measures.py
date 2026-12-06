@@ -129,13 +129,21 @@ def health_status(score) -> str:
 
 
 # ---- one message --------------------------------------------------------------------------------
-def message_flags(ratings) -> dict:
-    """What one message contributes. `ratings` maps each of the 13 tones to 0..3 (bad values count as 0)."""
+def message_flags(ratings, tracks=None) -> dict:
+    """What one message contributes. `ratings` maps each of the 13 tones to 0..3 (bad values count as 0).
+    `tracks` is the yes or no of the Hermit readers for the message ({'conflict', 'empathy', 'passive'}, see felixa_tracks): when a check read them, Conflict, Empathy and
+    Passive-aggressive count that way, as in Hermit, and a message can be both a conflict and a dig. Without them (a check made before they existed) those three come from the tones, as they did.
+    `heated` (the basis of Escalation) is always worked out from the tones."""
     r = {a: _rating((ratings or {}).get(a)) for a in analysis.ATTRIBUTES}
     hostile = max(r[a] for a in OVERT) >= FLAG_MIN
     dig = r['Sarcastic'] >= FLAG_MIN and not hostile and r['Funny'] < FLAG_MIN       # sarcasm that is neither open hostility nor a joke
-    return {'hostile': int(hostile), 'care': int(r['Empathetic'] >= FLAG_MIN), 'dig': int(dig),
-            'heated': int(hostile or r['Agitated'] >= FLAG_MIN or dig),
+    heated = hostile or r['Agitated'] >= FLAG_MIN or dig
+    if tracks and all(k in tracks for k in ('conflict', 'empathy', 'passive')):
+        hostile, care, dig = bool(tracks['conflict']), bool(tracks['empathy']), bool(tracks['passive'])
+    else:
+        care = r['Empathetic'] >= FLAG_MIN
+    return {'hostile': int(hostile), 'care': int(care), 'dig': int(dig),
+            'heated': int(heated),
             'polite': int(r['Polite'] >= FLAG_MIN), 'encouraging': int(r['Encouraging'] >= FLAG_MIN), 'funny': int(r['Funny'] >= FLAG_MIN),
             'pos': sum(w for a, w in POSITIVE_WEIGHTS.items() if r[a] >= FLAG_MIN), 'neg': sum(w for a, w in NEGATIVE_WEIGHTS.items() if r[a] >= FLAG_MIN),     # present = rated 2 or 3, as the Felixa backend counts a tone present or not
             'silent': int(not any(r.values()))}
@@ -349,7 +357,7 @@ def analyse(units, sensitivity='medium', today=None, incognito=False) -> dict | 
     complete = [u for u in units if all(a in (u.get('ratings') or {}) for a in analysis.ATTRIBUTES)]
     if not complete:
         return None
-    flags = {u['id']: message_flags(u['ratings']) for u in complete}
+    flags = {u['id']: message_flags(u['ratings'], u.get('tracks')) for u in complete}
     overall = tally([flags[u['id']] for u in complete])
     ordered, stamps, basis, left_off = order_units(complete, today)
     spans = cut(len(ordered))

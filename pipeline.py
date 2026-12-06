@@ -12,7 +12,8 @@ import config
 import facts
 import measures
 import store
-from model import local_model_call
+from felixa_tracks import reader as track_reader
+from model import local_model_call, parse_json_loose
 from vibe_check import ingest, run_vibe_check
 
 log = logging.getLogger('bei.pipeline')
@@ -69,13 +70,32 @@ def run_vibe(aid, jid, progress, call=None) -> dict:
     return result
 
 
+def _read_tracks(aid, call, progress, rated, problems):
+    """Conflict, Empathy and Passive-aggressive, read as Felixa Hermit reads them (felixa_tracks), for the messages that were rated. The yes or no of each is kept, never a quote.
+    A failure here leaves the check's other results as they are and says so; those three measures then come from the tone ratings."""
+    try:
+        ids = {r['id'] for r in store.rated_units(aid)}
+        units = [u for u in store.units_for(aid, in_period=True) if u['id'] in ids]
+        a = store.get_analysis(aid)
+        word_rules = call is rules.rules_call or rules.is_rules(a['engine'] if a else None)      # the Word rules engine has no model: Hermit's word rules read
+        flags, report = track_reader.read(units, None if word_rules else call, progress, parse_json_loose)
+        store.save_tracks(aid, flags)
+        if report['failed_windows']:
+            log.info('tracks: %s windows were read by word rules (analysis %s)', report['failed_windows'], aid)
+    except Exception:
+        log.exception('tracks failed (analysis %s)', aid)
+        problems.append('Conflict, Empathy and Passive-aggressive could not be read as Hermit reads them, so they use the tone ratings this time.')
+
+
 def _behaviour(aid, call, progress, limit=None) -> tuple:
     """The 13-signal ratings and their metrics, then the written guidance. Returns (rated, problems). `rated` is what `rate_units` reported, or
     None when the ratings did not finish. `problems` holds a sentence for each step that failed, in words for the person: the exception goes to
     the log. The guidance is a step of its own, because it fails on its own (the model can rate and still answer the last request badly) and
     the ratings are saved by then: it must not read as though they were lost."""
+    problems = []
     try:
         rated = analysis.rate_units(aid, call, progress, limit=limit)
+        _read_tracks(aid, call, progress, rated, problems)      # before the totals: a cancel while the readers work leaves no record, as a cancel during the ratings does
         analysis.calculate_metrics(aid)
         measures.save_snapshot(aid, rated)                      # the numbers of this check, kept before the guidance step so a cancel there cannot lose them
         facts.record(aid)                                       # the fixed, versioned numbers (facts.py) that progress reports and forecasts read
@@ -90,8 +110,8 @@ def _behaviour(aid, call, progress, limit=None) -> tuple:
         store.update_analysis(aid, status='analyzed')
     except Exception:
         log.exception('guidance failed (analysis %s)', aid)
-        return rated, ['The written guidance could not be created. Run the check again to retry.']
-    return rated, []
+        return rated, problems + ['The written guidance could not be created. Run the check again to retry.']
+    return rated, problems
 
 
 def run_full(aid, jid, progress, call=None):

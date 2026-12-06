@@ -23,17 +23,19 @@ All the rules, and the wording of the cards, alerts, notes and badges, live in `
 
 ## How a message is counted
 
-A tone is **clearly shown** when the model rated it 2 or 3. A 1 is a weak, tentative reading and never counts. Each message gets these yes or no flags:
+Conflict, Empathy and Passive-aggressive are read **the way Felixa Hermit reads them**, with the same code (`felixa_tracks/`, copied from Hermit). With a language model, Hermit's definitions and prompt are used: the model reads windows of 30 messages, three earlier messages are shown for context, and a mark counts only when the model is likely or clearly sure (2 or 3 of 3). With the Word rules engine, and for any message the model could not read, Hermit's word rules read it. A message can be both a conflict and a passive-aggressive dig, as in Hermit. Each yes or no is kept; no wording is.
 
 | Flag | A message gets it when |
 |---|---|
-| hostile (Conflict) | any of Aggressive, Rude, Disrespectful or Judgmental is rated 2 or 3 |
-| care (Empathy) | Empathetic is rated 2 or 3 |
-| dig (Passive-aggressive) | Sarcastic is rated 2 or 3, the message is not hostile, and Funny is below 2 (a joke is banter) |
-| heated (the basis of Escalation) | hostile, or Agitated rated 2 or 3, or a dig |
-| polite, encouraging, funny | that tone is rated 2 or 3 |
+| Conflict | it opposes, disputes, rejects or blames the other side (Hermit's definition) |
+| Empathy | it acknowledges or validates the other person's feelings, or offers care (Hermit's definition) |
+| Passive-aggressive | it says irritation or criticism indirectly: a veiled dig, sarcasm dressed as politeness, a pointed hint (Hermit's definition) |
+| heated (the basis of Escalation) | still read from the 13 tones: any of Aggressive, Rude, Disrespectful or Judgmental rated 2 or 3, or Agitated rated 2 or 3, or Sarcastic rated 2 or 3 without hostility or a joke |
+| polite, encouraging, funny | that tone is rated 2 or 3 (a tone is **clearly shown** at 2 or 3; a 1 never counts) |
 
-The page counts messages: "8 of 70 messages were openly hostile". A rate is the count per 100 messages. A message is never counted both as hostile and as a dig.
+A check made before these readers existed keeps counting Conflict, Empathy and Passive-aggressive from the tones, as it did.
+
+The page counts messages: "8 of 70 messages were openly hostile". A rate is the count per 100 messages. A message can be both a conflict and a dig.
 
 **Health score.** The formula of the Felixa backend (`community_health.py`). A tone counts as present in a message when it is rated 2 or 3. For the whole check, `positive` is the sum of the weights of the positive tones present, over all messages: Polite 3, Empathetic 3, Encouraging 2, Funny 1. `negative` is the same for the negative tones: Ignorant 1, Egocentric 1, Neurotic 1, Sarcastic 2, Agitated 2, Aggressive 3, Judgmental 3, Disrespectful 3, Rude 3. The score is `clamp(50 + 50 x (positive - negative) / (messages x 9), 0, 100)`. Bands: 80 and over Excellent, 60 Good, 40 Fair, under 40 Needs attention, judged on the whole number the page prints. A chat with no tone at all scores exactly 50. It is a separate read from the Vibe Check score out of 10, which stays the headline.
 

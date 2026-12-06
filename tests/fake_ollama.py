@@ -58,6 +58,20 @@ def rating_reply(prompt: str) -> dict:
     return {'units': out}
 
 
+def tracks_reply(prompt: str) -> dict:
+    """What an AI that agrees with the keyword tones would answer to Hermit's reading prompt (felixa_tracks): Conflict where an open-hostility tone shows, Empathy where Empathetic shows,
+    Passive-aggressive where Sarcastic shows without hostility or a joke."""
+    lines = dict((int(n), t) for n, t in re.findall(r'^\[(-?\d+)\] [^:]*: (.*)$', prompt, re.M))
+    lo, hi = (int(x) for x in re.search(r'Read the messages from \[(-?\d+)\] to \[(-?\d+)\]', prompt).groups())
+    out = []
+    for n in range(lo, hi + 1):
+        r, _why = rate(lines.get(n, ''))
+        hostile = max(r['Aggressive'], r['Rude'], r['Disrespectful'], r['Judgmental']) >= 2
+        marks = ([('conflict', 3)] if hostile else []) + ([('empathy', 3)] if r['Empathetic'] >= 2 else []) + ([('passive', 3)] if r['Sarcastic'] >= 2 and not hostile and r['Funny'] < 2 else [])
+        out.append({'n': n, 't': [{'k': k, 'c': c} for k, c in marks]})
+    return {'seen': hi, 'r': out}
+
+
 def guidance_reply(prompt: str) -> dict:
     data = json.loads(prompt)
     metrics = sorted(data.get('behavior_metrics', []), key=lambda m: -m['FAS'])
@@ -147,6 +161,8 @@ class FakeOllama:
             return 'guidance'
         if system.startswith('You are the FELIXA Vibe Check engine'):
             return 'vibe'
+        if system.startswith('You read part of a written chat and mark MESSAGES'):
+            return 'tracks'
         return 'other'
 
     def _answer(self, system, prompt, model):
@@ -172,6 +188,8 @@ class FakeOllama:
             return 'ok', json.dumps(guidance_reply(prompt))
         if kind == 'vibe':
             return 'ok', self._vibe(system, prompt)[0]
+        if kind == 'tracks':
+            return 'ok', json.dumps(tracks_reply(prompt))
         return 'ok', '{}'
 
     def _generate(self, handler, body):
