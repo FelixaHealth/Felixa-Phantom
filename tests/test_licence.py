@@ -134,6 +134,27 @@ class Licence(VaultCase):
         self.assertEqual(set(uses[-1][2]), {'n', 'ref'})                             # nothing but a count and a reference
         self.assertIsNone(client.get(f'/analysis/{aid}/job').json().get('status'))   # no job was made
 
+    def test_sharing_is_offered_only_when_the_setup_allows_it_and_hands_over_only_the_messages(self):
+        client = self.signed_in()
+        aid = self.make_workplace(client, 'x')
+        client.post(f'/analysis/{aid}/upload', files=[('files', ('chat.txt', b'Alice: hi\nBob: hello\nAlice: ok', 'text/plain'))])
+        page = client.get('/settings').text
+        self.assertIn('data-share-settings', page)
+        self.assertIn('<meta name="phantom-master" content="https://master.test">', page)
+        self.assertIn('connect-src \'self\' https://master.test', client.get('/settings').headers['content-security-policy'])
+        data = client.get(f'/analysis/{aid}/share.json').json()
+        self.assertEqual(len(data['messages']), 3)
+        self.assertEqual(set(data['messages'][0]), {'who', 'text', 'at'})
+
+    def test_sharing_is_hidden_and_refused_when_the_option_is_off(self):
+        self.master.status = {**STATUS, 'features': {**STATUS['features'], 'teach': False}}
+        client = self.signed_in()
+        aid = self.make_workplace(client, 'x')
+        page = client.get('/settings').text
+        self.assertNotIn('data-share-settings', page)
+        self.assertNotIn('phantom-master', page)
+        self.assertEqual(client.get(f'/analysis/{aid}/share.json').status_code, 403)
+
     def test_no_shared_password_is_needed_with_the_master(self):
         with mock.patch.dict('os.environ', {'FELIXA_REQUIRE_AUTH': '1'}):
             client = self.browser()

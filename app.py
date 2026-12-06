@@ -411,11 +411,17 @@ CSP = ("default-src 'self'; script-src 'self' " + script_hash(LOGIN_SCRIPT) + ' 
        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
 
 
+def csp() -> str:
+    """The page rules. With a master set, the browser may also talk to that one address (training sharing goes there from the device)."""
+    origin = licence.master()
+    return CSP.replace("img-src", f"connect-src 'self' {origin}; img-src", 1) if origin else CSP
+
+
 def harden(response, path, request=None):
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['Referrer-Policy'] = 'same-origin'
-    response.headers['Content-Security-Policy'] = CSP
+    response.headers['Content-Security-Policy'] = csp()
     if request is not None and request.headers.get('x-forwarded-proto', request.url.scheme).split(',')[0].strip().lower() == 'https':
         response.headers['Strict-Transport-Security'] = 'max-age=31536000'
     if not path.startswith('/static/'):
@@ -577,10 +583,17 @@ async def device_vault(request: Request, call_next):
 
 
 CURRENT_GATE = contextvars.ContextVar('phantom_gate', default=None)
+
+
+def contrib_master() -> str:
+    """The master address for training sharing, or '' when it is off for this visit (no master, or the option is not switched on in the organisation's setup)."""
+    gate = CURRENT_GATE.get()
+    return licence.master() if licence.enabled() and gate is not None and gate.allows('teach') and gate.st.get('state') in ('trial', 'active') else ''
 LICENCE_FEATURES = ((re.compile(r'^/analysis/[^/]+/(run-ai|run-vibe)$'), 'analysis'), (re.compile(r'^/new$'), 'analysis'),
                     (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-text|upload|raw-csv)$'), 'upload'),
                     (re.compile(r'^/analysis/[^/]+/track/'), 'tracks'), (re.compile(r'^/analysis/[^/]+/safety'), 'highrisk'),
-                    (re.compile(r'^/analysis/[^/]+/(report\.pdf|flagged\.csv)$'), 'pdf'))
+                    (re.compile(r'^/analysis/[^/]+/(report\.pdf|flagged\.csv)$'), 'pdf'),
+                    (re.compile(r'^/analysis/[^/]+/share\.json$'), 'teach'))
 
 
 def licence_feature(method: str, path: str):
@@ -628,7 +641,7 @@ async def protect_online_workspace(request: Request, call_next):
 app.mount('/static', StaticFiles(directory=BASE_DIR / 'static'), name='static')
 templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.globals.update(
-    vault_on=vault.enabled, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
+    vault_on=vault.enabled, contrib_master=contrib_master, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
     asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js'))).hexdigest()[:8])
 
@@ -1968,6 +1981,16 @@ def job_status(aid: AnalysisId):
         a = store.get_analysis(aid)
         job['progress'] = progress_of(job, bool(a and a['incognito']))
     return JSONResponse(job or {})
+
+
+@app.get('/analysis/{aid}/share.json')
+def share_json(aid: AnalysisId):
+    """The messages of one check, for the device to send to the Felixa team when the person taps Share (see static/share.js). Nothing is kept here."""
+    if not store.get_analysis(aid):
+        return not_found()
+    units = store.units_for(aid, in_period=True)[:20000]
+    return JSONResponse({'messages': [{'who': str(u.get('sender') or 'speaker')[:80], 'text': str(u['text'])[:4000], 'at': str(u.get('timestamp') or '')} for u in units]},
+                        headers={'Cache-Control': 'no-store'})
 
 
 # ---- reports ---------------------------------------------------------------------------

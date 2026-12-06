@@ -55,4 +55,5 @@
 <script src="/static/welcome.js?v={{ asset_v }}" defer></script>
 <script src="/static/app.js?v={{ asset_v }}" defer></script>
 {% if vault_on() %}<script src="/static/vault.js?v={{ asset_v }}" defer></script>{% endif %}
+{% if contrib_master() %}<meta name="phantom-master" content="{{ contrib_master() }}"><script src="/static/share.js?v={{ asset_v }}" defer></script>{% endif %}
 </body></html>
