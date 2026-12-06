@@ -84,7 +84,7 @@ NAME_HEADROOM = 1.07                             # text_w measures Helvetica; th
 NAME_CLEAR = 1.5                                 # units of empty space between a band's name and the line, a marker or a shaded heated moment
 BAND_WASH = 0.10                                 # a level band is a faint wash ...
 MOMENT_WASH = 0.40                               # ... and a heated moment is clearly darker than any of them, in colour and in grey
-SAID = {'hostile': ('messages that were openly hostile', 'were openly hostile'), 'care': ('messages that showed care', 'showed care'),
+SAID = {'hostile': ('messages that showed conflict', 'showed conflict'), 'care': ('messages that showed care', 'showed care'),
         'dig': ('messages that were sarcastic', 'were sarcastic'), 'heated': ('messages that were heated', 'were heated')}      # the tooltip row, and the words of the description
 
 
@@ -451,7 +451,7 @@ def track_chart(key, name, stretches, flags, *, width=W, black=None):
     return sc
 
 
-SAID_PLAIN = {'escalation': 'heated messages', 'conflict': 'openly hostile messages', 'empathy': 'caring messages'}
+SAID_PLAIN = {'escalation': 'heated messages', 'conflict': 'messages showing conflict', 'empathy': 'caring messages'}
 
 
 def black_flag(sc, x, y) -> None:
@@ -480,11 +480,11 @@ def track_compare(stretches, *, width=W, deescalation=None, black=None, green=No
     X = lambda i: ml + pw * i / (n - 1)                          # noqa: E731
     Y = lambda v: mt + ph * (1 - min(max(v, 0.0), top) / top)    # noqa: E731
     if conflict:
-        desc = ('Escalation, conflict and empathy in each of %d bars, as messages per 100. At the end: escalation %d, conflict %d, empathy %d.'
+        desc = ('Heated language, conflict and empathy in each of %d bars, as messages per 100. At the end: heated language %d, conflict %d, empathy %d.'
                 % (n, _whole(series['escalation'][-1]), _whole(series['conflict'][-1]), _whole(series['empathy'][-1])))
     else:
-        desc = ('Escalation and empathy in each of %d bars, as messages per 100. At the end: escalation %d, empathy %d.' % (n, _whole(series['escalation'][-1]), _whole(series['empathy'][-1])))
-    sc = Scene(width, height, 'Escalation, conflict and empathy together' if conflict else 'Escalation and empathy together', desc)
+        desc = ('Heated language and empathy in each of %d bars, as messages per 100. At the end: heated language %d, empathy %d.' % (n, _whole(series['escalation'][-1]), _whole(series['empathy'][-1])))
+    sc = Scene(width, height, 'Heated language, conflict and empathy together' if conflict else 'Heated language and empathy together', desc)
     for t in ticks:
         sc.line(ml, Y(t), width - mr, Y(t), 'axis' if t == 0 else 'grid', 1)
         sc.text(ml - 8, Y(t) + tick_size * 0.33, _whole(t), size=tick_size, fill='ink2', anchor='end')
@@ -520,7 +520,7 @@ def track_compare(stretches, *, width=W, deescalation=None, black=None, green=No
     sc.group(None)
     step = pw / (n - 1)
     for i, st in enumerate(stretches):
-        rows = [['Escalation', f'{_whole(series["escalation"][i])} per 100', TRACK_LINE['escalation']]]
+        rows = [['Heated language', f'{_whole(series["escalation"][i])} per 100', TRACK_LINE['escalation']]]
         if 'conflict' in series:
             rows.append(['Conflict', f'{_whole(series["conflict"][i])} per 100', TRACK_LINE['conflict']])
         rows.append(['Empathy', f'{_whole(series["empathy"][i])} per 100', TRACK_LINE['empathy']])
@@ -686,7 +686,7 @@ def phase_chart(rows, *, title, width=W):
     for i, r in enumerate(rows):
         yc = top + i * row_h + row_h / 2
         sc.text(label_w, yc + 4.5, r['name'], size=12, anchor='end', fill='ink2')
-        tip = {'t': r['name'], 'r': [['Escalation', f"{r['esc_rate']:.0f} per 100 ({r['esc_n']} messages)", 'warn'], ['Deescalation', f"{r['de_rate']:.0f} per 100 ({r['de_n']} messages)", 'green']]}
+        tip = {'t': r['name'], 'r': [['Heated language', f"{r['esc_rate']:.0f} per 100 ({r['esc_n']} messages)", 'warn'], ['Deescalation', f"{r['de_rate']:.0f} per 100 ({r['de_n']} messages)", 'green']]}
         for k, (key, role, g) in enumerate((('esc', 'warn', 'escalation'), ('de', 'green', 'deescalation'))):
             v = r[f'{key}_rate']
             y = yc - bar_h - 1 + k * (bar_h + 2)

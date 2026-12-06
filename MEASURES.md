@@ -1,8 +1,8 @@
 # Measures over time, alerts and badges
 
-Felixa Phantom already rates every message on 13 tones (0 to 3) and runs Vibe Check. This adds, on top of those same ratings and with no extra model calls:
+Felixa Phantom already rates every message on 13 tones (0 to 3) and runs Vibe Check. This adds, on top of those same ratings, plus one extra reading of the messages for Conflict, Empathy and Passive-aggressive (see below):
 
-1. **Four measures that follow the conversation**: Escalation, Conflict, Empathy and Passive-aggressive, plus a 0 to 100 **health score**.
+1. **Four measures that follow the conversation**: Heated language, Conflict, Empathy and Passive-aggressive, plus a 0 to 100 **health score**.
 2. **Alerts**: short, plain heads-ups with a kind next step for each. Good news is listed too.
 3. **Badges**: seven things a community can earn, each with its rule.
 4. **Since your last check**: the same numbers saved after every check, so the next check shows what moved, when the two checks are alike enough to compare.
@@ -15,8 +15,8 @@ All the rules, and the wording of the cards, alerts, notes and badges, live in `
 
 | Measure | What the page says | Good direction |
 |---|---|---|
-| **Escalation** | How quickly the mood heats up. | down |
-| **Conflict** | How much of the talk is openly hostile. | down |
+| **Heated language** | How quickly the mood heats up. | down |
+| **Conflict** | How much of the talk opposes, disputes or blames. | down |
 | **Empathy** | How much of the talk shows care and understanding. | up |
 | **Passive-aggressive** | Sarcasm without open hostility. Friendly banter can count too. | down |
 | **Health score** | How warm the conversations are, from 0 to 100. Around 50 is neutral, higher is warmer. | up |
@@ -30,12 +30,12 @@ Conflict, Empathy and Passive-aggressive are read **the way Felixa Hermit reads 
 | Conflict | it opposes, disputes, rejects or blames the other side (Hermit's definition) |
 | Empathy | it acknowledges or validates the other person's feelings, or offers care (Hermit's definition) |
 | Passive-aggressive | it says irritation or criticism indirectly: a veiled dig, sarcasm dressed as politeness, a pointed hint (Hermit's definition) |
-| heated (the basis of Escalation) | still read from the 13 tones: any of Aggressive, Rude, Disrespectful or Judgmental rated 2 or 3, or Agitated rated 2 or 3, or Sarcastic rated 2 or 3 without hostility or a joke |
+| heated (the basis of Heated language) | still read from the 13 tones: any of Aggressive, Rude, Disrespectful or Judgmental rated 2 or 3, or Agitated rated 2 or 3, or Sarcastic rated 2 or 3 without hostility or a joke |
 | polite, encouraging, funny | that tone is rated 2 or 3 (a tone is **clearly shown** at 2 or 3; a 1 never counts) |
 
 A check made before these readers existed keeps counting Conflict, Empathy and Passive-aggressive from the tones, as it did.
 
-The page counts messages: "8 of 70 messages were openly hostile". A rate is the count per 100 messages. A message can be both a conflict and a dig.
+The page counts messages: "8 of 70 messages showed conflict". A rate is the count per 100 messages. A message can be both a conflict and a dig.
 
 **Health score.** The formula of the Felixa backend (`community_health.py`). A tone counts as present in a message when it is rated 2 or 3. For the whole check, `positive` is the sum of the weights of the positive tones present, over all messages: Polite 3, Empathetic 3, Encouraging 2, Funny 1. `negative` is the same for the negative tones: Ignorant 1, Egocentric 1, Neurotic 1, Sarcastic 2, Agitated 2, Aggressive 3, Judgmental 3, Disrespectful 3, Rude 3. The score is `clamp(50 + 50 x (positive - negative) / (messages x 9), 0, 100)`. Bands: 80 and over Excellent, 60 Good, 40 Fair, under 40 Needs attention, judged on the whole number the page prints. A chat with no tone at all scores exactly 50. It is a separate read from the Vibe Check score out of 10, which stays the headline.
 
@@ -73,12 +73,12 @@ Two priorities and good news. Each alert has a title, what was seen (with counts
 |---|---|---|
 | Vibe Check flagged serious messages | High if threats, hate speech or a message scoring 7 or more; else Medium | Vibe Check counted any threats, hate speech, harassment or bullying (the larger of its tally and its flagged messages) |
 | The mood heated up fast | High: climb 40 and level reached 45. Medium: climb 25 and level 30 | A heated moment with at least 3 heated messages (verdict floor met). Each heated moment is ranked on its own, High before Medium and then by climb, and the alert describes the strongest one. It says whether the moment fell in one part of the chat or in N parts in a row |
-| Many / Some messages were openly hostile ("recent messages" when it reads the latest part) | High at 20 per 100, Medium at 12 | At least 24 rated messages, 3 hostile messages in the window, and the rate clears the cut-off by a standard error |
-| Hostile wording is picking up / Hostile wording is higher than at your last check | Medium | Only when no "openly hostile" alert stands. Conflict strongly rising inside the check, with at least 3 such messages lately and at least 5 per 100 lately (the first title); or strongly up on the previous check (like for like), to at least 5 per 100 (the second) |
+| Many / Some messages showed conflict ("recent messages" when it reads the latest part) | High at 20 per 100, Medium at 12 | At least 24 rated messages, 3 hostile messages in the window, and the rate clears the cut-off by a standard error |
+| Hostile wording is picking up / Conflict wording is higher than at your last check | Medium | Only when no "openly hostile" alert stands. Conflict strongly rising inside the check, with at least 3 such messages lately and at least 5 per 100 lately (the first title); or strongly up on the previous check (like for like), to at least 5 per 100 (the second) |
 | Sarcastic wording is common / growing | Medium | Same rules at 12 per 100, or strongly rising to at least 5 (inside the check only) |
 | Fewer messages show care | Medium | Care strongly falling with at least 5 care messages early on; or strongly down on the previous check (like for like) from at least 5 per 100 |
 | The overall mood slipped since your last check | Medium | Health score down strongly on the previous check (like for like): at least 8 points and 2.5 standard errors |
-| Care is growing / Hostility is easing / Hostility is lower than at your last check / The overall mood improved | Good news | The mirror of the above |
+| Care is growing / Hostility is easing / Conflict is lower than at your last check / The overall mood improved | Good news | The mirror of the above |
 
 The serious-flags alert lists the kinds Vibe Check counted with their own counts ("threats (2), harassment (1)") and never adds them into one total, because one message can carry more than one flag. A single kind reads "1 message as a threat" or "3 messages as harassment". It says how many messages scored 7 or more out of 10, and whether the flagged messages are quoted under Flagged messages, only some are, or none are ("counted, not quoted"); the next step points to quotes only when there are some. For a threat or hate speech it adds the safety sentence.
 
@@ -92,11 +92,11 @@ Seven badges, none for fewer than **30** rated messages. The No serious flags ti
 
 | Badge | Earned when |
 |---|---|
-| Courteous | Clearly polite wording in at least 20 messages in 100, and fewer than 3 in 100 openly hostile |
+| Courteous | Clearly polite wording in at least 20 messages in 100, and fewer than 3 in 100 showing conflict |
 | Supportive | Care or understanding in at least 12 messages in 100 |
 | Encouraging | Encouraging wording in at least 12 messages in 100 |
 | Light-hearted | Funny wording in at least 12 messages in 100 |
-| Calm waters | A timeline of 48 or more, no heated moments, fewer than 10 in 100 messages heated, and fewer than 3 in 100 openly hostile |
+| Calm waters | A timeline of 48 or more, no heated moments, fewer than 10 in 100 messages heated, and fewer than 3 in 100 showing conflict |
 | Cools fast | A heated moment (climb 25 or more) after which the heated rate is back within 10 points of its starting level inside three stretches. It shows how hot the moment got and how far it fell back |
 | No serious flags | Vibe Check read at least 30 messages (90% of them or more), fewer than 1 serious flag per 200, and none scoring 7 or more. A serious flag is a threat, hate speech, harassment or bullying |
 
@@ -123,7 +123,7 @@ Each message is one of a few types with fixed odds for its 13 ratings. The types
 * **neutral**: no tone at all.
 * **hostile**: open hostility all along. About 27 openly hostile and 45 heated messages in 100.
 
-Six events are planted in a calm chat. **outburst** is 20 messages of mostly open hostility and agitation in the middle. **spat5** is 5 openly hostile messages in the middle. **blip** is one very hostile message. **slow_burn** drifts from calm to hostile over the whole chat. **start_burst** and **end_burst** are an outburst of 20 messages at the start or at the end.
+Six events are planted in a calm chat. **outburst** is 20 messages of mostly open hostility and agitation in the middle. **spat5** is 5 messages showing conflict in the middle. **blip** is one very hostile message. **slow_burn** drifts from calm to hostile over the whole chat. **start_burst** and **end_burst** are an outburst of 20 messages at the start or at the end.
 
 Each cell is the percent of 100 runs at 24 / 76 / 300 / 1,000 messages. "Medium or High alert" is an alert of that priority, of any kind. "Heated moment" means a heated moment passed the chance test, so the Escalation card shows it. "Heated-moment alert" is the alert "The mood heated up fast". "Rising or falling call" means Conflict, Empathy, Passive-aggressive or the health score is called rising or falling.
 

@@ -1,11 +1,11 @@
-"""The Track tab: Escalation, Conflict and Empathy built up over the parts of a chat, with red and yellow flags for Escalation and Conflict.
+"""The Track tab: Heated language, Conflict and Empathy built up over the parts of a chat, with red and yellow flags for Escalation and Conflict.
 
 Everything here reads `measures.analyse` (the per-part counts and rates the app already keeps): no new rating is made. A flag marks a part of the chat:
 
 * Escalation: the rate of heated messages (open hostility, agitation, or sarcastic digs) climbed above its recent level, the average of up to three parts before.
   YELLOW = up 10 points or more, with 2 or more heated messages: it is emerging. RED = a counted heated moment of the measures (up 15 points or more and clear
   of chance), or up 25 points or more with 3 or more heated messages. The first part has no past, so it is flagged only when it opens already heated.
-* Conflict: the rate of openly hostile messages per 100 reaches the Some level (YELLOW, 2 or more messages) or the Often level (RED, 3 or more messages) of
+* Conflict: the rate of messages showing conflict per 100 reaches the Some level (YELLOW, 2 or more messages) or the Often level (RED, 3 or more messages) of
   `measures.CUTS`, raised at Low sensitivity as everywhere else.
 * RED needs 48 messages or more on the timeline (`m['verdicts']`), as every verdict in the app does. With fewer messages a part is at most YELLOW.
 * Empathy has no flags. Its numbers are the rate of messages that clearly show empathy, from the same measures, until the PBT Empathy Track is added.
@@ -16,12 +16,12 @@ import math
 import measures
 
 KEYS = ('escalation', 'conflict', 'empathy')
-NAMES = {'escalation': 'Escalation', 'conflict': 'Conflict', 'empathy': 'Empathy'}
+NAMES = {'escalation': 'Heated language', 'conflict': 'Conflict', 'empathy': 'Empathy'}
 KIND = {'escalation': 'heated', 'conflict': 'hostile', 'empathy': 'care'}
-ABOUT = {'escalation': 'How heated the chat gets, and how fast: messages that are openly hostile, agitated or sarcastic digs, over time.',
-         'conflict': 'How openly hostile the wording is, over time: messages that are aggressive, rude, disrespectful or judgmental.',
+ABOUT = {'escalation': 'How heated the chat gets, and how fast: messages that are hostile, agitated or sarcastic digs, over time.',
+         'conflict': 'How much of the talk opposes, disputes or blames, over time.',
          'empathy': 'How much care and understanding people show each other, over time: messages that clearly show empathy.'}
-SAYS = {'escalation': 'heated', 'conflict': 'openly hostile', 'empathy': 'caring'}
+SAYS = {'escalation': 'heated', 'conflict': 'showing conflict', 'empathy': 'caring'}
 YELLOW_CLIMB, RED_CLIMB, YELLOW_MIN, RED_MIN = 10.0, 25.0, 2, 3
 OPEN_YELLOW, OPEN_RED = 20.0, 30.0
 STEP = 5.0            # points per 100 between two parts for the wording to say it rose or eased
@@ -191,7 +191,7 @@ def _strength(r):
 
 
 def link(m, kinds=('conflict', 'escalation')):
-    """Does empathy go with less conflict and escalation? Plain sentences from the per-part rates, or an honest 'not enough parts'. Never a claim of cause."""
+    """Does empathy go with less conflict and heated language? Plain sentences from the per-part rates, or an honest 'not enough parts'. Never a claim of cause."""
     st = m['stretches']
     k = len(st)
     care, hostile, heated = ([_rate(s, kind) for s in st] for kind in ('care', 'hostile', 'heated'))
@@ -216,16 +216,16 @@ def link(m, kinds=('conflict', 'escalation')):
         if nxt is not None and abs(nxt) >= 0.4 and abs(nxt) > abs(same) + 0.1:
             out['sentences'].append(f'The link is stronger with the bar after: empathy in one bar goes with {"less" if nxt < 0 else "more"} {word} in the next.')
     esc = out['r'].get('escalation')
-    if esc is not None:                                                   # the short answer to "Does empathy change escalation?", in one sentence
+    if esc is not None:                                                   # the short answer to "Does empathy change heated language?", in one sentence
         r = esc['same']
         if r is None:
             out['answer'] = 'Too little change from bar to bar to tell.'
         elif abs(r) < 0.3:
-            out['answer'] = 'No clear link: empathy and escalation do not move together in this chat.'
+            out['answer'] = 'No clear link: empathy and heated language do not move together in this chat.'
         elif r < 0:
-            out['answer'] = f'Yes, it goes with less: where empathy was higher, escalation tended to be lower ({_strength(r)} link).'
+            out['answer'] = f'Yes, it goes with less: where empathy was higher, heated language tended to be lower ({_strength(r)} link).'
         else:
-            out['answer'] = f'Not in a way that lowers it: where empathy was higher, escalation tended to be higher too ({_strength(r)} link).'
+            out['answer'] = f'Not in a way that lowers it: where empathy was higher, heated language tended to be higher too ({_strength(r)} link).'
     out['caution'] = f'This compares {k} bars of one chat. A link in the numbers is not proof that one thing causes the other.'
     return out
 

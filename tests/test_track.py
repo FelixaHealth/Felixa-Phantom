@@ -129,11 +129,11 @@ class Charts(unittest.TestCase):
         from vibe_check.charts import to_svg
         m = chat([CALM, CALM, (12, {'Rude': 3, 'Agitated': 3}), (36, {'Rude': 3, 'Agitated': 3})])
         flags = track.flags_for(m, 'escalation')
-        svg = to_svg(bei_charts.track_chart('escalation', 'Escalation', m['stretches'], flags, width=720), 'x')
+        svg = to_svg(bei_charts.track_chart('escalation', 'Heated language', m['stretches'], flags, width=720), 'x')
         self.assertIn('>R<', svg)
         self.assertIn('var(--vc-heat', svg)
         both = to_svg(bei_charts.track_compare(m['stretches'], width=720), 'y')
-        for word in ('Escalation', 'Conflict', 'Empathy'):
+        for word in ('Heated language', 'Conflict', 'Empathy'):
             self.assertIn(word, both)
         self.assertIsNone(bei_charts.track_chart('conflict', 'Conflict', m['stretches'][:1], flags[:1]))
 

@@ -1,6 +1,6 @@
-{# The Track tab: Escalation, Conflict and Empathy as they build up over the chat, each opening its own page, and the three together. Needs `track_view`. #}
+{# The Track tab: Heated language, Conflict and Empathy as they build up over the chat, each opening its own page, and the three together. Needs `track_view`. #}
 {% from "_icons.html" import icon %}
-<section class="panel vc" id="track"><h2>How Escalation, Conflict and Empathy build up</h2>
+<section class="panel vc" id="track"><h2>How Heated language, Conflict and Empathy build up</h2>
 <p class="small-note">Each diagram follows the chat from its first part to its last. Colours deepen as the rate climbs. <span class="flag-key"><i class="flag red">R</i> Red flag</span> <span class="flag-key"><i class="flag yellow">Y</i> Yellow flag</span> mark the parts of the chat where escalation or conflict emerges or intensifies. Open a measure to see when and how.</p>
 {% if track_view.early %}<p class="small-note"><strong>Early reading.</strong> There are fewer than 48 messages on the timeline, so a part can be flagged yellow but not red yet.</p>{% endif %}
 <div class="track-cards">{% for c in track_view.cards %}<article class="track-card tc-{{ c.key }}"><header><h3><a href="/analysis/{{ aid }}/track/{{ c.key }}">{{ c.name }}</a></h3>
@@ -9,8 +9,8 @@
 {% else %}<p class="flag-line"><span class="flag-pill none">Highest {{ c.highest }} in {{ c.highest_at }}</span></p>{% endif %}
 {{ c.figure|safe }}
 <p class="track-open"><a class="btn" href="/analysis/{{ aid }}/track/{{ c.key }}">{{ icon('arrow') }} See when and how</a></p></article>{% endfor %}</div></section>
-<section class="panel vc" id="track-together"><h2>Does empathy change conflict and escalation?</h2>
+<section class="panel vc" id="track-together"><h2>Does empathy change conflict and heated language?</h2>
 {{ track_view.compare|safe }}
-<ul class="track-legend" data-toggle="trends-{{ aid }}-{{ key|default('x') }}"><li data-g="empathy"><i class="lg cat3"></i>Empathy</li><li data-g="conflict"><i class="lg crit"></i>Conflict</li><li data-g="escalation"><i class="lg warn"></i>Escalation</li>{% if track_view.de %}<li data-g="deescalation"><i class="lg blue"></i>Deescalation</li>{% endif %}<li data-g="highrisk"><i class="flag black">R</i> High Risk flag (held)</li></ul>
+<ul class="track-legend" data-toggle="trends-{{ aid }}-{{ key|default('x') }}"><li data-g="empathy"><i class="lg cat3"></i>Empathy</li><li data-g="conflict"><i class="lg crit"></i>Conflict</li><li data-g="escalation"><i class="lg warn"></i>Heated language</li>{% if track_view.de %}<li data-g="deescalation"><i class="lg blue"></i>Deescalation</li>{% endif %}<li data-g="highrisk"><i class="flag black">R</i> High Risk flag (held)</li></ul>
 <p class="small-note">Tap a name to show or hide its line.</p>
 <div class="track-link">{% for s in track_view.link.sentences %}<p>{{ s }}</p>{% endfor %}{% if track_view.link.caution %}<p class="small-note">{{ track_view.link.caution }}</p>{% endif %}</div></section>

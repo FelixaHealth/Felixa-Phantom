@@ -756,7 +756,7 @@ class MeasuresCase(AppCase):
         cards = rows_under(m, 'Measure')
         self.assertEqual([r[:2] + r[4:] for r in cards],
                          [[c['name'], c['level'], c.get('trend') or '', c['headline'], c.get('note') or '', c['meaning'], c.get('latest') or '', c['tone_word']] for c in ms['cards']], where)
-        # the count is a number of messages (of heated moments for Escalation); a card that could not be judged has an empty cell, never a 0 that reads as 'none'
+        # the count is a number of messages (of heated moments for Heated language); a card that could not be judged has an empty cell, never a 0 that reads as 'none'
         self.assertEqual([r[2:4] for r in cards], [['' if c.get('count') is None else str(c['count']), str(c.get('of', ''))] for c in ms['cards']], where)
         if ms['m']['has_series']:
             self.assertEqual(rows_under(m, 'Part of the chat'),
@@ -846,7 +846,7 @@ class FlareUp(MeasuresCase):
         self.assertEqual((cards['escalation']['level'], cards['escalation']['count']), ('Steep', 1))
         self.assertTrue(cards['escalation']['headline'].startswith('1 red flag, about a third of the way in'), cards['escalation']['headline'])
         self.assertEqual((cards['conflict']['level'], cards['conflict']['headline'], cards['conflict']['trend'], cards['conflict']['latest']),
-                         ('Some', '5 of 48 messages were openly hostile.', 'No clear change.', 'Rare'))              # the sentence MEASURES.md gives as its example
+                         ('Some', '5 of 48 messages showed conflict.', 'No clear change.', 'Rare'))              # the sentence MEASURES.md gives as its example
         self.assertEqual((cards['empathy']['level'], cards['empathy']['trend']), ('Often', 'No clear change.'))
         self.assertTrue(cards['empathy']['headline'].startswith('7 of 48 messages'), cards['empathy']['headline'])
         self.assertEqual(cards['passive']['level'], 'Rare')
@@ -912,8 +912,8 @@ class FlareUp(MeasuresCase):
             self.assertIn('1 thing to look at first.', section_text(html, 'alerts'), what)
             self.assertIn('High priority', section_text(html, 'alerts'), what)
             self.assertIn('Earned Cools fast', section_text(html, 'badges'), what)
-            self.assertIn('Escalation', section_text(html, 'over-time'))
-            tips = Page(section(html, 'over-time')).tips['Escalation over time']                  # the hover text of the Escalation chart
+            self.assertIn('Heated language', section_text(html, 'over-time'))
+            tips = Page(section(html, 'over-time')).tips['Heated language over time']                  # the hover text of the Escalation chart
             marked = {tip['t'] for tip in tips if any(row[0] in ('Red flag', 'Yellow flag') for row in tip['r'])}
             self.assertEqual(len(marked), 1, what)
             self.assertTrue(next(iter(marked)) and 'Part' not in next(iter(marked)), what)
@@ -940,8 +940,8 @@ class FlareUp(MeasuresCase):
         aid, start = self.flare()
         rows = self.csv(aid)
         self.assert_csv_agrees(self.ms(aid), rows)
-        escalation = next(r for r in rows if r[:1] == ['Escalation'])
-        self.assertEqual(escalation[:3], ['Escalation', 'Steep', '1'])                               # name, level, number of heated moments
+        escalation = next(r for r in rows if r[:1] == ['Heated language'])
+        self.assertEqual(escalation[:3], ['Heated language', 'Steep', '1'])                               # name, level, number of heated moments
         self.assertEqual(escalation[-1], 'Look at this first')                                      # the last column is the mark of the page, in words
         conflict = next(r for r in rows if r[:1] == ['Conflict'])
         self.assertEqual((conflict[1], conflict[-1]), ('Some', 'Worth a look'))                     # a level word says how often; the mark says whether that is good
@@ -1181,12 +1181,12 @@ class TooEarly(MeasuresCase):
             html = self.page(aid, what)
             self.assertEqual(cards_on_page(html)[0], (icon_svg('info'), 'Too early', 'Neutral'), what)               # the grey dot, and the words for a screen reader
             self.assertNotEqual(cards_on_page(html)[0][0], icon_svg('good'), 'never the green mark of a None')
-            self.assertNotRegex(section_text(html, 'over-time'), r'Escalation None\b', what)
+            self.assertNotRegex(section_text(html, 'over-time'), r'Heated language None\b', what)
         text = squeeze(measures_pdf(self.pdf(aid)))
-        self.assertIn(squeeze('Escalation: Too early (Neutral)'), text)
-        self.assertNotIn(squeeze('Escalation: None'), text)
-        escalation = next(r for r in self.csv(aid) if r[:1] == ['Escalation'])
-        self.assertEqual(escalation[:4], ['Escalation', 'Too early', '', ''])                         # no count: an empty cell, never a 0 that a spreadsheet would read as 'none'
+        self.assertIn(squeeze('Heated language: Too early (Neutral)'), text)
+        self.assertNotIn(squeeze('Heated language: None'), text)
+        escalation = next(r for r in self.csv(aid) if r[:1] == ['Heated language'])
+        self.assertEqual(escalation[:4], ['Heated language', 'Too early', '', ''])                         # no count: an empty cell, never a 0 that a spreadsheet would read as 'none'
         self.assertEqual(escalation[-1], 'Neutral')                                                  # and its mark in words
         self.assertEqual([r[2] for r in rows_under(csv_blocks(self.csv(aid))['Measures over time'], 'Measure')[1:]], [str(c['count']) for c in ms['cards'][1:]])      # messages are still counted
         self.assert_everywhere(aid)
@@ -1213,7 +1213,7 @@ class TooEarly(MeasuresCase):
 
     def test_the_health_tile_is_grey_below_48_rated_messages_and_has_the_mark_of_its_status_from_48(self):
         """MEASURES.md: the health tile's mark is neutral below 48 messages. Its status word (Good, Needs attention) is still said; only the mark is grey. A calm chat
-        scores Good and an openly hostile one Needs attention, so at 48 the marks are the green and the red one, and at 47 both are grey."""
+        scores Good and an showed conflict one Needs attention, so at 48 the marks are the green and the red one, and at 47 both are grey."""
         chats = {('calm', n): self.scenario(f'calm {n}', lambda n=n: self.checked(messages(n), at(n, days_ago(40)))) for n in (47, 48)}
         chats.update({('rude', n): self.scenario(f'rude {n}', lambda n=n: self.checked([INSULT] * n, at(n, days_ago(40)))) for n in (47, 48)})
         want = {('calm', 47): ('Good', 'info', 'Neutral'), ('calm', 48): ('Good', 'good', 'A good sign'),
@@ -1246,7 +1246,7 @@ class TooEarly(MeasuresCase):
         card = self.ms(aid)['cards'][0]
         self.assertEqual((card['level'], card['tone'], card['tone_word']), ('None', 'good', 'A good sign'))
         self.assertEqual(cards_on_page(self.page(aid, 'results'))[0], (icon_svg('good'), 'None', 'A good sign'))
-        self.assertIn(squeeze('Escalation: None (A good sign)'), squeeze(measures_pdf(self.pdf(aid))))
+        self.assertIn(squeeze('Heated language: None (A good sign)'), squeeze(measures_pdf(self.pdf(aid))))
 
     def busy(self):
         """96 messages in 12 parts of 8, heated in 2, 3, 3, 3, 3, 3, 6, 3, 3, 3, 3 and 3 of them: a part at 75 in 100 in a chat that is often heated (38 in 100)."""
@@ -1837,7 +1837,7 @@ class Notes(MeasuresCase):
                          [('escalation', 'None', 'info', 'Neutral'), ('conflict', 'Rare', 'info', 'Neutral'), ('empathy', 'Rare', 'info', 'Neutral'), ('passive', 'Rare', 'info', 'Neutral')])
         self.assertEqual((ms['health']['status'], ms['health']['tone'], ms['health']['tone_word']), ('Fair', 'info', 'Neutral'))
         pdf = squeeze(measures_pdf(self.pdf(aid)))
-        for line in ('Escalation: None (Neutral)', 'Conflict: Rare (Neutral)', 'Empathy: Rare (Neutral)', 'Passive-aggressive: Rare (Neutral)', 'Health score: Fair (Neutral)'):
+        for line in ('Heated language: None (Neutral)', 'Conflict: Rare (Neutral)', 'Empathy: Rare (Neutral)', 'Passive-aggressive: Rare (Neutral)', 'Health score: Fair (Neutral)'):
             self.assertIn(squeeze(line), pdf)
         marks = [r[-1] for r in rows_under(csv_blocks(self.csv(aid))['Measures over time'], 'Measure')]
         self.assertEqual(marks, ['Neutral'] * 4)
@@ -1887,7 +1887,7 @@ class Notes(MeasuresCase):
             alerts = section_text(self.page(aid, what), 'alerts')
             self.assertIn('Nothing needs urgent attention in these 48 messages.', alerts)
             self.assertIn('Good news', alerts)
-            self.assertIn('Hostility is lower than at your last check', alerts)
+            self.assertIn('Conflict is lower than at your last check', alerts)
         self.assert_everywhere(aid)
 
     def test_a_first_check_says_so_under_since_your_last_check_on_the_page_the_pdf_and_the_csv(self):
@@ -1938,7 +1938,7 @@ class Notes(MeasuresCase):
         column of its own: see the next test.)"""
         aid = self.scenario('flare', lambda: self.checked(messages(48, hot=(16, 23)), at(48, days_ago(40))))
         text = squeeze(measures_pdf(self.pdf(aid)))
-        for line in ('Escalation: Steep (Look at this first)', 'Conflict: Some (Worth a look)', 'Empathy: Often (A good sign)', 'Passive-aggressive: Rare (A good sign)',
+        for line in ('Heated language: Steep (Look at this first)', 'Conflict: Some (Worth a look)', 'Empathy: Often (A good sign)', 'Passive-aggressive: Rare (A good sign)',
                      'Health score: Fair (Neutral)'):
             self.assertIn(squeeze(line), text)
 
@@ -1952,7 +1952,7 @@ class Notes(MeasuresCase):
         self.assertEqual(next(row for row in block if row[:1] == ['Measure'])[-1], MARK)
         cards = rows_under(block, 'Measure')
         self.assertEqual([(row[0], row[1], row[-1]) for row in cards],
-                         [('Escalation', 'Steep', 'Look at this first'), ('Conflict', 'Some', 'Worth a look'), ('Empathy', 'Often', 'A good sign'), ('Passive-aggressive', 'Rare', 'A good sign')])
+                         [('Heated language', 'Steep', 'Look at this first'), ('Conflict', 'Some', 'Worth a look'), ('Empathy', 'Often', 'A good sign'), ('Passive-aggressive', 'Rare', 'A good sign')])
         self.assertEqual([row[-1] for row in cards], [card['tone_word'] for card in ms['cards']])
         self.assertLessEqual({row[-1] for row in cards}, set(measures.TONE_WORDS.values()))        # always one of the four phrases of measures.py
         self.assertEqual([row for row in block if row[:1] == ['Health score'] and len(row) == 4], [['Health score', '55', 'Fair', ms['health']['tone_word']]])
@@ -2563,9 +2563,9 @@ class Thresholds(MeasuresCase):
             self.assertNotEqual(cards_on_page(html)[0][0], icon_svg('good'), what)
         pdf = squeeze(measures_pdf(self.pdf(aid)))
         self.assertEqual(pdf.count(squeeze(card['note'])), 1)
-        self.assertIn(squeeze('Escalation: None (Neutral)'), pdf)
+        self.assertIn(squeeze('Heated language: None (Neutral)'), pdf)
         rows = self.csv(aid)
-        escalation = next(r for r in rows if r[:1] == ['Escalation'])
+        escalation = next(r for r in rows if r[:1] == ['Heated language'])
         self.assertEqual((escalation[6], escalation[-1]), (card['note'], 'Neutral'))                 # the note sits in the Note cell of its row, with the mark in words after the rest
         self.assertEqual(sum(row.count(card['note']) for row in rows), 1)
         control = self.scenario('calm', lambda: self.checked(messages(48), at(48, days_ago(40))))      # the same words on a chat that did not start tense: the green mark
@@ -2634,7 +2634,7 @@ class PdfLayout(MeasuresCase):
         lines = lines_bodies(self.pdf(aid))
         self.assertEqual(len(lines), 1, 'Measures over time of a first check without a note fits one page')
         text = squeeze(lines[0])
-        parts = ('Measures over time', ms['caveats']['measures'], ms['basis_text'], ms['chart_key'], 'Escalation: Steep', 'Conflict: Some', 'Empathy: Often', 'Passive-aggressive: Rare',
+        parts = ('Measures over time', ms['caveats']['measures'], ms['basis_text'], ms['chart_key'], 'Heated language: Steep', 'Conflict: Some', 'Empathy: Often', 'Passive-aggressive: Rare',
                  f'{measures.whole(ms["health"]["score"])} out of 100', f'Health score: {ms["health"]["status"]}', ms['health']['caption'], 'Since your last check', ms['texts']['first_check'])
         found = [text.find(squeeze(part)) for part in parts]
         self.assertNotIn(-1, found, [part for part, at in zip(parts, found) if at < 0])
@@ -2857,7 +2857,7 @@ class PageStructure(MeasuresCase):
             self.assertEqual(over.count('<details class="vc-table"><summary>'), 1, what)            # one twin for the four charts; the meter is a number printed beside it
             self.assertIn('<summary>View the four charts as a table</summary>', over, what)
             names = list(dict.fromkeys(Page(over).titles))                                           # each drawing is there twice, wide and narrow
-            self.assertEqual(names[:4], ['Escalation over time', 'Conflict over time', 'Empathy over time', 'Passive-aggressive over time'])
+            self.assertEqual(names[:4], ['Heated language over time', 'Conflict over time', 'Empathy over time', 'Passive-aggressive over time'])
             self.assertEqual(len(names), 5, names)
             self.assertIn('Health score', names[4])
 
@@ -2887,7 +2887,7 @@ class PageStructure(MeasuresCase):
                 self.assertNotIn('Bands mark', html, what)                                                # (the old wording of the page)
             text = squeeze(measures_pdf(self.pdf(aid)))
             self.assertEqual(text.count(squeeze(key)), 1)
-            self.assertLess(text.index(squeeze(key)), text.index(squeeze('Escalation:')))
+            self.assertLess(text.index(squeeze(key)), text.index(squeeze('Heated language:')))
             self.assertNotIn('Bands mark', text)
         self.assertEqual(self.ms(short)['m']['has_series'], False)
         for what in ('results', 'report'):
@@ -3058,7 +3058,7 @@ class PageStructure(MeasuresCase):
         text = Page(main).human
         vibe = self.store.latest_vibe(aid)
         self.assertIn(f'Vibe Check {round(vibe["score"] * 10)} percent', main)
-        for needle in ('Vibe Check', 'Health Score', 'Sentiment', 'Escalation', 'Conflict', 'Empathy', 'Passive-aggressive', 'Badges & Alerts', 'Flagged messages'):
+        for needle in ('Vibe Check', 'Health Score', 'Sentiment', 'Heated language', 'Conflict', 'Empathy', 'Passive-aggressive', 'Badges & Alerts', 'Flagged messages'):
             self.assertIn(needle, text, needle)
         for needle in ('High priority', 'Medium priority', 'Good news', 'Earned', 'Cools fast', 'No serious flags', 'The mood heated up fast', 'thing to look at'):
             self.assertNotIn(needle, text, needle)

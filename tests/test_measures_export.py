@@ -35,7 +35,7 @@ NEUTRAL = ['The schedule for tomorrow is posted in the pinned list']
 CLOCK = re.compile(r'\b\d{1,2}:\d{2}\b')
 BANNED = (r'\bFAS\b', r'(?i)\bstretch', r'(?i)\bepisode', r'(?i)\bbaseline', r'(?i)\bpeak', r'(?i)\btoxic', r'(?i)communication unit', r'(?i)standard error', r'(?i)z-score')
 BLOCKS = ('Alerts', 'Measures over time', 'Since your last check', 'Badges')
-MEASURE_HEAD = ['Measure', 'Level', 'Count (messages; heated moments for Escalation)', 'Out of (messages rated)', 'Trend', 'What we saw', 'Note', 'What it means',
+MEASURE_HEAD = ['Measure', 'Level', 'Count (messages; heated moments for Heated language)', 'Out of (messages rated)', 'Trend', 'What we saw', 'Note', 'What it means',
                 'Level in the last third', 'Mark']
 PARTS_HEAD = ['Part of the chat', 'Messages', 'Conflict per 100 messages', 'Empathy per 100 messages', 'Passive-aggressive per 100 messages', 'Heated per 100 messages',
               'Counted as a heated moment', 'Health score']
@@ -279,7 +279,7 @@ class MeasuresExport(AppCase):
         m = ms['m']
         rows = block(self.csv('three'), 'Measures over time')
         self.assertIn(['Basis', ms['basis_text']], rows)
-        self.assertEqual([c['name'] for c in ms['cards']], ['Escalation', 'Conflict', 'Empathy', 'Passive-aggressive'])
+        self.assertEqual([c['name'] for c in ms['cards']], ['Heated language', 'Conflict', 'Empathy', 'Passive-aggressive'])
         cards = table_after(rows, MEASURE_HEAD)
         self.assertEqual(len(cards), 4)
         for card, row in zip(ms['cards'], cards):
@@ -399,7 +399,7 @@ class MeasuresExport(AppCase):
             self.assertEqual(ms['cards'][0]['level'], 'Too early', name)
             self.assertIsNone(ms['cards'][0]['count'], name)
             cards = table_after(block(self.csv(name), 'Measures over time'), MEASURE_HEAD)
-            self.assertEqual(cards[0][:4], ['Escalation', 'Too early', '', ''], name)
+            self.assertEqual(cards[0][:4], ['Heated language', 'Too early', '', ''], name)
             self.assertEqual([r[2] for r in cards[1:]], [str(c['count']) for c in ms['cards'][1:]], name)    # messages are still counted
             rows = measures_export.csv_rows(ms)                                                        # and the rows of the module hold no 0 and no None there
             first = table_after(rows, MEASURE_HEAD)[0]

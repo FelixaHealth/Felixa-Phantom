@@ -31,7 +31,7 @@ class Pages(AppCase):
         self.assertIn(f'href="/analysis/{aid}/results"', work)
         self.assertNotIn('id="over-time"', work, 'the parts of the results are on the results screens, not here')
         page = self.client.get(f'/analysis/{aid}/results').text
-        for card in ('Vibe Check', 'Health Score', 'Sentiment', 'Escalation', 'Conflict', 'Empathy', 'Passive-aggressive', 'Badges &amp; Alerts', 'Tones'):
+        for card in ('Vibe Check', 'Health Score', 'Sentiment', 'Heated language', 'Conflict', 'Empathy', 'Passive-aggressive', 'Badges &amp; Alerts', 'Tones'):
             self.assertIn(card, page, card)
         for screen in ('vibe', 'health', 'sentiment', 'passive', 'alerts'):
             self.assertIn(f'href="/analysis/{aid}/results/sentiment?view=passive"' if screen == 'passive' else f'href="/analysis/{aid}/results/{screen}"', page, screen)       # Passive-aggressive is a view of Sentiment

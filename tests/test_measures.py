@@ -677,7 +677,7 @@ class FloorTests(unittest.TestCase):
 
     @staticmethod
     def rise(n):
-        """Calm for the first two thirds, then every message openly hostile (Rude 2)."""
+        """Calm for the first two thirds, then every message showed conflict (Rude 2)."""
         return chat(n, lambda i: {'Rude': 2} if i >= n * 2 // 3 else None)
 
     def test_below_24_only_the_overall_figures_exist(self):
@@ -709,7 +709,7 @@ class FloorTests(unittest.TestCase):
                 self.assertFalse(any(m['trend'].values()), 'no rising or falling before 48')
                 self.assertFalse(find(found, r'heated up'))
                 self.assertFalse(find(found, r'picking up|growing|easing|improved|fewer'))
-                self.assertTrue(find(found, r'openly hostile'), 'the level alert reads from 24 messages')
+                self.assertTrue(find(found, r'showed conflict'), 'the level alert reads from 24 messages')
                 for card in measures.cards(m):
                     self.assertEqual(len(card['series']), parts, card['key'])
                     self.assertNotRegex(card['trend'], r'(?i)rising|falling|\bup\b|\bdown\b')
@@ -731,8 +731,8 @@ class FloorTests(unittest.TestCase):
             where = spread(n, 9)
             return chat(n, lambda i: {'Rude': 2} if i in where else None)
 
-        self.assertTrue(find(scan(hostile_chat(24))[1], r'openly hostile'))
-        self.assertFalse(find(scan(hostile_chat(23))[1], r'openly hostile'))
+        self.assertTrue(find(scan(hostile_chat(24))[1], r'showed conflict'))
+        self.assertFalse(find(scan(hostile_chat(23))[1], r'showed conflict'))
 
     def test_level_alerts_read_the_latest_third_from_72_and_the_whole_check_before(self):
         # 72 = 9 parts of 8: the latest third is 3 parts = 24 messages. 71 = 8 parts: a third is 2 parts, 17 or 18 messages, under 24.
@@ -740,7 +740,7 @@ class FloorTests(unittest.TestCase):
             with self.subTest(n=n):
                 where = spread(n, n // 4)                                               # 1 message in 4 is hostile, evenly: Medium in any window of 24 or more
                 _, found, _ = scan(chat(n, lambda i: {'Rude': 2} if i in where else None))
-                hostile = find(found, r'openly hostile')
+                hostile = find(found, r'showed conflict')
                 self.assertTrue(hostile, n)
                 self.assertRegex(hostile[0]['base'], r'\b%d\b' % based)
                 if n >= 72:
@@ -752,10 +752,10 @@ class FloorTests(unittest.TestCase):
         # 96 messages. The first 64 are hostile 1 in 2; the last 32 not at all. At 96 the latest third (32 messages) has no hostile message: no level alert.
         n = 96
         early = chat(n, lambda i: {'Rude': 2} if i < 64 and i % 2 == 0 else None)
-        self.assertFalse(find(scan(early)[1], r'openly hostile'))
+        self.assertFalse(find(scan(early)[1], r'showed conflict'))
         # the same hostile messages in a chat of 60 are the whole check, and there they are 1 in 2
         short = chat(60, lambda i: {'Rude': 2} if i % 2 == 0 else None)
-        self.assertTrue(find(scan(short)[1], r'openly hostile'))
+        self.assertTrue(find(scan(short)[1], r'showed conflict'))
 
     def test_floors_count_timeline_messages_not_rated_messages(self):
         # 100 rated; 59 dated: upload order, so all 100 are on the timeline
@@ -1463,9 +1463,9 @@ class CardTests(unittest.TestCase):
     def test_four_cards_in_the_order_of_the_spec_with_its_words(self):
         cards = measures.cards(an(chat(96)))
         self.assertEqual([c['key'] for c in cards], ['escalation', 'conflict', 'empathy', 'passive'])
-        self.assertEqual([c['name'] for c in cards], ['Escalation', 'Conflict', 'Empathy', 'Passive-aggressive'])
+        self.assertEqual([c['name'] for c in cards], ['Heated language', 'Conflict', 'Empathy', 'Passive-aggressive'])
         self.assertEqual([c['kind'] for c in cards], ['heated', 'hostile', 'care', 'dig'])
-        self.assertEqual([c['meaning'] for c in cards], ['How quickly the mood heats up.', 'How much of the talk is openly hostile.',
+        self.assertEqual([c['meaning'] for c in cards], ['How quickly the mood heats up.', 'How much of the talk opposes, disputes or blames.',
                                                          'How much of the talk shows care and understanding.',
                                                          'Sarcasm without open hostility. Friendly banter can count too.'])
         for c in cards:
@@ -1474,7 +1474,7 @@ class CardTests(unittest.TestCase):
     def test_the_headline_counts_messages_like_the_spec_example(self):
         where = spread(70, 8)
         card = self.card(chat(70, lambda i: {'Rude': 2} if i in where else None), 'conflict')
-        self.assertRegex(card['headline'], r'^8 of 70 messages were openly hostile\.?$')
+        self.assertRegex(card['headline'], r'^8 of 70 messages showed conflict\.?$')
         self.assertEqual((card['count'], card['of']), (8, 70))
         self.assertEqual(card['level'], 'Some')                                      # 8/70 = 11.43 prints 11
         where = spread(69, 8)
@@ -1754,7 +1754,7 @@ class CardTests(unittest.TestCase):
 
 
 def hostile_chat(n, k, tone='Rude'):
-    """n messages, k of them (spread evenly) openly hostile -- or whatever `tone` is rated 2."""
+    """n messages, k of them (spread evenly) showed conflict -- or whatever `tone` is rated 2."""
     where = spread(n, k)
     return chat(n, lambda i: {tone: 2} if i in where else None)
 
@@ -1818,7 +1818,7 @@ def neutral(n=200):
 class AlertTests(unittest.TestCase):
     """Every alert at its cut-off and one step below it."""
 
-    # -- openly hostile / sarcastic: the level alerts ------------------------------------------------------------------------------------------
+    # -- showed conflict / sarcastic: the level alerts ------------------------------------------------------------------------------------------
     def test_the_hostile_level_alert_at_the_cut_offs_for_a_check_read_whole(self):
         # 60 messages (under 72, so the whole check is read). Lower bounds 100p - 100 sqrt(p(1-p)/n), by hand:
         #   11 hostile: 18.33 - 4.99 = 13.34 >= 12   10 hostile: 16.67 - 4.81 = 11.86 < 12   (Medium at 12)
@@ -1827,7 +1827,7 @@ class AlertTests(unittest.TestCase):
         for k, level in [(0, None), (3, None), (5, None), (10, None), (11, 'medium'), (12, 'medium'), (15, 'medium'), (16, 'high'), (20, 'high'), (30, 'high')]:
             with self.subTest(hostile=k):
                 _, found, _ = scan(hostile_chat(60, k))
-                got = find(found, r'openly hostile')
+                got = find(found, r'showed conflict')
                 self.assertEqual([a['level'] for a in got], [level] if level else [])
                 if k == 11:
                     self.assertRegex(got[0]['title'], r'^Some\b')
@@ -1842,24 +1842,24 @@ class AlertTests(unittest.TestCase):
                 _, found, _ = scan(hostile_chat(60, k, 'Sarcastic'))
                 got = find(found, r'Sarcastic wording is common')
                 self.assertEqual([a['level'] for a in got], [level] if level else [])
-                self.assertFalse(find(found, r'openly hostile'), 'a dig is not hostile')
+                self.assertFalse(find(found, r'showed conflict'), 'a dig is not hostile')
 
     def test_the_cut_offs_are_higher_at_low_sensitivity(self):
         # Medium at Low is 18 per 100 (12 x 1.5). n = 60: 14 -> 23.33 - 5.46 = 17.87 < 18; 15 -> 19.41 >= 18.
         self.assertFalse(clears(14, 60, 18))
         self.assertTrue(clears(15, 60, 18))
-        for kind, tone, title in [('hostile', 'Rude', r'openly hostile'), ('dig', 'Sarcastic', r'Sarcastic wording is common')]:
+        for kind, tone, title in [('hostile', 'Rude', r'showed conflict'), ('dig', 'Sarcastic', r'Sarcastic wording is common')]:
             for k, low, medium in [(11, False, True), (14, False, True), (15, True, True), (10, False, False)]:
                 with self.subTest(kind=kind, k=k):
                     self.assertEqual(bool(find(scan(hostile_chat(60, k, tone), 'low')[1], title)), low)
                     self.assertEqual(bool(find(scan(hostile_chat(60, k, tone), 'medium')[1], title)), medium)
-        self.assertEqual([a['level'] for a in find(scan(hostile_chat(60, 40), 'low')[1], r'openly hostile')], ['high'])
+        self.assertEqual([a['level'] for a in find(scan(hostile_chat(60, 40), 'low')[1], r'showed conflict')], ['high'])
         # the Conflict cut-offs are raised both ways: High at Low is 20 x 1.5 = 30. n = 60: 22 hostile -> 36.67 - 6.22 = 30.45 >= 30; 21 -> 35 - 6.16 = 28.84 < 30
         self.assertTrue(clears(22, 60, 30) and not clears(21, 60, 30))
         for k, low, medium in [(21, 'medium', 'high'), (22, 'high', 'high'), (16, 'medium', 'high'), (15, 'medium', 'medium')]:
             with self.subTest(high_boundary=k):
-                self.assertEqual([a['level'] for a in find(scan(hostile_chat(60, k), 'low')[1], r'openly hostile')], [low])
-                self.assertEqual([a['level'] for a in find(scan(hostile_chat(60, k), 'medium')[1], r'openly hostile')], [medium])
+                self.assertEqual([a['level'] for a in find(scan(hostile_chat(60, k), 'low')[1], r'showed conflict')], [low])
+                self.assertEqual([a['level'] for a in find(scan(hostile_chat(60, k), 'medium')[1], r'showed conflict')], [medium])
 
     def test_a_level_alert_reads_the_latest_third_once_it_holds_24_messages(self):
         # 96 messages, a third is 32. The same number of hostile messages in each third (spread evenly), so no direction is called.
@@ -1868,7 +1868,7 @@ class AlertTests(unittest.TestCase):
         for per_third, level in [(6, None), (7, 'medium'), (8, 'medium'), (9, 'high')]:
             with self.subTest(per_third=per_third):
                 _, found, _ = scan(thirds_chat(32, (per_third,) * 3, {'Rude': 2}))
-                got = find(found, r'openly hostile')
+                got = find(found, r'showed conflict')
                 self.assertEqual([a['level'] for a in got], [level] if level else [])
                 if level:
                     self.assertRegex(got[0]['base'], r'^Based on 32 messages in the latest part of the chat\.?$')
@@ -1977,7 +1977,7 @@ class AlertTests(unittest.TestCase):
                 self.assertEqual(m['trend']['hostile']['call'], 'rising')
                 self.assertEqual(m['trend']['hostile']['strong'], alert)
                 self.assertEqual([a['level'] for a in find(found, r'Hostile wording is picking up')], ['medium'] if alert else [])
-                self.assertFalse(find(found, r'openly hostile'))
+                self.assertFalse(find(found, r'showed conflict'))
 
     def test_picking_up_needs_five_per_100_lately(self):
         # thirds of 1000: 0 -> 44 per 1000 is strongly rising (z over 6) but 4.4 per 100 is under 5; 0 -> 50 is 5.0
@@ -2023,7 +2023,7 @@ class AlertTests(unittest.TestCase):
         m, found, _ = scan(thirds_chat(100, (12, 6, 0), {'Rude': 2}))
         self.assertTrue(m['trend']['hostile']['strong'])
         self.assertEqual([a['level'] for a in find(found, r'Hostility is easing')], ['good'])
-        self.assertFalse(find(found, r'openly hostile|picking up'))
+        self.assertFalse(find(found, r'showed conflict|picking up'))
         # 7 -> 0 is z 2.44: called, not strong, so no good news
         m, found, _ = scan(thirds_chat(100, (7, 4, 0), {'Rude': 2}))
         self.assertEqual(m['trend']['hostile']['call'], 'falling')
@@ -2035,7 +2035,7 @@ class AlertTests(unittest.TestCase):
         m, found, _ = scan(thirds_chat(100, (60, 40, 20), {'Rude': 2}))
         self.assertTrue(m['trend']['hostile']['strong'])
         self.assertEqual(m['trend']['hostile']['call'], 'falling')
-        self.assertTrue(find(found, r'openly hostile'))
+        self.assertTrue(find(found, r'showed conflict'))
         self.assertFalse(find(found, r'Hostility is easing'))
         # the same fall that ends calm keeps its good news
         self.assertTrue(find(scan(thirds_chat(100, (60, 40, 5), {'Rude': 2}))[1], r'Hostility is easing'))
@@ -2762,7 +2762,7 @@ class BadgeTests(unittest.TestCase):
     def test_a_badge_never_cancels_an_alert(self):
         units = blend(hostile_chat(100, 25, 'Empathetic'), hostile_chat(100, 25, 'Rude'))
         ctx = build_with(units)
-        self.assertTrue(find(ctx['alerts'], r'openly hostile'))
+        self.assertTrue(find(ctx['alerts'], r'showed conflict'))
         self.assertTrue([b for b in ctx['badges'] if b['name'] == 'Supportive' and b['earned']])
         self.assertEqual(ctx['badges_earned'], sum(1 for b in ctx['badges'] if b['earned']))
 
@@ -2786,7 +2786,7 @@ class BadgeTests(unittest.TestCase):
         self.assertEqual(held['badges_earned'], sum(b['earned'] for b in held['badges']))
         self.assertEqual(held['badges_earned'], clean['badges_earned'] - 1)
         # any High priority alert holds it back, not only one from Vibe Check: Conflict and a heated moment read from the ratings, with Vibe Check clean
-        for name, units in [('openly hostile', lively(hostile_chat(60, 20))), ('heated up fast', lively(spike(9)))]:
+        for name, units in [('showed conflict', lively(hostile_chat(60, 20))), ('heated up fast', lively(spike(9)))]:
             with self.subTest(name):
                 ctx = build_with(units)
                 self.assertEqual((ctx['alert_counts']['high'], ctx['alert_counts']['medium']), (1, 0))
@@ -3471,7 +3471,7 @@ def sentences(text):
 
 
 def wording_problems(where, text, incognito=False, long_ok=False):
-    """What is wrong with one string a page can show: [(rule, detail)]. The measure name 'Escalation' is the one exempt word; the one exempt sentence is the
+    """What is wrong with one string a page can show: [(rule, detail)]. The measure name 'Heated language' is the one exempt word; the one exempt sentence is the
     serious alert's, which tells the reader to contact local emergency services."""
     problems = []
     scanned = text
@@ -3633,7 +3633,7 @@ def scenarios():
     return tuple(out)
 
 
-ALERT_KINDS = {'serious': r'Vibe Check flagged serious messages', 'heated': r'mood heated up fast', 'level hostile': r'(Many|Some) .*openly hostile',
+ALERT_KINDS = {'serious': r'Vibe Check flagged serious messages', 'heated': r'mood heated up fast', 'level hostile': r'(Many|Some) .*showed conflict',
                'picking up': r'Hostile wording is picking up', 'sarcasm common': r'Sarcastic wording is common', 'sarcasm growing': r'Sarcastic wording is growing',
                'care fading': r'Fewer messages show care', 'mood slipped': r'overall mood slipped', 'care growing': r'Care is growing', 'easing': r'Hostility is easing',
                'mood improved': r'overall mood improved'}
@@ -3699,12 +3699,12 @@ class WordingTests(unittest.TestCase):
         self.assertEqual(sorted(bad)[:10], [])
 
     def test_the_exemptions_are_only_the_two_the_spec_names(self):
-        # the serious alert's own sentence about emergency services is the only place that phrase may be, and 'Escalation' is only ever the measure's name
+        # the serious alert's own sentence about emergency services is the only place that phrase may be, and 'Heated language' is only ever the measure's name
         for name, where, text, incognito in self.collect():
             if 'emergency services' in text:
                 self.assertTrue(where.startswith('alert.serious.'), where)
             for hit in re.finditer(r'(?i)escalat\w*', text):
-                self.assertEqual(hit.group(0), 'Escalation', (where, text))
+                self.assertEqual(hit.group(0), 'Heated language', (where, text))
                 self.assertTrue(re.search(r'\bEscalation\b', text))
 
     def test_incognito_leaves_no_clock_time_anywhere_in_the_measures(self):
@@ -4165,7 +4165,7 @@ class FuzzTests(unittest.TestCase):
         check(len({a['key'] for a in found}) == len(found), k, 'one alert of a kind')
         for a in found:
             check(a['level'] in measures.LEVELS and a['title'] and a['detail'] and a['base'] and (a['try'] or a['level'] == 'good'), k, f'alert fields {a["key"]}')
-        for good, standing in [(r'Hostility is easing', (r'openly hostile', r'Hostile wording is picking up')), (r'Care is growing', (r'Fewer messages show care',)),
+        for good, standing in [(r'Hostility is easing', (r'showed conflict', r'Hostile wording is picking up')), (r'Care is growing', (r'Fewer messages show care',)),
                                (r'overall mood improved', (r'overall mood slipped',))]:
             if find(found, good):
                 for pattern in standing:
@@ -4326,10 +4326,10 @@ class FinalTidyTests(unittest.TestCase):
         return base
 
     def test_one_message_reads_in_the_singular(self):
-        self.assertEqual(measures._messages(1, 1, 'were openly hostile.'), '1 of 1 message was openly hostile.')
-        self.assertEqual(measures._messages(0, 1, 'were openly hostile.'), '0 of 1 message was openly hostile.')
-        self.assertEqual(measures._messages(0, 5, 'were openly hostile.'), 'None of the 5 messages were openly hostile.')
-        self.assertEqual(measures._messages(2, 5, 'were openly hostile.'), '2 of 5 messages were openly hostile.')
+        self.assertEqual(measures._messages(1, 1, 'showed conflict.'), '1 of 1 message showed conflict.')
+        self.assertEqual(measures._messages(0, 1, 'showed conflict.'), '0 of 1 message showed conflict.')
+        self.assertEqual(measures._messages(0, 5, 'showed conflict.'), 'None of the 5 messages showed conflict.')
+        self.assertEqual(measures._messages(2, 5, 'showed conflict.'), '2 of 5 messages showed conflict.')
 
     def test_a_record_saved_before_the_fingerprint_still_compares_with_its_model_name(self):
         old = self.rec()                                                          # no model_key, as an earlier build saved it
@@ -4433,12 +4433,12 @@ class ReviewFixTests(unittest.TestCase):
             u['ratings']['Rude'] = 2
         m, found, _ = scan(units)
         self.assertEqual((m['basis'], m['left_off'], m['n']), ('time', 40, 100))
-        self.assertEqual([(a['level'], a['title'], a['base']) for a in find(found, 'openly hostile')],
-                         [('medium', 'Some messages were openly hostile', 'Based on 100 messages across the check.')])
+        self.assertEqual([(a['level'], a['title'], a['base']) for a in find(found, 'showed conflict')],
+                         [('medium', 'Some messages showed conflict', 'Based on 100 messages across the check.')])
         dated = lively(chat(100))                                                      # the same messages with dates: the latest part is read, and says so
         for u in dated[60:80]:
             u['ratings']['Rude'] = 2
-        again = find(scan(dated)[1], 'openly hostile')
+        again = find(scan(dated)[1], 'showed conflict')
         self.assertEqual(len(again), 1)
         self.assertIn('latest part of the chat', again[0]['base'])
 
@@ -4494,9 +4494,9 @@ class ReviewFixTests(unittest.TestCase):
         def titles(now, before):
             found, _ = measures.alerts(m, vibe_ok(m['n']), measures.compare(now, before), cov_full(m['n']))
             return [a['title'] for a in found]
-        self.assertIn('Hostile wording is higher than at your last check', titles(saved(2000, hostile_n=400), saved(2000, hostile_n=100, gen=0)))
-        self.assertIn('Hostility is lower than at your last check', titles(saved(2000, hostile_n=100), saved(2000, hostile_n=400, gen=0)))
-        for title in ('Hostile wording is higher than at your last check', 'Hostility is lower than at your last check'):
+        self.assertIn('Conflict wording is higher than at your last check', titles(saved(2000, hostile_n=400), saved(2000, hostile_n=100, gen=0)))
+        self.assertIn('Conflict is lower than at your last check', titles(saved(2000, hostile_n=100), saved(2000, hostile_n=400, gen=0)))
+        for title in ('Conflict wording is higher than at your last check', 'Conflict is lower than at your last check'):
             self.assertNotRegex(title, r'(?i)picking up|easing', 'the titles of the two kinds of alert are not the same words')
 
 

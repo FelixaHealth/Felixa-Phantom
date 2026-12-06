@@ -306,19 +306,19 @@ def build(args, today=None) -> dict:
             vals = [(r[key], r['n']) for r in last if r[key] is not None]
             if vals:
                 items.append((label, sum(v * n for v, n in vals) / sum(n for _v, n in vals), role))
-        figs['behaviour'] = figure(lambda w: hbars(items, title='Messages per 100', desc='Messages per 100 that were openly hostile, caring, sarcastic or heated in the latest checks.', places=1, width=w)) if items else ''
+        figs['behaviour'] = figure(lambda w: hbars(items, title='Messages per 100', desc='Messages per 100 that showed conflict, caring, sarcastic or heated in the latest checks.', places=1, width=w)) if items else ''
         behaviour_bars = True
     else:
         behaviour_bars = False
         bmax = nice_ticks(max([v for s in behaviour for _t, v in s['points']] + [10]), 4)
-        figs['behaviour'] = figure(lambda w: lines(behaviour, title='Messages per 100', desc='Messages per 100 that were openly hostile, caring, sarcastic or heated, at each check.',
+        figs['behaviour'] = figure(lambda w: lines(behaviour, title='Messages per 100', desc='Messages per 100 that showed conflict, caring, sarcastic or heated, at each check.',
                                                   y_max=bmax[-1], ticks=bmax, width=w))
     figs['compare_health'] = figure(lambda w: hbars([(r['workplace'], r['health'], roles.get(r['workplace'], 'cat1')) for r in latest], title='Health score',
                                                     desc='Health score of the latest check of each workplace, out of 100.', vmax=100, width=w)) if len(latest) > 1 else ''
     figs['compare_vibe'] = figure(lambda w: hbars([(r['workplace'], r['vibe'], roles.get(r['workplace'], 'cat1')) for r in latest], title='Vibe Check score',
                                                   desc='Vibe Check score of the latest check of each workplace, out of 10.', vmax=10, places=1, unit='/10', width=w)) if len(latest) > 1 else ''
     figs['compare_conflict'] = figure(lambda w: hbars([(r['workplace'], r['conflict'], roles.get(r['workplace'], 'cat1')) for r in latest], title='Openly hostile per 100',
-                                                      desc='Messages per 100 that were openly hostile in the latest check of each workplace.', places=1, width=w)) if len(latest) > 1 else ''
+                                                      desc='Messages per 100 that showed conflict in the latest check of each workplace.', places=1, width=w)) if len(latest) > 1 else ''
     figs['compare_empathy'] = figure(lambda w: hbars([(r['workplace'], r['empathy'], roles.get(r['workplace'], 'cat1')) for r in latest], title='Care per 100',
                                                      desc='Messages per 100 that showed care in the latest check of each workplace.', places=1, width=w)) if len(latest) > 1 else ''
 

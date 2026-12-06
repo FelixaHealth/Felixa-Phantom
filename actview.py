@@ -5,7 +5,7 @@ import store
 
 COMPARE = (('previous', 'Previous check'), ('first', 'First check'))
 # (key, label, icon, polarity): polarity +1 means a rise is good news, -1 means a fall is
-METRICS = (('vibe', 'Vibe Check', 'users', 1), ('health', 'Health Score', 'pulse', 1), ('sentiment', 'Sentiment', 'chart', 1), ('escalation', 'Escalation', 'trend', -1), ('conflict', 'Conflict', 'users', -1))
+METRICS = (('vibe', 'Vibe Check', 'users', 1), ('health', 'Health Score', 'pulse', 1), ('sentiment', 'Sentiment', 'chart', 1), ('escalation', 'Heated language', 'trend', -1), ('conflict', 'Conflict', 'users', -1))
 BADGE_STRENGTH = {'courteous': 'polite', 'supportive': 'care', 'encouraging': 'encouraging', 'lighthearted': 'funny'}
 BADGE_ICON = {'courteous': 'users', 'supportive': 'heart', 'encouraging': 'chat', 'lighthearted': 'spark', 'calm': 'check', 'cools': 'trend', 'noflags': 'shield'}
 ALERT_ICON = {'escalation': 'trend', 'heated': 'trend', 'conflict': 'users', 'hostile': 'users', 'sarcasm': 'chat', 'passive': 'chat', 'dig': 'chat'}

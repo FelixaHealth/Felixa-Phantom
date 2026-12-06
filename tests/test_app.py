@@ -2356,7 +2356,7 @@ class MeasureCharts(unittest.TestCase):
         care = bei_charts.measure_chart({'name': 'Empathy', 'kind': 'care', 'series': [5, 8, 12, 30, 22, 9, 4, 3]}, self.parts(), (3, 10), width=360)
         self.assertEqual([t['s'] for t in self.names(care)], ['Some', 'Often'])                        # every band is washed now; the name 'Rare' sits on the zero line here, so it is left out
         self.assertEqual(self.stray(care), [])
-        self.assertEqual(self.names(bei_charts.measure_chart(dict(self.CARD, kind='heated', name='Escalation'), self.parts(), None, width=360)), [])
+        self.assertEqual(self.names(bei_charts.measure_chart(dict(self.CARD, kind='heated', name='Heated language'), self.parts(), None, width=360)), [])
 
     def test_the_names_of_the_bands_are_as_big_as_the_numbers_on_the_axis(self):
         """The names were 12 units against 14 and 13 for the ticks: 9.7 px on a phone, the smallest text of the chart. They share the size of the ticks now."""
@@ -2390,16 +2390,16 @@ class MeasureCharts(unittest.TestCase):
         hits = [i['tip'] for i in scene.items if i['kind'] == 'hit']
         self.assertEqual(hits[3]['r'][2], ['', 'part of a heated moment', 'warn'])                     # the words alone: no number that could be taken for this measure's
         self.assertNotIn('up 25', repr(hits))
-        self.assertEqual(hits[0]['r'], [['messages that were openly hostile', '1 of 8', 'series1'], ['per 100 messages', '0', 'series1']])
+        self.assertEqual(hits[0]['r'], [['messages that showed conflict', '1 of 8', 'series1'], ['per 100 messages', '0', 'series1']])
         self.assertNotIn('climb', repr(hits))
         for name, kind, bands in (('Empathy', 'care', (3, 10)), ('Passive-aggressive', 'dig', (5, 12))):
             other = [i['tip'] for i in bei_charts.measure_chart(dict(self.CARD, name=name, kind=kind), self.parts(), bands, width=360).items if i['kind'] == 'hit']
             self.assertEqual(other[3]['r'][2], ['', 'part of a heated moment', 'warn'], name)
             self.assertNotIn('up 25', repr(other), name)
-        heated = [i['tip'] for i in bei_charts.measure_chart(dict(self.CARD, name='Escalation', kind='heated'), self.parts(), None, width=360).items if i['kind'] == 'hit']
+        heated = [i['tip'] for i in bei_charts.measure_chart(dict(self.CARD, name='Heated language', kind='heated'), self.parts(), None, width=360).items if i['kind'] == 'hit']
         self.assertEqual(heated[3]['r'][2], ['part of a heated moment', 'up 25 per 100 messages', 'warn'])       # the climb belongs to the Escalation chart
         self.assertEqual([tip['r'][-1][0] for i, tip in enumerate(heated) if i != 3], ['per 100 messages'] * 7)       # and only to the part that is shaded
-        self.assertEqual(scene.desc, 'How many of every 100 messages were openly hostile, in each of 8 parts of the chat. The first part had 0, the last had 0, '
+        self.assertEqual(scene.desc, 'How many of every 100 messages showed conflict, in each of 8 parts of the chat. The first part had 0, the last had 0, '
                                      'and the highest was part 4 with 25. Heated moment: part 4.')
         care = bei_charts.measure_chart({'name': 'Empathy', 'kind': 'care', 'series': [5, 8, 12, 30, 22, 9, 4, 3]}, self.parts(), (3, 10), width=360)
         self.assertEqual([i['tip']['r'][0][0] for i in care.items if i['kind'] == 'hit'][0], 'messages that showed care')        # not "messages that were showed care"
@@ -3905,7 +3905,7 @@ class Docs(unittest.TestCase):
         for banned in (r'\bFAS\b', r'(?i)\bstretch', r'(?i)\bepisode', r'(?i)\bbaseline', r'(?i)\bpeak', r'(?i)\btoxic', r'(?i)communication unit', r'(?i)standard error',
                        r'(?i)z-score', r'[=<>≤≥−✓✔]'):
             self.assertNotRegex(text, banned)
-        for needle in ('0 to 3', '2 or 3', 'Conflict', 'Empathy', 'Passive-aggressive', 'Escalation', 'not tested norms', 'not people'):
+        for needle in ('0 to 3', '2 or 3', 'Conflict', 'Empathy', 'Passive-aggressive', 'Heated language', 'not tested norms', 'not people'):
             self.assertIn(needle, text)
         self.assertNotRegex(text, r'\w\.(?:md|py|html)\b')                                  # a reader of the page or the PDF cannot open a file, so the text names none
         self.assertNotIn('Alerts and badges Alerts are prompts', text)                   # the text may say "Alerts and badges follow fixed rules"; it never reads like the page of that name (tests.test_measures_export)

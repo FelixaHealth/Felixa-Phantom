@@ -21,7 +21,7 @@
 <a class="side-link sub{% if '/results/alerts' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/alerts"><span>Badges &amp; Alerts</span></a>
 {% if safety_on %}<a class="side-link sub{% if '/safety' in path or '/incident/' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/safety"><span>High Risk</span></a>{% endif %}
 <p class="side-head">Track</p>
-{% for k, label in [('trends','Trends'),('escalation','Escalation'),('conflict','Conflict'),('empathy','Empathy'),('deescalation','De-escalation')] %}<a class="side-link sub{% if '/track/' + k in path %} on{% endif %}" href="/analysis/{{ cur.id }}/track/{{ k }}"><span>{{ label }}</span></a>
+{% for k, label in [('trends','Trends'),('escalation','Heated language'),('conflict','Conflict'),('empathy','Empathy'),('deescalation','De-escalation')] %}<a class="side-link sub{% if '/track/' + k in path %} on{% endif %}" href="/analysis/{{ cur.id }}/track/{{ k }}"><span>{{ label }}</span></a>
 {% endfor %}<p class="side-head">Reports</p>
 <a class="side-link sub{% if path.endswith('/report') %} on{% endif %}" href="/analysis/{{ cur.id }}/report"><span>Full report</span></a>{% endif %}
 </nav>
