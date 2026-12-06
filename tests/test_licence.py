@@ -193,3 +193,18 @@ class SideMenu(unittest.TestCase):
             self.assertIn('<p class="side-head">' + head + '</p>', html)
         for k in ('Trends', 'Escalation', 'Conflict', 'Empathy', 'De-escalation'):
             self.assertEqual(html.count("'" + k + "'"), 1, k)
+
+
+class Launcher(unittest.TestCase):
+    def run_launcher(self, env):
+        import subprocess, sys, os
+        base = {'PATH': os.environ['PATH'], 'FELIXA_NO_LOCAL_MODEL': '1'}
+        r = subprocess.run([sys.executable, 'start_online.py'], env={**base, **env}, capture_output=True, text=True, timeout=20)
+        return r.stderr + r.stdout
+
+    def test_the_master_and_the_vault_need_no_shared_password_or_volume(self):
+        self.assertIn('FELIXA_PASSWORD is required', self.run_launcher({}))
+        out = self.run_launcher({'FELIXA_VAULT': '1', 'FELIXA_MASTER_URL': 'https://master.example.com', 'RAILWAY_ENVIRONMENT_ID': 'x'})
+        self.assertNotIn('FELIXA_PASSWORD', out)
+        self.assertNotIn('volume', out)
+        self.assertIn('FELIXA_ANTHROPIC_API_KEY', out)          # the next thing it asks for

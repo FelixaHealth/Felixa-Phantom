@@ -1,5 +1,23 @@
 # Felixa Phantom: online deployment
 
+## Railway, the way Phantom runs with the Felixa master (no shared password, nothing kept on the server)
+
+1. In Railway: New Project, Deploy from GitHub repo, `FelixaHealth/Felixa-Phantom`. It builds the `Dockerfile`.
+2. Variables (Settings, Variables):
+   - `FELIXA_NO_LOCAL_MODEL` = `1`
+   - `FELIXA_VAULT` = `1`
+   - `FELIXA_MASTER_URL` = `https://master.felixahealth.com`
+   - `FELIXA_REQUEST_URL` = `https://www.felixahealth.com/phantom`
+   - `FELIXA_ANTHROPIC_API_KEY` = the Claude API key (console.anthropic.com)
+   - `FELIXA_ALLOWED_HOSTS` = the domain from step 4 (for example `phantom.felixahealth.com`)
+   - `FORWARDED_ALLOW_IPS` = `*`
+   Leave `FELIXA_PASSWORD` empty. No volume is needed: each visit lives in memory and the person's device keeps the workspace.
+3. Settings, Networking: add the custom domain `phantom.felixahealth.com` and create the DNS record Railway shows (a CNAME at your domain registrar).
+4. Check `https://phantom.felixahealth.com/health`: `"ok": true`, `"claude_ready": true`.
+5. On the master: `HERMIT_CONTRIBUTE=1` and add `https://phantom.felixahealth.com` to `HERMIT_CONTRIB_ORIGINS`. Rebuild the website with `--phantom-app https://phantom.felixahealth.com`.
+6. Keep one replica.
+
+
 Status: prepared and tested locally with fake models; not yet deployed to Railway.
 
 ## Recommended: the light setup with Claude (no model on the server)

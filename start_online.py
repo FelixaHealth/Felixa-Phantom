@@ -3,12 +3,15 @@
 With FELIXA_NO_LOCAL_MODEL=1 only the web app starts: no model server, no download, a much smaller machine. Claude (through FELIXA_ANTHROPIC_API_KEY)
 is then the only engine, so the launcher refuses to start without that key."""
 import os, signal, subprocess, sys, threading, time, urllib.request
-if not os.getenv("FELIXA_PASSWORD"):
-    sys.exit("FELIXA_PASSWORD is required for online deployment")
-if len(os.environ["FELIXA_PASSWORD"]) < 12:
-    sys.exit("FELIXA_PASSWORD must be at least 12 characters for online deployment")
-if not os.getenv("RAILWAY_VOLUME_MOUNT_PATH") and os.getenv("RAILWAY_ENVIRONMENT_ID"):
-    sys.exit("Attach a persistent Railway volume at /data before deploying")
+# With the master (FELIXA_MASTER_URL) and the device vault (FELIXA_VAULT=1) access is the mailed code and nothing is kept on the server: no shared password and no volume are needed.
+vault_mode = os.getenv("FELIXA_VAULT", "").strip() == "1" and bool(os.getenv("FELIXA_MASTER_URL", "").strip())
+if not vault_mode:
+    if not os.getenv("FELIXA_PASSWORD"):
+        sys.exit("FELIXA_PASSWORD is required for online deployment")
+    if len(os.environ["FELIXA_PASSWORD"]) < 12:
+        sys.exit("FELIXA_PASSWORD must be at least 12 characters for online deployment")
+    if not os.getenv("RAILWAY_VOLUME_MOUNT_PATH") and os.getenv("RAILWAY_ENVIRONMENT_ID"):
+        sys.exit("Attach a persistent Railway volume at /data before deploying")
 claude_only = os.getenv("FELIXA_NO_LOCAL_MODEL", "").strip() == "1"
 if claude_only and not (os.getenv("FELIXA_ANTHROPIC_API_KEY", "").strip() or os.getenv("ANTHROPIC_API_KEY", "").strip()):
     sys.exit("FELIXA_NO_LOCAL_MODEL=1 needs FELIXA_ANTHROPIC_API_KEY: with no local model, Claude is the only engine")
