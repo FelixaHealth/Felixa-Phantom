@@ -30,6 +30,7 @@ from fastapi import Depends, FastAPI, File, Form, Path as PathParam, Request, Up
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.formparsers import MultiPartException
 
@@ -57,6 +58,7 @@ import report_export
 import store
 import cloud
 import linkfetch
+import licence
 import voice
 import workplace
 from model import local_model_ready, local_models
@@ -262,6 +264,62 @@ def logout(request: Request):
     return response
 
 
+# ---- licence (off unless FELIXA_MASTER_URL is set) -----------------------------------------
+def licence_page(request, gate, status_code=200):
+    flash = request.cookies.get('flash')
+    response = templates.TemplateResponse(request=request, name='licence.html', status_code=status_code, context={
+        'request': request, 'gate': gate, 'waiting': licence.pending_request(), 'msg': unquote(flash) if flash else None})
+    if flash:
+        response.delete_cookie('flash')
+    return response
+
+
+@app.get('/licence', response_class=HTMLResponse)
+def licence_get(request: Request):
+    gate = licence.gate()
+    if gate is None:
+        return redirect('/')
+    return licence_page(request, gate)
+
+
+@app.post('/licence/code')
+def licence_code(code: str = Form('')):
+    ok, message = licence.activate(code)
+    return redirect('/', None) if ok else redirect('/licence', message)
+
+
+@app.post('/licence/request')
+def licence_request(name: str = Form(''), email: str = Form(''), org_name: str = Form(''), note: str = Form('')):
+    ok, message = licence.request_access(name, email, org_name, note)
+    return redirect('/licence', 'Your request was sent. This page shows when it has been decided.' if ok else message)
+
+
+@app.post('/licence/check')
+def licence_check():
+    if licence.pending_request():
+        result = licence.poll_request()
+        if result == 'approved':
+            return redirect('/')
+        message = {'pending': 'Still waiting for approval.', 'denied': 'The request was not approved.',
+                   'error': 'The answer could not be fetched right now. Please try again.'}.get(result, '')
+        return redirect('/licence', message)
+    return redirect('/' if licence.check_now() is None else '/licence', 'Checked just now.')
+
+
+@app.post('/licence/cancel')
+def licence_cancel():
+    licence.cancel_request()
+    return redirect('/licence')
+
+
+@app.post('/licence/leave')
+def licence_leave(confirm: str = Form('')):
+    if confirm.strip().lower() != 'leave':
+        return redirect('/settings#licence', 'Type leave to confirm. Nothing was changed.')
+    licence.leave()
+    return redirect('/licence', 'This workspace no longer uses that licence. Your workplaces and results are kept.')
+
+
 # Scripts may only come from this origin's /static files, plus the one inline script of the sign-in page (named by its hash, since
 # /static needs a sign-in). Inline styles stay allowed: the report and sign-in pages carry their own <style>.
 def script_hash(text):
@@ -400,6 +458,17 @@ PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/
                 '/icon-maskable-192.png': 'icon-maskable-192.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/sw.js': 'sw.js'}
 
 
+async def licence_gate(request, path, call_next):
+    """With the licence layer on (FELIXA_MASTER_URL), every page waits for an approved licence that includes Felixa Phantom.
+    With it off this does nothing at all."""
+    if not licence.enabled() or path == '/licence' or path.startswith(('/licence/', '/static/')) or path in ('/logout', '/login'):
+        return await call_next(request)
+    blocked = await run_in_threadpool(licence.gate)
+    if blocked is None:
+        return await call_next(request)
+    return RedirectResponse('/licence', status_code=303)
+
+
 @app.middleware('http')
 async def protect_online_workspace(request: Request, call_next):
     path = request.url.path
@@ -416,7 +485,7 @@ async def protect_online_workspace(request: Request, call_next):
         if unexpected_host(request):
             return harden(HTMLResponse('Unexpected host name. Without a password this workspace answers only to localhost names. '
                                        'To open it under another name, list that name in FELIXA_ALLOWED_HOSTS.', status_code=400), path, request)
-        return harden(await call_next(request), path, request)
+        return harden(await licence_gate(request, path, call_next), path, request)
     valid = sign_in.valid_session(request.cookies.get(SESSION_COOKIE, ''))
     given = None if valid else basic_credentials(request)
     if given:
@@ -426,7 +495,7 @@ async def protect_online_workspace(request: Request, call_next):
             return harden(login_page(wait=slow.wait), path, request)
     if not valid and path != '/login':
         return harden(RedirectResponse('/login', status_code=303), path, request)
-    return harden(await call_next(request), path, request)
+    return harden(await licence_gate(request, path, call_next), path, request)
 
 
 # ---- templates and helpers -----------------------------------------------------------
@@ -911,7 +980,8 @@ def settings_page(request: Request):
                   default_sensitivity=store.setting('default_sensitivity') if store.setting('default_sensitivity') in store.SENSITIVITIES else 'medium',
                   default_incognito=store.setting('default_incognito') == '1', sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
-                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')))
+                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')),
+                  licence=licence.summary())
 
 
 @app.post('/update')
@@ -1699,6 +1769,9 @@ def start_job(aid, kind):
             return redirect(destination, 'A task is already in progress.')
         if store.count_active_jobs() >= MAX_QUEUED_JOBS:
             return redirect(destination, 'The queue is full. Please try again shortly.')
+        allowed, why = licence.use(1)                                                          # one check = one use; off unless FELIXA_MASTER_URL is set
+        if not allowed:
+            return redirect(destination, why)
         jid = store.create_job(aid, kind)
     WORKER.submit(pipeline.run_job, jid, aid, kind)
     return redirect(destination)

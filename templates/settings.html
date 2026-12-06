@@ -25,6 +25,13 @@
 <p><strong>iPhone or iPad:</strong> open it in Safari, press Share, then Add to Home Screen.</p>
 <p><strong>Android:</strong> open it in Chrome, press the three dots, then Install app.</p>
 <p class="small-note">A phone can only install it from a secure address (https) or from the computer that runs it. On your home Wi-Fi, Add to Home Screen still puts the icon on the home screen.</p></div></section>
+{% if licence and licence.on %}<section class="panel set-card" id="licence" aria-labelledby="set-licence"><div class="set-head"><span class="set-ic c-blue">{{ icon('layers') }}</span><div><h2 id="set-licence">Licence</h2></div></div>
+{% if licence.linked %}<p><strong>{{ licence.org_name or 'Your organisation' }}</strong> &middot; {{ {'trial': 'Free trial', 'active': 'Active', 'locked': 'Locked'}.get(licence.state, 'Unknown') }}{% if licence.days_left is not none %} &middot; {{ licence.days_left }} day{{ '' if licence.days_left == 1 else 's' }} left{% endif %}</p>
+{% for b in licence.bars %}<p class="small-note">{{ b.label }}: {{ b.used }}{% if b.cap %} of {{ b.cap }}{% endif %} check{{ '' if b.used == 1 else 's' }}</p>{% if b.cap %}<progress max="100" value="{{ b.pct }}" aria-label="{{ b.label }}"></progress>{% endif %}{% endfor %}
+<div class="actions"><form method="post" action="/licence/check"><button class="btn">Check now</button></form></div>
+<details class="more"><summary>Leave this organisation</summary><form method="post" action="/licence/leave"><p>This workspace stops using this licence and asks for a new code. Your workplaces and results are kept. Type <strong>leave</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" autocomplete="off" aria-label="Type leave to confirm"><button class="btn danger">Leave</button></form></details>
+{% else %}<p>No licence is set up on this workspace yet.</p><div class="actions"><a class="btn primary" href="/licence">Set up the licence</a></div>{% endif %}</section>
+{% endif %}
 <section class="panel set-card" aria-labelledby="set-about"><div class="set-head"><span class="set-ic c-blue">{{ icon('layers') }}</span><div><h2 id="set-about">About this app</h2></div></div>
 <dl class="set-facts"><div><dt>Version</dt><dd>{{ version }}</dd></div><div><dt>Workplaces</dt><dd>{{ workplace_count }}</dd></div><div><dt>Your data is kept in</dt><dd><code>{{ data_folder }}</code></dd></div><div><dt>Engine on this computer</dt><dd>{{ 'On' if local_enabled else 'Off, Claude only' }}</dd></div></dl>
 <p><button class="btn quiet" type="button" data-show-welcome>Show the welcome screen</button></p>

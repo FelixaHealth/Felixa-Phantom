@@ -48,3 +48,17 @@ The Claude login (Claude Code, no key) is off on a hosted app, because the progr
 ## What a check costs
 
 The engine step shows the price of the check on every engine, from the published price lists (Claude prices read from Anthropic's page, dated on screen) and the size of your messages, as a range. The local model and the word rules are free; the Claude login is included in your plan and shows what the same check would cost at API prices. Update the numbers in `prices.py` when the price lists change.
+
+## Licence layer (optional)
+
+Set `FELIXA_MASTER_URL` to the address of the licence server and this deployment opens only for an organisation whose licence includes Felixa Phantom. Without it the app behaves as before. One deployment belongs to one organisation: the install token is kept in the database on the `/data` volume, never in a browser.
+
+- With no token yet, every page leads to a setup page: enter a code, or ask for access (the page then waits for the decision and opens by itself once it is approved).
+- A locked licence (trial ended, payment overdue, suspended) shows a plain screen that says why. Nothing saved is deleted, and the app opens again after the next check once the licence is in order.
+- If Felixa Phantom is not part of the plan, a plain screen says so. A server that does not say Phantom is included counts as not included.
+- Each check (Vibe Check or full) asks the server first and counts as one use. A refused check does not start and says why.
+- If the licence server cannot be reached, the last answer is trusted for 72 hours, then the app shows "The licence cannot be checked" until it can.
+- Settings has a Licence panel: organisation, state, days left, use against the limits, Check now and Leave this organisation (asks first).
+- Only a count and a short reference go to the licence server on each check. No messages, names or results are sent.
+
+`/health` stays open for the platform's monitoring.
