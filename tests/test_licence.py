@@ -67,6 +67,19 @@ class Licence(VaultCase):
         self.assertIn('lic-input', page)
         self.assertIn('data-licence', page)
 
+    def test_the_sign_in_page_has_the_lost_code_form_the_passkey_lock_and_the_master_address(self):
+        page = self.browser().get('/vault/open').text
+        for key in ('lic-lost-open', 'lic-mail', 'lic-lost-go', 'lic-lock', 'lic-unlock', 'data-master="https://master.test"'):
+            self.assertIn(key, page)
+        self.assertIn("connect-src 'self' https://master.test", self.browser().get('/vault/open').headers['content-security-policy'])
+
+    def test_settings_offer_the_passkey_lock_and_signing_out_of_the_device(self):
+        client = self.signed_in()
+        self.assertIn('data-passkey', client.get('/settings').text)
+        js = client.get('/static/vault.js').text
+        self.assertIn('userVerification', js)
+        self.assertIn('/api/license/reissue', js)
+
     def test_the_code_is_checked_by_the_master_and_the_token_goes_to_the_browser(self):
         client = self.browser()
         self.assertEqual(client.post('/vault/activate', json={'code': 'WRONG'}).status_code, 400)

@@ -21,7 +21,7 @@
 
   /* the first-run question */
   function ask(done) {
-    api('GET', '/api/contribute/terms').then(function (t) {
+    api('GET', '/api/contribute/terms?product=phantom').then(function (t) {
       if (t.status !== 200 || !t.json.text) { return; }
       var d = el('dialog', 'share-dialog'), box = el('div', 'share-box');
       box.appendChild(el('h2', '', 'Help improve Felixa?'));
@@ -30,7 +30,7 @@
       var row = el('div', 'share-row');
       row.appendChild(button('Yes, I agree', 'btn-gold', function () {
         msg.textContent = 'Saving your answer.';
-        api('POST', '/api/contribute/register', { consent: true, terms_version: t.json.version, terms_hash: t.json.hash }).then(function (r) {
+        api('POST', '/api/contribute/register', { consent: true, terms_version: t.json.version, terms_hash: t.json.hash, product: 'phantom' }).then(function (r) {
           if (r.status === 201 || r.status === 200) { save({ answer: 'yes', install_id: r.json.install_id, token: r.json.token }); d.close(); d.remove(); done(); }
           else { msg.textContent = 'The Felixa team could not be reached. Try again.'; }
         }).catch(function () { msg.textContent = 'The Felixa team could not be reached. Try again.'; });

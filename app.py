@@ -276,7 +276,12 @@ def vault_page(error='', paused=''):
     ask_link = f'<a class="file" href="{ask}">I need a code: request access</a>' if ask else ''
     code_box = ('''<div id="lic-code" hidden><p>Enter the code the Felixa team sent you.</p>
     <input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX" maxlength="14">
-    <button type="button" id="lic-go">Continue</button>''' + ask_link + '''</div>
+    <button type="button" id="lic-go">Continue</button><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''</div>
+    <div id="lic-lost" hidden><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
+    <input id="lic-mail" type="email" autocomplete="email" placeholder="you@example.com" style="letter-spacing:0">
+    <button type="button" id="lic-lost-go">E-mail me a new code</button><button type="button" class="file" id="lic-lost-back">Back</button></div>
+    <div id="lic-lock" hidden><p>This device is locked with your passkey.</p><button type="button" id="lic-unlock">Unlock with passkey</button>
+    <button type="button" class="file" id="lic-forget">Use a code instead</button></div>
     <div id="lic-paused" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
     <button type="button" id="lic-again">Enter a new code</button></div>''') if lic else ''
     if paused:
@@ -292,7 +297,7 @@ def vault_page(error='', paused=''):
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
     .file{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:none}.file input{display:none}[hidden]{display:none!important}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
-    <body><main data-vault-open""" + (' data-licence="1"' if lic else '') + """><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    <body><main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>
