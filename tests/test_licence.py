@@ -182,3 +182,14 @@ class Licence(VaultCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SideMenu(unittest.TestCase):
+    def test_menu_groups_each_page_once(self):
+        html = open('templates/base.html').read()
+        for label in ('Overview', 'Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Full report'):
+            self.assertEqual(html.count('<span>' + label + '</span>'), 1, label)
+        for head in ('Results', 'Track', 'Reports'):
+            self.assertIn('<p class="side-head">' + head + '</p>', html)
+        for k in ('Trends', 'Escalation', 'Conflict', 'Empathy', 'De-escalation'):
+            self.assertEqual(html.count("'" + k + "'"), 1, k)
