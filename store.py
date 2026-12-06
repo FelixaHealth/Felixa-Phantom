@@ -10,6 +10,7 @@ check can show what moved:
   vibe_history      the scores and counts of each Vibe Check; every source only as a fingerprint (see fingerprint_history and vibe_check.forecast.source_key)
   measure_history   the scores and counts of Measures over time for each check, and the names of the settings used (model, sensitivity, review period);
                     a record is checked against the allow-list MEASURE_FIELDS when it is written and again when it is read
+  check_facts       the fixed, versioned numbers of each check (see facts.py): volume per day, tone counts and means, first/second half means; no text at all
 A table added later that could hold a message, a person's name or a file name has to be cleared in `clear_evidence`.
 """
 import contextlib
@@ -131,6 +132,15 @@ CREATE TABLE IF NOT EXISTS measure_history(
   snapshot_json TEXT NOT NULL,
   gen INTEGER
 );
+CREATE TABLE IF NOT EXISTS check_facts(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  analysis_id INTEGER NOT NULL,
+  created_at TEXT,
+  gen INTEGER,
+  version INTEGER NOT NULL,
+  facts_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_checkfacts_analysis ON check_facts(analysis_id);
 CREATE TABLE IF NOT EXISTS app_settings(
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -581,7 +591,7 @@ def delete_analysis(aid) -> bool:
         if c.execute("SELECT 1 FROM jobs WHERE analysis_id=? AND status IN ('queued','running')", (aid,)).fetchone():
             return False
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
-        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'sources', 'jobs'):
+        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute('DELETE FROM analyses WHERE id=?', (aid,))
     empty_log()
@@ -787,6 +797,133 @@ def save_measure_snapshot(aid, snapshot) -> bool:
             return True
         c.execute('INSERT INTO measure_history(analysis_id,created_at,snapshot_json,gen) VALUES(?,?,?,?)', (aid, clean['created_at'], json.dumps(clean), gen))
     return True
+
+
+def clean_facts(raw):
+    """The record with only the fields of facts.py, each coerced to its type. Day keys must be dates and signal names must be the 13 signals, so no text can be kept
+    in them whatever calls this. None when it is not a record of a known version."""
+    import facts
+    if not isinstance(raw, dict) or raw.get('version') != facts.VERSION:
+        return None
+    number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)          # noqa: E731
+    out = {'version': facts.VERSION}
+    created = raw.get('created_at')
+    if isinstance(created, str) and MEASURE_FIELDS['created_at'].fullmatch(created):
+        out['created_at'] = created
+    for key in ('n_messages', 'n_rated', 'members', 'span_days'):
+        if isinstance(raw.get(key), int) and not isinstance(raw.get(key), bool) and raw[key] >= 0:
+            out[key] = raw[key]
+    for key in ('first_day', 'last_day'):
+        if isinstance(raw.get(key), str) and facts.DAY.fullmatch(raw[key]):
+            out[key] = raw[key]
+    daily = raw.get('daily')
+    if isinstance(daily, dict):
+        out['daily'] = {k: v for k, v in sorted(daily.items())[-facts.DAILY_CAP:] if isinstance(k, str) and facts.DAY.fullmatch(k) and isinstance(v, int) and v >= 0}
+    tones = raw.get('tones')
+    if isinstance(tones, dict):
+        out['tones'] = {k: {'n': v['n'], 'detected': v['detected'], 'mean': float(v['mean'])} for k, v in tones.items()
+                        if k in facts.SIGNALS and isinstance(v, dict) and isinstance(v.get('n'), int) and isinstance(v.get('detected'), int) and number(v.get('mean'))}
+    halves = raw.get('tone_halves')
+    if isinstance(halves, dict):
+        out['tone_halves'] = {k: [float(x) for x in v] for k, v in halves.items()
+                              if k in facts.SIGNALS and isinstance(v, list) and len(v) == 2 and all(number(x) for x in v)}
+    if 'created_at' not in out or 'n_messages' not in out:
+        return None
+    return out
+
+
+def save_facts(aid, data, gen) -> bool:
+    """Keeps the numbers of one check; a second record for the same set of messages replaces the first (a re-run is not a new check)."""
+    clean = clean_facts(data)
+    if not clean:
+        return False
+    with db() as c:
+        if gen is not None and c.execute('UPDATE check_facts SET created_at=?, facts_json=?, version=? WHERE analysis_id=? AND gen=?',
+                                        (clean['created_at'], json.dumps(clean), clean['version'], aid, gen)).rowcount:
+            return True
+        c.execute('INSERT INTO check_facts(analysis_id,created_at,gen,version,facts_json) VALUES(?,?,?,?,?)', (aid, clean['created_at'], gen, clean['version'], json.dumps(clean)))
+    return True
+
+
+def facts_history(aid) -> list:
+    """The saved numbers of every check, oldest first. A row that cannot be read is skipped."""
+    with db() as c:
+        rows = c.execute('SELECT facts_json FROM check_facts WHERE analysis_id=? ORDER BY COALESCE(gen, 0), id', (aid,)).fetchall()
+    out = []
+    for row in rows:
+        try:
+            rec = clean_facts(json.loads(row['facts_json']))
+        except ValueError:
+            continue
+        if rec:
+            out.append(rec)
+    return out
+
+
+# ---- how long messages are kept -----------------------------------------------------
+DEFAULT_RETENTION_DAYS = 30
+RETENTION_CHOICES = (7, 14, 30, 90, 365, 0)          # days; 0 keeps messages until a person deletes them
+
+
+def retention_days() -> int:
+    """Days the messages and everything that quotes them are kept after the last upload or check: the Settings choice, else FELIXA_RETENTION_DAYS, else 30. 0 = keep."""
+    for raw in (setting('retention_days'), os.getenv('FELIXA_RETENTION_DAYS', '')):
+        try:
+            days = int(str(raw).strip())
+        except ValueError:
+            continue
+        if days >= 0:
+            return days
+    return DEFAULT_RETENTION_DAYS
+
+
+def _stamp(text):
+    try:
+        return datetime.datetime.fromisoformat(str(text).replace('Z', ''))
+    except ValueError:
+        return None
+
+
+def expirable(days, now=None) -> list:
+    """Ids of workplaces whose messages (or results quoting them) are older than `days` since the last upload, check or Vibe Check run, and that have no task
+    queued or running. `now` is UTC (SQLite's CURRENT_TIMESTAMP is UTC)."""
+    if not days or days < 0:
+        return []
+    now = now or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    cutoff = now - datetime.timedelta(days=days)
+    out = []
+    with db() as c:
+        for row in c.execute('SELECT id FROM analyses').fetchall():
+            aid = row['id']
+            if c.execute("SELECT 1 FROM jobs WHERE analysis_id=? AND status IN ('queued','running')", (aid,)).fetchone():
+                continue
+            holds = c.execute('SELECT (SELECT COUNT(*) FROM communication_units WHERE analysis_id=?) + (SELECT COUNT(*) FROM findings WHERE analysis_id=?) '
+                              '+ (SELECT COUNT(*) FROM vibe_runs WHERE analysis_id=?) n', (aid, aid, aid)).fetchone()['n']
+            if not holds:
+                continue
+            last = c.execute('SELECT MAX(t) m FROM (SELECT MAX(created_at) t FROM communication_units WHERE analysis_id=? UNION ALL '
+                             'SELECT MAX(created_at) FROM jobs WHERE analysis_id=? UNION ALL SELECT MAX(created_at) FROM vibe_runs WHERE analysis_id=? UNION ALL '
+                             'SELECT MAX(created_at) FROM findings WHERE analysis_id=?)', (aid, aid, aid, aid)).fetchone()['m']
+            moment = _stamp(last) if last else None
+            if moment is None or moment < cutoff:
+                out.append(aid)
+    return out
+
+
+def compact() -> bool:
+    """Gives the space of deleted rows back to the disk: a VACUUM, then an empty write-ahead log. SQLite keeps deleted space inside the file until then. Needs
+    about as much free disk as the database. False (and nothing changed) when the file is busy: the next run tries again."""
+    try:
+        conn = sqlite3.connect(config.db_path(), timeout=30, isolation_level=None)
+        try:
+            conn.execute('PRAGMA secure_delete=ON')
+            conn.execute('VACUUM')
+            conn.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchall()
+        finally:
+            conn.close()
+        return True
+    except sqlite3.Error:
+        return False
 
 
 def measure_history(aid) -> list:

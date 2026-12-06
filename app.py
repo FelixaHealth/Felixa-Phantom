@@ -63,6 +63,7 @@ import report_export
 import store
 import cloud
 import linkfetch
+import progress_report
 import voice
 import workplace
 from model import local_model_ready, local_models
@@ -1135,7 +1136,8 @@ def settings_page(request: Request):
                   default_sensitivity=store.setting('default_sensitivity') if store.setting('default_sensitivity') in store.SENSITIVITIES else 'medium',
                   default_incognito=store.setting('default_incognito') == '1', sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
-                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')))
+                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')),
+                  retention_days=store.retention_days(), retention_choices=store.RETENTION_CHOICES)
 
 
 @app.post('/update')
@@ -1163,6 +1165,11 @@ async def settings_save(request: Request):
     store.set_setting('default_engine', engine)
     store.set_setting('default_sensitivity', sens)
     store.set_setting('default_incognito', '1' if form.get('default_incognito') else '0')
+    if 'retention_days' in form:
+        keep = str(form.get('retention_days', '')).strip()
+        if not keep.isdigit() or int(keep) not in store.RETENTION_CHOICES:
+            return redirect('/settings', 'Choose how long messages are kept from the list.')
+        store.set_setting('retention_days', keep)
     return redirect('/settings', 'Settings saved. New workplaces and new checks start with them.')
 
 
@@ -2283,6 +2290,36 @@ def tone_page(request: Request, aid: AnalysisId, name: str, page: int = 1):
         not_found()
     return detail_page(request, aid, page, attrs=[name], title=name, kind=f'{analysis.family_of(name)} tone', parent=analysis.family_of(name),
                        blurb=f'Every message rated for {name.lower()}, and how it moves over time.')
+
+
+@app.get('/analysis/{aid}/progress.html')
+def progress_download(aid: AnalysisId):
+    """The progress report as one file the person keeps: it reads as a report and carries the numbers of every check (see progress.py)."""
+    a = store.get_analysis(aid)
+    if not a:
+        return not_found()
+    body = progress_report.render(aid, a['person_name'] or '')
+    return Response(body, media_type='text/html; charset=utf-8', headers={'Content-Disposition': 'attachment; filename="FelixaPhantom_progress.html"', 'Cache-Control': 'no-store'})
+
+
+@app.post('/analysis/{aid}/progress/add')
+async def progress_add(aid: AnalysisId, request: Request):
+    """Adds the checks of a downloaded progress report to this workplace, so its trends and forecast take them in."""
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    upload = form.get('file')
+    if upload is None or not hasattr(upload, 'read'):
+        return redirect(f'/analysis/{aid}/report', 'Choose a progress report file first.')
+    raw = await upload.read(progress_report.MAX_BYTES + 1)
+    try:
+        added = await run_in_threadpool(progress_report.add, aid, raw)
+    except progress_report.ImportError_ as why:
+        return redirect(f'/analysis/{aid}/report', str(why))
+    total = added['vibe']
+    if not any(added.values()):
+        return redirect(f'/analysis/{aid}/report', 'Every check in that report is already here. Nothing was added.')
+    return redirect(f'/analysis/{aid}/report', f'Added {total or added["measures"]} earlier check{"" if (total or added["measures"]) == 1 else "s"} to this workplace.')
 
 
 @app.get('/analysis/{aid}/report.pdf')
