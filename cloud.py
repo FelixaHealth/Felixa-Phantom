@@ -82,12 +82,31 @@ def known(engine) -> bool:
     return is_api(engine) and model_of(engine) in {m[0] for m in CLAUDE_MODELS}
 
 
+def switches_editable() -> bool:
+    """Whether the Claude and OpenAI switches on the Settings page can be changed: only on the owner's own computer. On an app that other people
+    can reach (a password, or the device vault), the host decides with environment variables, so a visitor can never switch on the host's logins."""
+    return not os.getenv('FELIXA_PASSWORD') and os.getenv('FELIXA_VAULT', '').strip() != '1'
+
+
+def switch(name):
+    """The owner's switch from Settings: 'on', 'off', or '' when never touched. Ignored where the switches cannot be changed."""
+    if not switches_editable():
+        return ''
+    import sqlite3
+    import store
+    try:
+        value = store.setting(f'switch_{name}', '')
+    except sqlite3.Error:                    # the settings table does not exist yet: nothing was ever switched
+        return ''
+    return value if value in ('on', 'off') else ''
+
+
 def login_offered() -> bool:
     """Whether the page shows 'Your Claude login' at all. On the owner's own computer: always, unless FELIXA_CLAUDE_LOGIN=0. On a password-protected app
     (one that other people could reach) only when the owner turns it on with FELIXA_CLAUDE_LOGIN=1, which says that the Claude Code program on that machine
     is signed in to the owner's account and that everyone who has the app's password may use it."""
     flag = os.getenv('FELIXA_CLAUDE_LOGIN')
-    if flag == '0':
+    if flag == '0' or switch('claude_login') == 'off':
         return False
     return flag == '1' if os.getenv('FELIXA_PASSWORD') else True
 
@@ -105,7 +124,8 @@ def login_available() -> bool:
 
 
 def openai_available() -> bool:
-    return bool(config.openai_key())
+    """The server has an OpenAI key and the owner has not switched OpenAI off. OpenAI has no login like Claude Code's: it runs on an API key."""
+    return bool(config.openai_key()) and switch('openai') != 'off'
 
 
 def available(engine=None) -> bool:

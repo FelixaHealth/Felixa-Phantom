@@ -82,6 +82,63 @@ class Settings(AppCase):
         self.assertNotIn('Drop Me', names)
         self.assertTrue(self.store.get_analysis(a))
 
+class Switches(AppCase):
+    """The Claude login and OpenAI on/off switches on the Settings page."""
+
+    def setUp(self):
+        super().setUp()
+        for key in ('FELIXA_PASSWORD', 'FELIXA_VAULT', 'FELIXA_CLAUDE_LOGIN'):
+            patcher = mock.patch.dict('os.environ', {}, clear=False)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+            import os
+            os.environ.pop(key, None)
+        import store
+        for name in ('claude_login', 'openai'):
+            store.set_setting(f'switch_{name}', '')
+
+    def test_the_claude_switch_removes_and_restores_the_login_engines(self):
+        import app as phantom_app
+        self.assertTrue(any(g == 'Your Claude login' for _v, _l, g in phantom_app.engine_choices()))
+        self.assertIn('Switches saved', flash(self.client.post('/settings/switches', data={'switch_openai': '1'})))
+        self.assertFalse(any(g == 'Your Claude login' for _v, _l, g in phantom_app.engine_choices()))
+        self.client.post('/settings/switches', data={'switch_claude_login': '1'})
+        self.assertTrue(any(g == 'Your Claude login' for _v, _l, g in phantom_app.engine_choices()))
+
+    def test_the_openai_switch_hides_openai_only_when_a_key_exists(self):
+        import app as phantom_app
+        with mock.patch('config.openai_key', return_value='sk-test'):
+            self.assertTrue(any(g == 'OpenAI API' for _v, _l, g in phantom_app.engine_choices()))
+            self.client.post('/settings/switches', data={'switch_claude_login': '1'})
+            self.assertFalse(any(g == 'OpenAI API' for _v, _l, g in phantom_app.engine_choices()))
+            self.client.post('/settings/switches', data={'switch_claude_login': '1', 'switch_openai': '1'})
+            self.assertTrue(any(g == 'OpenAI API' for _v, _l, g in phantom_app.engine_choices()))
+
+    def test_a_default_engine_that_the_switch_removes_is_cleared(self):
+        import store
+        self.client.post('/settings', data={'default_engine': 'claudecode:' + __import__('cloud').LOGIN_MODELS[0][0], 'default_sensitivity': 'low'})
+        self.client.post('/settings/switches', data={'switch_openai': '1'})
+        self.assertEqual(store.setting('default_engine'), '')
+
+    def test_the_environment_flag_still_wins_and_a_shared_app_cannot_be_switched_by_a_visitor(self):
+        import os, app as phantom_app, cloud
+        os.environ['FELIXA_CLAUDE_LOGIN'] = '0'
+        self.client.post('/settings/switches', data={'switch_claude_login': '1'})
+        self.assertFalse(cloud.login_offered())
+        os.environ.pop('FELIXA_CLAUDE_LOGIN')
+        self.client.post('/settings/switches', data={'switch_claude_login': '1'})
+        os.environ['FELIXA_PASSWORD'] = 'x'
+        self.client.post('/settings/switches', data={})
+        self.assertFalse(cloud.login_offered())          # the host has not set FELIXA_CLAUDE_LOGIN=1
+        os.environ['FELIXA_CLAUDE_LOGIN'] = '1'
+        self.assertTrue(cloud.login_offered())            # a stored 'off' is ignored on a shared app
+        os.environ.pop('FELIXA_PASSWORD')
+        os.environ.pop('FELIXA_CLAUDE_LOGIN')
+        with mock.patch('cloud.switches_editable', return_value=False):
+            page = self.client.get('/settings').text
+            self.assertIn('host sets these switches', page)
+            self.assertNotIn('action="/settings/switches"', page)
+
 
 if __name__ == '__main__':
     unittest.main()

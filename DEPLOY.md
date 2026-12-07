@@ -78,6 +78,8 @@ CPU inference is slow. A full run rates three units per model call, so 300 units
 
 The Claude login (Claude Code, no key) is off on a hosted app, because the program and your sign-in live on your own computer. On a server you run yourself you can turn it on: install Claude Code there, sign in once with `claude`, and set `FELIXA_CLAUDE_LOGIN=1`. Everyone who has the app password then uses your login, so share the password only with people you trust with it. On Railway there is no Claude Code, so use the Felixa engine, the word rules or an API key there.
 
+On your own computer, Settings has two switches, **Claude login** and **OpenAI**. A switch that is off removes those engines from every list. OpenAI has no sign-in like Claude Code, so it runs on `FELIXA_OPENAI_API_KEY` and the switch only hides it. On a hosted app (password or device vault) the switches are read-only and the host decides with `FELIXA_CLAUDE_LOGIN` and the presence of the key; `FELIXA_CLAUDE_LOGIN=0` always wins.
+
 ## What a check costs
 
 The engine step shows the price of the check on every engine, from the published price lists (Claude prices read from Anthropic's page, dated on screen) and the size of your messages, as a range. The local model and the word rules are free; the Claude login is included in your plan and shows what the same check would cost at API prices. Update the numbers in `prices.py` when the price lists change.
