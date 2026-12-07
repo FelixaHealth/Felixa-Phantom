@@ -4333,7 +4333,7 @@ class Workplaces(AppCase):
         page = self.client.get(f'/analysis/{aid}/check/6').text
         for needle in ('qwen2.5:7b', 'llama3.2:3b', 'Default', 'model calls for 76 messages', '3.2B parameters', 'About', 'Prices are guesses'):
             self.assertIn(needle, page)
-        self.assertEqual(page.count('name="engine"'), 11)                                # two local models, the three of your Claude login, the word rules, and in the fold the three Claude and two GPT models (off: no keys)
+        self.assertEqual(page.count('name="engine"'), 12)                                # two local models, the three of your Claude login, your OpenAI login, the word rules, and in the fold the three Claude and two GPT models (off: no keys)
         self.fake.models_used.clear()
         job = self.run_job(aid, path='check/6', engine='llama3.2:3b')
         self.assertEqual(job['status'], 'complete', job)
@@ -4437,7 +4437,7 @@ class Workplaces(AppCase):
         with mock.patch.dict(os.environ, {'FELIXA_NO_LOCAL_MODEL': '1'}):                            # the one-click start: only your login, chosen from the start
             only = self.client.get(f'/analysis/{aid}/check/6').text
             self.assertRegex(only, r'name="engine" value="claudecode:haiku" checked')
-            self.assertEqual(only.count('name="engine"'), 9)                                          # your login (3), the word rules (1), the key sections in the fold (3 + 2)
+            self.assertEqual(only.count('name="engine"'), 10)                                          # your login (3), your OpenAI login (1), the word rules (1), the key sections in the fold (3 + 2)
             self.assertIn('Claude Haiku (your Claude login)', only)
 
     def test_claude_needs_the_box_ticked_and_a_known_model_before_anything_is_sent(self):
@@ -4619,7 +4619,7 @@ class Workplaces(AppCase):
             self.assertNotIn('The model server is not answering', page)
             self.assertNotIn('ollama pull', page)
             self.assertIn('Pick Claude, GPT or word rules', page)
-            self.assertEqual(page.count('name="engine"'), 6)                                              # the three Claude models, two GPT models and the word rules
+            self.assertEqual(page.count('name="engine"'), 7)                                              # the three Claude models, two GPT models, the OpenAI login and the word rules
             self.assertRegex(page, r'name="engine" value="claude:claude-haiku-5-5" checked')            # the first Claude is the one chosen at the start
             self.assertNotRegex(page, r'<button class="btn primary" disabled>Run check')
             self.assertIn('Claude Haiku 5.5 (cloud)', page)
