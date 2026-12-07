@@ -1141,7 +1141,7 @@ def settings_page(request: Request):
                   default_sensitivity=store.setting('default_sensitivity') if store.setting('default_sensitivity') in store.SENSITIVITIES else 'medium',
                   default_incognito=store.setting('default_incognito') == '1', sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
-                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')),
+                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')), switches_editable=cloud.switches_editable(), openai_key=bool(config.openai_key()), openai_on=cloud.openai_available(),
                   retention_days=store.retention_days(), retention_choices=store.RETENTION_CHOICES)
 
 
@@ -1156,6 +1156,20 @@ def update_now():
         return redirect('/settings', f'The update did not work: {e}. Nothing was changed.')
     updater.restart_soon()
     return redirect('/settings', f'Updated to {version}. Felixa is starting again: reload this page in a few seconds.')
+
+
+@app.post('/settings/switches')
+async def settings_switches(request: Request):
+    """The Claude login and OpenAI on/off switches. Only the owner's own computer may change them."""
+    if not cloud.switches_editable():
+        return redirect('/settings', 'This app can be reached by other people, so its host sets these switches.')
+    form = await request.form()
+    for name in ('claude_login', 'openai'):
+        store.set_setting(f'switch_{name}', 'on' if form.get(f'switch_{name}') else 'off')
+    default = store.setting('default_engine')
+    if default and default not in {v for v, _l, _g in engine_choices()}:
+        store.set_setting('default_engine', '')
+    return redirect('/settings', 'Switches saved.')
 
 
 @app.post('/settings')
