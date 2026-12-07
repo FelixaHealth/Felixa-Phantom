@@ -94,7 +94,7 @@ class Switches(AppCase):
             import os
             os.environ.pop(key, None)
         import store
-        for name in ('claude_login', 'openai'):
+        for name in ('claude_login', 'codex_login', 'openai'):
             store.set_setting(f'switch_{name}', '')
 
     def test_the_claude_switch_removes_and_restores_the_login_engines(self):
@@ -104,6 +104,21 @@ class Switches(AppCase):
         self.assertFalse(any(g == 'Your Claude login' for _v, _l, g in phantom_app.engine_choices()))
         self.client.post('/settings/switches', data={'switch_claude_login': '1'})
         self.assertTrue(any(g == 'Your Claude login' for _v, _l, g in phantom_app.engine_choices()))
+
+    def test_the_openai_login_switch_removes_and_restores_the_codex_engine(self):
+        import app as phantom_app
+        self.assertTrue(any(g == 'Your OpenAI login' for _v, _l, g in phantom_app.engine_choices()))
+        self.client.post('/settings/switches', data={'switch_claude_login': '1'})
+        self.assertFalse(any(g == 'Your OpenAI login' for _v, _l, g in phantom_app.engine_choices()))
+        self.client.post('/settings/switches', data={'switch_codex_login': '1'})
+        self.assertTrue(any(g == 'Your OpenAI login' for _v, _l, g in phantom_app.engine_choices()))
+        import os
+        os.environ['FELIXA_PASSWORD'] = 'x'                       # a shared app: the host's flag decides, a stored 'on' is ignored
+        import cloud
+        self.assertFalse(cloud.codex_offered())
+        os.environ['FELIXA_CODEX_LOGIN'] = '1'
+        self.assertTrue(cloud.codex_offered())
+        os.environ.pop('FELIXA_CODEX_LOGIN'); os.environ.pop('FELIXA_PASSWORD')
 
     def test_the_openai_switch_hides_openai_only_when_a_key_exists(self):
         import app as phantom_app

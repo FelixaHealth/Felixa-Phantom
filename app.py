@@ -1119,6 +1119,8 @@ def go(to: str = ''):
 def engine_choices():
     """The engines that can be a default: [(value, label, group)]. Only what this app can run now is offered."""
     out = [('', 'Choose for me', 'Automatic')]
+    if cloud.codex_offered():
+        out += [(f'codex:{m}', f'{name} · {about}', 'Your OpenAI login') for m, name, about, _s in cloud.CODEX_MODELS]
     if cloud.login_offered():
         out += [(f'claudecode:{m}', f'{name} · {about}', 'Your Claude login') for m, name, about, _s in cloud.LOGIN_MODELS]
     if config.local_model_enabled():
@@ -1141,7 +1143,7 @@ def settings_page(request: Request):
                   default_sensitivity=store.setting('default_sensitivity') if store.setting('default_sensitivity') in store.SENSITIVITIES else 'medium',
                   default_incognito=store.setting('default_incognito') == '1', sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
-                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')), switches_editable=cloud.switches_editable(), openai_key=bool(config.openai_key()), openai_on=cloud.openai_available(),
+                  login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')), switches_editable=cloud.switches_editable(), codex_offered=cloud.codex_offered(), codex_ready=cloud.codex_available(), openai_key=bool(config.openai_key()), openai_on=cloud.openai_available(),
                   retention_days=store.retention_days(), retention_choices=store.RETENTION_CHOICES)
 
 
@@ -1164,7 +1166,7 @@ async def settings_switches(request: Request):
     if not cloud.switches_editable():
         return redirect('/settings', 'This app can be reached by other people, so its host sets these switches.')
     form = await request.form()
-    for name in ('claude_login', 'openai'):
+    for name in ('claude_login', 'codex_login', 'openai'):
         store.set_setting(f'switch_{name}', 'on' if form.get(f'switch_{name}') else 'off')
     default = store.setting('default_engine')
     if default and default not in {v for v, _l, _g in engine_choices()}:
@@ -1360,6 +1362,8 @@ def price_label(engine, units_n, volume, sources=1, avg_chars=None) -> str:
     """What one check on this engine costs, for the summary: 'Free', 'About $0.12', or 'Included in your Claude plan'. Empty while no engine is chosen."""
     if not engine:
         return ''
+    if cloud.is_codex(engine):
+        return 'Included in your ChatGPT plan'
     if not prices.per_million(engine):
         return 'Free'
     text = prices.text(engine, workplace.calls_for(units_n, volume if volume is not None else workplace.DEFAULT_VOLUME, sources), avg_chars)
@@ -1400,7 +1404,8 @@ def check_context(a, step):
         est_n = in_scope or (volume or workplace.DEFAULT_VOLUME)
         ctx['estimate_example'], ctx['estimate_n'] = example, est_n
         ctx['engines'] = workplace.engine_options(models, config.model_name(), est_n, volume, max(1, len(evidence)), cloud.CLAUDE_MODELS, cloud.available(),
-                                                  cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), rules=True, avg_chars=avg_chars)
+                                                  cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), rules=True, avg_chars=avg_chars,
+                                                  codex_models=cloud.CODEX_MODELS if cloud.codex_offered() else (), codex_ready=cloud.codex_available())
         if not local:
             ctx['engines'] = [e for e in ctx['engines'] if e['kind'] != 'local']
         ctx['local_enabled'] = local
@@ -1425,6 +1430,8 @@ def check_context(a, step):
         ctx['openai_ready'] = cloud.openai_available()
         ctx['login_offered'] = cloud.login_offered()
         ctx['login_ready'] = cloud.login_available()
+        ctx['codex_offered'] = cloud.codex_offered()
+        ctx['codex_ready'] = cloud.codex_available()
         ctx['cloud_ok'] = bool(a['cloud_ok'])
         ctx['summary_rows'] = ctx['summary_rows'][:-2] + [('target', 'Price', price_label(ctx['engine'], in_scope or ctx['estimate_n'], a['check_volume'], max(1, len(evidence)), avg_chars)), ('cpu', 'Engine', engine_label(ctx['engine']))]          # what is selected now is what will run
     return ctx
@@ -1547,7 +1554,7 @@ async def analytics_run(request: Request, aid: AnalysisId):
         if not cloud.known(engine):
             return redirect(here, 'Choose an engine from the list.')
         if not cloud.available(engine):
-            return redirect(here, 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
+            return redirect(here, 'Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
                             else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.')
         if form.get('cloud_ok') != '1':
             return redirect(here, f'Tick the box to confirm that your messages may be sent to {cloud.provider(engine)} to be read.')
@@ -1734,7 +1741,7 @@ async def check_run(request: Request, aid: AnalysisId):
         if not cloud.known(engine):
             return redirect(f'/analysis/{aid}/check/6', 'Choose an engine from the list.')
         if not cloud.available(engine):
-            return redirect(f'/analysis/{aid}/check/6', 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
+            return redirect(f'/analysis/{aid}/check/6', 'Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
                             else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.')
         if form.get('cloud_ok') != '1':
             return redirect(f'/analysis/{aid}/check/6', f'Tick the box to confirm that your messages may be sent to {cloud.provider(engine)} to be read.')
@@ -1758,6 +1765,17 @@ def check_test_login(aid: AnalysisId):
     if not cloud.login_available():
         return redirect(f'/analysis/{aid}/check/6', 'Claude Code was not found on this computer, or this app is password-protected.')
     ok, said = cloud.login_test()
+    return redirect(f'/analysis/{aid}/check/6', said)
+
+
+@app.post('/analysis/{aid}/check/6/test-codex')
+def check_test_codex(aid: AnalysisId):
+    """One tiny question to Codex, so a person can see at once whether their OpenAI login works. No message of theirs is sent."""
+    if not store.get_analysis(aid):
+        return not_found()
+    if not cloud.codex_available():
+        return redirect(f'/analysis/{aid}/check/6', 'Codex was not found on this computer, or this app is password-protected.')
+    ok, said = cloud.codex_test()
     return redirect(f'/analysis/{aid}/check/6', said)
 
 
