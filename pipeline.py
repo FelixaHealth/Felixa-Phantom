@@ -50,7 +50,7 @@ def engine_call(a):
         if not a['cloud_ok']:
             def refuse(*_args, **_kwargs):
                 said = f'The box that lets your messages go to {cloud.provider(name)} was not ticked.'
-                raise cloud.login_failure(said) if cloud.is_login(name) else cloud.ClaudeUnavailable(cloud.REFUSED_OPENAI if cloud.is_openai(name) else cloud.REFUSED)
+                raise cloud.login_failure(said) if cloud.is_login(name) else cloud.codex_failure(said) if cloud.is_codex(name) else cloud.ClaudeUnavailable(cloud.REFUSED_OPENAI if cloud.is_openai(name) else cloud.REFUSED)
             return refuse
         return cloud.claude_call(name)
     return (lambda instructions, text, **kw: local_model_call(instructions, text, model=name, **kw)) if name else local_model_call
