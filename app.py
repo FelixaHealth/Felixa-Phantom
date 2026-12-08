@@ -2564,7 +2564,8 @@ def export(aid: AnalysisId):
 
 @app.get('/health')
 def health():
-    return JSONResponse({'ok': True, 'product': config.PRODUCT, 'version': config.VERSION, 'local_model_ready': local_model_ready() if config.local_model_enabled() else False, 'local_model_enabled': config.local_model_enabled(), 'claude_ready': cloud.available()})
+    return JSONResponse({'ok': True, 'product': config.PRODUCT, 'version': config.VERSION, 'local_model_ready': local_model_ready() if config.local_model_enabled() else False, 'local_model_enabled': config.local_model_enabled(), 'claude_ready': cloud.available(),
+                         'access': 'master' if licence.enabled() else ('password' if os.getenv('FELIXA_PASSWORD', '') else 'open'), 'vault': vault.enabled(), 'engine_host': 'cloudflare' if os.getenv('FELIXA_OLLAMA_CF_HOST', '').strip() else ('remote' if (urlsplit(config.ollama_url()).hostname or '') not in ('127.0.0.1', 'localhost', '::1') else 'local')})
 
 
 def warn_if_sign_in_needs_https(host):

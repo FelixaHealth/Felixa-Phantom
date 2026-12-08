@@ -4477,6 +4477,13 @@ class Workplaces(AppCase):
         self.assertIsNone(self.store.latest_job(aid))
         self.assertFalse(self.client.get('/health').json()['claude_ready'])
 
+    def test_health_says_how_the_server_is_set_up_without_any_secret(self):
+        with mock.patch.dict(os.environ, {'FELIXA_MASTER_URL': 'https://master.example', 'FELIXA_VAULT': '1', 'FELIXA_PASSWORD': '', 'TS_OLLAMA_HOST': 'mac', 'FELIXA_ANTHROPIC_API_KEY': 'sk-secret-value'}):
+            r = self.client.get('/health')
+            health = r.json()
+            self.assertEqual((health['access'], health['vault'], health['engine_host']), ('master', True, 'tailscale'))
+            self.assertNotIn('sk-secret-value', r.text)
+
     def test_the_key_section_is_left_out_when_there_is_no_key_and_your_login_is_there(self):
         aid = self.with_chat()
         self.no_claude_env()
