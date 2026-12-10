@@ -86,6 +86,15 @@ class Licence(VaultCase):
         app_page = client.get('/static/style.css').text
         self.assertNotIn('#welcome{display:none', app_page)          # one copy of the Welcome style, in welcome.css
 
+    def test_the_passkey_lock_is_offered_right_after_the_code_is_accepted(self):
+        client = self.browser()
+        page = client.get('/vault/open').text
+        for key in ('id="lic-pk"', 'id="lic-pk-yes"', 'id="lic-pk-no"'):
+            self.assertIn(key, page)
+        js = client.get('/static/vault.js').text
+        self.assertIn("getElementById('lic-pk-yes')", js)
+        self.assertIn('passkeyMake()', js)
+
     def test_settings_offer_the_passkey_lock_and_signing_out_of_the_device(self):
         client = self.signed_in()
         self.assertIn('data-passkey', client.get('/settings').text)

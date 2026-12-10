@@ -285,6 +285,8 @@ def vault_page(error='', paused=''):
     <button type="button" id="lic-lost-go">E-mail me a new code</button><button type="button" class="file" id="lic-lost-back">Back</button></div>
     <div id="lic-lock" hidden><p>This device is locked with your passkey.</p><button type="button" id="lic-unlock">Unlock with passkey</button>
     <button type="button" class="file" id="lic-forget">Use a code instead</button></div>
+    <div id="lic-pk" hidden><p>Lock this device with a passkey? Next time your fingerprint, face or PIN opens your workspace.</p>
+    <button type="button" id="lic-pk-yes">Set up a passkey</button><button type="button" class="file" id="lic-pk-no">Not now</button></div>
     <div id="lic-paused" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
     <button type="button" id="lic-again">Enter a new code</button></div>''') if lic else ''
     if paused:
