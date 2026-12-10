@@ -10,7 +10,7 @@ How it works (the same as Hermit):
 3. They open Phantom (phone, installed app or website), enter the code once per device and use it. The device keeps the token and the workspace; this server keeps nothing between visits.
 4. Phantom asks the master for the status at the start of a visit and every few minutes, and tells it only "one analysis used" (a number and a reference). Payments are written by hand in the Master's ledger; a pause or an ended trial shows the "Access paused" screen, and the person can still download their backup.
 
-Settings: `FELIXA_MASTER_URL` (the master address), `FELIXA_REQUEST_URL` (the request page).
+Settings: `FELIXA_MASTER_URL` (the master address), `FELIXA_REQUEST_URL` (the request page: "I need a code" opens it in a new tab, at the request form).
 
 Training sharing (opt-in, like Hermit): the browser sends a chat straight to the master, after the person agreed and ticked the rights box. Phantom's server only hands the chat text to the browser on that tap and keeps nothing. For this the master must allow Phantom's address: add `https://phantom.felixahealth.com` to `HERMIT_CONTRIB_ORIGINS` on the master and set `HERMIT_CONTRIBUTE=1`. The option "teach" in the organisation's setup switches it on or off per customer.
 

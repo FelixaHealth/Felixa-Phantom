@@ -9,9 +9,12 @@ import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 PRODUCT = 'phantom'
+REQUEST_PAGE = '/phantom/'   # the page of the website that holds Phantom's request form
+REQUEST_FORM = 'access'      # the anchor of that form on the page
 EVERY = 300                  # seconds between two asks of the master during a visit at most
 TIMEOUT = 8
 
@@ -86,7 +89,21 @@ def change_members(token: str, action: str, body: dict) -> tuple[int, dict]:
 
 
 def request_url() -> str:
-    return os.getenv('FELIXA_REQUEST_URL', '').strip()
+    """Where "I need a code" goes: the request form on the website's Phantom page. FELIXA_REQUEST_URL may name that page or only the site. Either way the link lands on the form:
+    a bare site address means the Phantom page (the front page of the site belongs to Hermit), and a page address gets the form's anchor, so nobody has to scroll to find it.
+    Empty when the setting is empty or is not an http(s) address without a login in it, because the value ends up in a link."""
+    raw = os.getenv('FELIXA_REQUEST_URL', '').strip()
+    try:
+        parts = urllib.parse.urlsplit(raw)
+        ok = parts.scheme in ('http', 'https') and bool(parts.hostname) and not parts.username and not parts.password
+    except ValueError:
+        return ''
+    if not ok:
+        return ''
+    path = parts.path if parts.path.strip('/') else REQUEST_PAGE
+    if path == REQUEST_PAGE.rstrip('/'):
+        path = REQUEST_PAGE                      # the site answers /phantom with a redirect to /phantom/; go there directly
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, parts.query, parts.fragment or REQUEST_FORM))
 
 
 def summary(st: dict) -> dict:

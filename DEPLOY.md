@@ -7,7 +7,7 @@
    - `FELIXA_NO_LOCAL_MODEL` = `1`
    - `FELIXA_VAULT` = `1`
    - `FELIXA_MASTER_URL` = `https://www.felixahealth.com/master`
-   - `FELIXA_REQUEST_URL` = `https://www.felixahealth.com/phantom`
+   - `FELIXA_REQUEST_URL` = `https://www.felixahealth.com/phantom` (the link "I need a code: request access" opens it in a new tab, at the request form. The site address alone, or the page address with `#access`, ends up in the same place)
    - `FELIXA_ANTHROPIC_API_KEY` = the Claude API key (console.anthropic.com)
    - `FELIXA_ALLOWED_HOSTS` = the domain from step 4 (for example `phantom.felixahealth.com`)
    - `FORWARDED_ALLOW_IPS` = `*`

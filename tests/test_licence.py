@@ -102,6 +102,46 @@ class Licence(VaultCase):
         self.assertIn('userVerification', js)
         self.assertIn('/api/license/reissue', js)
 
+    def test_the_passkey_lock_says_what_went_wrong_and_asks_for_a_tap_where_a_browser_needs_one(self):
+        """A passkey that fails shows why in plain words; a device that cannot hold one is not offered it; Safari, which refuses a prompt that no tap asked for, is told to tap."""
+        js = self.browser().get('/static/vault.js').text
+        for key in ('isUserVerifyingPlatformAuthenticatorAvailable', 'passkeyWhy(', 'NotAllowedError', 'InvalidStateError', 'SecurityError', 'NotSupportedError',
+                    'Tap Unlock with passkey.', 'unlock(true)', 'unlock(false)', 'This device has no fingerprint, face or PIN lock that a passkey can use.',
+                    'Try again, or tap Not now.', 'A passkey prompt is already open.'):
+            self.assertIn(key, js)
+        self.assertNotIn('setTimeout(function () { pkBox.hidden = true; proceed(); }, 3500)', js)          # no timer moves on before the person has read why it failed
+        self.assertNotIn('The passkey was not accepted. Try again.', js)          # the old answer that named no reason
+        self.assertNotIn("'The passkey was not made. Nothing changed.'", js)
+
+    def test_i_need_a_code_leads_to_the_request_form_not_to_the_front_page_of_the_website(self):
+        """The link asks for the form itself: the Phantom page of the website, scrolled to the request form. A setting that names only the site, or only the page, still lands there."""
+        import licence
+        form = 'https://www.felixahealth.com/phantom/#access'
+        for setting, landing in (('https://www.felixahealth.com/phantom', form), ('https://www.felixahealth.com/phantom/', form), ('https://www.felixahealth.com/phantom#access', form),
+                                 ('https://www.felixahealth.com', form), ('https://www.felixahealth.com/', form), ('  https://www.felixahealth.com/phantom/  ', form),
+                                 ('https://www.felixahealth.com/phantom/#request', 'https://www.felixahealth.com/phantom/#request'),
+                                 ('https://help.example.com/get-access', 'https://help.example.com/get-access#access'),
+                                 ('http://localhost:8000/request?lang=en', 'http://localhost:8000/request?lang=en#access')):
+            with mock.patch.dict('os.environ', {'FELIXA_REQUEST_URL': setting}):
+                self.assertEqual(licence.request_url(), landing, setting)
+
+    def test_the_request_link_is_left_out_unless_the_setting_is_a_plain_web_address(self):
+        import licence
+        for setting in ('', '   ', 'javascript:alert(1)', 'data:text/html,hi', 'ftp://www.felixahealth.com/phantom', '//www.felixahealth.com/phantom', 'www.felixahealth.com/phantom',
+                        'https://user:secret@www.felixahealth.com/phantom', 'https://', 'https://[bad'):
+            with mock.patch.dict('os.environ', {'FELIXA_REQUEST_URL': setting}):
+                self.assertEqual(licence.request_url(), '', setting)
+                self.assertNotIn('request access', self.browser().get('/vault/open').text, setting)
+
+    def test_the_sign_in_page_opens_the_request_form_in_a_new_tab_and_writes_the_address_safely(self):
+        with mock.patch.dict('os.environ', {'FELIXA_REQUEST_URL': 'https://www.felixahealth.com/phantom'}):
+            page = self.browser().get('/vault/open').text
+        self.assertIn('<a class="file" href="https://www.felixahealth.com/phantom/#access" target="_blank" rel="noopener">I need a code: request access</a>', page)
+        self.assertLess(page.index('id="lic-code"'), page.index('I need a code: request access'))          # on the code screen, where the code is asked for
+        with mock.patch.dict('os.environ', {'FELIXA_REQUEST_URL': 'https://www.felixahealth.com/phantom?a=1&b="2"'}):
+            page = self.browser().get('/vault/open').text
+        self.assertIn('href="https://www.felixahealth.com/phantom/?a=1&amp;b=&quot;2&quot;#access"', page)
+
     def test_the_code_is_checked_by_the_master_and_the_token_goes_to_the_browser(self):
         client = self.browser()
         self.assertEqual(client.post('/vault/activate', json={'code': 'WRONG'}).status_code, 400)
