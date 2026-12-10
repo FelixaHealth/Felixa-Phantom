@@ -54,6 +54,7 @@ import licence
 import vault
 from starlette.concurrency import run_in_threadpool
 import timeframes
+import demo_data
 import pipeline
 import prices
 import track
@@ -949,6 +950,15 @@ def index(request: Request, w: int = 0):
     cur = current_workplace(focus, names)
     home = home_view(cur['id']) if cur else None
     return render(request, 'index.html', home=home, focus=focus, alert_count=home['alerts'] if home else 0, scope=store.scope(cur['id']) if cur else None)
+
+
+@app.post('/demo')
+def load_demo():
+    """Fills the workspace with a demo workplace and its finished analysis, so every page has something to show."""
+    if any(n['name'] == demo_data.NAME for n in store.workplace_names()):
+        return redirect('/', 'The demo workplace is already here.')
+    aid = demo_data.load()
+    return redirect(f'/analysis/{aid}/results', 'Demo data loaded. These are invented messages, read by word rules.')
 
 
 @app.get('/new')
