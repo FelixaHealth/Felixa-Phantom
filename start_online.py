@@ -14,13 +14,17 @@ if not vault_mode:
         sys.exit("Attach a persistent Railway volume at /data before deploying")
 claude_only = os.getenv("FELIXA_NO_LOCAL_MODEL", "").strip() == "1"
 from urllib.parse import urlsplit
+import cftunnel
 # FELIXA_OLLAMA_URL on another machine or service (the Phantom engine): this container starts no model server and downloads nothing; the model runs there.
-remote_model = (urlsplit(os.getenv("FELIXA_OLLAMA_URL", "").strip()).hostname or "") not in ("", "127.0.0.1", "localhost", "::1")
+# FELIXA_OLLAMA_CF_HOST (the owner's Mac through a Cloudflare Tunnel) does the same: the bridge answers on 127.0.0.1:11434, so that address must not start a model server here.
+remote_model = cftunnel.wanted() or (urlsplit(os.getenv("FELIXA_OLLAMA_URL", "").strip()).hostname or "") not in ("", "127.0.0.1", "localhost", "::1")
 no_model_server = claude_only or remote_model
 if claude_only and not (os.getenv("FELIXA_ANTHROPIC_API_KEY", "").strip() or os.getenv("ANTHROPIC_API_KEY", "").strip()):
     sys.exit("FELIXA_NO_LOCAL_MODEL=1 needs FELIXA_ANTHROPIC_API_KEY: with no local model, Claude is the only engine")
 model = os.getenv("FELIXA_LOCAL_MODEL", "").strip() or "qwen2.5:3b"    # hosted default; a blank variable counts as unset
 os.environ["FELIXA_LOCAL_MODEL"] = model    # the web app (a child process) asks for this variable, so it must name the model pulled below
+if cftunnel.wanted():
+    cftunnel.start()
 ollama = None if no_model_server else subprocess.Popen(["ollama", "serve"])
 web = None
 stopping = False

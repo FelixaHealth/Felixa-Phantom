@@ -49,21 +49,21 @@ On the Phantom service set:
 
 With a remote `FELIXA_OLLAMA_URL` the Phantom container starts no model server and downloads nothing. The Felixa master chooses per organisation whether it reads with Claude (API key) or with the Phantom engine.
 
-**Where it runs (your Mac through a Cloudflare Tunnel).** Instead of a second Railway service, Phantom can use the Ollama that runs on your own Mac. `cloudflared` on the Mac publishes Ollama at a private https address, and Cloudflare Access lets in only requests that carry a service token. Phantom's container starts no model server and downloads nothing.
+**Where it runs (your Mac through a Cloudflare Tunnel).** Instead of a second Railway service, Phantom can use the Ollama that runs on your own Mac. The tunnel on the Mac carries raw TCP to Ollama (its ingress is `tcp://127.0.0.1:11434`), and Cloudflare Access lets in only clients that carry a service token. The Phantom image includes `cloudflared`; with `FELIXA_OLLAMA_CF_HOST` set, `cftunnel.py` runs `cloudflared access tcp` and hands `127.0.0.1:11434` to Ollama on the Mac, so the container starts no model server and downloads nothing.
 
-On the Mac:
-1. Run Ollama (`ollama serve`, default `127.0.0.1:11434`) and pull the model.
-2. In Cloudflare Zero Trust create a tunnel (Networks, Tunnels), install and sign in `cloudflared` on the Mac as a service, and add a public hostname such as `ollama.felixahealth.com` with service `http://localhost:11434`.
-3. Under Access, add an application for that hostname with a policy of action "Service Auth" and create a service token. Copy its Client ID and Client Secret; the secret is shown once.
+On the Mac: Ollama runs, the model is pulled, and `cloudflared tunnel run` serves the tunnel (for example `ollama.felixa.download`, ingress `tcp://127.0.0.1:11434`), with an Access application for that hostname and a Service Auth policy for a service token. The same tunnel and token serve Hermit.
 
-On the Phantom service in Railway set (enter the secret yourself, never in chat):
-- `FELIXA_OLLAMA_URL` = `https://ollama.felixahealth.com`
+On the Phantom service in Railway set (the token is a secret: copy it between Railway services without printing it):
+- `FELIXA_OLLAMA_CF_HOST` = the tunnel hostname, for example `ollama.felixa.download`
 - `FELIXA_OLLAMA_CF_ID` = the service token Client ID
 - `FELIXA_OLLAMA_CF_SECRET` = the service token Client Secret
+- `FELIXA_OLLAMA_URL` = `http://127.0.0.1:11434` (or unset)
 - `FELIXA_LOCAL_MODEL` = the model pulled on the Mac
 - remove `FELIXA_NO_LOCAL_MODEL`
 
-The Mac must stay awake with `cloudflared` running. When it is off, the Phantom engine is unavailable and the other engines still work. Without the token the address answers 403, so nobody else can use your Mac's model.
+(For an HTTP tunnel ingress, `FELIXA_OLLAMA_URL=https://<hostname>` with the same ID and secret also works: Phantom sends them as `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers.)
+
+The Mac must stay awake with `cloudflared` and Ollama running. When it is off, the Phantom engine is unavailable and the other engines still work.
 
 **Testing logins.** Your Claude login (Claude Code) and the OpenAI engines stay in the app for testing. The Claude login needs Claude Code installed and signed in on the same machine as the app, so it works on your own computer and not in a Railway container; on Railway use `FELIXA_ANTHROPIC_API_KEY` (and `FELIXA_OPENAI_API_KEY` for OpenAI). The paying customers use the API keys. Messages go to Claude or OpenAI only when the person ticks the box.
 

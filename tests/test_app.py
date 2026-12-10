@@ -3626,6 +3626,48 @@ class CloudflareOllama(unittest.TestCase):
             self.assertEqual(config.ollama_headers(), {})
 
 
+class CloudflareBridge(unittest.TestCase):
+    def test_nothing_starts_without_the_host(self):
+        import cftunnel
+        self.assertFalse(cftunnel.wanted({}))
+        self.assertFalse(cftunnel.wanted({'FELIXA_OLLAMA_CF_HOST': '  '}))
+        with mock.patch.object(cftunnel.threading, 'Thread') as thread:
+            self.assertFalse(cftunnel.start({}))
+        thread.assert_not_called()
+
+    def test_an_incomplete_token_or_a_missing_cloudflared_carries_on_without_the_bridge(self):
+        import cftunnel
+        full = {'FELIXA_OLLAMA_CF_HOST': 'ollama.example.com', 'FELIXA_OLLAMA_CF_ID': 'id', 'FELIXA_OLLAMA_CF_SECRET': 'shh'}
+        with mock.patch.object(cftunnel.threading, 'Thread') as thread:
+            for broken in ({**full, 'FELIXA_OLLAMA_CF_ID': ''}, {**full, 'FELIXA_OLLAMA_CF_SECRET': ' '}):
+                self.assertFalse(cftunnel.start(broken))
+            with mock.patch.object(cftunnel, 'available', return_value=False):
+                self.assertFalse(cftunnel.start(full))
+        thread.assert_not_called()
+
+    def test_the_command_opens_127_0_0_1_11434_with_the_service_token(self):
+        import cftunnel
+        env = {'FELIXA_OLLAMA_CF_HOST': 'ollama.example.com', 'FELIXA_OLLAMA_CF_ID': 'id.access', 'FELIXA_OLLAMA_CF_SECRET': 'shh'}
+        self.assertEqual(cftunnel.command(env), ['cloudflared', 'access', 'tcp', '--hostname', 'ollama.example.com', '--url', '127.0.0.1:11434',
+                                                 '--service-token-id', 'id.access', '--service-token-secret', 'shh'])
+        with mock.patch.object(cftunnel, 'available', return_value=True), mock.patch.object(cftunnel.threading, 'Thread') as thread:
+            self.assertTrue(cftunnel.start(env))
+        thread.return_value.start.assert_called_once()
+
+    def test_the_bridge_replaces_the_model_server_in_the_container(self):
+        import cftunnel
+        with mock.patch.object(cftunnel, 'start') as start:
+            env = HostedStart().launch(local=False, FELIXA_OLLAMA_CF_HOST='ollama.example.com')
+        start.assert_called_once()
+        self.assertEqual(env['FELIXA_OLLAMA_CF_HOST'], 'ollama.example.com')
+
+    def test_without_the_host_the_bridge_does_not_start(self):
+        import cftunnel
+        with mock.patch.object(cftunnel, 'start') as start:
+            self.assertEqual(HostedStart().launch(), ('qwen2.5:3b', 'qwen2.5:3b'))
+        start.assert_not_called()
+
+
 class HostedStart(unittest.TestCase):
     """start_online.py is what the hosted container runs: it downloads a model and starts the web app. The app is a separate process
     that asks for the model named by FELIXA_LOCAL_MODEL (qwen2.5:7b when it is unset), so the launcher must hand it the model it
