@@ -292,6 +292,7 @@ def vault_page(error='', paused=''):
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/static/welcome.css"><script src="/static/theme.js"></script>
     <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.22) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.04) 1px 3px),linear-gradient(180deg,#58c08f 0%,#2f9a6a 26%,#1f7d52 55%,#27895a 78%,#14603d 100%)}
@@ -301,12 +302,12 @@ def vault_page(error='', paused=''):
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
     .file{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:none}.file input{display:none}[hidden]{display:none!important}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
-    <body><main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>
     <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
-    <script src="/static/vault.js"></script></body></html>""", status_code=200)
+    <script src="/static/vault.js"></script><script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
 
 
 @app.get('/vault/open', response_class=HTMLResponse)
@@ -654,7 +655,7 @@ templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.globals.update(
     vault_on=vault.enabled, contrib_master=contrib_master, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
-    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js'))).hexdigest()[:8])
+    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css'))).hexdigest()[:8])
 
 if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
     vault.wipe_all()

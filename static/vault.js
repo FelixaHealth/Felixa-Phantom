@@ -76,6 +76,7 @@
   }
   var open = document.querySelector('[data-vault-open]');
   if (open) {
+    var runOpen = function () {
     var msg = document.getElementById('vault-msg'), choose = document.getElementById('vault-choose');
     var show = function (text) { if (text) { msg.textContent = text; } choose.hidden = false; };
     var licensed = open.hasAttribute('data-licence'), KEY = 'phantom.licence';
@@ -147,6 +148,9 @@
     if (licensed && token() && passkeyId() && passkeyOk) { askLock(); return; }
     get('workspace').then(function (b) { if (b) { start(b); } else { show(''); msg.textContent = 'Welcome.'; } })
       .catch(function () { show('This browser cannot keep a workspace. Restore one from a backup file.'); });
+    };
+    /* the Welcome screen comes first; Start (or Enter) begins the sign-in, so nobody is sent on before they have seen it */
+    if (document.documentElement.classList.contains('wl-on')) { document.addEventListener('phantom-welcome-start', runOpen, { once: true }); } else { runOpen(); }
     return;
   }
   var etag = null, busy = false;
