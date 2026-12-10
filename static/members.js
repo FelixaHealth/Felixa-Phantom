@@ -1,4 +1,4 @@
-/* The People card of Settings: who can sign in to this organisation. The Felixa master keeps the accounts; this page asks it, through this app's server, and shows the answer.
+/* The Members card, in Settings and on the Workplace page: who can sign in to this organisation. The Felixa master keeps the accounts; this page asks it, through this app's server, and shows the answer.
    Everything is built with text nodes, so nothing a person typed can run as code. */
 (function () {
   var root = document.querySelector('[data-members]');
@@ -15,7 +15,7 @@
   function day(ts) { return ts ? new Date(ts * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
   function reload() {
     return call('GET', '/settings/members.json').then(function (x) {
-      if (!x.ok) { error = (x.j && x.j.error) || 'The people could not be loaded.'; data = null; } else { data = x.j; error = ''; }
+      if (!x.ok) { error = (x.j && x.j.error) || 'The members could not be loaded.'; data = null; } else { data = x.j; error = ''; }
       draw();
     }).catch(function () { error = 'The server could not be reached.'; data = null; draw(); });
   }
@@ -83,9 +83,9 @@
     var r = el('select'); r.setAttribute('aria-label', 'Role');
     ['Collaborator', 'Guest'].concat(data.can_admin ? ['Admin'] : []).forEach(function (v) { var o = el('option', '', v); o.value = v; r.appendChild(o); });
     [n, e].forEach(function (i) { i.className = 'field-input'; i.style.cssText = 'padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--field);color:var(--ink);font:inherit;width:100%'; });
-    var go = el('button', 'btn primary', 'Add this person'); go.type = 'submit';
+    var go = el('button', 'btn primary', 'Add this member'); go.type = 'submit';
     var act = el('div', 'actions'); act.appendChild(el('span')); act.appendChild(go);
-    f.appendChild(el('h3', '', 'Add a person')); f.appendChild(n); f.appendChild(e); f.appendChild(r); f.appendChild(act);
+    f.appendChild(el('h3', '', 'Add a member')); f.appendChild(n); f.appendChild(e); f.appendChild(r); f.appendChild(act);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var email = e.value.trim();
@@ -105,5 +105,10 @@
     else { root.appendChild(el('p', 'small-note', 'Only an admin can change this list.')); }
     if (data.can_manage && !data.can_admin) { root.appendChild(el('p', 'small-note', 'An admin has to add or change another admin.')); }
   }
-  reload();
+  /* On the Workplace page the card sits in a tab that starts hidden: ask the master only once the tab is opened. */
+  var tab = root.closest('.tabpanel');
+  if (tab && tab.hidden && window.MutationObserver) {
+    var watch = new MutationObserver(function () { if (!tab.hidden) { watch.disconnect(); reload(); } });
+    watch.observe(tab, { attributes: true, attributeFilter: ['hidden'] });
+  } else { reload(); }
 })();

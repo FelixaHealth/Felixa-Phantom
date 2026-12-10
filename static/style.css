@@ -797,6 +797,7 @@ a.hcard{text-decoration:none;color:inherit;transition:transform .15s,box-shadow 
 .wp-head{display:flex;align-items:center;gap:16px;margin:0 0 14px}.wp-head h1{margin:0;font-size:clamp(26px,2.4vw,32px);color:#0f4a2e}.wp-head p{margin:2px 0 0;color:var(--muted)}.wp-head .head-actions{margin-left:auto}
 .wp-ic{width:54px;height:54px;border-radius:16px;background:#0f4a2e;color:#f6c453;display:grid;place-items:center;flex:none}.wp-ic .ic{width:28px;height:28px}
 .wp-tabs{display:inline-flex;margin-bottom:16px}.wp-tabs .tab{padding:9px 26px}
+@media(max-width:860px){.wp-tabs{display:flex;max-width:100%}.wp-tabs .tab{flex:1 0 auto;justify-content:center;padding:9px 10px}}      /* four tabs now: on a phone they share the width, and the bar scrolls only when even that is too narrow */
 .wp-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start;margin-bottom:16px}.wp-side{display:grid;gap:16px}
 .wp-org h2{margin:0;font-size:24px}.wp-sub{margin:2px 0 14px;color:var(--muted)}
 .wp-rows{margin:0}.wp-rows>div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #efe7d6}.wp-rows dt{display:flex;align-items:center;gap:10px;font-weight:700}.wp-rows dt .ic{width:20px;height:20px;color:#a8780f}.wp-rows dd{margin:0;text-align:right;color:var(--muted)}

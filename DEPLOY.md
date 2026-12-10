@@ -16,7 +16,7 @@
 4. Check `https://phantom.felixahealth.com/health`: `"ok": true`, `"claude_ready": true`.
 5. On the master: `HERMIT_CONTRIBUTE=1` and add `https://phantom.felixahealth.com` to `HERMIT_CONTRIB_ORIGINS`. Rebuild the website with `--phantom-app https://phantom.felixahealth.com`.
 6. Keep one replica.
-7. People: a person opens Phantom with an access code, or with an e-mail, a password and the 6-digit passcode of their authenticator app once an admin of their organisation has invited them. Admins add and remove people in Settings, People; an invited person opens the link at `/vault/join`. The master keeps the accounts and the invitations and this app keeps nothing about them, so the master has to run its new licence routes for people before this app is updated.
+7. Members: a person opens Phantom with an access code, or with an e-mail, a password and the 6-digit passcode of their authenticator app once an admin of their organisation has invited them. Admins add and remove members on the Members tab of the Workplace page, or in Settings, Members; an invited member opens the link at `/vault/join`. The master keeps the accounts and the invitations and this app keeps nothing about them, so the master has to run its new licence routes for people before this app is updated.
 
 
 Status: prepared and tested locally with fake models; not yet deployed to Railway.
