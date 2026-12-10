@@ -257,3 +257,18 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   window.addEventListener('appinstalled', () => { offer = null; buttons.forEach((b) => { b.hidden = true; }); });
   buttons.forEach((b) => b.addEventListener('click', async () => { if (!offer) return; offer.prompt(); await offer.userChoice.catch(() => {}); offer = null; b.hidden = true; }));
 })();
+
+// Side menu: switch between light and dark mode (the choice is kept in this browser, as on the Settings page).
+(() => {
+  const btn = document.querySelector('[data-theme-switch]'); if (!btn) return;
+  const root = document.documentElement, label = btn.querySelector('.ts-label');
+  const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const paint = () => { btn.setAttribute('aria-pressed', dark() ? 'true' : 'false'); if (label) label.textContent = dark() ? 'Light mode' : 'Dark mode'; };
+  btn.addEventListener('click', () => {
+    const next = dark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('felixa-theme', next); } catch (e) {}
+    paint();
+  });
+  paint();
+})();

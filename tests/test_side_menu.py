@@ -1,0 +1,39 @@
+"""The bottom of the side menu: Settings, Help, the dark-mode switch and Logout. Run with:
+
+    python3 -m unittest tests.test_side_menu -v
+"""
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'tests'))
+
+from test_app import AppCase  # noqa: E402
+from test_vault import VaultCase  # noqa: E402
+
+
+class SideMenu(AppCase):
+    def test_the_dark_mode_switch_is_always_there_and_logout_only_where_there_is_a_sign_in(self):
+        page = self.client.get('/').text
+        self.assertIn('data-theme-switch', page)
+        self.assertNotIn('<span>Logout</span>', page)                 # this test app has no password and no vault: nothing to sign out of
+
+    def test_logout_shows_where_a_password_is_set(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {'FELIXA_PASSWORD': 'x'}):
+            self.assertTrue(self.app.templates.get_template('base.html').environment.globals['password_on']())
+
+
+class VaultSideMenu(VaultCase):
+    def test_logout_closes_the_visit_in_a_vault_workspace(self):
+        page = self.visit().get('/').text
+        self.assertIn('data-vault-close', page)
+        self.assertIn('<span>Logout</span>', page)
+        self.assertIn('data-theme-switch', page)
+
+
+if __name__ == '__main__':
+    unittest.main()

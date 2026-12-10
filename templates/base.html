@@ -27,7 +27,9 @@
 <a class="side-link sub{% if path.endswith('/report') %} on{% endif %}" href="/analysis/{{ cur.id }}/report"><span>Full report</span></a>{% endif %}
 </nav>
 <div class="side-foot"><button class="side-link small" type="button" data-install hidden>{{ icon('plus') }}<span>Install app</span></button>{% if update_ready %}<a class="side-update" href="/settings#updates">{{ icon('spark') }}<span>Update ready</span></a>{% endif %}<a class="side-link small{% if path.startswith('/settings') %} on{% endif %}" href="/settings"{% if path.startswith('/settings') %} aria-current="page"{% endif %}>{{ icon('gear') }}<span>Settings</span></a>
-<button class="side-link small" type="button" data-help-open>{{ icon('help') }}<span>Help</span></button></div>
+<button class="side-link small" type="button" data-help-open>{{ icon('help') }}<span>Help</span></button>
+<button class="side-link small" type="button" data-theme-switch aria-pressed="false"><span class="ts-moon">{{ icon('moon') }}</span><span class="ts-sun">{{ icon('sun') }}</span><span class="ts-label">Dark mode</span></button>
+{% if vault_on() %}<button class="side-link small" type="button" data-vault-close>{{ icon('logout') }}<span>Logout</span></button>{% elif password_on() %}<form method="post" action="/logout" class="side-form"><button class="side-link small" type="submit">{{ icon('logout') }}<span>Logout</span></button></form>{% endif %}</div>
 </aside>
 <div class="main-col">
 <header class="appbar no-print">
