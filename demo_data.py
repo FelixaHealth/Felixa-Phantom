@@ -1,7 +1,9 @@
-"""Demo data: a workplace with invented messages and a finished analysis, so Felixa Phantom can be explored before real messages are added.
+"""Demo data: two workplaces with invented messages and finished checks, so Felixa Phantom can be explored before real messages are added.
 
-The messages are `sample_data/demo_night_owls.csv`, invented for this purpose. They are read by the Word rules engine, which needs no model and
-sends nothing anywhere, so the demo works on every deployment and costs nothing. The workplace is named so nobody mistakes it for real data."""
+The messages are the invented chats in `sample_data/`. They are read by the Word rules engine, which needs no model and sends nothing anywhere, so the
+demo works on every deployment and costs nothing. Each workplace is checked several times over growing stretches of its chat, and each check is dated
+at the end of its stretch, so the trend, progress, forecast and de-escalation pages have a history to draw. The workplaces carry "(demo)" in their name."""
+import datetime
 import json
 from pathlib import Path
 
@@ -9,19 +11,70 @@ import pipeline
 import rules
 import store
 from vibe_check import ingest
+from vibe_check.common import parse_ts
 
-SAMPLE = Path(__file__).resolve().parent / 'sample_data' / 'demo_night_owls.csv'
+DATA = Path(__file__).resolve().parent / 'sample_data'
 NAME = 'Night Owls (demo)'
-GOALS = ['Is my community healthy?', 'How do people communicate?']
+TEAM = 'Harbour Support Team (demo)'
+NEWEST = datetime.date(2026, 12, 16)                    # the day of the newest check of every demo workplace
+
+WORKPLACES = [
+    dict(name=NAME, kind='Online community', area='Gaming', channel='Discord', members=40, checks=4, goals=['Is my community healthy?', 'How do people communicate?', 'Why are people leaving?'],
+         files=['demo_night_owls.csv']),
+    dict(name=TEAM, kind='Team', area='Customer service', channel='Slack', members=12, checks=3, goals=['How do people communicate?', 'Is my community healthy?'],
+         files=['sample_guild_chat.csv', 'sample_team_retro.txt']),
+]
+
+
+def _restamp(aid, when: str):
+    """Dates the newest record of each kind to `when`: a check keeps the day its messages end, as if it had been run then."""
+    with store.db() as c:
+        for table in ('vibe_history', 'measure_history', 'check_facts'):
+            row = c.execute(f'SELECT id, {"snapshot_json" if table != "check_facts" else "facts_json"} AS j FROM {table} WHERE analysis_id=? ORDER BY id DESC LIMIT 1', (aid,)).fetchone()
+            if row:
+                data = json.loads(row['j'])
+                data['created_at'] = when
+                c.execute(f'UPDATE {table} SET created_at=?, {"snapshot_json" if table != "check_facts" else "facts_json"}=? WHERE id=?', (when, json.dumps(data), row['id']))
+        row = c.execute('SELECT id, result_json FROM vibe_runs WHERE analysis_id=? ORDER BY id DESC LIMIT 1', (aid,)).fetchone()
+        if row:
+            data = json.loads(row['result_json'])
+            for part in (data, data.get('snapshot')):
+                if isinstance(part, dict):
+                    part['created_at'] = when
+            c.execute('UPDATE vibe_runs SET created_at=?, result_json=? WHERE id=?', (when, json.dumps(data), row['id']))
+        c.execute('UPDATE jobs SET created_at=? WHERE id=(SELECT MAX(id) FROM jobs WHERE analysis_id=?)', (when, aid))
+
+
+def _stretches(units, n) -> list:
+    """The units cut into `n` stretches with as many messages each, oldest first, as (last day, units). A message with no date goes with the last stretch."""
+    dated = sorted(((parse_ts(u['timestamp']), u) for u in units if parse_ts(u['timestamp'])), key=lambda x: x[0])
+    undated = [u for u in units if not parse_ts(u['timestamp'])]
+    out = []
+    for i in range(n):
+        part = dated[len(dated) * i // n: len(dated) * (i + 1) // n]
+        if part:
+            out.append((part[-1][0].date(), [u for _, u in part] + (undated if i == n - 1 else [])))
+    return out
+
+
+def _build(spec, newest) -> int:
+    aid = store.create_analysis()
+    store.update_analysis(aid, subject_type=spec['kind'], person_name=spec['name'], person_role=spec['area'], channel=spec['channel'], user_name='Demo owner',
+                          user_role='Owner or founder', members=spec['members'], goals_json=json.dumps(spec['goals']), goal_text='', status='ready')
+    units = [u for name in spec['files'] for u in ingest.units_from_file(str(DATA / name), label=name, clean=False)]
+    parts = _stretches(units, spec['checks'])
+    for i, (_, mine) in enumerate(parts):
+        end = newest - datetime.timedelta(days=7 * (len(parts) - 1 - i))               # a check a week, every workplace's newest on the same day
+        store.new_check(aid)                                                          # a new check starts from nothing; the numbers of earlier ones stay
+        store.update_analysis(aid, engine=rules.ENGINE)
+        store.add_upload(aid, spec['files'][0] if len(spec['files']) == 1 else 'chat export', mine, f'demo-{spec["name"]}-{i}')
+        jid = store.create_job(aid, 'full')
+        pipeline.run_job(jid, aid, 'full')
+        _restamp(aid, datetime.datetime.combine(end, datetime.time(18)).isoformat(timespec='seconds'))
+    return aid
 
 
 def load() -> int:
-    """Creates the demo workplace in the current workspace, adds the sample messages, runs the analysis and returns the workplace id."""
-    aid = store.create_analysis()
-    store.update_analysis(aid, subject_type='Online community', person_name=NAME, person_role='Gaming', channel='Discord', user_name='Demo owner',
-                          user_role='Owner or founder', members=40, goals_json=json.dumps(GOALS), goal_text='', status='ready', engine=rules.ENGINE)
-    units = ingest.units_from_file(str(SAMPLE), label='demo_night_owls.csv', clean=False)
-    store.add_upload(aid, 'demo_night_owls.csv', units, 'demo-night-owls')
-    jid = store.create_job(aid, 'full')
-    pipeline.run_job(jid, aid, 'full')
-    return aid
+    """Creates the demo workplaces in the current workspace, runs their checks, and returns the id of the first one."""
+    ids = [_build(spec, NEWEST) for spec in WORKPLACES]
+    return ids[0]

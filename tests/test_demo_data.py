@@ -25,11 +25,16 @@ class DemoData(AppCase):
         self.assertEqual(r.headers['location'].split('?')[0], f'/analysis/{aid}/results')
         self.assertEqual(self.store.latest_job(aid)['status'], 'complete')            # read by word rules: no model was needed
         self.assertEqual(self.store.latest_vibe(aid)['status'], 'ok')
-        self.assertGreater(self.store.count_units(aid), 50)
+        self.assertGreater(self.store.count_units(aid), 10)
+        for w in self.store.workplace_names():                                          # each workplace has a history of dated checks, one a week
+            dates = [r['created_at'] for r in self.store.measure_history(w['id'])]
+            self.assertGreaterEqual(len(dates), 3)
+            self.assertEqual(dates, sorted(dates))
+            self.assertEqual(dates[-1], '2026-12-16T18:00:00')
         for page in ('/', f'/analysis/{aid}/results', f'/analysis/{aid}/report', f'/analysis/{aid}/workspace', '/dashboard'):
             self.assertEqual(self.client.get(page).status_code, 200, page)
         self.client.post('/demo')                                                        # a second press adds nothing
-        self.assertEqual(len(self.store.workplace_names()), 1)
+        self.assertEqual(len(self.store.workplace_names()), 2)
 
 
 if __name__ == '__main__':

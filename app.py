@@ -956,9 +956,9 @@ def index(request: Request, w: int = 0):
 def load_demo():
     """Fills the workspace with a demo workplace and its finished analysis, so every page has something to show."""
     if any(n['name'] == demo_data.NAME for n in store.workplace_names()):
-        return redirect('/', 'The demo workplace is already here.')
+        return redirect('/', 'The demo workplaces are already here.')
     aid = demo_data.load()
-    return redirect(f'/analysis/{aid}/results', 'Demo data loaded. These are invented messages, read by word rules.')
+    return redirect(f'/analysis/{aid}/results', 'Demo data loaded: two workplaces with invented messages, each checked several times and read by word rules.')
 
 
 @app.get('/new')
