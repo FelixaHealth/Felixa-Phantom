@@ -56,9 +56,9 @@ class Dashboard(DashboardCase):
         b = self.workplace('Dash Beta', 'Team', 'Slack', checks=[(self.day(40), 45.0, {}), (self.day(3), 52.0, {})])
         page = self.client.get('/dashboard').text
         for needle in ('Overview', 'Over time', 'How people spoke', 'Latest health score', 'Latest Vibe Check',
-                       'Most Negative', 'Most Positive', 'All checks', 'Dash Alpha', 'Dash Beta'):
+                       'Most Positive', 'All checks', 'Dash Alpha', 'Dash Beta'):
             self.assertIn(needle, page, needle)
-        for gone in ('<h2>Health score</h2>', '<h2>Vibe Check</h2>', '<h2>Members</h2>', '<h2>Sentiment mix</h2>'):
+        for gone in ('Most Negative', 'Hostile per 100', '<h2>Health score</h2>', '<h2>Vibe Check</h2>', '<h2>Members</h2>', '<h2>Sentiment mix</h2>'):
             self.assertNotIn(gone, page, gone)
         self.assertGreaterEqual(page.count('<svg'), 6, 'the charts are drawn, in two layouts each')
         self.assertNotIn('<h2>Latest check of each workplace</h2>', page)

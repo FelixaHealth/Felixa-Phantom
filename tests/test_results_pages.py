@@ -31,12 +31,14 @@ class Pages(AppCase):
         self.assertIn(f'href="/analysis/{aid}/results"', work)
         self.assertNotIn('id="over-time"', work, 'the parts of the results are on the results screens, not here')
         page = self.client.get(f'/analysis/{aid}/results').text
-        for card in ('Vibe Check', 'Health Score', 'Sentiment', 'Heated language', 'Conflict', 'Empathy', 'Passive-aggressive', 'Badges &amp; Alerts', 'Tones'):
+        for card in ('Vibe Check', 'Health Score', 'Sentiment', 'Heated language', 'Empathy', 'Passive-aggressive', 'Badges &amp; Alerts', 'Tones'):
             self.assertIn(card, page, card)
+        for gone in (f'/analysis/{aid}/track/trends', f'/analysis/{aid}/track/conflict', f'/analysis/{aid}/track/deescalation'):
+            self.assertEqual(self.client.get(gone).status_code, 404, gone)
         for screen in ('vibe', 'health', 'sentiment', 'passive', 'alerts'):
             self.assertIn(f'href="/analysis/{aid}/results/sentiment?view=passive"' if screen == 'passive' else f'href="/analysis/{aid}/results/{screen}"', page, screen)       # Passive-aggressive is a view of Sentiment
             self.assertEqual(self.client.get(f'/analysis/{aid}/results/{screen}', follow_redirects=True).status_code, 200, screen)
-        for key in ('escalation', 'conflict', 'empathy'):
+        for key in ('escalation', 'empathy'):
             self.assertEqual(self.client.get(f'/analysis/{aid}/track/{key}').status_code, 200, key)
         self.assertEqual(self.client.get(f'/analysis/{aid}/results/nothing').status_code, 404)
 

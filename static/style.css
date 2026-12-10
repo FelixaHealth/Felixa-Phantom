@@ -1345,3 +1345,4 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 @media screen{:root[data-theme="dark"] .main-col .topbar input,:root[data-theme="dark"] .main-col .topbar select{background:transparent;border-color:transparent}}
 @media screen{:root[data-theme="dark"] .search input,:root[data-theme="dark"] .wp-pick select,:root[data-theme="dark"] #wp-pick{background:transparent;border-color:transparent;color:var(--ink)}
 :root[data-theme="dark"] .page h1,:root[data-theme="dark"] .page h2,:root[data-theme="dark"] .page h3{color:var(--ink)}}
+@media(min-width:1101px){.home-row.r4.mods3{grid-template-columns:repeat(3,minmax(0,1fr))}}

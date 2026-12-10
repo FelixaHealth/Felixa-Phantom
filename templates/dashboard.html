@@ -19,7 +19,7 @@
 <div class="dash-grid dash-narrow dash-ov">
 {% if figs.compare_health %}<section class="dash-card"><h2>Latest health score</h2><p class="small-note">Latest check of each workplace.</p>{{ figs.compare_health|safe }}</section>{% endif %}
 {% if figs.compare_vibe %}<section class="dash-card"><h2>Latest Vibe Check</h2><p class="small-note">Latest check of each workplace, out of 10.</p>{{ figs.compare_vibe|safe }}</section>{% endif %}
-{% if figs.compare_conflict %}<section class="dash-card"><h2>Most Negative</h2><p class="small-note">Openly hostile messages per 100. Lower is calmer.</p>{{ figs.compare_conflict|safe }}</section>{% endif %}
+
 {% if figs.compare_empathy %}<section class="dash-card"><h2>Most Positive</h2><p class="small-note">Caring messages per 100. Higher shows more care and understanding.</p>{{ figs.compare_empathy|safe }}</section>{% endif %}
 </div>{% endif %}
 <h2 class="dash-sub">Over time</h2>
