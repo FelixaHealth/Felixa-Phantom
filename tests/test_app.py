@@ -5116,10 +5116,12 @@ class WorkplaceManagement(AppCase):
         self.assertIn(f'<option value="{first}" selected>Side Tab One</option>', self.client.get(f'/analysis/{first}/workspace').text)
         page = self.client.get(f'/analysis/{first}/workspace').text
         menu = page.split('</aside>', 1)[0]
-        for label in ('Side Tab One', 'Overview', 'Analysis', 'Vibe Check', 'Sentiment', 'Trends', 'Full report', 'Settings'):
+        for label in ('Side Tab One', 'Overview', 'Analysis', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         for head in ('Results', 'Track', 'Reports'):
             self.assertIn(f'<p class="side-head">{head}</p>', menu, head)
+        for gone in ('Trends', 'Conflict', 'De-escalation'):
+            self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         self.assertNotIn(f'href="/analysis/{first}/step/1"', page)
         for step in range(1, 7):                                                                    # setting up keeps its own steps
             self.assertIn('Set up your workplace', self.client.get(f'/analysis/{draft}/step/{step}').text, step)

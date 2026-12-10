@@ -910,7 +910,7 @@ def home_view(aid):
     if not ctx['has_results']:                    # the same cards, empty, until the first analysis has run
         return {'ctx': {'answers': [], 'families': None}, 'kpi': {}, 'vibe': None, 'health': None, 'sentiment': None, 'alerts': 0, 'badges': 0, 'flagged': 0, 'read': 0, 'sources': 0,
                 'model': '', 'empty': True, 'modules': [{'key': k, 'name': n, 'value': None, 'chip': '', 'tone': 'none', 'line': '', 'area': ''}
-                                                         for k, n in (('escalation', 'Heated language'), ('conflict', 'Conflict'), ('empathy', 'Empathy'), ('passive', 'Passive-aggressive'))]}
+                                                         for k, n in (('escalation', 'Heated language'), ('empathy', 'Empathy'), ('passive', 'Passive-aggressive'))]}
     ms, vibe = ctx.get('measures'), ctx['vibe'] if ctx['vibe'] and ctx['vibe'].get('status') == 'ok' else None
     kp = {}
     if ctx.get('measures'):
@@ -928,6 +928,8 @@ def home_view(aid):
         o = ms['m']['overall']
         n = o['n'] or 1
         for card in ms['cards']:
+            if card['key'] == 'conflict':                              # Conflict is not shown in this app
+                continue
             rate_pct = round(100.0 * o[card['kind']] / n)
             line, area = sparkline(card['series'])
             view['modules'].append({'key': card['key'], 'name': card['name'], 'value': rate_pct, 'chip': CHIP_WORDS.get(card.get('word') or card['level'], card['level']), 'tone': card['tone'],
@@ -1595,7 +1597,7 @@ async def source_remove(aid: AnalysisId, request: Request):
 
 
 EVALUATE = (('vibe', 'Vibe Check', 'How friendly the chat feels, out of 10'), ('sentiment', 'Sentiment', 'Friendly, neutral and unfriendly messages'),
-            ('health', 'Health Score', 'One number, 0 to 100'), ('escalation', 'Heated language', 'Moments the mood heats up'), ('conflict', 'Conflict', 'Aggressive or disrespectful wording'),
+            ('health', 'Health Score', 'One number, 0 to 100'), ('escalation', 'Heated language', 'Moments the mood heats up'), 
             ('empathy', 'Empathy', 'Care and understanding'), ('passive', 'Passive-aggressive', 'Digs and sarcasm'))
 VIBE_PARTS, TONE_PARTS = {'vibe', 'sentiment'}, {'health', 'escalation', 'conflict', 'empathy', 'passive'}
 
@@ -2217,7 +2219,7 @@ TRACK_VIEWS = ('trends', 'escalation', 'conflict', 'empathy', 'deescalation', 's
 
 def track_nav(aid, current):
     """The view buttons of the Track page: one page, one button for each way of looking at the chat. (key, label, href, current?)"""
-    items = [('trends', 'Trends'), ('escalation', 'Heated language'), ('conflict', 'Conflict'), ('empathy', 'Empathy'), ('deescalation', 'Deescalation')]
+    items = [('escalation', 'Heated language'), ('empathy', 'Empathy')]
     out = [(k, label, f'/analysis/{aid}/track/{k}', current == k) for k, label in items]
     if safety_module.AVAILABLE:
         out.append(('safety', 'High Risk', f'/analysis/{aid}/safety', current == 'safety'))
@@ -2312,20 +2314,6 @@ def incident_page(request: Request, aid: AnalysisId, n: int, step: int = inciden
                   rnav=nav, **ctx)
 
 
-def traction_parts(aid):
-    """The deescalation view of a chat and its traction graph: for each incident where someone calmed things, how many heated messages still came after that."""
-    dv = deescalation.view(store.rated_text_units(aid))
-    def words(i):
-        n = i['calm']['heated_after']
-        return 'Took hold' if i['calm']['held'] else f'{n} heated message{"" if n == 1 else "s"} came back'
-    items = [(f'Incident {i["n"]} · {i["when"]}', i['calm']['heated_after'], 'pos' if i['calm']['held'] else 'warn', words(i)) for i in dv['tried']]
-    top = max([5] + [x[1] for x in items])                       # a fixed floor, so one heated message is a short bar and not the whole width
-    figure = vibe_check.figure(lambda w: dashboard.hbars(items, title='Heated messages after the first calming message', vmax=top,
-                                                         desc='For each incident, the heated messages that still came after someone calmed things: none means the calming message took hold.',
-                                                         width=w, sort=False)) if items else ''
-    return dv, figure
-
-
 @app.get('/analysis/{aid}/safety', response_class=HTMLResponse)
 def safety_page(request: Request, aid: AnalysisId, view: str = 'incident', tf: str = '60', sub: str = 'totals'):
     """The Safety module: what the FBSI detectors keep for a person to read. Held, never live; questions, never verdicts."""
@@ -2384,36 +2372,10 @@ def frame_context(aid, ctx, by, tf, gap):
     return dict(ms, m=r['m']), de, black, green, pick
 
 
-@app.get('/analysis/{aid}/track/trends', response_class=HTMLResponse)
-def trends_page(request: Request, aid: AnalysisId, by: str = 'time', tf: int = 0, gap: int = incidents.DEFAULT_GAP):
-    """Trends: Escalation, Conflict, Empathy and Deescalation on one graph, with the flags of every view. The graph lives here once."""
-    ctx = report_context(aid, 'trends')
-    gap = gap if gap in incidents.GAPS else incidents.DEFAULT_GAP
-    if ctx.get('measures'):
-        ms, de, black, green, pick = frame_context(aid, ctx, by, tf, gap)
-        view = track_views(ms, de=de, black=black, green=green, conflict=False)
-    else:
-        view, pick = None, None
-    if not view:
-        raise PageError(404, 'Too few messages for a timeline', 'Trends need at least 24 rated messages to follow a chat over time.', back=(f'/analysis/{aid}/results', 'Back to the results'))
-    return render(request, 'trends.html', vnav=track_nav(aid, 'trends'), track_view=view, pick=pick, key='trends', rnav=results_nav(aid, ctx, 'trends'), **ctx)
-
-
-@app.get('/analysis/{aid}/track/deescalation', response_class=HTMLResponse)
-def deescalation_page(request: Request, aid: AnalysisId):
-    """Deescalation: who calmed things, whether the heat fell after it, shown as traction by incident and as a diagram with messages."""
-    ctx = report_context(aid, 'deescalation')
-    view = track_views(ctx['measures'], de=deescalation.series(ctx['measures']['m'], store.rated_text_units(aid)), black=safety_module.part_counts(len(ctx['measures']['m']['stretches']), store.rated_text_units(aid), safety_module.flagged_uids(aid)), green=incidents.calm_parts(len(ctx['measures']['m']['stretches']), store.rated_text_units(aid))) if ctx.get('measures') else None
-    if not view:
-        raise PageError(404, 'Too few messages for a timeline', 'Deescalation needs at least 24 rated messages to follow a chat over time.', back=(f'/analysis/{aid}/results', 'Back to the results'))
-    dv, figure = traction_parts(aid)
-    return render(request, 'deescalation.html', vnav=track_nav(aid, 'deescalation'), held_texts=safety_module.flagged_texts(aid), track_view=view, de_view=dv, traction_figure=figure, key='deescalation', rnav=results_nav(aid, ctx, 'deescalation'), **ctx)
-
-
 @app.get('/analysis/{aid}/track/{key}', response_class=HTMLResponse)
 def track_page(request: Request, aid: AnalysisId, key: str, gap: int = incidents.DEFAULT_GAP, by: str = 'time', tf: int = 0):
     """One measure of the Track tab on a page of its own: how it was built up over the chat, its flags, and the three measures together."""
-    if key not in track.KEYS:
+    if key not in ('escalation', 'empathy'):                 # Trends, Conflict and De-escalation are not part of this app
         not_found()
     ctx = report_context(aid, 'track')
     gap = gap if gap in incidents.GAPS else incidents.DEFAULT_GAP

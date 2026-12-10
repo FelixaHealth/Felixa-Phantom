@@ -253,8 +253,10 @@ class SideMenu(unittest.TestCase):
             self.assertEqual(html.count('<span>' + label + '</span>'), 1, label)
         for head in ('Results', 'Track', 'Reports'):
             self.assertIn('<p class="side-head">' + head + '</p>', html)
-        for k in ('Trends', 'Heated language', 'Conflict', 'Empathy', 'De-escalation'):
+        for k in ('Heated language', 'Empathy'):
             self.assertEqual(html.count("'" + k + "'"), 1, k)
+        for k in ('Trends', 'Conflict', 'De-escalation'):
+            self.assertNotIn("'" + k + "'", html, k)
 
 
 class Launcher(unittest.TestCase):

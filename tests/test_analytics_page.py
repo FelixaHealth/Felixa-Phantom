@@ -32,8 +32,9 @@ class Analytics(AppCase):
     def test_what_to_evaluate_picks_which_passes_run(self):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        for label in ('Vibe Check', 'Sentiment', 'Health Score', 'Heated language', 'Conflict', 'Empathy', 'Passive-aggressive'):
+        for label in ('Vibe Check', 'Sentiment', 'Health Score', 'Heated language', 'Empathy', 'Passive-aggressive'):
             self.assertIn(f'<strong>{label}</strong>', page)
+        self.assertNotIn('<strong>Conflict</strong>', page)
         base = dict(path='analytics', incognito='off', period='all', volume='all', vibe_sensitivity='medium', engine=rules.ENGINE, evaluate_sent='1')
         self.run_job(aid, evaluate=['health', 'empathy'], **base)
         self.assertTrue(analysis.metrics_for(aid), 'the tone pass ran')
