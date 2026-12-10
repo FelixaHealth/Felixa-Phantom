@@ -273,6 +273,11 @@ def login_post(request: Request, username: str = Form(''), password: str = Form(
     return response
 
 
+# the key on the passkey buttons: the same key as on the Hermit sign-in, drawn in the button's own text colour
+KEY_ICON = ('<svg class="kicon" viewBox="0 0 76 36" width="34" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'
+            '<circle cx="14" cy="18" r="11"/><circle cx="14" cy="12.4" r="3"/><circle cx="9.1" cy="20.8" r="3"/><circle cx="18.9" cy="20.8" r="3"/><path d="M25 18H71M30 12v12M71 18v10M63 18v8M55 18v11M47 18v7"/></g></svg>')
+
+
 def vault_page(error='', paused=''):
     """The page where a visit opens its workspace: from this device (a script sends it) or a new one."""
     message = f'<p role="alert">{error}</p>' if error else ''
@@ -292,10 +297,13 @@ def vault_page(error='', paused=''):
     <div id="lic-lost" hidden><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
     <input id="lic-mail" type="email" autocomplete="email" placeholder="you@example.com" style="letter-spacing:0">
     <button type="button" id="lic-lost-go">E-mail me a new code</button><button type="button" class="file" id="lic-lost-back">Back</button></div>
-    <div id="lic-lock" hidden><p>This device is locked with your passkey.</p><button type="button" id="lic-unlock">Unlock with passkey</button>
-    <button type="button" class="file" id="lic-forget">Use a code instead</button></div>
-    <div id="lic-pk" hidden><p>Lock this device with a passkey? Next time your fingerprint, face or PIN opens your workspace.</p>
-    <button type="button" id="lic-pk-yes">Set up a passkey</button><button type="button" class="file" id="lic-pk-no">Not now</button></div>
+    <div id="lic-lock" hidden><h1 class="lk-h">Welcome back</h1><p>This device is locked with your passkey.</p>
+    <button type="button" id="lic-unlock" class="lk-key">''' + KEY_ICON + '''Sign in with a passkey</button>
+    <button type="button" class="lnk" id="lic-forget">Use a code instead</button><p id="lic-lock-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
+    <div id="lic-pk" hidden><h1 class="lk-h">Signed in</h1><p class="lk-b">Lock this device with a passkey?</p>
+    <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you; nothing about the passkey leaves it.</p>
+    <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
+    <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
     <div id="lic-paused" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
     <button type="button" id="lic-again">Enter a new code</button></div>''') if lic else ''
     if paused:
@@ -312,6 +320,11 @@ def vault_page(error='', paused=''):
     button,.file{box-sizing:border-box;display:block;width:100%;padding:13px;margin:10px 0 0;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;text-align:center;color:#2a1d03;border:1px solid #9a7008;
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
     .file{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:none}.file input{display:none}[hidden]{display:none!important}
+    #vault-msg:empty{display:none}button[disabled]{opacity:.6;cursor:default}
+    .lk-h{margin:18px 0 10px;font:800 25px/1.1 'Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(180deg,#fff6b8 0%,#ffd04a 50%,#ffb02e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+    .lk-b{font-weight:700;color:#fff;margin-bottom:6px}button.lk-key{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px}.lk-key svg{flex:none;width:34px;height:16px}
+    button.lnk{width:auto;margin:16px auto 0;padding:6px 4px;background:none;border:0;box-shadow:none;color:#ffe9a0;font:600 15px system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+    .lk-msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#ffe3a0}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
     <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
