@@ -26,6 +26,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Annotated, List, Optional
+from html import escape as html_escape
 from urllib.parse import quote, unquote, urlsplit
 
 from fastapi.exceptions import RequestValidationError
@@ -277,7 +278,7 @@ def vault_page(error='', paused=''):
     message = f'<p role="alert">{error}</p>' if error else ''
     lic = licence.enabled()
     ask = licence.request_url()
-    ask_link = f'<a class="file" href="{ask}">I need a code: request access</a>' if ask else ''
+    ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
     code_box = ('''<div id="lic-code" hidden><p>Enter the code the Felixa team sent you.</p>
     <input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX" maxlength="14">
     <button type="button" id="lic-go">Continue</button><button type="button" class="file" id="mem-open">Sign in with e-mail</button><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''</div>
