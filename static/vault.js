@@ -127,25 +127,30 @@
       });
     }
     if (licensed) {
+      /* what follows a device token, whether a code or an e-mail sign-in (member.js) gave it: keep it, offer the passkey lock once, open the workspace */
+      var signedIn = function (tok) {
+        try { localStorage.setItem(KEY, tok); } catch (e) { msg.textContent = 'This browser cannot keep your sign-in.'; return; }
+        var proceed = function () { get('workspace').then(function (b) { start(b || null); }).catch(function () { start(null); }); };
+        var pkBox = document.getElementById('lic-pk');
+        if (passkeyOk && !passkeyId() && pkBox) {            /* offer the passkey lock once, right after the code is accepted */
+          codeBox.hidden = true; pkBox.hidden = false; msg.textContent = 'Signed in.';
+          document.getElementById('lic-pk-no').onclick = function () { pkBox.hidden = true; proceed(); };
+          document.getElementById('lic-pk-yes').onclick = function () {
+            passkeyMake().then(function () { pkBox.hidden = true; proceed(); })
+              .catch(function () { msg.textContent = 'The passkey was not made. You can set it up later in Settings.'; setTimeout(function () { pkBox.hidden = true; proceed(); }, 1800); });
+          };
+          return;
+        }
+        proceed();
+      };
+      document.addEventListener('phantom-signed-in', function (e) { signedIn(e.detail); });
       document.getElementById('lic-go').addEventListener('click', function () {
         var code = document.getElementById('lic-input').value;
         fetch('/vault/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }), credentials: 'same-origin' })
           .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (x) {
             if (!x.ok) { msg.textContent = (x.j && x.j.error) || 'The code could not be used.'; return; }
-            try { localStorage.setItem(KEY, x.j.token); } catch (e) { msg.textContent = 'This browser cannot keep your sign-in.'; return; }
-            var proceed = function () { get('workspace').then(function (b) { start(b || null); }).catch(function () { start(null); }); };
-            var pkBox = document.getElementById('lic-pk');
-            if (passkeyOk && !passkeyId() && pkBox) {            /* offer the passkey lock once, right after the code is accepted */
-              codeBox.hidden = true; pkBox.hidden = false; msg.textContent = 'Signed in.';
-              document.getElementById('lic-pk-no').onclick = function () { pkBox.hidden = true; proceed(); };
-              document.getElementById('lic-pk-yes').onclick = function () {
-                passkeyMake().then(function () { pkBox.hidden = true; proceed(); })
-                  .catch(function () { msg.textContent = 'The passkey was not made. You can set it up later in Settings.'; setTimeout(function () { pkBox.hidden = true; proceed(); }, 1800); });
-              };
-              return;
-            }
-            proceed();
+            signedIn(x.j.token);
           })
           .catch(function () { msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
       });
