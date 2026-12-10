@@ -175,12 +175,13 @@ class Connection(unittest.TestCase):
         rows = [{'uid': 1, 'inside': True}, {'uid': 2, 'inside': True}, {'uid': 3, 'inside': False}, {'uid': 9, 'inside': True}]
         item = {'rows': rows}
         import safety_module
-        orig = high_risk.build
+        orig, orig_safety = high_risk.build, safety_module.build
         high_risk.build = lambda aid, safety=None: {'by_uid': {1: ['Threats'], 2: ['Threats', 'Blackmail'], 3: ['Racism']}}
+        safety_module.build = lambda aid: {}                  # the Safety screen of a workplace is read from its database; this test is about the annotation alone
         try:
             high_risk.annotate(1, [item])
         finally:
-            high_risk.build = orig
+            high_risk.build, safety_module.build = orig, orig_safety
         self.assertEqual(item['hr'], [('Threats', 2), ('Blackmail', 1)])
         self.assertEqual(item['hr_n'], 2)
 
