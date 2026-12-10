@@ -1319,3 +1319,29 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 .side-plus{margin-left:auto;font-size:20px;font-weight:600;opacity:.85}
 .side-head{margin:12px 18px 2px;font:700 11px/1 var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .side-nav .side-link.sub{margin-left:8px;padding-top:7px;padding-bottom:7px}
+
+/* Side menu: the dark-mode switch shows a moon in light mode and a sun in dark mode; the logout form sits like the other links. */
+.side-form{margin:0}
+.side-link .ts-sun{display:none}
+@media screen{[data-theme="dark"] .side-link .ts-sun{display:inline-flex}[data-theme="dark"] .side-link .ts-moon{display:none}}
+/* Dark mode chosen with the side-menu switch or Settings: the same green palette the screen uses when the computer is in dark mode. */
+@media screen{:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1611;--panel:#13211a;--ink:#eaf3ec;--muted:#a3b6aa;--line:#233a2d;--line2:#32503e;--accent:#f2b83e;--soft:#2a230d;--soft-line:#5a4617;--tile:#1a2c22;--stripe:#162419;--field:#101c15;--green:#6fd08e;--green-s:#173324;--shadow:none}}
+/* Dark mode: the cards and fields that carry their own pale background take the dark panel colour. */
+@media screen{
+:root[data-theme="dark"] .panel,:root[data-theme="dark"] .hcard,:root[data-theme="dark"] .dash-kpi,:root[data-theme="dark"] .scope,:root[data-theme="dark"] .rnav,:root[data-theme="dark"] .tabs,
+:root[data-theme="dark"] .an-card,:root[data-theme="dark"] .an-method,:root[data-theme="dark"] .an-pastebox,:root[data-theme="dark"] .an-voicebox,:root[data-theme="dark"] .hr-icard,
+:root[data-theme="dark"] .sf-item,:root[data-theme="dark"] .hv,:root[data-theme="dark"] .ts-step,:root[data-theme="dark"] .ts-quote,:root[data-theme="dark"] .te-msgs li,:root[data-theme="dark"] .new-panel,
+:root[data-theme="dark"] .how-built,:root[data-theme="dark"] .inc-card,:root[data-theme="dark"] .hr-trow.cat,:root[data-theme="dark"] .hr-beh{background:var(--panel);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .btn,:root[data-theme="dark"] summary.btn,:root[data-theme="dark"] .an-btn,:root[data-theme="dark"] .an-i,:root[data-theme="dark"] .rm-x,:root[data-theme="dark"] .dash-filter>summary,
+:root[data-theme="dark"] .menu-btn,:root[data-theme="dark"] .chip,:root[data-theme="dark"] .rnav>a,:root[data-theme="dark"] .rn-more>summary,:root[data-theme="dark"] .an-ev span,
+:root[data-theme="dark"] input,:root[data-theme="dark"] textarea,:root[data-theme="dark"] select,:root[data-theme="dark"] th{background:var(--tile);color:var(--ink);border-color:var(--line2)}
+:root[data-theme="dark"] .s-n,:root[data-theme="dark"] .dk-ic,:root[data-theme="dark"] .bd-count.soft,:root[data-theme="dark"] .chip-lvl{background:var(--tile);color:var(--ink)}
+:root[data-theme="dark"] .delta.d-good{background:var(--green-s);color:var(--green)}
+:root[data-theme="dark"] .delta.d-bad{background:#3a1b1b;color:#ff9a8f}
+:root[data-theme="dark"] .hcard *,:root[data-theme="dark"] .panel h1,:root[data-theme="dark"] .panel h2,:root[data-theme="dark"] .panel h3,:root[data-theme="dark"] .dash-kpi *,:root[data-theme="dark"] .scope *,:root[data-theme="dark"] .home-top h1,:root[data-theme="dark"] .results-head h1{color:inherit}
+:root[data-theme="dark"] .flash{background:#2a230d;color:#f3dfa3;border-color:#5a4617}
+:root[data-theme="dark"] .flash *{color:inherit}
+}
+@media screen{:root[data-theme="dark"] .main-col .topbar input,:root[data-theme="dark"] .main-col .topbar select{background:transparent;border-color:transparent}}
+@media screen{:root[data-theme="dark"] .search input,:root[data-theme="dark"] .wp-pick select,:root[data-theme="dark"] #wp-pick{background:transparent;border-color:transparent;color:var(--ink)}
+:root[data-theme="dark"] .page h1,:root[data-theme="dark"] .page h2,:root[data-theme="dark"] .page h3{color:var(--ink)}}
