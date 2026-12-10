@@ -35,6 +35,9 @@
 <p><a class="btn quiet" href="/vault/export?download=1">Download a backup</a> <button class="btn quiet" type="button" data-vault-close>Close and delete the server copy</button></p>
 <p class="small-note">The copy on this device stays. Open the app again on this device and your work comes back. To use another device, download a backup and restore it there.</p></div></section>
 {% endif %}
+{% if members_on() %}<section class="panel set-card" id="members" aria-labelledby="set-members"><div class="set-head"><span class="set-ic c-blue">{{ icon('users') }}</span><div><h2 id="set-members">People</h2><p>Who can sign in to your organisation with an e-mail and password. The Felixa team keeps their accounts; this app keeps nothing about them.</p></div></div>
+<link rel="stylesheet" href="/static/members.css"><div class="set-body" data-members><p class="small-note">Loading.</p></div><script src="/static/members.js" defer></script></section>
+{% endif %}
 {% if contrib_master() %}<section class="panel set-card" id="sharing" aria-labelledby="set-sharing"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-sharing">Sharing for training</h2><p>Chats you choose can help the Felixa team improve the reading. Nothing is sent unless you tap Share on a chat.</p></div></div>
 <div class="set-body" data-share-settings></div></section>
 {% endif %}

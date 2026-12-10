@@ -56,6 +56,35 @@ def use(token: str, ref: str) -> tuple[int, dict]:
     return _call('POST', '/api/license/use', {'n': 1, 'ref': ref[:40]}, token)
 
 
+def member_signin(email: str, password: str) -> tuple[int, dict]:
+    """A person signs in with e-mail and password. The master answers with the passcode step (a ticket) or, when the account has no passcode, with a device token."""
+    return _call('POST', '/api/license/member/signin', {'product': PRODUCT, 'email': email, 'password': password})
+
+
+def member_code(ticket: str, code: str) -> tuple[int, dict]:
+    """The passcode of the person's authenticator app, with the ticket of the first step. The answer carries the device token, as the answer to a code does."""
+    return _call('POST', '/api/license/member/signin/code', {'product': PRODUCT, 'ticket': ticket, 'code': code})
+
+
+def invitation(token: str) -> tuple[int, dict]:
+    """Who an invitation link is for."""
+    return _call('POST', '/api/license/member/invitation', {'product': PRODUCT, 'token': token})
+
+
+def accept(token: str, password: str) -> tuple[int, dict]:
+    """The person chooses a password; the master makes their account and answers with the key for their authenticator app."""
+    return _call('POST', '/api/license/member/accept', {'product': PRODUCT, 'token': token, 'password': password})
+
+
+def members(token: str) -> tuple[int, dict]:
+    return _call('GET', '/api/license/members', None, token)
+
+
+def change_members(token: str, action: str, body: dict) -> tuple[int, dict]:
+    """action: 'add', 'update', 'remove' or 'invite'. The master decides who may do what; this only carries the request."""
+    return _call('POST', '/api/license/members' + ('' if action == 'add' else '/' + action), body, token)
+
+
 def request_url() -> str:
     return os.getenv('FELIXA_REQUEST_URL', '').strip()
 

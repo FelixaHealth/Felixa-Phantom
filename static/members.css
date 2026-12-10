@@ -1,0 +1,14 @@
+.mem-list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.mem-row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+.mem-who strong{display:block;overflow-wrap:anywhere}.mem-who small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.mem-you{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-left:8px}
+.mem-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;color:var(--muted)}
+.mem-meta select,.mem-add select{padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--field);color:var(--ink);font:inherit}
+.mem-meta select{max-width:200px}.mem-add select{width:100%;padding:10px 12px}
+.mem-state{padding:2px 10px;border-radius:999px;background:var(--green-s);color:var(--green);font-weight:600}.mem-state.wait{background:var(--soft);color:var(--accent)}
+.mem-add{display:grid;gap:10px;margin:0 0 14px}.mem-add .actions{margin:0}
+.mem-note{padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--soft-line);margin:0 0 14px}
+.mem-note input{width:100%;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--field);color:var(--ink);font:inherit}
+.mem-note .row{display:flex;flex-wrap:wrap;gap:8px}
+.mem-err{color:var(--red);margin:0 0 12px}
+@media(max-width:560px){.mem-row{grid-template-columns:1fr}}

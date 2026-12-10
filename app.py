@@ -279,7 +279,14 @@ def vault_page(error='', paused=''):
     ask_link = f'<a class="file" href="{ask}">I need a code: request access</a>' if ask else ''
     code_box = ('''<div id="lic-code" hidden><p>Enter the code the Felixa team sent you.</p>
     <input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX" maxlength="14">
-    <button type="button" id="lic-go">Continue</button><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''</div>
+    <button type="button" id="lic-go">Continue</button><button type="button" class="file" id="mem-open">Sign in with e-mail</button><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''</div>
+    <form id="lic-member" hidden novalidate><p>Use the e-mail and password of your account.</p>
+    <input id="mem-mail" type="email" autocomplete="username" placeholder="you@example.com" aria-label="Your e-mail" style="letter-spacing:0">
+    <input id="mem-pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" style="letter-spacing:0;margin-top:10px">
+    <button type="submit" id="mem-go">Continue</button><button type="button" class="file" id="mem-back">Back</button></form>
+    <form id="lic-passcode" hidden novalidate><p>Enter the 6-digit passcode from your authenticator app.</p>
+    <input id="mem-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Passcode">
+    <button type="submit" id="mem-code-go">Continue</button><button type="button" class="file" id="mem-code-back">Back</button></form>
     <div id="lic-lost" hidden><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
     <input id="lic-mail" type="email" autocomplete="email" placeholder="you@example.com" style="letter-spacing:0">
     <button type="button" id="lic-lost-go">E-mail me a new code</button><button type="button" class="file" id="lic-lost-back">Back</button></div>
@@ -309,7 +316,7 @@ def vault_page(error='', paused=''):
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>
     <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
-    <script src="/static/vault.js"></script><script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
+    <script src="/static/vault.js"></script>""" + ('<script src="/static/member.js"></script>' if lic else '') + """<script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
 
 
 @app.get('/vault/open', response_class=HTMLResponse)
@@ -339,6 +346,78 @@ async def vault_activate(request: Request):
         return JSONResponse({'token': answer['token'], 'status': licence.summary(answer)})
     why = {404: 'This code is not valid or has run out.', 429: 'Too many tries. Try again later.', 0: 'The Felixa team cannot be reached. Try again soon.'}
     return JSONResponse({'error': why.get(status, 'The code could not be used.')}, status_code=400 if status else 503)
+
+
+async def json_dict(request: Request) -> dict:
+    try:
+        body = await request.json()
+    except ValueError:
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
+def master_fail(status: int, answer: dict):
+    """The master's own plain words for a refusal (or ours when it said none); 503 when it cannot be reached."""
+    if status == 0:
+        return JSONResponse({'error': 'The Felixa team cannot be reached. Try again soon.'}, status_code=503)
+    return JSONResponse({'error': str(answer.get('error') or 'That did not work. Try again.')[:200], 'code': answer.get('code')}, status_code=status if 400 <= status < 500 else 502)
+
+
+def member_signed_in(status: int, answer: dict):
+    """The passcode step, or the device token for the browser: the same thing the code gives, plus who the person is."""
+    if status == 200 and answer.get('step') == 'code' and answer.get('ticket'):
+        return JSONResponse({'step': 'code', 'ticket': answer['ticket']})
+    if status == 200 and answer.get('token'):
+        return JSONResponse({'token': answer['token'], 'status': licence.summary(answer), 'you': answer.get('you')})
+    return master_fail(status if status != 200 else 502, answer)
+
+
+@app.post('/vault/member/signin')
+async def vault_member_signin(request: Request):
+    """A person signs in with e-mail and password. The master checks them; nothing about people is kept here."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    return member_signed_in(*await run_in_threadpool(licence.member_signin, str(body.get('email', ''))[:200], str(body.get('password', ''))[:200]))
+
+
+@app.post('/vault/member/code')
+async def vault_member_code(request: Request):
+    """The passcode of the person's authenticator app."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    return member_signed_in(*await run_in_threadpool(licence.member_code, str(body.get('ticket', ''))[:600], str(body.get('code', ''))[:20]))
+
+
+@app.get('/vault/join', response_class=HTMLResponse)
+def vault_join_page(request: Request):
+    """Where the link of an invitation lands: the person chooses a password and adds the app to their authenticator."""
+    if not (licence.enabled() and vault.enabled()):
+        return RedirectResponse('/', status_code=303)
+    return templates.TemplateResponse(request=request, name='join.html', context={'request': request})
+
+
+@app.post('/vault/member/invitation')
+async def vault_member_invitation(request: Request):
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    status, answer = await run_in_threadpool(licence.invitation, str(body.get('token', ''))[:200])
+    if status == 200:
+        return JSONResponse({k: answer.get(k) for k in ('email', 'organization', 'min_password', 'passcode')})
+    return master_fail(status, answer)
+
+
+@app.post('/vault/member/accept')
+async def vault_member_accept(request: Request):
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    status, answer = await run_in_threadpool(licence.accept, str(body.get('token', ''))[:200], str(body.get('password', ''))[:200])
+    if status == 200:
+        return JSONResponse({k: answer[k] for k in ('ok', 'email', 'organization', 'secret', 'uri') if k in answer})
+    return master_fail(status, answer)
 
 
 @app.post('/vault/open')
@@ -603,6 +682,13 @@ def contrib_master() -> str:
     """The master address for training sharing, or '' when it is off for this visit (no master, or the option is not switched on in the organisation's setup)."""
     gate = CURRENT_GATE.get()
     return licence.master() if licence.enabled() and gate is not None and gate.allows('teach') and gate.st.get('state') in ('trial', 'active') else ''
+
+
+def members_on() -> bool:
+    """Settings shows the people of the organisation when this visit has a licence."""
+    return CURRENT_GATE.get() is not None
+
+
 LICENCE_FEATURES = ((re.compile(r'^/analysis/[^/]+/(run-ai|run-vibe)$'), 'analysis'), (re.compile(r'^/new$'), 'analysis'),
                     (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-text|upload|raw-csv)$'), 'upload'),
                     (re.compile(r'^/analysis/[^/]+/track/'), 'tracks'), (re.compile(r'^/analysis/[^/]+/safety'), 'highrisk'),
@@ -655,7 +741,7 @@ async def protect_online_workspace(request: Request, call_next):
 app.mount('/static', StaticFiles(directory=BASE_DIR / 'static'), name='static')
 templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.globals.update(
-    vault_on=vault.enabled, contrib_master=contrib_master, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
+    vault_on=vault.enabled, contrib_master=contrib_master, members_on=members_on, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
     asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css'))).hexdigest()[:8])
 
@@ -1148,6 +1234,37 @@ def settings_page(request: Request):
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
                   login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')), switches_editable=cloud.switches_editable(), codex_offered=cloud.codex_offered(), codex_ready=cloud.codex_available(), openai_key=bool(config.openai_key()), openai_on=cloud.openai_available(),
                   retention_days=store.retention_days(), retention_choices=store.RETENTION_CHOICES)
+
+
+MEMBER_ACTIONS = ('add', 'update', 'remove', 'invite')
+
+
+async def members_call(request: Request, call):
+    """Passes a request about the people to the master with this visit's device token, and its answer back. The master decides who may do what."""
+    gate = CURRENT_GATE.get()
+    if gate is None:
+        return JSONResponse({'error': 'This app has no people to manage.'}, status_code=404)
+    status, answer = await run_in_threadpool(call, gate.token)
+    if status == 200:
+        return JSONResponse(answer)
+    if status == 401:                                          # the master no longer knows this device (the person was removed): the visit ends
+        vault.close(request.cookies.get(vault.COOKIE, ''))
+        return JSONResponse({'error': 'vault_closed'}, status_code=401)
+    return master_fail(status, answer)
+
+
+@app.get('/settings/members.json')
+async def settings_members(request: Request):
+    return await members_call(request, licence.members)
+
+
+@app.post('/settings/members/{action}')
+async def settings_members_change(request: Request, action: str):
+    if action not in MEMBER_ACTIONS:
+        return JSONResponse({'error': 'Not found'}, status_code=404)
+    body = await json_dict(request)
+    asked = {k: body[k] for k in ('name', 'email', 'role') if k in body}
+    return await members_call(request, lambda token: licence.change_members(token, action, asked))
 
 
 @app.post('/update')
