@@ -49,14 +49,21 @@ On the Phantom service set:
 
 With a remote `FELIXA_OLLAMA_URL` the Phantom container starts no model server and downloads nothing. The Felixa master chooses per organisation whether it reads with Claude (API key) or with the Phantom engine.
 
-**Where it runs (your Mac over Tailscale, like Hermit).** Instead of a second Railway service, Phantom can use the Ollama that runs on your own Mac. The Phantom image carries Tailscale; with `TS_OLLAMA_HOST` set, the container joins your Tailscale network and hands `127.0.0.1:11434` to the Ollama on that Mac (`tailnet.py`, `ts_forward.py`), and starts no model server and downloads nothing. On the Phantom service set:
-- `TS_AUTHKEY` = a Tailscale auth key (create it in the Tailscale admin console; enter it in Railway yourself, never in chat). Without it the sign-in link appears once in the deploy log.
-- `TS_OLLAMA_HOST` = the Mac's Tailscale name or address
-- optional: `TS_HOSTNAME` (default `felixa-phantom`), `TS_OLLAMA_PORT` (default 11434), `TS_MTU` (default 1000)
-- `FELIXA_LOCAL_MODEL` = the model that is pulled on the Mac
+**Where it runs (your Mac through a Cloudflare Tunnel).** Instead of a second Railway service, Phantom can use the Ollama that runs on your own Mac. `cloudflared` on the Mac publishes Ollama at a private https address, and Cloudflare Access lets in only requests that carry a service token. Phantom's container starts no model server and downloads nothing.
+
+On the Mac:
+1. Run Ollama (`ollama serve`, default `127.0.0.1:11434`) and pull the model.
+2. In Cloudflare Zero Trust create a tunnel (Networks, Tunnels), install and sign in `cloudflared` on the Mac as a service, and add a public hostname such as `ollama.felixahealth.com` with service `http://localhost:11434`.
+3. Under Access, add an application for that hostname with a policy of action "Service Auth" and create a service token. Copy its Client ID and Client Secret; the secret is shown once.
+
+On the Phantom service in Railway set (enter the secret yourself, never in chat):
+- `FELIXA_OLLAMA_URL` = `https://ollama.felixahealth.com`
+- `FELIXA_OLLAMA_CF_ID` = the service token Client ID
+- `FELIXA_OLLAMA_CF_SECRET` = the service token Client Secret
+- `FELIXA_LOCAL_MODEL` = the model pulled on the Mac
 - remove `FELIXA_NO_LOCAL_MODEL`
 
-On the Mac, Ollama must listen on the Tailscale address (`OLLAMA_HOST=0.0.0.0:11434`) and the Mac must stay awake and signed in to Tailscale. When the Mac is off, the Phantom engine is unavailable and the other engines still work.
+The Mac must stay awake with `cloudflared` running. When it is off, the Phantom engine is unavailable and the other engines still work. Without the token the address answers 403, so nobody else can use your Mac's model.
 
 **Testing logins.** Your Claude login (Claude Code) and the OpenAI engines stay in the app for testing. The Claude login needs Claude Code installed and signed in on the same machine as the app, so it works on your own computer and not in a Railway container; on Railway use `FELIXA_ANTHROPIC_API_KEY` (and `FELIXA_OPENAI_API_KEY` for OpenAI). The paying customers use the API keys. Messages go to Claude or OpenAI only when the person ticks the box.
 

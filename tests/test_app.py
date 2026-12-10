@@ -3598,6 +3598,34 @@ class Pipeline(AppCase):
         self.assertEqual((len(calls), self.store.latest_vibe(aid)), (2, None))           # two rating attempts, then the cancel ended the task
 
 
+class CloudflareOllama(unittest.TestCase):
+    def test_the_service_token_is_sent_with_every_call_to_ollama(self):
+        import model
+        seen = []
+        class Reply:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, *a): return b'{"models": [{"name": "qwen2.5:3b"}], "response": "{}", "done": true}'
+        def opened(req, timeout=None):
+            seen.append((req.full_url, {k.lower(): v for k, v in req.header_items()}))
+            return Reply()
+        env = {'FELIXA_OLLAMA_URL': 'https://ollama.example.com/', 'FELIXA_OLLAMA_CF_ID': 'id.access', 'FELIXA_OLLAMA_CF_SECRET': 'shh'}
+        with mock.patch.dict(os.environ, env), mock.patch.object(model._OPENER, 'open', opened):
+            self.assertEqual([m['name'] for m in model.local_models()], ['qwen2.5:3b'])
+            model.local_model_call('x', 'y')
+        self.assertEqual([u for u, _ in seen], ['https://ollama.example.com/api/tags', 'https://ollama.example.com/api/generate'])
+        for _, headers in seen:
+            self.assertEqual((headers['cf-access-client-id'], headers['cf-access-client-secret']), ('id.access', 'shh'))
+
+    def test_without_both_token_parts_no_extra_headers_are_sent(self):
+        import config
+        with mock.patch.dict(os.environ, {'FELIXA_OLLAMA_CF_ID': 'id', 'FELIXA_OLLAMA_CF_SECRET': ''}):
+            self.assertEqual(config.ollama_headers(), {})
+        with mock.patch.dict(os.environ, {}):
+            os.environ.pop('FELIXA_OLLAMA_CF_ID', None)
+            self.assertEqual(config.ollama_headers(), {})
+
+
 class HostedStart(unittest.TestCase):
     """start_online.py is what the hosted container runs: it downloads a model and starts the web app. The app is a separate process
     that asks for the model named by FELIXA_LOCAL_MODEL (qwen2.5:7b when it is unset), so the launcher must hand it the model it
@@ -3691,73 +3719,6 @@ class HostedStart(unittest.TestCase):
 
     def test_a_password_of_twelve_characters_is_enough(self):
         self.assertEqual(self.launch(FELIXA_PASSWORD='x' * 12), ('qwen2.5:3b', 'qwen2.5:3b'))
-
-    def test_the_owners_mac_over_tailscale_replaces_the_model_server_in_the_container(self):
-        """TS_OLLAMA_HOST puts Ollama at 127.0.0.1:11434 through the forwarder, so that address must not start a second Ollama here."""
-        import tailnet
-        with mock.patch.object(tailnet, 'start') as start:
-            env = self.launch(local=False, TS_OLLAMA_HOST='my-mac', FELIXA_OLLAMA_URL='http://127.0.0.1:11434')
-        start.assert_called_once()
-        self.assertEqual(env['TS_OLLAMA_HOST'], 'my-mac')
-
-    def test_the_link_to_the_mac_starts_only_when_asked(self):
-        import tailnet
-        with mock.patch.object(tailnet, 'start') as start:
-            self.assertEqual(self.launch(), ('qwen2.5:3b', 'qwen2.5:3b'))
-        start.assert_not_called()
-
-
-class TailnetLink(unittest.TestCase):
-    def test_nothing_is_wanted_without_the_mac_name(self):
-        import tailnet
-        self.assertFalse(tailnet.wanted({}))
-        self.assertFalse(tailnet.wanted({'TS_OLLAMA_HOST': '  '}))
-        self.assertFalse(tailnet.wanted({'TS_AUTHKEY': 'tskey-x'}))
-        self.assertTrue(tailnet.wanted({'TS_OLLAMA_HOST': 'my-mac'}))
-        with mock.patch.object(tailnet.threading, 'Thread') as thread:
-            self.assertFalse(tailnet.start({}))
-        thread.assert_not_called()
-
-    def test_the_commands_join_the_network_and_forward_port_11434_to_the_mac(self):
-        import tailnet, tempfile
-        with tempfile.TemporaryDirectory() as data:
-            env = {'TS_OLLAMA_HOST': 'my-mac', 'TS_AUTHKEY': 'tskey-secret', 'TS_HOSTNAME': 'phantom-railway', 'TS_MTU': '900', 'TS_OLLAMA_PORT': '11435', 'FELIXA_DATA_DIR': data}
-            daemon, up, forward = tailnet.commands(env)
-            self.assertIn('--tun=userspace-networking', daemon[1])
-            self.assertIn('--state=' + data + '/tailscale/state', daemon[1])
-            self.assertEqual(daemon[2], {'TS_DEBUG_MTU': '900'})
-            self.assertIn('--authkey=tskey-secret', up[1])
-            self.assertIn('--hostname=phantom-railway', up[1])
-            self.assertEqual(forward[1][2:], ['11434', 'my-mac', '11435', '1055'])
-            # without a key the sign-in link is written to the log
-            self.assertFalse([a for a in tailnet.commands({'TS_OLLAMA_HOST': 'my-mac', 'FELIXA_DATA_DIR': data})[1][1] if a.startswith('--authkey')])
-
-    def test_an_image_without_tailscale_carries_on_without_the_link(self):
-        import tailnet
-        with mock.patch.object(tailnet, 'available', return_value=False), mock.patch.object(tailnet.threading, 'Thread') as thread:
-            self.assertFalse(tailnet.start({'TS_OLLAMA_HOST': 'my-mac'}))
-        thread.assert_not_called()
-
-    def test_the_forwarder_hands_a_local_port_to_the_mac(self):
-        import asyncio, ts_forward
-        async def go():
-            async def mac(reader, writer):
-                writer.write(b'pong:' + await reader.read(4)); await writer.drain(); writer.close()
-            server = await asyncio.start_server(mac, '127.0.0.1', 0)
-            port = server.sockets[0].getsockname()[1]
-            async def fake_connect(host, p, socks, sock, mode=None):
-                return await asyncio.open_connection('127.0.0.1', port)
-            with mock.patch.object(ts_forward, 'connect', fake_connect), mock.patch.object(ts_forward, 'keep_best', lambda *a: asyncio.sleep(0)):
-                free = asyncio.get_running_loop().create_server(asyncio.Protocol, '127.0.0.1', 0)
-                probe = await free; listen = probe.sockets[0].getsockname()[1]; probe.close(); await probe.wait_closed()
-                task = asyncio.ensure_future(ts_forward.main(listen, 'my-mac', 11434, 1055))
-                await asyncio.sleep(0.2)
-                r, w = await asyncio.open_connection('127.0.0.1', listen)
-                w.write(b'ping'); await w.drain()
-                got = await asyncio.wait_for(r.read(), 5)
-                task.cancel(); server.close()
-                return got
-        self.assertEqual(asyncio.run(go()), b'pong:ping')
 
 
 needs_bash = unittest.skipUnless(shutil.which('bash') and shutil.which('awk') and shutil.which('grep'), 'run_mac.command needs bash, awk and grep')

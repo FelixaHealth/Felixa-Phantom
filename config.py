@@ -69,6 +69,12 @@ def ollama_url() -> str:
     return os.getenv('FELIXA_OLLAMA_URL', 'http://127.0.0.1:11434').rstrip('/')
 
 
+def ollama_headers() -> dict:
+    """Cloudflare Access service token, when Ollama on the owner's Mac is published through a Cloudflare Tunnel. Empty for a plain Ollama."""
+    client_id, secret = os.getenv('FELIXA_OLLAMA_CF_ID', '').strip(), os.getenv('FELIXA_OLLAMA_CF_SECRET', '').strip()
+    return {'CF-Access-Client-Id': client_id, 'CF-Access-Client-Secret': secret} if client_id and secret else {}
+
+
 def model_name() -> str:
     return os.getenv('FELIXA_LOCAL_MODEL', 'qwen2.5:7b')
 

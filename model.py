@@ -22,7 +22,7 @@ def local_model_call(instructions, input_text, model=None, schema=None):
     payload = {'model': model, 'system': instructions, 'prompt': input_text, 'stream': False,
                'format': schema if schema is not None else 'json', 'keep_alive': '5m', 'options': options}
     req = urllib.request.Request(config.ollama_url() + '/api/generate', data=json.dumps(payload).encode(),
-                                 headers={'Content-Type': 'application/json'})
+                                 headers={'Content-Type': 'application/json', **config.ollama_headers()})
     with MODEL_LOCK:
         try:
             with _OPENER.open(req, timeout=config.model_timeout()) as response:
@@ -37,7 +37,7 @@ def local_model_call(instructions, input_text, model=None, schema=None):
 def local_models() -> list:
     """The models downloaded on this machine: [{'name', 'details'}], or [] when the model server does not answer."""
     try:
-        with _OPENER.open(config.ollama_url() + '/api/tags', timeout=2) as response:
+        with _OPENER.open(urllib.request.Request(config.ollama_url() + '/api/tags', headers=config.ollama_headers()), timeout=2) as response:
             return [{'name': x.get('name', ''), 'details': x.get('details') or {}} for x in json.load(response).get('models', []) if x.get('name')]
     except Exception:
         return []
