@@ -5224,10 +5224,10 @@ class WelcomeScreen(AppCase):
         js = self.client.get('/static/welcome.js').text
         for needle in ('cipher(', 'wlc', 'sessionStorage.setItem', 'prefers-reduced-motion', '__showWelcome'):
             self.assertIn(needle, js)
-        css = self.client.get('/static/style.css').text
+        css = self.client.get('/static/welcome.css').text                  # the Welcome style lives in its own file, shared with the sign-in page
         for needle in ('@keyframes wlSpin', '@keyframes wlScan', 'html.wl-on #welcome', '.wl-start'):
             self.assertIn(needle, css)
-        block = css[css.index('welcome screen (the same'):css.index('Metallic look')]
+        block = css[css.index('welcome screen (the same'):]
         for glow in ('drop-shadow', 'text-shadow', 'wlPulse', 'wlBtn', 'wl-glow', 'rgba(255,170,70'):
             self.assertNotIn(glow, block, 'the welcome screen has no glow')
         self.assertIn('data-show-welcome', self.client.get('/settings').text)

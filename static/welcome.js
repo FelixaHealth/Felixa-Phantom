@@ -62,6 +62,7 @@
     if (done) return; done = true;
     try { sessionStorage.setItem('phantom-welcomed', '1'); } catch (e) { /* private mode */ }
     w.classList.add('wl-out'); root.classList.remove('wl-on');
+    try { document.dispatchEvent(new Event('phantom-welcome-start')); } catch (e) { /* old browser */ }
     setTimeout(function () { if (done) w.classList.remove('wl-out'); }, 460);
   }
   go.addEventListener('click', start);

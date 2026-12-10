@@ -73,6 +73,19 @@ class Licence(VaultCase):
             self.assertIn(key, page)
         self.assertIn("connect-src 'self' https://master.test", self.browser().get('/vault/open').headers['content-security-policy'])
 
+    def test_the_sign_in_page_opens_with_the_welcome_screen_and_waits_for_start(self):
+        """The frog Welcome screen (the text decodes letter by letter) is the first thing on the sign-in page, as in Felixa Hermit; the sign-in starts after Start."""
+        client = self.browser()
+        page = client.get('/vault/open').text
+        for key in ('id="welcome"', 'id="wl-start"', 'class="wl-h"', '/static/welcome.css', '/static/welcome.js', '/static/theme.js', 'logo_side.png'):
+            self.assertIn(key, page)
+        self.assertLess(page.index('id="welcome"'), page.index('data-vault-open'))
+        self.assertIn('#welcome', client.get('/static/welcome.css').text)
+        self.assertIn('phantom-welcome-start', client.get('/static/vault.js').text)
+        self.assertIn('phantom-welcome-start', client.get('/static/welcome.js').text)
+        app_page = client.get('/static/style.css').text
+        self.assertNotIn('#welcome{display:none', app_page)          # one copy of the Welcome style, in welcome.css
+
     def test_settings_offer_the_passkey_lock_and_signing_out_of_the_device(self):
         client = self.signed_in()
         self.assertIn('data-passkey', client.get('/settings').text)
