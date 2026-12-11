@@ -37,3 +37,14 @@ class VaultSideMenu(VaultCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FoldingMenu(AppCase):
+    def test_the_menu_folds_with_a_button_and_the_choice_is_kept_between_pages(self):
+        page = self.client.get('/').text
+        self.assertGreaterEqual(page.count('data-menu'), 2)                 # the button in the top bar and the arrow in the menu itself
+        js = self.client.get('/static/app.js').text
+        theme = self.client.get('/static/theme.js').text
+        self.assertIn("felixa-side", js)
+        self.assertIn("felixa-side", theme)                                  # read before the page is drawn, so a folded menu never flashes open
+        self.assertNotIn(".sidebar a').forEach", js)                         # a link in the menu does not close it

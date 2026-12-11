@@ -147,13 +147,16 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
 })();
 
 
-// Phone: the menu button slides the side menu in; the dark area, a link or Escape closes it.
+// Side menu: the menu button folds it away (the page then uses the whole window) and opens it again. The choice is kept in this browser, so moving to another page never changes it.
 (() => {
-  const btn = document.querySelector('[data-menu]'); if (!btn) return;
-  const set = (open) => { document.body.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', String(open)); };
-  btn.addEventListener('click', () => set(!document.body.classList.contains('menu-open')));
-  document.querySelectorAll('[data-menu-close], .sidebar a').forEach((el) => el.addEventListener('click', () => set(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  const btns = [...document.querySelectorAll('[data-menu]')]; if (!btns.length) return;
+  const root = document.documentElement;
+  const paint = () => btns.forEach((b) => b.setAttribute('aria-expanded', String(root.dataset.side === 'open')));
+  const set = (open) => { root.dataset.side = open ? 'open' : 'folded'; try { localStorage.setItem('felixa-side', root.dataset.side); } catch (e) {} paint(); };
+  btns.forEach((b) => b.addEventListener('click', () => set(root.dataset.side !== 'open')));
+  document.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => set(false)));     // the dark area beside the phone menu
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.innerWidth <= 900 && root.dataset.side === 'open') set(false); });
+  paint();
 })();
 
 // The Track dropdown in the results row closes when anything else is tapped.
