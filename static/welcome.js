@@ -66,19 +66,17 @@
     setTimeout(function () { if (done) w.classList.remove('wl-out'); }, 460);
   }
   go.addEventListener('click', start);
-  /* the logo of the side menu, and the button in Settings, show the Welcome screen again without reloading the page */
+  /* the button in Settings shows the Welcome screen again without reloading the page */
   window.__showWelcome = function (viaKey) {
     if (root.classList.contains('wl-on')) return;
     var side = document.getElementById('side'); if (side) document.body.classList.remove('menu-open');
     root.classList.add('wl-on'); done = false; play(true); if (viaKey) { try { go.focus(); } catch (e) { /* not focusable */ } }
   };
   document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest && e.target.closest('.side-logo, [data-show-welcome]');
+    var t = e.target && e.target.closest && e.target.closest('[data-show-welcome]');
     if (t) { e.preventDefault(); window.__showWelcome(); }
   });
   document.addEventListener('keydown', function (e) {
     if ((e.key === 'Enter' || e.key === ' ') && root.classList.contains('wl-on') && !w.classList.contains('wl-out')) { e.preventDefault(); start(); }
   });
-  var logoLink = document.querySelector('.side-logo');
-  if (logoLink) { logoLink.setAttribute('title', 'Show the welcome screen'); logoLink.setAttribute('aria-label', 'Felixa Phantom: show the welcome screen'); }
 })();

@@ -756,7 +756,7 @@ async def protect_online_workspace(request: Request, call_next):
 app.mount('/static', StaticFiles(directory=BASE_DIR / 'static'), name='static')
 templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.globals.update(
-    vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
+    vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
     asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css'))).hexdigest()[:8])
 
@@ -980,10 +980,17 @@ def index(request: Request, w: int = 0):
 @app.post('/demo')
 def load_demo():
     """Fills the workspace with a demo workplace and its finished analysis, so every page has something to show."""
-    if any(n['name'] == demo_data.NAME for n in store.workplace_names()):
+    if demo_data.loaded():
         return redirect('/', 'The demo workplaces are already here.')
     aid = demo_data.load()
     return redirect(f'/analysis/{aid}/results', 'Demo data loaded: two workplaces with invented messages, each checked several times and read by word rules.')
+
+
+@app.post('/demo/remove')
+def remove_demo():
+    """Takes the demo workplaces out of the workspace again. Workplaces of the person's own are never touched."""
+    gone = demo_data.remove()
+    return redirect('/', 'The demo workplaces are removed.' if gone else 'There was no demo data to remove.')
 
 
 @app.get('/new')
@@ -2323,7 +2330,7 @@ def incident_page(request: Request, aid: AnalysisId, n: int, step: int = inciden
     tones = incidents.tone_lane(bars)
     figure = vibe_check.figure(lambda w: bei_charts.incident_chart(bars, width=w, lane=lane, tones=tones))
     nav = results_nav(aid, ctx, 'incident') if ctx.get('measures') else []
-    back = {'safety': (f'/analysis/{aid}/safety', 'High Risk'), 'deescalation': (f'/analysis/{aid}/track/deescalation', 'Deescalation')}.get(src, (f'/analysis/{aid}/track/escalation?gap={gap}', 'Escalation'))
+    back = {'safety': (f'/analysis/{aid}/safety', 'High Risk')}.get(src, (f'/analysis/{aid}/track/escalation?gap={gap}', 'Escalation'))
     return render(request, 'incident.html', back=back, src=src, item=item, found=found, flagged=flagged, by_uid=by_uid, lane=lane, figure=figure, step=step, gap=gap, steps=[(s, incidents.step_label(s)) for s in incidents.STEPS], step_label=incidents.step_label(step),
                   rnav=nav, **ctx)
 

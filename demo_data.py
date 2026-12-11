@@ -16,6 +16,7 @@ from vibe_check.common import parse_ts
 DATA = Path(__file__).resolve().parent / 'sample_data'
 NAME = 'Night Owls (demo)'
 TEAM = 'Harbour Support Team (demo)'
+NAMES = (NAME, TEAM)
 NEWEST = datetime.date(2026, 12, 16)                    # the day of the newest check of every demo workplace
 
 WORKPLACES = [
@@ -72,6 +73,16 @@ def _build(spec, newest) -> int:
         pipeline.run_job(jid, aid, 'full')
         _restamp(aid, datetime.datetime.combine(end, datetime.time(18)).isoformat(timespec='seconds'))
     return aid
+
+
+def loaded() -> bool:
+    """Whether this workspace already holds a demo workplace."""
+    return any(w['name'] in NAMES for w in store.workplace_names())
+
+
+def remove() -> int:
+    """Deletes the demo workplaces and everything they hold, and returns how many went. A workplace is a demo one by its name alone."""
+    return sum(1 for w in store.workplace_names() if w['name'] in NAMES and store.delete_analysis(w['id']))
 
 
 def load() -> int:

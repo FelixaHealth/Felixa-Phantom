@@ -11,12 +11,11 @@
 <div class="menu-scrim no-print" data-menu-close></div>
 <aside class="sidebar no-print" id="side" aria-label="Main">
 <button class="side-fold" type="button" data-menu aria-label="Fold the menu" title="Fold the menu">{{ icon('back') }}</button>
-<a class="side-logo" href="/"><img src="/static/logo_side.png" alt="Felixa Phantom" width="200" height="170"></a>
 <nav class="side-nav" aria-label="Site">
 {% if cur %}<div class="side-wp"><a class="side-link{% if cur and (path.endswith('/workspace') or '/step/' in path) %} on{% endif %}" href="/analysis/{{ cur.id }}/workspace">{{ icon('building') }}<span>{{ cur.name or 'Workplace' }}</span></a><a class="side-add" href="/new" title="Add a workplace" aria-label="Add a workplace">{{ icon('plus') }}</a></div>{% else %}<div class="side-wp"><a class="side-link{% if path == '/new' %} on{% endif %}" href="/new">{{ icon('building') }}<span>Create a workplace</span></a></div>{% endif %}
 <a class="side-link{% if path == '/' and not request.query_params.get('w') %} on{% endif %}" href="/"{% if path == '/' and not request.query_params.get('w') %} aria-current="page"{% endif %}>{{ icon('home') }}<span>Overview</span></a>
 {% if cur %}<a class="side-link{% if '/check/' in path or path.endswith('/analytics') %} on{% endif %}" href="/analysis/{{ cur.id }}/analytics">{{ icon('plussq') }}<span>Analysis</span><b class="side-plus" aria-hidden="true">+</b></a>
-<p class="side-head">Results</p>
+{% if cur.has_results %}<p class="side-head">Results</p>
 <a class="side-link sub{% if path.endswith('/results') %} on{% endif %}" href="/analysis/{{ cur.id }}/results"><span>All results</span></a>
 <a class="side-link sub{% if '/results/vibe' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/vibe"><span>Vibe Check</span></a>
 <a class="side-link sub{% if '/results/sentiment' in path or '/results/passive' in path %} on{% endif %}" href="/analysis/{{ cur.id }}/results/sentiment"><span>Sentiment</span></a>
@@ -25,9 +24,9 @@
 <p class="side-head">Track</p>
 {% for k, label in [('escalation','Heated language'),('empathy','Empathy')] %}<a class="side-link sub{% if '/track/' + k in path %} on{% endif %}" href="/analysis/{{ cur.id }}/track/{{ k }}"><span>{{ label }}</span></a>
 {% endfor %}<p class="side-head">Reports</p>
-<a class="side-link sub{% if path.endswith('/report') %} on{% endif %}" href="/analysis/{{ cur.id }}/report"><span>Full report</span></a>{% endif %}
+<a class="side-link sub{% if path.endswith('/report') %} on{% endif %}" href="/analysis/{{ cur.id }}/report"><span>Full report</span></a>{% else %}<p class="side-hint">Results, tracks and reports appear here after the first analysis.</p>{% endif %}{% endif %}
 </nav>
-<div class="side-foot"><button class="side-link small" type="button" data-install hidden>{{ icon('plus') }}<span>Install app</span></button>{% if update_ready %}<a class="side-update" href="/settings#updates">{{ icon('spark') }}<span>Update ready</span></a>{% endif %}<a class="side-link small{% if path.startswith('/settings') %} on{% endif %}" href="/settings"{% if path.startswith('/settings') %} aria-current="page"{% endif %}>{{ icon('gear') }}<span>Settings</span></a>
+<div class="side-foot">{% if not demo_loaded() %}<form method="post" action="/demo" class="side-form"><button class="side-link small" type="submit">{{ icon('play') }}<span>Try the demo</span></button></form>{% endif %}<button class="side-link small" type="button" data-install hidden>{{ icon('plus') }}<span>Install app</span></button>{% if update_ready %}<a class="side-update" href="/settings#updates">{{ icon('spark') }}<span>Update ready</span></a>{% endif %}<a class="side-link small{% if path.startswith('/settings') %} on{% endif %}" href="/settings"{% if path.startswith('/settings') %} aria-current="page"{% endif %}>{{ icon('gear') }}<span>Settings</span></a>
 <button class="side-link small" type="button" data-help-open>{{ icon('help') }}<span>Help</span></button>
 <button class="side-link small" type="button" data-theme-switch aria-pressed="false"><span class="ts-moon">{{ icon('moon') }}</span><span class="ts-sun">{{ icon('sun') }}</span><span class="ts-label">Dark mode</span></button>
 {% if vault_on() %}<button class="side-link small" type="button" data-vault-close>{{ icon('logout') }}<span>Logout</span></button>{% elif password_on() %}<form method="post" action="/logout" class="side-form"><button class="side-link small" type="submit">{{ icon('logout') }}<span>Logout</span></button></form>{% endif %}</div>

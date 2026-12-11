@@ -2,7 +2,9 @@
 
     python3 -m unittest tests.test_side_menu -v
 """
+import html
 import pathlib
+import re
 import sys
 import unittest
 
@@ -14,7 +16,94 @@ from test_app import AppCase  # noqa: E402
 from test_vault import VaultCase  # noqa: E402
 
 
+def menu_of(page: str) -> str:
+    return page.split('<aside', 1)[1].split('</aside>', 1)[0]
+
+
+def anchors(page: str) -> list:
+    """The addresses a person can open from a page by pressing a link (not the ones a form posts to)."""
+    found = [html.unescape(h) for h in re.findall(r'<a [^>]*?href="(/[^"#]*)', page)]
+    return [h for h in found if not h.startswith(('/static/', '/logout', '/new')) and not re.search(r'\.(pdf|csv)|/export', h)]
+
+
 class SideMenu(AppCase):
+    def setUp(self):
+        super().setUp()
+        self.store.delete_everything()
+
+    def test_the_menu_has_no_logo_and_no_gap_before_its_footer(self):
+        page = self.client.get('/').text
+        self.assertNotIn('side-logo', page)
+        self.assertIn('id="wl-logo"', page)                           # the Welcome screen keeps the frog; the menu does not
+        css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
+        self.assertNotIn('side-logo', css)
+        self.assertNotIn('side-logo', (ROOT / 'static' / 'welcome.js').read_text(encoding='utf-8'))
+        for rule in re.findall(r'\.side-foot\{[^}]*\}', css):
+            self.assertNotIn('margin-top:auto', rule, 'a footer pushed to the bottom leaves an empty gap in a tall window')
+        sidebar = re.search(r'\.sidebar\{position:sticky;top:0;height:100vh;[^}]*\}', css).group(0)
+        self.assertIn('overflow-y:auto', sidebar)                     # a window shorter than the menu scrolls it instead of cutting the footer off
+        self.assertNotIn('overflow:hidden', sidebar)
+
+    def test_a_computer_set_to_dark_gets_a_dark_page_and_not_light_text_on_white(self):
+        css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
+        rule = re.search(r'@media \(prefers-color-scheme: dark\)\{html:not\(\[data-theme="light"\]\) body\{([^}]*)\}\}', css)
+        self.assertTrue(rule, 'the rule for a computer set to dark that has no saved choice')
+        self.assertIn('background:var(--bg)', rule.group(1))          # "none" left the page transparent over a white canvas, with pale text on it
+        theme = (ROOT / 'static' / 'theme.js').read_text(encoding='utf-8')
+        self.assertIn('prefers-color-scheme: dark', theme)            # with no saved choice the page takes the full dark theme, cards included
+        self.assertLess(theme.index('felixa-theme'), theme.index('prefers-color-scheme'))      # a choice made with the switch is read first and wins
+
+    def test_a_new_workplace_offers_no_page_that_cannot_exist_yet(self):
+        aid = self.new_analysis(name='Brand new')
+        menu = menu_of(self.client.get(f'/analysis/{aid}/workspace').text)
+        for gone in ('/results/vibe', '/results/sentiment', '/results/alerts', '/safety', '/track/escalation', '/track/empathy', '/report', f'/analysis/{aid}/results"'):
+            self.assertNotIn(gone, menu)
+        self.assertIn('appear here after the first analysis', menu)
+        self.assertIn(f'/analysis/{aid}/analytics', menu)             # the way forward stays
+        for page in (f'/?w={aid}', f'/analysis/{aid}/results'):       # the cards say "Not run" and lead to the first analysis
+            cards = re.findall(r'<a class="hcard[^"]*" href="([^"]+)"', self.client.get(page).text)
+            self.assertTrue(cards, page)
+            self.assertEqual(set(cards), {f'/analysis/{aid}/analytics'}, page)
+
+    def test_no_link_of_a_new_workplace_ends_on_an_error_page(self):
+        aid = self.new_analysis(name='Brand new')
+        start = ['/', f'/?w={aid}', '/dashboard', '/settings', '/ask', f'/analysis/{aid}/workspace', f'/analysis/{aid}/analytics', f'/analysis/{aid}/results']
+        seen, queue, dead, examined = set(), list(start), [], 0
+        while queue:
+            url = queue.pop()
+            if url in seen:
+                continue
+            seen.add(url)
+            r = self.client.get(url)
+            while r.status_code in (301, 302, 303, 307) and r.headers['location'] not in seen:
+                seen.add(r.headers['location'])
+                r = self.client.get(r.headers['location'])
+            if r.status_code >= 400:
+                dead.append((r.status_code, url))
+            elif 'text/html' in r.headers.get('content-type', '') and url in start:   # the pages themselves, and every address they offer
+                links = anchors(r.text)
+                examined += len(links)
+                queue.extend(a for a in links if a not in seen)
+        self.assertEqual(dead, [], 'links of a workplace with no results that lead to an error page')
+        self.assertGreater(examined, 60)                              # the crawl really looked at the menus and cards of every page
+
+    def test_a_workplace_with_results_keeps_every_page_in_the_menu(self):
+        import demo_data
+        aid = demo_data.load()
+        menu = menu_of(self.client.get(f'/analysis/{aid}/workspace').text)
+        for here in ('/results/vibe', '/results/sentiment', '/results/alerts', '/track/escalation', '/track/empathy', '/report', f'/analysis/{aid}/results"'):
+            self.assertIn(here, menu)
+        self.assertNotIn('appear here after the first analysis', menu)
+        for label in (demo_data.NAME, 'Overview', 'Analysis', 'All results', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report', 'Settings'):
+            self.assertIn(f'<span>{label}</span>', menu, label)
+        for head in ('Results', 'Track', 'Reports'):
+            self.assertIn(f'<p class="side-head">{head}</p>', menu, head)
+        for gone in ('Trends', 'Conflict', 'De-escalation'):
+            self.assertNotIn(f'<span>{gone}</span>', menu, gone)
+        cards = re.findall(r'<a class="hcard[^"]*" href="([^"]+)"', self.client.get(f'/?w={aid}').text)
+        self.assertIn(f'/analysis/{aid}/results/health', cards)       # with results, each card opens its own screen
+        self.assertNotIn(f'/analysis/{aid}/analytics', cards)
+
     def test_the_dark_mode_switch_is_always_there_and_logout_only_where_there_is_a_sign_in(self):
         page = self.client.get('/').text
         self.assertIn('data-theme-switch', page)
@@ -51,12 +140,27 @@ class FoldingMenu(AppCase):
 
 
 class ErrorPageMenu(AppCase):
+    def setUp(self):
+        super().setUp()
+        self.store.delete_everything()
+
     def test_an_error_page_of_a_workplace_keeps_that_workplaces_side_menu(self):
+        import demo_data
+        aid = demo_data.load()
+        page = self.client.get(f'/analysis/{aid}/track/conflict')            # a page this app no longer has
+        self.assertEqual(page.status_code, 404)
+        menu = page.text.split('</aside>', 1)[0]
+        for label in (demo_data.NAME, 'Overview', 'Heated language', 'Empathy', 'Full report', 'Settings'):
+            self.assertIn(f'<span>{label}</span>', menu, label)
+        self.assertIn('err-actions', page.text)
+
+    def test_the_error_page_of_a_new_workplace_keeps_a_menu_with_nothing_dead_in_it(self):
         aid = self.new_analysis(name='Menu Stays')
         self.store.update_analysis(aid, status='ready')
         page = self.client.get(f'/analysis/{aid}/track/escalation')          # no results yet: the page says so
         self.assertEqual(page.status_code, 404)
         menu = page.text.split('</aside>', 1)[0]
-        for label in ('Menu Stays', 'Overview', 'Heated language', 'Empathy', 'Full report', 'Settings'):
+        for label in ('Menu Stays', 'Overview', 'Analysis', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
+        self.assertIn('appear here after the first analysis', menu)
         self.assertIn('err-actions', page.text)
