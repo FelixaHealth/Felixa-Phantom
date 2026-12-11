@@ -726,11 +726,11 @@ class Uploads(AppCase):
         self.assertEqual(r.status_code, 303)
         self.assertEqual(flash(r), 'Imported 5 communication units.')
         self.assertEqual([(u['external_id'], u['text']) for u in self.store.units_for(aid)], [
-            ('2', 'thanks for the help today'),
-            ('3', 'have a look at https://example.com/x it explains the plan'),            # stored as written, with the link
-            ('4', 'you are a useless idiot, https://example.com/x read this and shut up'),
-            ('5', '@bob that was rude, please stop'),
-            ('6', 'Sorry, I was out of line. Thanks for the patience')])
+            ('M1', 'thanks for the help today'),                                            # message numbers are given on import
+            ('M2', 'have a look at [link] it explains the plan'),                            # links are masked
+            ('M3', 'you are a useless idiot, [link] read this and shut up'),
+            ('M4', '[handle] that was rude, please stop'),                                    # a handle is masked
+            ('M5', 'Sorry, I was out of line. Thanks for the patience')])
 
     def test_a_flash_message_is_shown_once_and_cannot_be_written_into_the_url(self):
         aid = self.new_analysis()
@@ -937,7 +937,7 @@ class Uploads(AppCase):
         self.assertNotIn('Skipped', flash(r))
         aid = self.new_analysis()                                                               # the original single-CSV route reads it the same way
         self.client.post(f'/analysis/{aid}/raw-csv', files={'raw_csv': ('old.csv', b'unit_id;text\nU1;Thanks, a lot\nU2;Good, work\n', 'text/csv')})
-        self.assertEqual([(u['external_id'], u['text']) for u in self.store.units_for(aid)], [('U1', 'Thanks, a lot'), ('U2', 'Good, work')])
+        self.assertEqual([(u['external_id'], u['text']) for u in self.store.units_for(aid)], [('M1', 'Thanks, a lot'), ('M2', 'Good, work')])
 
     def test_a_csv_saved_by_excel_as_windows_1252_or_utf_16_keeps_its_letters(self):
         """Excel's "CSV (Comma delimited)" on Western Windows is Windows-1252 and its "Unicode Text" is UTF-16. Uploaded, the first lost its
@@ -1190,14 +1190,14 @@ class Uploads(AppCase):
         aid = self.new_analysis()
         r = self.client.post(f'/analysis/{aid}/raw-csv', files={'raw_csv': ('old.csv', b'unit_id,text\nU1,Thanks a lot\nU2,Good work\n', 'text/csv')})
         self.assertEqual(r.status_code, 303)
-        self.assertEqual([u['external_id'] for u in self.store.units_for(aid)], ['U1', 'U2'])
+        self.assertEqual([u['external_id'] for u in self.store.units_for(aid)], ['M1', 'M2'])
 
-    def test_pasted_text_keeps_links_and_the_chosen_role(self):
+    def test_pasted_text_masks_links_and_keeps_the_chosen_role(self):
         aid = self.new_analysis()
         self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': 'see https://example.org/x for details\nsecond line', 'actor_role': 'AUDIENCE'})
         units = self.store.units_for(aid)
         self.assertEqual([(u['actor_role'], u['source_label']) for u in units], [('AUDIENCE', 'Pasted text')] * 2)
-        self.assertIn('https://example.org/x', units[0]['text'])
+        self.assertEqual(units[0]['text'], 'see [link] for details')
         self.assertEqual(self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': 'x', 'actor_role': 'ROBOT'}).status_code, 400)
         self.assertIn('Paste at least', flash(self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': '   \n  ', 'actor_role': 'SUBJECT'})))
 
@@ -4256,7 +4256,7 @@ class Workplaces(AppCase):
             self.assertIn(needle, confirm)
         self.assertEqual(page.count(f'action="/analysis/{aid}/check/new"'), 1)
         history = len(self.store.vibe_history(aid))
-        self.store.update_analysis(aid, check_volume=100, incognito=1, engine='x', period_start='2026-03-01')
+        self.store.update_analysis(aid, check_volume=100, engine='x', period_start='2026-03-01')
         r = self.client.post(f'/analysis/{aid}/check/new')
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/analytics')
         a = self.store.get_analysis(aid)
@@ -4291,18 +4291,15 @@ class Workplaces(AppCase):
         self.assertIn('type="file" name="files" accept=', page)
         self.assertIn('data-submit', page, 'the voice box submits as soon as a recording is chosen')
 
-    def test_switching_incognito_on_after_a_run_says_to_run_the_check_again(self):
-        """Names go out of the messages when a check runs, so Incognito turned on after results exist does not touch those results: the page says to run again."""
+    def test_the_privacy_step_is_information_and_changes_nothing(self):
+        """Names are always replaced on import, so step 3 has no switch: it explains, and Next carries on."""
         aid = self.with_chat()
-        r = self.post(aid, 'check/3', incognito='on')                                             # nothing has run yet: nothing to say
+        page = self.client.get(f'/analysis/{aid}/check/3').text
+        self.assertIn('How names are kept private', page)
+        self.assertNotIn('name="incognito"', page)
+        r = self.post(aid, 'check/3', incognito='off')                                            # an old form cannot switch anything off
         self.assertEqual((r.headers['location'], flash(r)), (f'/analysis/{aid}/check/4', ''))
-        self.post(aid, 'check/3', incognito='off')
-        self.run_job(aid, path='run-vibe')
-        r = self.post(aid, 'check/3', incognito='on')
-        self.assertEqual(r.headers['location'], f'/analysis/{aid}/check/4')
-        self.assertEqual(flash(r), 'Incognito saved. Run the check again to take names out of the results you already have.')
-        self.assertEqual(flash(self.post(aid, 'check/3', incognito='on')), '', 'already on: nothing new to say')
-        self.assertEqual(flash(self.post(aid, 'check/3', incognito='off')), '')
+        self.assertEqual(self.store.get_analysis(aid)['incognito'], 0)
 
     def test_the_six_check_steps_save_their_choices(self):
         aid = self.with_chat()
@@ -4313,11 +4310,7 @@ class Workplaces(AppCase):
         for bad in ('7', '-1', 'lots', '', 'CUSTOM'):
             r = self.post(aid, 'check/2', volume=bad)
             self.assertEqual((r.headers['location'], self.store.get_analysis(aid)['check_volume']), (f'/analysis/{aid}/check/2', 0), bad)
-        self.assertEqual(self.post(aid, 'check/3', incognito='on').headers['location'], f'/analysis/{aid}/check/4')
-        self.assertEqual(self.store.get_analysis(aid)['incognito'], 1)
-        self.post(aid, 'check/3', incognito='off')
-        self.assertEqual(self.store.get_analysis(aid)['incognito'], 0)
-        self.assertEqual(self.post(aid, 'check/3', incognito='maybe').headers['location'], f'/analysis/{aid}/check/3')
+        self.assertEqual(self.post(aid, 'check/3').headers['location'], f'/analysis/{aid}/check/4')
         self.assertEqual(self.post(aid, 'check/4', period_start='2026-03-02', period_end='2026-03-05').headers['location'], f'/analysis/{aid}/check/5')
         self.assertEqual((self.store.get_analysis(aid)['period_start'], self.store.get_analysis(aid)['period_end']), ('2026-03-02', '2026-03-05'))
         self.assertEqual(self.post(aid, 'check/5', vibe_sensitivity='high').headers['location'], f'/analysis/{aid}/check/6')
@@ -4325,7 +4318,7 @@ class Workplaces(AppCase):
         self.assertEqual(self.post(aid, 'check/5', vibe_sensitivity='extreme').headers['location'], f'/analysis/{aid}/check/5')
         self.assertEqual(self.store.get_analysis(aid)['vibe_sensitivity'], 'high')
         summary = self.client.get(f'/analysis/{aid}/check/6').text
-        for needle in ('All of them', 'Off', '2026-03-02 to 2026-03-05', 'High (kids / family)', '76 added'):
+        for needle in ('All of them', 'Names replaced', '2026-03-02 to 2026-03-05', 'High (kids / family)', '76 added'):
             self.assertIn(needle, summary)
 
     def test_a_number_the_person_types_is_the_volume(self):
@@ -4371,17 +4364,20 @@ class Workplaces(AppCase):
         self.run_job(aid, path='check/6', engine='')
         self.assertEqual(self.store.get_analysis(aid)['check_volume'], 300)
 
-    def test_incognito_removes_names_before_anything_reads_them(self):
+    def test_names_are_replaced_on_import_before_anything_reads_them(self):
         aid = self.new_analysis()
         self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': NAMED_CHAT, 'actor_role': 'SUBJECT', 'back': 'check'})
-        self.post(aid, 'check/3', incognito='on')
         self.fake.systems.clear()
         job = self.run_job(aid, path='check/6', engine='')
         self.assertEqual(job['status'], 'complete', job)
-        stored = ' '.join(u['text'] for u in self.store.units_for(aid))
-        for name in ('Alice Brown', 'Bob Stone', 'Carl Diaz', 'Dana Wu', '@Bob', 'alice.brown@example.com'):
+        units = self.store.units_for(aid)
+        stored = ' '.join(u['text'] for u in units)
+        for name in ('Alice Brown', 'Bob Stone', 'Carl Diaz', 'Dana Wu', 'Alice', 'Bob', 'Dana', 'Carl', 'alice.brown@example.com'):
             self.assertNotIn(name, stored, name)
-        self.assertIn('Member 1: thanks @member for the help', stored)
+        self.assertEqual(units[0]['text'], 'P1: thanks [handle] for the help, great game')          # a speaker becomes P1, a handle is masked
+        self.assertEqual(units[1]['text'], 'P2: you are welcome P1, nice work')                     # a name inside a sentence becomes that person's alias
+        self.assertEqual([u['external_id'] for u in units], [f'M{i}' for i in range(1, 8)])
+        self.assertIn('(mail me: [email])', stored)
         sent = ' '.join(prompt for _kind, _system, prompt in self.fake.systems)
         for name in ('Alice Brown', 'Bob Stone', 'Carl Diaz', 'Dana Wu', 'alice.brown@example.com'):
             self.assertNotIn(name, sent, name)                                       # the model never saw them
@@ -4389,12 +4385,6 @@ class Workplaces(AppCase):
                      pdf_text(self.client.get(f'/analysis/{aid}/report.pdf').content), self.client.get(f'/analysis/{aid}/export').text):
             for name in ('Alice Brown', 'Carl Diaz', 'Dana Wu'):
                 self.assertNotIn(name, page, name)
-
-    def test_without_incognito_the_messages_are_left_as_they_are(self):
-        aid = self.new_analysis()
-        self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': NAMED_CHAT, 'actor_role': 'SUBJECT'})
-        self.run_job(aid, path='check/6', engine='')
-        self.assertIn('Alice Brown: thanks @Bob', ' '.join(u['text'] for u in self.store.units_for(aid)))
 
     def test_the_engine_page_lists_installed_engines_with_an_estimate_and_the_chosen_one_is_used(self):
         aid = self.with_chat()

@@ -198,6 +198,7 @@ def init_db():
             for name, decl in cols:
                 if name not in have:
                     c.execute(f'ALTER TABLE {table} ADD COLUMN {name} {decl}')
+        c.execute('UPDATE analyses SET incognito=0 WHERE incognito')           # there is no Incognito switch any more: names are always replaced
         fingerprint_history(c)
     with contextlib.suppress(OSError):          # the file holds the messages: owner only. The -wal and -shm files beside it take its mode
         os.chmod(config.db_path(), 0o600)
@@ -383,10 +384,10 @@ def timestamp_span(aid):
 def scope(aid) -> dict:
     """What an analysis covers, for the top of the results pages: {'platform', 'sources': [{'name', 'n'}], 'source_count', 'comments', 'rated', 'members', 'first', 'last', 'span', 'dated'}.
     Only the messages inside the review period count. Anything that is not known is None (members when no message names its writer, the time frame when no message has a date).
-    Under Incognito the writers are only counted and the sources only counted, never named; the time frame is days, never clock times."""
+    """
     a = get_analysis(aid)
     units = units_for(aid, in_period=True)
-    hidden = bool(a and a['incognito'])
+    hidden = False                                              # names are replaced when messages are imported, so the aliases may be counted and shown
     senders = {str(u['sender']).strip() for u in units if u.get('sender')}
     by_source: dict = {}
     for u in units:
@@ -460,36 +461,22 @@ def count_units(aid) -> int:
         return c.execute('SELECT COUNT(*) n FROM communication_units WHERE analysis_id=?', (aid,)).fetchone()['n']
 
 
-def _label_of(text):
-    """Who wrote a chat line, from its speaker label ("Alice: ..." or a WhatsApp "12/03/2026, 10:15 - Alice Brown: ..."), or None."""
-    import privacy
-    m = privacy.LABEL.match(str(text or ''))
-    if not m:
-        return None
-    name = m.group('name').strip()
-    return None if (name.lower() in privacy.NOT_NAMES or len(name) > 40) else name
-
-
-def _mention_of(text):
-    """Who a message answers or addresses: the first @mention in it, or None."""
-    import privacy
-    m = privacy.MENTION.search(str(text or ''))
-    return m.group(0).lstrip('@').strip('<>!&@') if m else None
-
-
 def add_units(aid, units, source_type: str) -> int:
-    """Inserts vibe_check-style units ({'text','source','timestamp','role','external_id'}). Returns how many were stored,
-    never exceeding the per-analysis cap."""
+    """Inserts vibe_check-style units ({'text','source','timestamp','role','external_id'}). Every unit is made confidential first (confidential.protect): speakers and
+    names become aliases (P1, P2 ...), contact details are masked and the IDs are new. Returns how many were stored, never exceeding the per-analysis cap."""
+    import confidential
     import timestamps
     room = max(0, config.max_units() - count_units(aid))
-    rows = []
-    start = count_units(aid)
     units = timestamps.normalize(units[:room])['units']        # dates such as 25/03/2026 10:15 become ISO, so the time views can read them
-    for i, u in enumerate(units, 1):
+    with db() as c:
+        senders = [r['sender'] for r in c.execute('SELECT DISTINCT sender FROM communication_units WHERE analysis_id=?', (aid,))]
+        ids = [r['external_id'] for r in c.execute('SELECT external_id FROM communication_units WHERE analysis_id=?', (aid,))]
+    first_label, first_id = confidential.next_numbers(senders, ids)
+    rows = []
+    for u in confidential.protect(units, first_label, first_id):
         role = str(u.get('role') or '').upper()   # no role stays NULL: a chat with many authors is not 'the person'
-        sender, reply_to = u.get('sender') or _label_of(u['text']), u.get('reply_to') or _mention_of(u['text'])
-        rows.append((aid, str(u.get('external_id') or f'U{start + i:05d}')[:80], role if role in ('SUBJECT', 'AUDIENCE') else None,
-                     source_type, str(u.get('source') or 'Upload')[:200], str(u.get('timestamp') or ''), u['text'], sender, reply_to))
+        rows.append((aid, u['external_id'], role if role in ('SUBJECT', 'AUDIENCE') else None,
+                     source_type, str(u.get('source') or 'Upload')[:200], str(u.get('timestamp') or ''), u['text'], u['sender'], u['reply_to']))
     if rows:
         with db() as c:
             c.executemany('INSERT INTO communication_units(analysis_id,external_id,actor_role,source_type,source_label,timestamp,text,sender,reply_to) '
@@ -618,31 +605,11 @@ def delete_analysis(aid) -> bool:
     return True
 
 
-def anonymise_units(aid) -> int:
-    """Incognito mode: replaces names in the stored messages (see privacy.scrub) and in the sender and reply-to columns, for good. Returns how many messages changed."""
-    import privacy
-    names, changed = privacy.Pseudonyms(), 0
-
-    def hide(name):
-        return name if (not name or privacy.MEMBER.fullmatch(name.strip())) else names.label(name)
-    with db() as c:
-        rows = c.execute('SELECT id, text, sender, reply_to FROM communication_units WHERE analysis_id=? ORDER BY id', (aid,)).fetchall()
-        for row in rows:
-            clean = privacy.scrub(row['text'], names)
-            sender, reply_to = hide(row['sender']), hide(row['reply_to'])
-            if clean != row['text'] or sender != row['sender'] or reply_to != row['reply_to']:
-                c.execute('UPDATE communication_units SET text=?, sender=?, reply_to=? WHERE id=?', (clean, sender, reply_to, row['id']))
-                changed += 1
-    if changed:
-        empty_log()                                     # the old text must not linger in the write-ahead log
-    return changed
-
-
 def new_check(aid):
     """Starts a check from nothing: the messages and results of the last one go, its settings reset. The workplace and the numbers of earlier checks
     (scores and counts, never messages, names or file names; see `clear_evidence`) stay."""
     clear_evidence(aid)
-    update_analysis(aid, check_volume=None, incognito=int(setting('default_incognito') == '1'), engine=None, cloud_ok=0, period_start='', period_end='', period_tz=None)
+    update_analysis(aid, check_volume=None, engine=None, cloud_ok=0, period_start='', period_end='', period_tz=None)
 
 
 # ---- jobs ------------------------------------------------------------------------

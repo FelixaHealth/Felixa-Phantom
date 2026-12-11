@@ -165,17 +165,15 @@ class ProgressData(unittest.TestCase):
         for message in ('Preparing the analysis…', 'Rating communication signals (10 of 100)…', 'Rating communication signals (90 of 100)…',
                         'Vibe Check: reading source 1 of 2 (a.csv), messages 1–40 of 100…', 'Vibe Check: reading source 2 of 2 (b.csv), messages 41–100 of 100…',
                         'Writing evidence-linked guidance…'):
-            seen.append(progress.describe(self.job(message), False)['percent'])
+            seen.append(progress.describe(self.job(message))['percent'])
         self.assertEqual(seen, sorted(seen))
         self.assertEqual(progress.describe(self.job('x', 'complete'))['percent'], 100)
         self.assertEqual(progress.describe(self.job('x', 'queued'))['percent'], 0)
 
     def test_the_current_step_is_marked_and_the_earlier_ones_are_done(self):
-        got = progress.describe(self.job('Rating communication signals (30 of 76)…'), False)
+        got = progress.describe(self.job('Rating communication signals (30 of 76)…'))
         self.assertEqual([(s['key'], s['state']) for s in got['stages']], [('prepare', 'done'), ('rate', 'now'), ('vibe', 'todo'), ('guide', 'todo'), ('report', 'todo')])
-        got = progress.describe(self.job('Removing names from the messages…'), True)
-        self.assertEqual([s['key'] for s in got['stages']], ['prepare', 'names', 'rate', 'vibe', 'guide', 'report'], 'a step for names only under Incognito')
-        self.assertEqual(got['stages'][1]['state'], 'now')
+        self.assertNotIn('names', [s['key'] for s in got['stages']], 'names are replaced when messages are added, not in a step of the run')
         vibe = progress.describe(self.job('Vibe Check: reading source 1 of 1 (a), messages 1–40 of 80…', kind='vibe'))
         self.assertEqual([s['key'] for s in vibe['stages']], ['prepare', 'vibe', 'report'])
         self.assertEqual(vibe['stages'][1]['state'], 'now')

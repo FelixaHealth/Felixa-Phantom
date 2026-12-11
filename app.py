@@ -1272,7 +1272,7 @@ def settings_page(request: Request):
         current = ''
     return render(request, 'settings.html', rail={'steps': [], 'foot': None, 'setup': False}, engine_choices=choices, default_engine=current,
                   default_sensitivity=store.setting('default_sensitivity') if store.setting('default_sensitivity') in store.SENSITIVITIES else 'medium',
-                  default_incognito=store.setting('default_incognito') == '1', sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
+                  sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
                   login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')), switches_editable=cloud.switches_editable(), codex_offered=cloud.codex_offered(), codex_ready=cloud.codex_available(), openai_key=bool(config.openai_key()), openai_on=cloud.openai_available(),
                   retention_days=store.retention_days(), retention_choices=store.RETENTION_CHOICES)
@@ -1347,7 +1347,6 @@ async def settings_save(request: Request):
         return redirect('/settings', 'Choose how strict the check should be.')
     store.set_setting('default_engine', engine)
     store.set_setting('default_sensitivity', sens)
-    store.set_setting('default_incognito', '1' if form.get('default_incognito') else '0')
     if 'retention_days' in form:
         keep = str(form.get('retention_days', '')).strip()
         if not keep.isdigit() or int(keep) not in store.RETENTION_CHOICES:
@@ -1490,7 +1489,7 @@ def workspace_page(request, aid, shown=None, **extra):
         when = datetime.datetime.fromisoformat(str(job['created_at'])[:19]).strftime('%b %-d, %Y') if job and job['created_at'] else ''
     except ValueError:
         when = ''
-    return render(request, 'workspace.html', **ctx, **form, goal_items=goals, last_when=when, local_model_ready=local_model_ready(), job=job, job_progress=progress_of(job, bool(a['incognito'])), model=config.model_name(),
+    return render(request, 'workspace.html', **ctx, **form, goal_items=goals, last_when=when, local_model_ready=local_model_ready(), job=job, job_progress=progress_of(job), model=config.model_name(),
                   local_enabled=config.local_model_enabled(), claude_ready=cloud.available() or cloud.login_available(),
                   summary_title='Your workplace', summary_rows=setup_rows(a), **extra)
 
@@ -1515,7 +1514,7 @@ def check_rows(a, units_n, in_scope=None, sources=1, avg_chars=None):
     span = ' to '.join(bound_label(d) if d else 'any date' for d in period) if any(period) else 'All dates'
     return [('upload', 'Messages', f'{units_n:,} added' if units_n else ''),
             ('layers', 'Volume', '' if volume is None else 'All of them' if volume == 0 else f'{volume:,} messages'),
-            ('lock', 'Incognito', 'On: names removed' if a['incognito'] else 'Off'),
+            ('lock', 'Privacy', 'Names replaced'),
             ('calendar', 'Time frame', span), ('gauge', 'Sensitivity', SENSITIVITY_LABELS.get(a['vibe_sensitivity'] or 'medium', '')),
             ('target', 'Price', price_label(a['engine'], units_n if in_scope is None else in_scope, volume, sources, avg_chars)), ('cpu', 'Engine', engine_label(a['engine']) if a['engine'] else '')]
 
@@ -1551,7 +1550,7 @@ def check_context(a, step):
     label = lambda x: f'{x:%Y-%m-%d %H:%M}' if timed else f'{x:%Y-%m-%d}'      # noqa: E731
     ctx = {'a': a, 'step': step, 'steps': workplace.CHECK_STEPS, 'last': CHECK_LAST, 'units_n': units_n, 'in_scope': in_scope, 'evidence': evidence,
            'volumes': [v for v in workplace.VOLUMES if v < units_n], 'volume': volume, 'volume_min': workplace.VOLUME_MIN, 'volume_max': config.max_units(),
-           'custom': a['check_volume'] if a['check_volume'] and a['check_volume'] not in workplace.VOLUMES else '', 'discord_url': workplace.DISCORD_BOT_URL, 'incognito': bool(a['incognito']),
+           'custom': a['check_volume'] if a['check_volume'] and a['check_volume'] not in workplace.VOLUMES else '', 'discord_url': workplace.DISCORD_BOT_URL,
            'dates': (label(stamps[0]), label(stamps[-1])) if stamps else None, 'period_form': period_form(a), 'presets': [(k, l) for k, l, _d in PRESETS], 'period_text': report.period_text(period),
            'sens_options': [(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
            'sensitivity': a['vibe_sensitivity'] or 'medium', 'extensions': ', '.join(config.UPLOAD_EXTENSIONS),
@@ -1669,8 +1668,6 @@ async def analytics_run(request: Request, aid: AnalysisId):
         return redirect(f'/analysis/{aid}/workspace', BUSY_SETTINGS)
     form = await request.form()
     fields = {}
-    choice = str(form.get('incognito', 'off'))
-    fields['incognito'] = int(choice == 'on')
     sens = str(form.get('vibe_sensitivity', ''))
     if sens not in pipeline.SENSITIVITIES:
         return redirect(here, 'Choose how sensitive the check should be.')
@@ -1779,16 +1776,11 @@ async def check_volume(request: Request, aid: AnalysisId):
 
 
 @app.post('/analysis/{aid}/check/3')
-async def check_incognito(request: Request, aid: AnalysisId):
-    a = store.get_analysis(aid)
-    if not a:
+async def check_privacy(request: Request, aid: AnalysisId):
+    """Step 3 only tells the person how names are kept private; there is nothing to choose, so it saves nothing and goes on."""
+    if not store.get_analysis(aid):
         return not_found()
-    choice = str((await request.form()).get('incognito', ''))
-    saved = check_saved(aid, 3, '' if choice in ('on', 'off') else 'Choose on or off.', incognito=int(choice == 'on'))
-    turned_on = choice == 'on' and not a['incognito']
-    if turned_on and saved.headers['location'] == f'/analysis/{aid}/check/4' and report.has_results(analysis.metrics_for(aid), store.latest_vibe(aid)):
-        return redirect(f'/analysis/{aid}/check/4', 'Incognito saved. Run the check again to take names out of the results you already have.')      # names go out when a check runs
-    return saved
+    return check_saved(aid, 3, '')
 
 
 CLOCK = re.compile(r'([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?')
@@ -2190,7 +2182,7 @@ def job_status(aid: AnalysisId):
     if job:
         job.pop('result', None)
         a = store.get_analysis(aid)
-        job['progress'] = progress_of(job, bool(a and a['incognito']))
+        job['progress'] = progress_of(job)
     return JSONResponse(job or {})
 
 

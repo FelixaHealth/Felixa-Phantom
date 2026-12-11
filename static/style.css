@@ -1358,3 +1358,4 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 /* Top bar: the buttons keep their size and the search box gives way, so a long workplace name never pushes "Results dashboard" out of the window. */
 .appbar .menu-btn,.appbar .icon-pill,.appbar .wp-pick{flex:none}.appbar .search{min-width:0}.dash-link{flex:none;white-space:nowrap}
 @media(max-width:1100px){.dash-link span{display:none}}
+.an-fixed{display:inline-block;padding:8px 14px;border-radius:12px;background:var(--tile);border:1px solid var(--line2);font-weight:600}.plain-list{margin:12px 0 14px 20px;line-height:1.7}
