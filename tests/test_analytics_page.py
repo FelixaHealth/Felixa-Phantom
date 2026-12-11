@@ -99,12 +99,14 @@ class Analytics(AppCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn('has no results yet', page.text)
         self.assertIn(f'href="/analysis/{aid}/analytics"', page.text)
-        self.assertIn(f'href="/analysis/{aid}/results"', page.text.split('</aside>', 1)[0], 'the menu leads to the results, not the workplace')
+        self.assertNotIn(f'href="/analysis/{aid}/results"', page.text.split('</aside>', 1)[0], 'before the first analysis the menu offers no results page: it says where the results will appear')
+        self.assertIn('appear here after the first analysis', page.text.split('</aside>', 1)[0])
         self.run_job(aid, path='analytics', incognito='off', period='all', volume='all', vibe_sensitivity='medium', engine=rules.ENGINE)
         done = self.client.get(f'/analysis/{aid}/results')
         self.assertEqual(done.status_code, 200)
         self.assertNotIn('has no results yet', done.text)
         self.assertIn('Download', done.text)
+        self.assertIn(f'href="/analysis/{aid}/results"', done.text.split('</aside>', 1)[0], 'the menu leads to the results, not the workplace')
 
     def test_a_running_analysis_is_followed_to_the_results_when_it_completes(self):
         aid = self.with_chat()

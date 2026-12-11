@@ -4934,10 +4934,10 @@ class Workplaces(AppCase):
     def test_the_logo_names_the_product(self):
         from PIL import Image
         page = self.client.get('/').text
-        self.assertIn('src="/static/logo_side.png"', page)
-        self.assertIn('alt="Felixa Phantom"', page)
-        side = Image.open(self.app.BASE_DIR / 'static' / 'logo_side.png').convert('RGBA')
-        self.assertEqual(side.getpixel((0, 0))[3], 0, 'the side-menu logo has no background: its corner is transparent')
+        self.assertNotIn('logo_side.png', page.split('</aside>', 1)[0], 'the side menu carries no logo')
+        self.assertIn('<title>Felixa Phantom', page)
+        side = Image.open(self.app.BASE_DIR / 'static' / 'logo_side.png').convert('RGBA')                 # still on the Welcome screen and the sign-in pages
+        self.assertEqual(side.getpixel((0, 0))[3], 0, 'the dark-background logo has no background of its own: its corner is transparent')
         for name in ('logo_stacked.png', 'logo_wide.png'):                                           # for light pages: the picture on its own white
             image = Image.open(self.app.BASE_DIR / 'static' / name).convert('RGB')
             self.assertGreater(sum(image.getpixel((0, 0))), 720, name)
@@ -5116,11 +5116,12 @@ class WorkplaceManagement(AppCase):
         self.assertIn(f'<option value="{first}" selected>Side Tab One</option>', self.client.get(f'/analysis/{first}/workspace').text)
         page = self.client.get(f'/analysis/{first}/workspace').text
         menu = page.split('</aside>', 1)[0]
-        for label in ('Side Tab One', 'Overview', 'Analysis', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report', 'Settings'):
+        for label in ('Side Tab One', 'Overview', 'Analysis', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
-        for head in ('Results', 'Track', 'Reports'):
-            self.assertIn(f'<p class="side-head">{head}</p>', menu, head)
-        for gone in ('Trends', 'Conflict', 'De-escalation'):
+        self.assertIn('appear here after the first analysis', menu, 'nothing was analysed here: the menu says where the results will appear')
+        for head in ('Results', 'Track', 'Reports'):                                                 # the menu of a workplace with results is in test_side_menu
+            self.assertNotIn(f'<p class="side-head">{head}</p>', menu, head)
+        for gone in ('Trends', 'Conflict', 'De-escalation', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report'):
             self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         self.assertNotIn(f'href="/analysis/{first}/step/1"', page)
         for step in range(1, 7):                                                                    # setting up keeps its own steps

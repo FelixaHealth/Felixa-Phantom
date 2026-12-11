@@ -142,7 +142,8 @@ class SideBar(DashboardCase):
         page = self.client.get(f'/?w={b}').text
         self.assertIn('<h1>Home Second</h1>', page)
         self.assertIn(f'<option value="{b}" selected>Home Second</option>', page)
-        self.assertIn(f'href="/analysis/{b}/results/health"', page, 'the cards open the results of that workplace')
+        self.assertIn(f'href="/analysis/{b}/analytics"', page, 'the cards belong to that workplace: with nothing analysed yet they lead to where its first analysis starts')
+        self.assertNotIn(f'href="/analysis/{a}/analytics"', page.split('<main', 1)[1].split('</main>', 1)[0])
         self.assertIn('<h1>Home First</h1>', self.client.get(f'/?w={a}').text)
         self.assertEqual(self.client.get(f'/go?to={b}').headers['location'], f'/?w={b}')
 
