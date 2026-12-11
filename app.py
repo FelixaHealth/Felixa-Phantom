@@ -297,19 +297,19 @@ def vault_page(error='', paused=''):
     <input id="su-wp" maxlength="80" placeholder="First workplace (optional)" aria-label="First workplace (optional)" style="letter-spacing:0;margin-top:10px">
     <div id="su-confirm" class="ask-box" role="alert" hidden><span id="su-ask-t"></span><button type="button" id="su-yes">Yes, create it</button><button type="button" class="file" id="su-no">No</button></div>
     <button type="submit" id="su-go">Continue</button><button type="button" class="file" id="su-back">Back</button></form>
-    <div id="lic-code" hidden><h1 class="lk-h">I have a code</h1><p>Enter the code the Felixa team sent you.</p>
+    <div id="lic-code" hidden><h1 class="lk-h">Set up Phantom</h1><p>Write the code your administrator gave you.</p>
     <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
-    <div class="frow"><button type="button" id="lic-go">Continue</button><button type="button" class="file" id="mem-open">Sign in with e-mail</button></div><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''<button type="button" class="file" id="lic-code-back">Back</button></div>
+    <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="mem-open">Sign in with e-mail</button><button type="button" id="lic-code-back">Back</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
     <form id="lic-member" hidden novalidate><h1 class="lk-h">Sign in</h1><p>Sign in with the e-mail and password of your Phantom account.</p>
     <label class="fl" for="mem-mail">E-mail</label><input id="mem-mail" type="email" autocomplete="username">
     <label class="fl" for="mem-pw">Password</label><input id="mem-pw" type="password" autocomplete="current-password">
-    <div class="frow"><button type="submit" id="mem-go">Continue</button><button type="button" class="file" id="mem-back">I have a code</button></div><button type="button" class="file" id="mem-set">Back</button></form>
+    <div class="hr"><button type="submit" id="mem-go" class="pri">Continue</button><button type="button" id="mem-back">I have a code</button><button type="button" id="mem-set">Back</button></div></form>
     <form id="lic-passcode" hidden novalidate><h1 class="lk-h">One more step</h1><p>Enter the 6 digits from your authenticator app.</p>
     <label class="fl" for="mem-code">Passcode</label><input id="mem-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
-    <div class="frow"><button type="submit" id="mem-code-go">Continue</button><button type="button" class="file" id="mem-code-back">Back</button></div></form>
+    <div class="hr"><button type="submit" id="mem-code-go" class="pri">Continue</button><button type="button" id="mem-code-back">Back</button></div></form>
     <div id="lic-lost" hidden><h1 class="lk-h">I lost my code</h1><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
     <label class="fl" for="lic-mail">E-mail</label><input id="lic-mail" type="email" autocomplete="email" style="letter-spacing:0">
-    <button type="button" id="lic-lost-go">E-mail me a new code</button><button type="button" class="file" id="lic-lost-back">Back</button></div>
+    <div class="hr"><button type="button" id="lic-lost-go" class="pri">E-mail me a new code</button><button type="button" id="lic-lost-back">Back</button></div></div>
     <div id="lic-lock" hidden><h1 class="lk-h">Welcome back</h1><p>This device is locked with your passkey.</p>
     <button type="button" id="lic-unlock" class="lk-key">''' + KEY_ICON + '''Sign in with a passkey</button>
     <button type="button" class="lnk" id="lic-forget">Use a code instead</button><p id="lic-lock-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
@@ -319,7 +319,21 @@ def vault_page(error='', paused=''):
     <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
     <div id="lic-paused" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
     <button type="button" id="lic-again">Enter a new code</button></div>
-    <style>#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-trial{text-align:left}.fl{display:block;margin:14px 0 6px;font:700 15px system-ui,sans-serif;color:#fff}#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-trial input{text-align:left;background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.38);letter-spacing:0}#lic-code input,#lic-passcode input{letter-spacing:2px}#lic-code input:focus,#lic-member input:focus,#lic-passcode input:focus,#lic-lost input:focus,#lic-trial input:focus{outline:2px solid #ffd04a;outline-offset:0}#lic-trial input::placeholder{color:rgba(255,255,255,.6)}.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.frow button{margin-top:10px}</style>''') if lic else ''
+    <style>
+#vault-msg:empty{display:none}
+main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
+#lic-code,#lic-member,#lic-passcode,#lic-lost{display:flex;flex-direction:column;gap:12px;text-align:left}
+#lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden]{display:none!important}
+#lic-code p,#lic-member p,#lic-passcode p,#lic-lost p{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e7ebf2}
+#lic-code h1.lk-h,#lic-member h1.lk-h,#lic-passcode h1.lk-h,#lic-lost h1.lk-h{margin:6px 0 0;font:800 22px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff2c8;-webkit-text-fill-color:#fff2c8;background:none;filter:none;text-transform:uppercase;letter-spacing:.04em}
+#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
+#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
+#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
+.hr{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.hr button{flex:1 1 150px;box-sizing:border-box;width:auto;min-height:46px;margin:0;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:none;cursor:pointer}
+.hr button.pri{border-color:#ffd04a;background:linear-gradient(180deg,rgba(255,208,74,.55),rgba(255,208,74,.25))}
+.hr button:disabled{opacity:.5;cursor:not-allowed}
+</style>''') if lic else ''
     if paused:
         message = f'<p role="alert">{paused}</p>'
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
