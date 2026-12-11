@@ -163,9 +163,10 @@ class Licence(VaultCase):
             page = self.browser().get('/vault/open').text
         self.assertIn('href="https://www.felixahealth.com/phantom/?a=1&amp;b=&quot;2&quot;#access"', page)
 
-    def test_the_set_up_screen_has_no_download_and_has_the_ask_for_access_steps(self):
+    def test_the_set_up_screen_has_the_download_steps_and_has_the_ask_for_access_steps(self):
         page = self.browser().get('/vault/open').text
-        self.assertNotIn('Download the app', page)
+        self.assertIn('id="su-dl"', page)
+        self.assertIn('id="su-steps"', page)
         self.assertIn('id="su-ask"', page)
         for part in ('id="lic-ask"', 'id="rq-confirm"', 'id="lic-wait"', 'id="wt-check"', 'id="rq-opts"'):
             self.assertIn(part, page)

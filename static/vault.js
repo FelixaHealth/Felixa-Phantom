@@ -311,6 +311,38 @@
             rqPut({ id: x.j.request_id, secret: x.j.poll_secret, email: sent.email }); waitReq(); })
           .catch(function () { yes.disabled = false; no.disabled = false; msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
       });
+      /* Download the app: the browser's one-tap install when it offers one, otherwise the steps for this device (on iPhone they show at once, with the Share menu button) */
+      var offer = null, dl = document.getElementById('su-dl'), steps = document.getElementById('su-steps');
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; });
+      window.addEventListener('appinstalled', function () { offer = null; });
+      var installSteps = function () {var ua=navigator.userAgent||'', tp=navigator.maxTouchPoints||0, ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1), edge=/Edg\//.test(ua), ff=/Firefox|FxiOS/.test(ua), android=/Android/.test(ua), safari=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|FxiOS|Firefox/.test(ua), mac=/Macintosh/.test(ua)&&!ios;
+    if(ios){ var l=['Tap the Share button (a box with an arrow) in the address bar or the browser menu.','Scroll down and tap Add to Home Screen.','Tap Add. Phantom opens full screen from your home screen.']; l.push('The list shows Open in Safari and no Add to Home Screen? Tap Open in Safari, then repeat these steps there.'); return l; }
+    if(android&&ff) return ['Tap the menu in Firefox.','Tap Install, then Add.'];
+    if(android) return ['Tap the menu in Chrome.','Tap Install app (or Add to Home screen), then Install.'];
+    if(ff) return ['Firefox on a computer cannot install web apps. Open this page in Chrome, Edge or Safari.'];
+    if(mac&&safari) return ['Open the File menu.','Choose Add to Dock, then Add.'];
+    return ['Click the install icon at the right end of the address bar, or open the browser menu.','Choose Install Felixa Phantom, then Install.']; };
+      var standalone = false; try { standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { /* no media query */ }
+      if (standalone) { dl.hidden = true; } else {
+        var ua0 = navigator.userAgent || '', isIos = /iPad|iPhone|iPod/.test(ua0) || (/Macintosh/.test(ua0) && (navigator.maxTouchPoints || 0) > 1);
+        var showSteps = function () {
+          steps.textContent = ''; var p = document.createElement('p'), ol = document.createElement('ol');
+          p.textContent = isIos ? 'iPhone and iPad have no one-tap install button. It takes three taps:' : 'Your browser did not offer a one-tap install. Use its menu instead:';
+          installSteps().forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+          steps.appendChild(p); steps.appendChild(ol); steps.hidden = false;
+        };
+        if (isIos && navigator.share) {
+          dl.textContent = 'Open the Share menu';
+          dl.addEventListener('click', function () { try { navigator.share({ title: 'Felixa Phantom', url: location.href.split('#')[0] }).catch(function () {}); } catch (e) { /* the steps stay */ } });
+        } else {
+          dl.addEventListener('click', function () {
+            if (offer) { var o = offer; offer = null; try { o.prompt(); return; } catch (e) { /* show the steps */ } }
+            if (!steps.hidden) { steps.hidden = true; return; }
+            showSteps();
+          });
+        }
+        if (isIos) { showSteps(); }
+      }
       /* the trial length and whether self set-up is on come from the master */
       var mb = (open.getAttribute('data-master') || '').replace(/\/+$/, '');
       if (mb) { fetch(mb + '/api/license/config').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
