@@ -242,6 +242,17 @@
     if (new URLSearchParams(location.search).get('choose')) { show('Choose how to open your workspace.'); return; }
     if (licensed && new URLSearchParams(location.search).get('paused')) { showPaused('', true); return; }
     if (licensed && !token()) { askSetup(); return; }
+    if (licensed && new URLSearchParams(location.search).get('out') && setupBox) {       /* after Logout: the Set up screen, with a way back in on a device that is already set up */
+      askSetup();
+      var ob = document.getElementById('su-open');
+      if (!ob) {
+        ob = document.createElement('button'); ob.type = 'button'; ob.className = 'big'; ob.id = 'su-open';
+        ob.innerHTML = '<span><b>Open Phantom</b><small>This device is already set up.</small></span>';
+        var first = document.getElementById('su-trial'); first.parentNode.insertBefore(ob, first);
+      }
+      ob.onclick = function () { if (token() && passkeyId() && passkeyOk) { askLock(); } else { get('workspace').then(function (b) { start(b || null); }).catch(function () { start(null); }); } };
+      return;
+    }
     if (licensed && token() && passkeyId() && passkeyOk) { askLock(); return; }
     get('workspace').then(function (b) { if (b || licensed) { start(b || null); } else { show(''); msg.textContent = 'Welcome.'; } })   /* a signed-in device with no saved workspace goes straight to a new one: the first-open guide takes it from there */
      
@@ -274,6 +285,6 @@
     if (!b) { return; }
     e.preventDefault();
     sync();
-    setTimeout(function () { fetch('/vault/close', { method: 'POST', credentials: 'same-origin' }).then(function () { location.href = '/vault/open?choose=1'; }); }, 600);
+    setTimeout(function () { fetch('/vault/close', { method: 'POST', credentials: 'same-origin' }).then(function () { location.href = '/vault/open?out=1'; }); }, 600);
   });
 })();
