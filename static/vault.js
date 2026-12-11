@@ -104,7 +104,7 @@
     var setupBox = document.getElementById('lic-setup'), trialBox = document.getElementById('lic-trial');
     var askSetup = function () {
       choose.hidden = true; codeBox.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
-      msg.textContent = ''; if (setupBox) { setupBox.hidden = false; }
+      msg.textContent = ''; if (setupBox) { setupBox.hidden = false; } var ab = document.getElementById('su-confirm'); if (ab) { ab.hidden = true; }
     };
     var askCode = function (text) {
       choose.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (setupBox) { setupBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
@@ -197,17 +197,39 @@
       document.getElementById('lic-code-back').addEventListener('click', function () { askSetup(); });
       document.getElementById('su-trial').addEventListener('click', function () { setupBox.hidden = true; trialBox.hidden = false; msg.textContent = ''; document.getElementById('su-org').focus(); });
       document.getElementById('su-back').addEventListener('click', function () { askSetup(); });
+      var trialBody = null;
       trialBox.addEventListener('submit', function (e) {
         e.preventDefault();
-        var v = { org_name: document.getElementById('su-org').value.trim(), contact_name: document.getElementById('su-name').value.trim(), contact_email: document.getElementById('su-mail').value.trim(), region: document.getElementById('su-region').value };
+        var v = { org_name: document.getElementById('su-org').value.trim(), contact_name: document.getElementById('su-name').value.trim(), contact_email: document.getElementById('su-mail').value.trim(), region: document.getElementById('su-region').value, workplace: document.getElementById('su-wp').value.trim() };
         if (!v.org_name) { msg.textContent = 'Write the organisation name.'; return; } if (!v.contact_name) { msg.textContent = 'Write your name.'; return; }
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.contact_email)) { msg.textContent = 'Write a valid e-mail.'; return; }
-        var go = document.getElementById('su-go'); go.disabled = true; msg.textContent = 'Setting up.';
-        fetch('/vault/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v), credentials: 'same-origin' })
-          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-          .then(function (x) { go.disabled = false; if (!x.ok) { msg.textContent = (x.j && x.j.error) || 'That did not work. Try again.'; return; } signedIn(x.j.token); })
-          .catch(function () { go.disabled = false; msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
+        msg.textContent = ''; trialBody = v;
+        document.getElementById('su-ask-t').textContent = 'Create the organisation "' + v.org_name + '" with contact ' + v.contact_email + ' and start the trial?';
+        document.getElementById('su-confirm').hidden = false; document.getElementById('su-yes').focus();
       });
+      document.getElementById('su-no').addEventListener('click', function () { document.getElementById('su-confirm').hidden = true; trialBody = null; });
+      document.getElementById('su-yes').addEventListener('click', function () {
+        if (!trialBody) { return; }
+        var yes = document.getElementById('su-yes'), no = document.getElementById('su-no'); yes.disabled = true; no.disabled = true; msg.textContent = 'Setting up.';
+        fetch('/vault/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(trialBody), credentials: 'same-origin' })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (x) { yes.disabled = false; no.disabled = false; if (!x.ok) { document.getElementById('su-confirm').hidden = true; msg.textContent = (x.j && x.j.error) || 'That did not work. Try again.'; return; } signedIn(x.j.token); })
+          .catch(function () { yes.disabled = false; no.disabled = false; msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
+      });
+      /* Download the app: the browser's one-tap install when it offers one, otherwise the steps for this device */
+      var offer = null, dl = document.getElementById('su-dl'), steps = document.getElementById('su-steps');
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; });
+      var standalone = false; try { standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { /* no media query */ }
+      if (standalone) { dl.hidden = true; } else {
+        var ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1), android = /Android/.test(ua);
+        steps.innerHTML = ios ? '<b>iPhone and iPad have no one-tap install button. It takes three taps:</b><ol><li>Tap the Share button (a box with an arrow) in the address bar or the browser menu.</li><li>Scroll down and tap Add to Home Screen.</li><li>Tap Add.</li></ol>If the list shows Open in Safari and no Add to Home Screen, tap Open in Safari first.'
+          : android ? '<ol><li>Tap the menu in Chrome.</li><li>Tap Install app (or Add to Home screen), then Install.</li></ol>'
+          : '<ol><li>Look for the install icon at the right end of the address bar, or open the browser menu.</li><li>Choose Install Felixa Phantom.</li></ol>';
+        dl.addEventListener('click', function () {
+          if (offer) { var o = offer; offer = null; try { o.prompt(); return; } catch (e) { /* show the steps */ } }
+          steps.hidden = !steps.hidden;
+        });
+      }
       /* the trial length and whether self set-up is on come from the master */
       var mb = (open.getAttribute('data-master') || '').replace(/\/+$/, '');
       if (mb) { fetch(mb + '/api/license/config').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {

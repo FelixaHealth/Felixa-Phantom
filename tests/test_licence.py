@@ -181,7 +181,7 @@ class Licence(VaultCase):
 
     def test_a_trial_is_started_through_the_master_and_the_token_goes_to_the_browser(self):
         client = self.browser()
-        sent = {'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU'}
+        sent = {'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU', 'workplace': 'Main'}
         with mock.patch('licence.signup', return_value=(201, {'token': 'T' * 30, 'state': 'trial'})) as call:
             r = client.post('/vault/signup', json=sent)
         self.assertEqual(r.status_code, 200)
