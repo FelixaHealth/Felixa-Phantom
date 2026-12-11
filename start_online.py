@@ -23,6 +23,10 @@ if claude_only and not (os.getenv("FELIXA_ANTHROPIC_API_KEY", "").strip() or os.
     sys.exit("FELIXA_NO_LOCAL_MODEL=1 needs FELIXA_ANTHROPIC_API_KEY: with no local model, Claude is the only engine")
 model = os.getenv("FELIXA_LOCAL_MODEL", "").strip() or "qwen2.5:3b"    # hosted default; a blank variable counts as unset
 os.environ["FELIXA_LOCAL_MODEL"] = model    # the web app (a child process) asks for this variable, so it must name the model pulled below
+def _set(name): return "set" if os.getenv(name, "").strip() else "NOT set"
+print("Felixa Phantom config: access=" + ("master" if os.getenv("FELIXA_MASTER_URL", "").strip() else "password") + " vault=" + ("on" if vault_mode else "off")
+      + " model_server=" + ("none" if no_model_server else "local") + " tunnel=" + ("on" if cftunnel.wanted() else "off")
+      + " claude_key=" + _set("FELIXA_ANTHROPIC_API_KEY") + " allowed_hosts=" + _set("FELIXA_ALLOWED_HOSTS") + " cf_token=" + (_set("FELIXA_OLLAMA_CF_SECRET") if cftunnel.wanted() else "n/a"), flush=True)
 if cftunnel.wanted():
     cftunnel.start()
 ollama = None if no_model_server else subprocess.Popen(["ollama", "serve"])
