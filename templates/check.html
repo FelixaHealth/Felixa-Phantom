@@ -6,7 +6,7 @@
 {% macro rules_group() %}<h2 class="mini-h">Word rules <em class="badge">No AI</em></h2><p class="small-note">Counts words and patterns. Instant and free, and nothing leaves this computer. It cannot read context, jokes between friends or other languages, so use it for a first look.</p><div class="engine-list">{% for e in engines if e.kind == 'rules' %}{{ engine_card(e) }}{% endfor %}</div>
 {% endmacro %}
 {% macro api_group() %}<h2 class="mini-h">{{ 'Anthropic API' }}</h2>
-<p class="small-note">Claude runs on Anthropic's servers, through the key set on this server. It reads more carefully and answers faster than a small local model, but your messages leave this computer to be read.{% if not incognito %} Turn on Incognito (step 3) first if the messages hold names.{% endif %}</p>
+<p class="small-note">Claude runs on Anthropic's servers, through the key set on this server. It reads more carefully and answers faster than a small local model, but your messages leave this computer to be read. Names are replaced before they leave (step 3), but not every name can be found.</p>
 {% if not cloud_ready %}<div class="notice warn">Claude is not set up on this server yet. Set <code>FELIXA_ANTHROPIC_API_KEY</code> and restart the app to turn it on.</div>{% endif %}
 <div class="engine-list">{% for e in engines if e.kind == 'cloud' %}{{ engine_card(e) }}{% endfor %}</div>
 {% endmacro %}
@@ -18,7 +18,7 @@
 {% endif %}
 {% endmacro %}
 {% macro openai_group() %}<h2 class="mini-h">OpenAI API</h2>
-<p class="small-note">GPT models run on OpenAI's servers, through the key set on this server. Your messages leave this computer to be read.{% if not incognito %} Turn on Incognito (step 3) first if the messages hold names.{% endif %}</p>
+<p class="small-note">GPT models run on OpenAI's servers, through the key set on this server. Your messages leave this computer to be read. Names are replaced before they leave (step 3), but not every name can be found.</p>
 {% if not openai_ready %}<div class="notice warn">OpenAI is not set up on this server yet. Set <code>FELIXA_OPENAI_API_KEY</code> and restart the app to turn it on.</div>{% endif %}
 <div class="engine-list">{% for e in engines if e.kind == 'openai' %}{{ engine_card(e) }}{% endfor %}</div>
 {% endmacro %}
@@ -61,11 +61,9 @@
 <label class="option custom"><input type="radio" name="volume" value="custom" required {% if custom %}checked{% endif %}><span><b>Choose a number</b><small>From {{ volume_min }} to {{ '{:,}'.format(volume_max) }}</small></span><input class="num" type="number" name="volume_custom" min="{{ volume_min }}" max="{{ volume_max }}" step="1" inputmode="numeric" value="{{ custom }}" placeholder="For example 250" aria-label="Number of messages to read"></label></div></fieldset>
 <div class="actions"><a class="btn" href="/analysis/{{ a.id }}/check/1">{{ icon('back') }} Back</a><button class="btn primary" {% if not units_n %}disabled{% endif %}>Next {{ icon('arrow') }}</button></div></form>
 {% elif step == 3 %}
-<h1>Hide people's names?</h1><p class="lead">Incognito mode takes names out of the messages before anything reads them.</p>
-<form method="post"><fieldset class="group"><legend class="sr-only">Hide people's names</legend><div class="option-grid">
-<label class="option"><input type="radio" name="incognito" value="off" required {% if not incognito %}checked{% endif %}><span><b>Off</b><small>Messages are read as they are</small></span></label>
-<label class="option"><input type="radio" name="incognito" value="on" {% if incognito %}checked{% endif %}><span><b>On: remove names</b><small>Speakers become Member 1, Member 2…</small></span></label></div></fieldset>
-<p class="small-note">Incognito replaces the name at the start of each chat line, @mentions and email addresses, and it does so in the saved messages too, for good. A name typed inside a sentence cannot be found reliably and stays, and so do file and channel names, so rename a file that has a person's name in it before adding it. Times of day are left out of the labels, tables, PDF and CSV in the Over time section while Incognito is on.</p>
+<h1>How names are kept private</h1><p class="lead">Names are always replaced when messages are added: people become P1, P2 …, names written in a message follow, contact details are hidden and message IDs are renumbered.</p>
+<form method="post"><ul class="plain-list"><li>Each speaker becomes an alias, in the order they first write: P1, P2 …</li><li>The names of the speakers are replaced wherever they appear inside a message.</li><li>Emails, links, @handles, phone numbers and street addresses are hidden.</li><li>Every message gets a new ID, and a reply points to the alias of the person it answers.</li></ul>
+<p class="small-note">This is pseudonymisation, not anonymisation. A name nobody wrote a message under, a nickname or a misspelling can stay, an unusual contact detail can be missed, times are kept, and in a small group people can be told apart by who answers whom. File and channel names are kept, so rename a file that has a person's name in it before adding it.</p>
 <div class="actions"><a class="btn" href="/analysis/{{ a.id }}/check/2">{{ icon('back') }} Back</a><button class="btn primary">Next {{ icon('arrow') }}</button></div></form>
 {% elif step == 4 %}
 <h1>Which dates should it look at?</h1><p class="lead">{% if dates %}Your messages run from {{ dates[0] }} to {{ dates[1] }} (UTC). {% endif %}Leave both blank to use every message. Messages with no readable date are always kept.</p>

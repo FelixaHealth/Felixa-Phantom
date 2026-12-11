@@ -16,7 +16,7 @@ CSV = ('timestamp,author,channel,message\n'
 
 
 class Scope(AppCase):
-    def chat(self, name='Scope Co', incognito=False):
+    def chat(self, name='Scope Co'):
         aid = self.new_analysis(name=name)
         self.upload(aid, ('guild.csv', CSV.encode(), 'text/csv'))
         with self.store.db() as c:
@@ -24,7 +24,7 @@ class Scope(AppCase):
                 for a in analysis.ATTRIBUTES:
                     c.execute('INSERT INTO unit_ratings(unit_id,attribute,rating,rationale) VALUES(?,?,?,?)', (u['id'], a, 0, ''))
         analysis.calculate_metrics(aid)
-        self.store.update_analysis(aid, rated_units_total=4, model_used='qwen2.5:7b', status='analyzed', **({'incognito': 1} if incognito else {}))
+        self.store.update_analysis(aid, rated_units_total=4, model_used='qwen2.5:7b', status='analyzed')
         return aid
 
     def test_the_numbers(self):
@@ -54,18 +54,16 @@ class Scope(AppCase):
         for needle in ('Home Co', '#general, #raids', 'Comments', 'Members', 'Timeframe'):
             self.assertIn(needle, body, needle)
 
-    def test_incognito_counts_the_sources_and_members_but_names_none_and_shows_no_clock_time(self):
-        aid = self.chat(name='Hidden Co', incognito=True)
+    def test_names_were_replaced_on_import_so_no_real_name_reaches_the_page(self):
+        aid = self.chat(name='Hidden Co')
         s = self.store.scope(aid)
-        self.assertEqual((s['sources'], s['source_count'], s['members']), ([], 2, 3))
+        self.assertEqual((s['source_count'], s['members']), (2, 3))
+        self.assertEqual({u['sender'] for u in self.store.units_for(aid)}, {'P1', 'P2', 'P3'})
         page = self.client.get(f'/analysis/{aid}/results')
         body = page.text[page.text.index('class="scope"'):]
         body = body[:body.index('</section>')]
-        self.assertNotIn('#general', body)
         for name in ('Mia', 'Jonas', 'Priya'):
             self.assertNotIn(name, body)
-        self.assertNotRegex(body, r'\b\d{1,2}:\d{2}\b')
-        self.assertIn('2 sources', body)
 
     def test_nothing_unknown_is_invented(self):
         aid = self.new_analysis(name='Plain Co')

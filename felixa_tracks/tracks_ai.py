@@ -8,7 +8,7 @@ wording shows each ticked track. The AI is only asked; the SERVER decides what i
     A window that gives nothing usable has a reason code (timeout, unavailable, call_failed, empty, not_json, wrong_shape, no_match) and never stops the others; its messages are counted as not read
   - the AI writes no sentence for the page: the answer is numbers and keys, so there is nothing to quote, nothing to judge as wording, and nothing a message could make the AI say. The page's words about each track are the app's own
   - the chat is data, not instructions; a hand-off message is shown only as "[message withheld]" and a pasted block as "[pasted text]" (hints.shown_line), and every prompt goes through callers._outgoing (contact details are
-    hidden, and names too when Incognito is on) like every other pass
+    hidden, and names always replaced on import) like every other pass
 Nothing here is stored or logged. The numbers it brings back are used by tracks.build; the vendored engine is not touched and no flag, pattern, hint or level changes."""
 from __future__ import annotations
 import math, re

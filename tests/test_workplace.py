@@ -92,37 +92,6 @@ class Estimates(unittest.TestCase):
         self.assertTrue(bare[0]['installed'])
 
 
-class Incognito(unittest.TestCase):
-    def run_scrub(self, *texts):
-        names = privacy.Pseudonyms()
-        return [privacy.scrub(t, names) for t in texts]
-
-    def test_speaker_labels_become_the_same_member_each_time(self):
-        out = self.run_scrub('Alice Brown: hello there', 'bob: hi Alice', 'alice brown: thanks', 'Bob: bye')
-        self.assertEqual(out, ['Member 1: hello there', 'Member 2: hi Alice', 'Member 1: thanks', 'Member 2: bye'])
-
-    def test_whatsapp_lines_keep_the_time_and_lose_the_name(self):
-        out = self.run_scrub('12/03/2026, 10:15 - Alice Brown: thanks for the help', '[12/03/2026 10:16] Bob: you are welcome')
-        self.assertEqual(out[0], '12/03/2026, 10:15 - Member 1: thanks for the help')
-        self.assertEqual(out[1], '[12/03/2026 10:16] Member 2: you are welcome')
-
-    def test_mentions_and_emails_go(self):
-        out = self.run_scrub('thanks @Bob_the-builder and <@1234567890123> and <@!1234567890123>, mail me at jo.smith@example.com')[0]
-        self.assertEqual(out, 'thanks @member and @member and @member, mail me at [email]')
-
-    def test_ordinary_prefixes_and_sentences_are_left_alone(self):
-        for text in ('Note: the patch is out', 'Edit: fixed the typo', 'what time is it? 10:30 works', 'I think so: maybe later', 'Reminder: be kind'):
-            self.assertEqual(self.run_scrub(text)[0], text if not text.startswith('I think') else 'Member 1: maybe later', text)
-
-    def test_running_it_twice_changes_nothing(self):
-        names = privacy.Pseudonyms()
-        once = privacy.scrub('Alice: hi @Bob', names)
-        self.assertEqual(privacy.scrub(once, privacy.Pseudonyms()), once)
-
-    def test_a_name_inside_a_sentence_is_not_found(self):
-        self.assertEqual(self.run_scrub('thanks Alice for the help')[0], 'thanks Alice for the help')            # said so on the page
-
-
 class Hosts(unittest.TestCase):
     def resolve(self, *addresses):
         return mock.patch('linkfetch.socket.getaddrinfo', return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, '', (a, 80)) for a in addresses])

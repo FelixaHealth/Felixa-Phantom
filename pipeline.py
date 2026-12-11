@@ -176,10 +176,6 @@ def run_job(jid, aid, kind, call=None):
 
     try:
         progress('Preparing the analysis…')
-        a = store.get_analysis(aid)
-        if a and a['incognito']:
-            progress('Removing names from the messages…')
-            store.anonymise_units(aid)
         runner = run_vibe_only if kind == 'vibe' else run_tones_only if kind == 'tones' else run_full
         status, message = runner(aid, jid, progress, call)
         store.job_update(jid, status, message)

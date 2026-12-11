@@ -16,7 +16,7 @@ It reuses what the app already has: the rating engine (Ollama or Claude), the in
 | Input | Today | Needed later |
 |---|---|---|
 | Message text, time, source | yes | |
-| Who wrote it | no | sender id (hashed when Incognito is on) |
+| Who wrote it | no | alias (P1, P2 …), never the name from the file |
 | Who it answers or targets | no | reply-to or mention |
 | Context | the 3 messages before and after | |
 
@@ -124,7 +124,7 @@ Until a named reviewer, a second reviewer and an approved emergency protocol exi
 
 ## Privacy and cost
 
-- Incognito removes names before any call. Messages go to Claude only with the existing consent box.
+- Names are always replaced on import, before any call. Messages go to Claude only with the existing consent box.
 - Batching and the cache keep a 1,000-message chat to about 40 reading calls and a handful of verification calls.
 - No message text is kept in logs. The stored quote is the same exact span the review page already shows.
 

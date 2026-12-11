@@ -457,9 +457,9 @@ class MeasuresCase(AppCase):
         return aid
 
     def incognito_check(self, aid, data, name='chat.csv'):
-        """A check with Incognito switched on through its own step of New check."""
-        self.assertEqual(self.client.post(f'/analysis/{aid}/check/3', data={'incognito': 'on'}).status_code, 303)
-        self.assertEqual(self.store.get_analysis(aid)['incognito'], 1)
+        """A check with the hide-the-clock-time option of the measures switched on. No page offers it now (names are always replaced, times are kept),
+        so the column is set directly: the option stays covered while the code for it remains."""
+        self.store.update_analysis(aid, incognito=1)
         return self.check(aid, data, name)
 
     def many_notes(self) -> int:
