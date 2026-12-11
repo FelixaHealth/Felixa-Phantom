@@ -22,6 +22,7 @@
   }
   open.addEventListener('click', function () { show('mail'); msg.textContent = 'Sign in with your e-mail.'; $('mem-mail').focus(); });
   $('mem-back').addEventListener('click', function () { show('code'); msg.textContent = 'Welcome.'; });
+  $('mem-set').addEventListener('click', function () { show(''); ticket = ''; document.dispatchEvent(new CustomEvent('phantom-setup')); });
   $('mem-code-back').addEventListener('click', function () { ticket = ''; show('mail'); msg.textContent = 'Sign in with your e-mail.'; });
   mail.addEventListener('submit', function (e) {
     e.preventDefault();

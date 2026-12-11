@@ -303,7 +303,7 @@ def vault_page(error='', paused=''):
     <form id="lic-member" hidden novalidate><p>Use the e-mail and password of your account.</p>
     <input id="mem-mail" type="email" autocomplete="username" placeholder="you@example.com" aria-label="Your e-mail" style="letter-spacing:0">
     <input id="mem-pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" style="letter-spacing:0;margin-top:10px">
-    <button type="submit" id="mem-go">Continue</button><button type="button" class="file" id="mem-back">Back</button></form>
+    <button type="submit" id="mem-go">Continue</button><button type="button" class="file" id="mem-back">I have a code</button><button type="button" class="file" id="mem-set">Back</button></form>
     <form id="lic-passcode" hidden novalidate><p>Enter the 6-digit passcode from your authenticator app.</p>
     <input id="mem-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Passcode">
     <button type="submit" id="mem-code-go">Continue</button><button type="button" class="file" id="mem-code-back">Back</button></form>
