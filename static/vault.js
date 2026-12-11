@@ -94,6 +94,9 @@
     drawPk();
   }
   var open = document.querySelector('[data-vault-open]');
+  if (!open) {                      /* an app page opened without the sign-in of this launch (an old session cookie is still there): ask first */
+    try { if (localStorage.getItem('phantom.licence') && sessionStorage.getItem('phantom-unlocked') !== '1') { location.replace('/vault/open?next=' + encodeURIComponent(location.pathname + location.search)); } } catch (e) { /* no storage: nothing to ask */ }
+  }
   if (open) {
     var runOpen = function () {
     var msg = document.getElementById('vault-msg'), choose = document.getElementById('vault-choose');
@@ -133,12 +136,19 @@
     var openWorkspace = function () { get('workspace').then(function (b) { start(b || null); }).catch(function () { start(null); }); };
     /* The lock screen comes first and waits. The browser's passkey window opens when the button is pressed, which every browser accepts (Safari refuses a prompt nobody asked for). */
     var unlocking = false, lockMsg = document.getElementById('lic-lock-msg');
+    var flagOk = function () { try { sessionStorage.setItem('phantom-unlocked', '1'); } catch (e) { /* no session storage */ } };
+    var isOk = function () { try { return sessionStorage.getItem('phantom-unlocked') === '1'; } catch (e) { return false; } };
+    /* every launch on a set-up device asks first: the device passkey when one is on, otherwise the e-mail sign-in */
+    var gate = function () {
+      if (passkeyId() && passkeyOk) { askLock(); return; }
+      choose.hidden = true; codeBox.hidden = false; var mo = document.getElementById('mem-open'); if (mo) { mo.click(); }
+    };
     var unlock = function () {
       if (unlocking) { return; }                          /* a prompt is open already; a second one would only be refused */
       unlocking = true;
       var key = document.getElementById('lic-unlock'); if (key) { key.disabled = true; }
       if (lockMsg) { lockMsg.textContent = 'Use your fingerprint, face or PIN.'; }
-      passkeyCheck().then(function () { lockBox.hidden = true; openWorkspace(); }).catch(function (e) {
+      passkeyCheck().then(function () { flagOk(); lockBox.hidden = true; openWorkspace(); }).catch(function (e) {
         unlocking = false; if (key) { key.disabled = false; }
         if (lockMsg) { lockMsg.textContent = passkeyWhy(e, false); }
       });
@@ -164,6 +174,7 @@
     if (licensed) {
       /* what follows a device token, whether a code or an e-mail sign-in (member.js) gave it: keep it, offer the passkey lock once, open the workspace */
       var signedIn = function (tok) {
+        flagOk();
         try { localStorage.setItem(KEY, tok); } catch (e) { msg.textContent = 'This browser cannot keep your sign-in.'; return; }
         var proceed = function () { get('workspace').then(function (b) { start(b || null); }).catch(function () { start(null); }); };
         var pkBox = document.getElementById('lic-pk');
@@ -250,10 +261,10 @@
         ob.innerHTML = '<span><b>Open Phantom</b><small>This device is already set up.</small></span>';
         var first = document.getElementById('su-trial'); first.parentNode.insertBefore(ob, first);
       }
-      ob.onclick = function () { if (token() && passkeyId() && passkeyOk) { askLock(); } else { get('workspace').then(function (b) { start(b || null); }).catch(function () { start(null); }); } };
+      ob.onclick = function () { gate(); };
       return;
     }
-    if (licensed && token() && passkeyId() && passkeyOk) { askLock(); return; }
+    if (licensed && token() && !isOk()) { gate(); return; }
     get('workspace').then(function (b) { if (b || licensed) { start(b || null); } else { show(''); msg.textContent = 'Welcome.'; } })   /* a signed-in device with no saved workspace goes straight to a new one: the first-open guide takes it from there */
      
       .catch(function () { show('This browser cannot keep a workspace. Restore one from a backup file.'); });
