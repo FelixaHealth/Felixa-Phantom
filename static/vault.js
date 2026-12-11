@@ -108,11 +108,16 @@
     var askSetup = function () {
       choose.hidden = true; codeBox.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
       var ml = document.getElementById('lic-member'), mp = document.getElementById('lic-passcode'), mf = document.getElementById('lic-forgot'); if (ml) { ml.hidden = true; } if (mp) { mp.hidden = true; } if (mf) { mf.hidden = true; }
+      if (typeof poll !== 'undefined' && poll) { clearInterval(poll); poll = null; }
+      var qa = document.getElementById('lic-ask'), qw = document.getElementById('lic-wait'); if (qa) { qa.hidden = true; } if (qw) { qw.hidden = true; }
       msg.textContent = ''; if (setupBox) { setupBox.hidden = false; } var ab = document.getElementById('su-confirm'); if (ab) { ab.hidden = true; }
     };
     document.addEventListener('phantom-setup', function () { askSetup(); });
     var askCode = function (text) {
       choose.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (setupBox) { setupBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
+      if (typeof poll !== 'undefined' && poll) { clearInterval(poll); poll = null; }
+      var qa = document.getElementById('lic-ask'), qw = document.getElementById('lic-wait'); if (qa) { qa.hidden = true; } if (qw) { qw.hidden = true; }
+      var cp = document.getElementById('lic-code-p'); if (cp) { cp.textContent = 'Write the code your administrator gave you.'; }
       msg.textContent = text || ''; codeBox.hidden = false;
     };
     var showPaused = function (text, blobAvailable) {
@@ -233,20 +238,79 @@
           .then(function (x) { yes.disabled = false; no.disabled = false; if (!x.ok) { document.getElementById('su-confirm').hidden = true; msg.textContent = (x.j && x.j.error) || 'That did not work. Try again.'; return; } signedIn(x.j.token); })
           .catch(function () { yes.disabled = false; no.disabled = false; msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
       });
-      /* Download the app: the browser's one-tap install when it offers one, otherwise the steps for this device */
-      var offer = null, dl = document.getElementById('su-dl'), steps = document.getElementById('su-steps');
-      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; });
-      var standalone = false; try { standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { /* no media query */ }
-      if (standalone) { dl.hidden = true; } else {
-        var ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1), android = /Android/.test(ua);
-        steps.innerHTML = ios ? '<b>iPhone and iPad have no one-tap install button. It takes three taps:</b><ol><li>Tap the Share button (a box with an arrow) in the address bar or the browser menu.</li><li>Scroll down and tap Add to Home Screen.</li><li>Tap Add.</li></ol>If the list shows Open in Safari and no Add to Home Screen, tap Open in Safari first.'
-          : android ? '<ol><li>Tap the menu in Chrome.</li><li>Tap Install app (or Add to Home screen), then Install.</li></ol>'
-          : '<ol><li>Look for the install icon at the right end of the address bar, or open the browser menu.</li><li>Choose Install Felixa Phantom.</li></ol>';
-        dl.addEventListener('click', function () {
-          if (offer) { var o = offer; offer = null; try { o.prompt(); return; } catch (e) { /* show the steps */ } }
-          steps.hidden = !steps.hidden;
-        });
-      }
+      /* Ask for access: the form, the confirm step, then waiting for the Felixa team's answer */
+      var RQ = 'phantom.req', askBox = document.getElementById('lic-ask'), waitBox = document.getElementById('lic-wait'), poll = null, optBoxes = [], optsLoaded = false;
+      var rqGet = function () { try { return JSON.parse(localStorage.getItem(RQ) || 'null'); } catch (e) { return null; } };
+      var rqPut = function (o) { try { if (o) { localStorage.setItem(RQ, JSON.stringify(o)); } else { localStorage.removeItem(RQ); } } catch (e) { /* kept for this visit only */ } };
+      var hideAll = function () { setupBox.hidden = true; trialBox.hidden = true; codeBox.hidden = true; askBox.hidden = true; waitBox.hidden = true; choose.hidden = true; if (poll) { clearInterval(poll); poll = null; } };
+      var money = function (c, cur) { return (cur === 'USD' ? '$' + (c / 100).toFixed(2) : (c / 100).toFixed(2) + ' ' + cur); };
+      var loadOpts = function () {
+        if (optsLoaded) { return; } optsLoaded = true;
+        fetch('/vault/options', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          if (!j || !Array.isArray(j.items)) { return; }
+          var fs = document.getElementById('rq-opts'), per = { month: 'per month', year: 'per year', once: 'one time' }, cur = /^[A-Z]{3}$/.test(String(j.currency || '')) ? j.currency : 'USD', n = 0;
+          j.items.slice(0, 20).forEach(function (i) {
+            if (!i || typeof i.key !== 'string' || !/^[a-z]{2,20}$/.test(i.key) || typeof i.label !== 'string' || !i.label) { return; }
+            if (!n) { var lg = document.createElement('legend'); lg.textContent = 'What would you like to use?'; fs.appendChild(lg); }
+            n += 1;
+            var lab = document.createElement('label'), cb = document.createElement('input'), t = document.createElement('span'), b = document.createElement('b'), pr = document.createElement('span');
+            lab.className = 'opt'; cb.type = 'checkbox'; t.className = 'ot'; pr.className = 'op'; b.textContent = i.label.slice(0, 80); t.appendChild(b);
+            if (typeof i.description === 'string' && i.description) { var sm = document.createElement('small'); sm.textContent = i.description.slice(0, 160); t.appendChild(sm); }
+            var pc = (typeof i.price_cents === 'number' && isFinite(i.price_cents) && i.price_cents > 0) ? Math.round(i.price_cents) : 0;
+            if (i.key === 'analysis') { cb.checked = true; cb.disabled = true; pr.textContent = 'Part of every plan'; } else { pr.textContent = pc ? money(pc, cur) + (per[i.period] ? ' ' + per[i.period] : '') : 'Included'; }
+            lab.appendChild(cb); lab.appendChild(t); lab.appendChild(pr); fs.appendChild(lab); optBoxes.push({ cb: cb, key: i.key, label: i.label.slice(0, 80) });
+          });
+          if (n) { var np = document.createElement('p'); np.className = 'lk-msg'; np.textContent = 'The price shown is for the option on its own. We confirm everything before you pay.'; fs.appendChild(np); fs.hidden = false; }
+        }).catch(function () { optsLoaded = false; });
+      };
+      var picked = function () { return optBoxes.filter(function (b) { return b.cb.checked && !b.cb.disabled; }); };
+      var askAccess = function () { hideAll(); msg.textContent = ''; document.getElementById('rq-confirm').hidden = true; askBox.hidden = false; loadOpts(); document.getElementById('rq-name').focus(); };
+      var checkReq = function (manual) {
+        var q = rqGet(), m = document.getElementById('wt-msg'); if (!q) { return; } if (manual) { m.textContent = 'Checking.'; }
+        fetch('/vault/request/poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: q.id, secret: q.secret }), credentials: 'same-origin' })
+          .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j || {} }; }); })
+          .then(function (x) {
+            if (x.j.status === 'approved' && x.j.code) { rqPut(null); askCode(''); document.getElementById('lic-code-p').textContent = 'Approved. Your code is filled in. Press Activate to join.'; document.getElementById('lic-input').value = String(x.j.code); document.getElementById('lic-go').focus(); }
+            else if (x.j.status === 'denied') { rqPut(null); askSetup(); msg.textContent = 'The Felixa team did not approve this request.'; }
+            else if (x.status === 404) { rqPut(null); askSetup(); msg.textContent = 'That request is no longer known. You can send a new one.'; }
+            else { m.textContent = manual ? (x.status === 503 ? 'The Felixa team cannot be reached. Try again soon.' : 'Still waiting for the Felixa team.') : ''; }
+          }).catch(function () { if (manual) { m.textContent = 'The Felixa team cannot be reached. Try again soon.'; } });
+      };
+      var waitReq = function () {
+        hideAll(); msg.textContent = ''; var q = rqGet() || {}; waitBox.hidden = false; document.getElementById('wt-cancel').hidden = true;
+        document.getElementById('wt-p').textContent = 'Your request was sent' + (q.email ? ' for ' + q.email : '') + '. Waiting for the Felixa team to approve it. You can leave this page open or come back later.';
+        poll = setInterval(function () { if (!document.hidden) { checkReq(false); } }, 8000); setTimeout(function () { checkReq(false); }, 400);
+      };
+      window.phantomAskAccess = askAccess;
+      document.getElementById('su-ask').addEventListener('click', function () { if (rqGet()) { waitReq(); } else { askAccess(); } });
+      document.getElementById('rq-back').addEventListener('click', function () { askSetup(); });
+      document.getElementById('wt-check').addEventListener('click', function () { checkReq(true); });
+      document.getElementById('wt-stop').addEventListener('click', function () { document.getElementById('wt-cancel').hidden = false; document.getElementById('wt-no').focus(); });
+      document.getElementById('wt-no').addEventListener('click', function () { document.getElementById('wt-cancel').hidden = true; });
+      document.getElementById('wt-yes').addEventListener('click', function () { rqPut(null); askSetup(); });
+      var rqBody = null;
+      askBox.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = { name: document.getElementById('rq-name').value.trim(), email: document.getElementById('rq-mail').value.trim(), org_name: document.getElementById('rq-org').value.trim(), note: document.getElementById('rq-note').value.trim() };
+        if (!v.name) { msg.textContent = 'Write your name.'; return; }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email)) { msg.textContent = 'Write a valid e-mail.'; return; }
+        if (!v.org_name) { msg.textContent = 'Write the organisation.'; return; }
+        var ch = picked(); v.options = ch.map(function (b) { return b.key; }); rqBody = v; msg.textContent = '';
+        document.getElementById('rq-confirm-t').textContent = 'Send your request for "' + v.org_name + '" to the Felixa team?' + (ch.length ? ' You chose: ' + ch.map(function (b) { return b.label; }).join(', ') + '.' : '');
+        document.getElementById('rq-confirm').hidden = false; document.getElementById('rq-yes').focus();
+      });
+      document.getElementById('rq-no').addEventListener('click', function () { document.getElementById('rq-confirm').hidden = true; rqBody = null; });
+      document.getElementById('rq-yes').addEventListener('click', function () {
+        if (!rqBody) { return; }
+        var yes = document.getElementById('rq-yes'), no = document.getElementById('rq-no'); yes.disabled = true; no.disabled = true; msg.textContent = 'Sending.';
+        var sent = rqBody;
+        fetch('/vault/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sent), credentials: 'same-origin' })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (x) { yes.disabled = false; no.disabled = false;
+            if (!x.ok || !x.j.request_id) { document.getElementById('rq-confirm').hidden = true; msg.textContent = (x.j && x.j.error) || 'That did not work. Try again.'; return; }
+            rqPut({ id: x.j.request_id, secret: x.j.poll_secret, email: sent.email }); waitReq(); })
+          .catch(function () { yes.disabled = false; no.disabled = false; msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
+      });
       /* the trial length and whether self set-up is on come from the master */
       var mb = (open.getAttribute('data-master') || '').replace(/\/+$/, '');
       if (mb) { fetch(mb + '/api/license/config').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {

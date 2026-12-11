@@ -55,6 +55,21 @@ def signup(body: dict) -> tuple[int, dict]:
     return _call('POST', '/api/license/signup', {**body, 'product': PRODUCT})
 
 
+def options() -> tuple[int, dict]:
+    """The choices of the request form, with the owner's prices."""
+    return _call('GET', '/api/license/options?product=' + PRODUCT)
+
+
+def request_access(body: dict) -> tuple[int, dict]:
+    """Someone asks the Felixa team for access. The master answers with a request id and a secret for asking about the answer."""
+    return _call('POST', '/api/license/request', {**body, 'product': PRODUCT})
+
+
+def request_poll(rid: str, secret: str) -> tuple[int, dict]:
+    """Has the Felixa team answered? Approved carries the code."""
+    return _call('GET', '/api/license/request/' + urllib.parse.quote(rid, safe='') + '?secret=' + urllib.parse.quote(secret, safe=''))
+
+
 def status(token: str) -> tuple[int, dict]:
     return _call('GET', '/api/license/status', None, token)
 

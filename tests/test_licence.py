@@ -163,6 +163,32 @@ class Licence(VaultCase):
             page = self.browser().get('/vault/open').text
         self.assertIn('href="https://www.felixahealth.com/phantom/?a=1&amp;b=&quot;2&quot;#access"', page)
 
+    def test_the_set_up_screen_has_no_download_and_has_the_ask_for_access_steps(self):
+        page = self.browser().get('/vault/open').text
+        self.assertNotIn('Download the app', page)
+        self.assertIn('id="su-ask"', page)
+        for part in ('id="lic-ask"', 'id="rq-confirm"', 'id="lic-wait"', 'id="wt-check"', 'id="rq-opts"'):
+            self.assertIn(part, page)
+
+    def test_a_request_for_access_goes_to_the_master_with_only_the_form_fields_and_is_polled(self):
+        client = self.browser()
+        sent = {'name': 'Ana', 'email': 'ana@example.org', 'org_name': 'Clinic', 'note': '', 'options': ['analysis', 'teach'], 'admin': True}
+        with mock.patch('licence.request_access', return_value=(201, {'request_id': 'REQ-ABC123', 'poll_secret': 's' * 20})) as call:
+            r = client.post('/vault/request', json=sent)
+        self.assertEqual(r.json(), {'request_id': 'REQ-ABC123', 'poll_secret': 's' * 20})
+        self.assertNotIn('admin', call.call_args[0][0])
+        self.assertEqual(call.call_args[0][0]['options'], ['analysis', 'teach'])
+        self.assertEqual(client.post('/vault/request', json={**sent, 'options': ['BAD KEY']}).status_code, 400)
+        with mock.patch('licence.request_access', return_value=(429, {})):
+            self.assertEqual(client.post('/vault/request', json=sent).status_code, 400)
+        with mock.patch('licence.request_poll', return_value=(200, {'status': 'approved', 'code': 'GOODCODE1234'})):
+            self.assertEqual(client.post('/vault/request/poll', json={'id': 'REQ-ABC123', 'secret': 's' * 20}).json(), {'status': 'approved', 'code': 'GOODCODE1234'})
+        with mock.patch('licence.request_poll', return_value=(200, {'status': 'pending'})):
+            self.assertEqual(client.post('/vault/request/poll', json={'id': 'REQ-ABC123', 'secret': 's' * 20}).json(), {'status': 'pending'})
+        with mock.patch('licence.request_poll', return_value=(404, {})):
+            self.assertEqual(client.post('/vault/request/poll', json={'id': 'REQ-ABC123', 'secret': 's' * 20}).status_code, 404)
+        self.assertEqual(client.post('/vault/request/poll', json={'id': '../x', 'secret': 'short'}).status_code, 404)
+
     def test_the_code_is_checked_by_the_master_and_the_token_goes_to_the_browser(self):
         client = self.browser()
         self.assertEqual(client.post('/vault/activate', json={'code': 'WRONG'}).status_code, 400)

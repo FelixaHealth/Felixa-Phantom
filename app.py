@@ -286,8 +286,8 @@ def vault_page(error='', paused=''):
     ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
     code_box = ('''<div id="lic-setup" hidden><h1 class="lk-h">Set up Phantom</h1><p>Phantom is licensed per organisation. Choose how you want to start.</p>
     <button type="button" class="big" id="su-trial"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/></svg><span><b>Start a free trial</b><small id="su-days">14 days free. Set up your organisation now.</small></span></button>
-    <button type="button" class="big" id="su-code"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span><b>I have a code</b><small>Your administrator gave you a code.</small></span></button>''' + (f'''<a class="big ask" id="su-ask" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span><b>Ask for access</b><small>The Felixa team reviews your request and sends you a code.</small></span></a>''' if ask else '') + '''
-    <button type="button" class="pill" id="su-dl">Download the app</button><div id="su-steps" class="steps" hidden></div>
+    <button type="button" class="big" id="su-code"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span><b>I have a code</b><small>Your administrator gave you a code.</small></span></button><button type="button" class="big ask" id="su-ask"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span><b>Ask for access</b><small>The Felixa team reviews your request and sends you a code.</small></span></button>
+    
     <a class="pill plain" href="https://www.felixahealth.com/phantom/">\u2190 Back to the website</a></div>
     <form id="lic-trial" hidden novalidate><p>Start a free trial. You can add people later.</p>
     <input id="su-org" autocomplete="organization" maxlength="80" placeholder="Organisation name" aria-label="Organisation name" style="letter-spacing:0">
@@ -297,7 +297,19 @@ def vault_page(error='', paused=''):
     <input id="su-wp" maxlength="80" placeholder="First workplace (optional)" aria-label="First workplace (optional)" style="letter-spacing:0;margin-top:10px">
     <div id="su-confirm" class="ask-box" role="alert" hidden><span id="su-ask-t"></span><button type="button" id="su-yes">Yes, create it</button><button type="button" class="file" id="su-no">No</button></div>
     <button type="submit" id="su-go">Continue</button><button type="button" class="file" id="su-back">Back</button></form>
-    <div id="lic-code" hidden><h1 class="lk-h">Set up Phantom</h1><p>Write the code your administrator gave you.</p>
+    <form id="lic-ask" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p>Tell the Felixa team who you are. You get a code once they approve.</p>
+    <label class="fl" for="rq-name">Your name</label><input id="rq-name" autocomplete="name" maxlength="80" style="letter-spacing:0">
+    <label class="fl" for="rq-mail">Your e-mail</label><input id="rq-mail" type="email" autocomplete="email" maxlength="120" style="letter-spacing:0">
+    <label class="fl" for="rq-org">Organisation</label><input id="rq-org" autocomplete="organization" maxlength="80" style="letter-spacing:0">
+    <label class="fl" for="rq-note">Note (optional)</label><input id="rq-note" maxlength="300" style="letter-spacing:0">
+    <fieldset id="rq-opts" class="opts" hidden></fieldset>
+    <div id="rq-confirm" class="ask-box" role="alert" hidden><span id="rq-confirm-t"></span><button type="button" id="rq-yes">Yes, send it</button><button type="button" class="file" id="rq-no">No</button></div>
+    <div class="hr"><button type="submit" id="rq-go" class="pri">Continue</button><button type="button" id="rq-back">Back</button></div></form>
+    <div id="lic-wait" hidden><h1 class="lk-h">Set up Phantom</h1><p id="wt-p">Your request was sent. Waiting for the Felixa team to approve it. You can leave this page open or come back later.</p>
+    <p class="lk-msg" id="wt-msg" role="status" aria-live="polite"></p>
+    <div id="wt-cancel" class="ask-box" role="alert" hidden><span>Cancel your request? You can send a new one later.</span><button type="button" id="wt-yes">Yes, cancel it</button><button type="button" class="file" id="wt-no">No, keep waiting</button></div>
+    <div class="hr"><button type="button" id="wt-check" class="pri">Check now</button><button type="button" id="wt-stop">Cancel the request</button></div></div>
+    <div id="lic-code" hidden><h1 class="lk-h">Set up Phantom</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
     <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
     <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="mem-open">Sign in with e-mail</button><button type="button" id="lic-code-back">Back</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
     <form id="lic-member" hidden novalidate><h1 class="lk-h">Sign in</h1><p>Sign in with the e-mail and password of your Phantom account.</p>
@@ -327,15 +339,15 @@ def vault_page(error='', paused=''):
     <style>
 #vault-msg:empty{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
-#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot{display:flex;flex-direction:column;gap:12px;text-align:left}
+#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait{display:flex;flex-direction:column;gap:12px;text-align:left}
 #lic-member button.lnk{align-self:flex-start;width:auto;margin:-6px 0 0;padding:4px 0;font-size:14px}
 #lic-forgot .lk-msg{margin:0;min-height:0}
 #lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}
 #lic-code p,#lic-member p,#lic-passcode p,#lic-lost p,#lic-forgot p{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e7ebf2}
 #lic-code h1.lk-h,#lic-member h1.lk-h,#lic-passcode h1.lk-h,#lic-lost h1.lk-h,#lic-forgot h1.lk-h{margin:6px 0 0;font:800 22px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff2c8;-webkit-text-fill-color:#fff2c8;background:none;filter:none;text-transform:uppercase;letter-spacing:.04em}
-#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
-#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-forgot input{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
-#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible,#lic-forgot input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
+#lic-ask .fl,#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
+#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-forgot input,#lic-ask input:not([type=checkbox]){width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
+#lic-ask input:focus-visible,#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible,#lic-forgot input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
 .hr{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
 .hr button{flex:1 1 150px;box-sizing:border-box;width:auto;min-height:46px;margin:0;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:none;cursor:pointer}
 .hr button.pri{border-color:#ffd04a;background:linear-gradient(180deg,rgba(255,208,74,.55),rgba(255,208,74,.25))}
@@ -360,6 +372,7 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
     select{box-sizing:border-box;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 17px system-ui,sans-serif;color:#222}
     .pill{display:block;box-sizing:border-box;width:100%;margin:14px 0 0;padding:15px;border-radius:999px;text-align:center;text-decoration:none;cursor:pointer;color:#fff;font:700 18px system-ui,sans-serif;background:rgba(40,28,6,.55);border:1px solid #ffd04a}
     .pill.plain{background:transparent;border-color:rgba(255,255,255,.35)}.steps{text-align:left;font-size:15.5px;line-height:1.5;margin-top:10px;color:#eef6f0}.steps ol{margin:8px 0;padding-left:22px}
+    fieldset.opts{border:0;margin:6px 0 0;padding:0;text-align:left}fieldset.opts legend{font:700 16px system-ui,sans-serif;color:#fff2c8;padding:0 0 6px}label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font:400 15px/1.35 system-ui,sans-serif}label.opt input{width:auto;margin:3px 0 0}label.opt .ot{flex:1}label.opt small{display:block;color:#d6e6dc}label.opt .op{white-space:nowrap;color:#ffd04a;font-size:14px}
     .ask-box{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.35);color:#ffe3a0;text-align:left}
     #vault-msg:empty{display:none}button[disabled]{opacity:.6;cursor:default}
     .lk-h{margin:18px 0 10px;font:800 25px/1.1 'Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(180deg,#fff6b8 0%,#ffd04a 50%,#ffb02e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
@@ -422,6 +435,65 @@ async def vault_signup(request: Request):
            409: 'That e-mail already has an organisation. Choose Back, then "I have a code".', 429: 'Too many tries. Wait a little and try again.',
            0: 'The Felixa team cannot be reached. Try again soon.'}
     return JSONResponse({'error': why.get(status, 'That did not work. Try again.')}, status_code=400 if status else 503)
+
+
+def _clean_options(v) -> list[str] | None:
+    if v in (None, ''):
+        return []
+    if not isinstance(v, list) or len(v) > 20:
+        return None
+    out = [x for x in v if isinstance(x, str) and re.fullmatch(r'[a-z]{2,20}', x)]
+    return out if len(out) == len(v) and len(set(out)) == len(out) else None
+
+
+@app.get('/vault/options')
+async def vault_options():
+    """The choices of the request form, from the master (the page cannot call the master itself)."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    status, answer = licence.options()
+    return JSONResponse(answer if status == 200 and isinstance(answer, dict) else {}, status_code=200 if status == 200 else 503)
+
+
+@app.post('/vault/request')
+async def vault_request(request: Request):
+    """Someone asks the Felixa team for access. Only the form's fields go on; the master decides."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    b = await json_dict(request)
+    body = {k: str(b.get(k, '')).strip()[:300] for k in ('name', 'email', 'org_name', 'note')}
+    opts = _clean_options(b.get('options'))
+    if opts is None:
+        return JSONResponse({'error': 'The Felixa team did not accept these details.'}, status_code=400)
+    if opts:
+        body['options'] = opts
+    status, answer = licence.request_access(body)
+    if status == 201 and answer.get('request_id'):
+        return JSONResponse({'request_id': str(answer['request_id']), 'poll_secret': str(answer.get('poll_secret', ''))})
+    why = {400: 'The Felixa team did not accept these details. Check them.', 429: 'Too many requests. Wait a little and try again.',
+           0: 'The Felixa team cannot be reached. Try again soon.'}
+    return JSONResponse({'error': why.get(status, 'That did not work. Try again.')}, status_code=400 if status else 503)
+
+
+@app.post('/vault/request/poll')
+async def vault_request_poll(request: Request):
+    """Has the Felixa team answered the request? Approved carries the code."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    b = await json_dict(request)
+    rid, secret = str(b.get('id', '')), str(b.get('secret', ''))
+    if not re.fullmatch(r'[A-Za-z0-9-]{4,24}', rid) or not re.fullmatch(r'[A-Za-z0-9_-]{8,80}', secret):
+        return JSONResponse({'status': 'unknown'}, status_code=404)
+    status, answer = licence.request_poll(rid, secret)
+    if status == 200 and answer.get('status') == 'approved' and answer.get('code'):
+        return JSONResponse({'status': 'approved', 'code': str(answer['code'])})
+    if status == 200 and answer.get('status') == 'denied':
+        return JSONResponse({'status': 'denied'})
+    if status == 200:
+        return JSONResponse({'status': 'pending'})
+    if status == 404:
+        return JSONResponse({'status': 'unknown'}, status_code=404)
+    return JSONResponse({'status': 'unreachable'}, status_code=503)
 
 
 async def json_dict(request: Request) -> dict:
