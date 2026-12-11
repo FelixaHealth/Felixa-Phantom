@@ -243,7 +243,8 @@
     if (licensed && new URLSearchParams(location.search).get('paused')) { showPaused('', true); return; }
     if (licensed && !token()) { askSetup(); return; }
     if (licensed && token() && passkeyId() && passkeyOk) { askLock(); return; }
-    get('workspace').then(function (b) { if (b) { start(b); } else { show(''); msg.textContent = 'Welcome.'; } })
+    get('workspace').then(function (b) { if (b || licensed) { start(b || null); } else { show(''); msg.textContent = 'Welcome.'; } })   /* a signed-in device with no saved workspace goes straight to a new one: the first-open guide takes it from there */
+     
       .catch(function () { show('This browser cannot keep a workspace. Restore one from a backup file.'); });
     };
     /* the Welcome screen comes first; Start (or Enter) begins the sign-in, so nobody is sent on before they have seen it */
