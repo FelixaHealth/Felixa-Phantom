@@ -1,4 +1,4 @@
-"""The Settings page: how strict a new check is, the look, what the app keeps, and deleting everything. The engine, the hide-names box, the time messages are kept and the Claude and OpenAI cards are not on it. Run with:
+"""The Settings page: how strict a new check is, the look, what the app keeps, and deleting everything. The engine list, the time messages are kept and the Claude and OpenAI cards are not on it. Run with:
 
     python3 -m unittest tests.test_settings -v
 """
@@ -19,20 +19,20 @@ class Settings(AppCase):
         top = self.client.get('/').text.split('</header>', 1)[0]
         self.assertIn('href="/settings"', top)
         page = self.client.get('/settings').text
-        for needle in ('Settings for the whole app', 'How a new check starts', 'Appearance', 'About this app', 'Danger zone', 'name="default_sensitivity"', 'name="theme-choice"', 'Save settings'):
+        for needle in ('Settings for the whole app', 'How a new check starts', 'Appearance', 'About this app', 'Danger zone', 'name="default_sensitivity"', 'Names are always hidden', 'name="theme-choice"', 'Save settings'):
             self.assertIn(needle, page, needle)
         self.assertIn('aria-current="page"', page.split('</header>', 1)[0])
 
-    def test_the_engine_the_claude_and_openai_cards_and_two_defaults_are_off_the_page(self):
+    def test_the_engine_the_claude_and_openai_cards_and_the_keep_time_are_off_the_page(self):
         page = self.client.get('/settings').text
         for gone in ('Your Claude login', 'Claude and OpenAI switches', 'action="/settings/switches"', 'name="switch_', 'name="default_engine"', 'Engine on this computer',
-                     'name="default_incognito"', 'Hide names by default', 'name="retention_days"', 'Keep messages for'):
+                     'name="retention_days"', 'Keep messages for'):
             self.assertNotIn(gone, page, gone)
         for kept in ('Version', 'Workplaces', 'Your data is kept in'):                      # the rest of the About card stays
             self.assertIn(f'<dt>{kept}</dt>', page)
 
     def test_saved_defaults_come_back_and_are_used_by_new_workplaces_and_new_checks(self):
-        r = self.client.post('/settings', data={'default_engine': 'rules:words', 'default_sensitivity': 'low', 'default_incognito': '1'})          # a Settings page from before these two left it
+        r = self.client.post('/settings', data={'default_engine': 'rules:words', 'default_sensitivity': 'low'})          # a Settings page from before the engine list left it
         self.assertIn('Settings saved', flash(r))
         page = self.client.get('/settings').text
         self.assertRegex(page, r'name="default_sensitivity" value="low" checked')
@@ -46,12 +46,11 @@ class Settings(AppCase):
 
     def test_saving_the_page_changes_the_strictness_and_leaves_the_other_defaults_as_they_are(self):
         self.store.set_setting('default_engine', 'rules:words')
-        self.store.set_setting('default_incognito', '1')
         self.store.set_setting('retention_days', '7')
         r = self.client.post('/settings', data={'default_sensitivity': 'low'})                  # all the page sends now
         self.assertIn('Settings saved', flash(r))
         self.assertEqual(self.store.setting('default_sensitivity'), 'low')
-        self.assertEqual((self.store.setting('default_engine'), self.store.setting('default_incognito'), self.store.retention_days()), ('rules:words', '1', 7))
+        self.assertEqual((self.store.setting('default_engine'), self.store.retention_days()), ('rules:words', 7))
         self.assertIn('Choose how strict', flash(self.client.post('/settings', data={'default_sensitivity': 'wild'})))
         self.assertEqual(self.store.setting('default_sensitivity'), 'low')
 
