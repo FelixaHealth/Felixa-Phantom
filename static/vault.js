@@ -326,10 +326,11 @@
       if (standalone) { dl.hidden = true; } else {
         var ua0 = navigator.userAgent || '', isIos = /iPad|iPhone|iPod/.test(ua0) || (/Macintosh/.test(ua0) && (navigator.maxTouchPoints || 0) > 1);
         var showSteps = function () {
-          steps.textContent = ''; var p = document.createElement('p'), ol = document.createElement('ol');
+          steps.textContent = ''; var p = document.createElement('p'), ol = document.createElement('ol'), host = steps;
+          if (isIos) { host = document.createElement('details'); var sm = document.createElement('summary'); sm.textContent = 'Show the steps'; sm.style.cssText = 'cursor:pointer;font-weight:600;padding:12px 0;color:#b9c4bd'; host.appendChild(sm); steps.appendChild(host); }
           p.textContent = isIos ? 'iPhone and iPad have no one-tap install button. It takes three taps:' : 'Your browser did not offer a one-tap install. Use its menu instead:';
           installSteps().forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
-          steps.appendChild(p); steps.appendChild(ol); steps.hidden = false;
+          host.appendChild(p); host.appendChild(ol); steps.hidden = false;
         };
         if (isIos && navigator.share) {
           dl.textContent = 'Open the Share menu';
@@ -337,6 +338,7 @@
         } else {
           dl.addEventListener('click', function () {
             if (offer) { var o = offer; offer = null; try { o.prompt(); return; } catch (e) { /* show the steps */ } }
+            if (isIos) { var dt = steps.querySelector('details'); if (dt) { dt.open = !dt.open; } return; }
             if (!steps.hidden) { steps.hidden = true; return; }
             showSteps();
           });
