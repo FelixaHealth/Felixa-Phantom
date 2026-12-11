@@ -6,29 +6,12 @@
 
 <section class="panel set-card" aria-labelledby="set-check"><div class="set-head"><span class="set-ic c-orange">{{ icon('play') }}</span><div><h2 id="set-check">How a new check starts</h2><p class="small-note">Each new workplace and each new check begins with these. You can still change them on the check's own steps.</p></div></div>
 <form method="post" action="/settings" class="set-form">
-<label class="field">Engine<select name="default_engine" id="default_engine">{% set ns = namespace(group='') %}{% for value, label, group in engine_choices %}{% if group != ns.group %}{% if ns.group %}</optgroup>{% endif %}<optgroup label="{{ group }}">{% set ns.group = group %}{% endif %}<option value="{{ value }}"{% if value == default_engine %} selected{% endif %}>{{ label }}</option>{% endfor %}</optgroup></select></label>
-<p class="small-note">The engine is the language model that reads your messages. Prices are shown on the engine step before anything runs.</p>
 <fieldset class="group"><legend class="field-legend">How strict the check is</legend><div class="option-grid one">{% for key, label, help in sens_options %}<label class="option"><input type="radio" name="default_sensitivity" value="{{ key }}"{% if default_sensitivity == key %} checked{% endif %}><span><b>{{ label }}</b><small>{{ help }}</small></span></label>{% endfor %}</div></fieldset>
 <p class="small-note"><strong>Names are always hidden.</strong> People become P1, P2 …, names inside messages follow, contact details are masked and message IDs are renumbered when messages are added.</p>
-<label class="field">Keep messages for<select name="retention_days" id="retention_days">{% for d in retention_choices %}<option value="{{ d }}"{% if d == retention_days %} selected{% endif %}>{{ 'Until I delete them' if d == 0 else '%d days'|format(d) }}</option>{% endfor %}</select></label>
-<p class="small-note">After this time with no new upload or check, the messages and every result that quotes them are deleted for good. The scores, counts and dates of each check stay, so progress and trends keep working. Download a report first if you want to keep the details.</p>
 <div class="actions"><span></span><button class="btn primary">Save settings</button></div></form></section>
 
 <section class="panel set-card" aria-labelledby="set-look"><div class="set-head"><span class="set-ic c-violet">{{ icon('moon') }}</span><div><h2 id="set-look">Appearance</h2><p class="small-note">Light, dark, or the same as your computer. This is remembered in this browser.</p></div></div>
 <div class="option-grid three" role="radiogroup" aria-label="Theme"><label class="option"><input type="radio" name="theme-choice" value="system"><span>Same as my computer</span></label><label class="option"><input type="radio" name="theme-choice" value="light"><span>Light</span></label><label class="option"><input type="radio" name="theme-choice" value="dark"><span>Dark</span></label></div></section>
-
-<section class="panel set-card" aria-labelledby="set-claude"><div class="set-head"><span class="set-ic c-teal">{{ icon('cpu') }}</span><div><h2 id="set-claude">Your Claude login</h2>
-<p>{% if hosted and not login_offered %}This app runs online, where your own Claude login cannot be used, because it lives on your computer. Use the Felixa engine, the word rules or an API key.{% elif not login_offered %}Your Claude login is switched off for this app.{% elif login_ready %}<strong class="ok-word">Ready.</strong> Claude Code is installed, so the Claude engines that use your login can run. They count against your own Claude usage.{% else %}<strong class="warn-word">Claude Code was not found.</strong> Install it from claude.com/claude-code, run <code>claude</code> once and sign in, then reload this page.{% endif %}</p>
-<p class="small-note">To try it, open a check's Engine step and press <em>Test my Claude login</em>.</p></div></div></section>
-
-<section class="panel set-card" aria-labelledby="set-switch"><div class="set-head"><span class="set-ic c-orange">{{ icon('cpu') }}</span><div><h2 id="set-switch">Claude and OpenAI switches</h2>
-<p>Switch each one on or off. A switch that is off removes those engines from every list. Messages only go to them when you choose one and tick the box.</p></div></div>
-{% if switches_editable %}<form method="post" action="/settings/switches" class="set-body">
-<label class="toggle"><input type="checkbox" name="switch_claude_login" value="1"{% if login_offered %} checked{% endif %}><span><strong>Claude login</strong><br><small>Uses the Claude Code program signed in on this computer. It counts against your own Claude usage.</small></span></label>
-<label class="toggle"><input type="checkbox" name="switch_codex_login" value="1"{% if codex_offered %} checked{% endif %}><span><strong>OpenAI login</strong><br><small>{% if codex_ready %}Uses the Codex program signed in with your ChatGPT account on this computer. It counts against your own ChatGPT usage.{% else %}Uses the Codex program signed in with your ChatGPT account. Codex was not found on this computer yet: install it and run <code>codex login</code>.{% endif %}</small></span></label>
-<label class="toggle"><input type="checkbox" name="switch_openai" value="1"{% if openai_on %} checked{% endif %}><span><strong>OpenAI API key</strong><br><small>{% if openai_key %}Runs on this app's OpenAI key, which pays per use.{% else %}No OpenAI key is set on this app yet, so there is nothing to switch on.{% endif %}</small></span></label>
-<div class="actions"><span></span><button class="btn primary">Save switches</button></div></form>
-{% else %}<div class="set-body"><p class="small-note">This app can be reached by other people, so the host sets these switches. Claude login: <strong>{{ 'on' if login_offered else 'off' }}</strong>. OpenAI login: <strong>{{ 'on' if codex_offered else 'off' }}</strong>. OpenAI API key: <strong>{{ 'on' if openai_on else 'off' }}</strong>.</p></div>{% endif %}</section>
 
 {% if vault_on() %}<section class="panel set-card" id="workspace" aria-labelledby="set-workspace"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-workspace">Your workspace</h2><p>Your work is kept on this device. The server keeps it only while you use the app, and deletes it when you leave.</p></div></div>
 <div class="set-body"><div data-passkey></div>
@@ -47,7 +30,7 @@
 <p><strong>Android:</strong> open it in Chrome, press the three dots, then Install app.</p>
 <p class="small-note">A phone can only install it from a secure address (https) or from the computer that runs it. On your home Wi-Fi, Add to Home Screen still puts the icon on the home screen.</p></div></section>
 <section class="panel set-card" aria-labelledby="set-about"><div class="set-head"><span class="set-ic c-blue">{{ icon('layers') }}</span><div><h2 id="set-about">About this app</h2></div></div>
-<dl class="set-facts"><div><dt>Version</dt><dd>{{ version }}</dd></div><div><dt>Workplaces</dt><dd>{{ workplace_count }}</dd></div><div><dt>Your data is kept in</dt><dd><code>{{ data_folder }}</code></dd></div><div><dt>Engine on this computer</dt><dd>{{ 'On' if local_enabled else 'Off, Claude only' }}</dd></div></dl>
+<dl class="set-facts"><div><dt>Version</dt><dd>{{ version }}</dd></div><div><dt>Workplaces</dt><dd>{{ workplace_count }}</dd></div><div><dt>Your data is kept in</dt><dd><code>{{ data_folder }}</code></dd></div></dl>
 <p><button class="btn quiet" type="button" data-show-welcome>Show the welcome screen</button></p>
 </section>
 

@@ -142,10 +142,11 @@ class Retention(AppCase):
         aid = self.new_analysis(name='Empty')
         self.assertNotIn(aid, self.store.expirable(1, datetime.datetime.now() + datetime.timedelta(days=400)))
 
-    def test_the_settings_page_shows_and_saves_the_time_and_refuses_other_values(self):
+    def test_the_settings_page_no_longer_shows_the_time_and_a_form_that_sends_it_is_still_checked(self):
         page = self.client.get('/settings').text
-        self.assertIn('name="retention_days"', page)
-        self.assertRegex(page, r'<option value="30" selected>')
+        self.assertNotIn('name="retention_days"', page)
+        self.assertNotIn('Keep messages for', page)
+        self.assertEqual(self.store.retention_days(), 30)
         r = self.client.post('/settings', data={'default_engine': '', 'default_sensitivity': 'medium', 'retention_days': '7'})
         self.assertIn('Settings saved', flash(r))
         self.assertEqual(self.store.retention_days(), 7)

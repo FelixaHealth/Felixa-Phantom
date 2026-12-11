@@ -1,4 +1,4 @@
-"""The Settings page: defaults for the whole app (engine, strictness, hiding names), the look, the Claude login, and deleting everything. Run with:
+"""The Settings page: how strict a new check is, the look, what the app keeps, and deleting everything. The engine list, the time messages are kept and the Claude and OpenAI cards are not on it. Run with:
 
     python3 -m unittest tests.test_settings -v
 """
@@ -19,16 +19,22 @@ class Settings(AppCase):
         top = self.client.get('/').text.split('</header>', 1)[0]
         self.assertIn('href="/settings"', top)
         page = self.client.get('/settings').text
-        for needle in ('Settings for the whole app', 'How a new check starts', 'Appearance', 'Your Claude login', 'About this app', 'Danger zone', 'name="default_engine"',
-                       'name="default_sensitivity"', 'Names are always hidden', 'name="theme-choice"'):
+        for needle in ('Settings for the whole app', 'How a new check starts', 'Appearance', 'About this app', 'Danger zone', 'name="default_sensitivity"', 'Names are always hidden', 'name="theme-choice"', 'Save settings'):
             self.assertIn(needle, page, needle)
         self.assertIn('aria-current="page"', page.split('</header>', 1)[0])
 
+    def test_the_engine_the_claude_and_openai_cards_and_the_keep_time_are_off_the_page(self):
+        page = self.client.get('/settings').text
+        for gone in ('Your Claude login', 'Claude and OpenAI switches', 'action="/settings/switches"', 'name="switch_', 'name="default_engine"', 'Engine on this computer',
+                     'name="retention_days"', 'Keep messages for'):
+            self.assertNotIn(gone, page, gone)
+        for kept in ('Version', 'Workplaces', 'Your data is kept in'):                      # the rest of the About card stays
+            self.assertIn(f'<dt>{kept}</dt>', page)
+
     def test_saved_defaults_come_back_and_are_used_by_new_workplaces_and_new_checks(self):
-        r = self.client.post('/settings', data={'default_engine': 'rules:words', 'default_sensitivity': 'low'})
+        r = self.client.post('/settings', data={'default_engine': 'rules:words', 'default_sensitivity': 'low'})          # a Settings page from before the engine list left it
         self.assertIn('Settings saved', flash(r))
         page = self.client.get('/settings').text
-        self.assertRegex(page, r'<option value="rules:words" selected>')
         self.assertRegex(page, r'name="default_sensitivity" value="low" checked')
         aid = self.new_analysis(name='Defaults')
         self.assertEqual(self.store.get_analysis(aid)['vibe_sensitivity'], 'low')
@@ -38,20 +44,29 @@ class Settings(AppCase):
         self.client.post('/settings', data={'default_engine': '', 'default_sensitivity': 'medium'})
         self.store.new_check(aid)
 
+    def test_saving_the_page_changes_the_strictness_and_leaves_the_other_defaults_as_they_are(self):
+        self.store.set_setting('default_engine', 'rules:words')
+        self.store.set_setting('retention_days', '7')
+        r = self.client.post('/settings', data={'default_sensitivity': 'low'})                  # all the page sends now
+        self.assertIn('Settings saved', flash(r))
+        self.assertEqual(self.store.setting('default_sensitivity'), 'low')
+        self.assertEqual((self.store.setting('default_engine'), self.store.retention_days()), ('rules:words', 7))
+        self.assertIn('Choose how strict', flash(self.client.post('/settings', data={'default_sensitivity': 'wild'})))
+        self.assertEqual(self.store.setting('default_sensitivity'), 'low')
+
     def test_a_value_that_is_not_offered_is_refused_and_nothing_changes(self):
         self.client.post('/settings', data={'default_engine': '', 'default_sensitivity': 'high'})
         self.assertIn('Choose one of the engines', flash(self.client.post('/settings', data={'default_engine': 'gpt-99', 'default_sensitivity': 'low'})))
         self.assertIn('Choose how strict', flash(self.client.post('/settings', data={'default_engine': '', 'default_sensitivity': 'wild'})))
         self.assertEqual(self.store.setting('default_sensitivity'), 'high')
 
-    def test_the_claude_login_is_shown_as_ready_missing_or_off(self):
+    def test_the_claude_login_is_not_on_the_page_whether_it_is_ready_missing_or_off(self):
         import cloud
-        with mock.patch.object(cloud, 'login_available', return_value=True), mock.patch.object(cloud, 'login_offered', return_value=True):
-            self.assertIn('Ready.', self.client.get('/settings').text)
-        with mock.patch.object(cloud, 'login_available', return_value=False), mock.patch.object(cloud, 'login_offered', return_value=True):
-            self.assertIn('Claude Code was not found', self.client.get('/settings').text)
-        with mock.patch.object(cloud, 'login_offered', return_value=False):
-            self.assertIn('switched off', self.client.get('/settings').text)
+        for ready, offered in ((True, True), (False, True), (False, False)):
+            with mock.patch.object(cloud, 'login_available', return_value=ready), mock.patch.object(cloud, 'login_offered', return_value=offered):
+                page = self.client.get('/settings').text
+            for gone in ('Your Claude login', 'Claude Code was not found', 'switched off', 'Ready.'):
+                self.assertNotIn(gone, page, (ready, offered, gone))
 
     def test_delete_everything_needs_the_words_and_then_removes_every_workplace(self):
         self.new_analysis(name='One')
@@ -80,7 +95,7 @@ class Settings(AppCase):
         self.assertTrue(self.store.get_analysis(a))
 
 class Switches(AppCase):
-    """The Claude login and OpenAI on/off switches on the Settings page."""
+    """The Claude login and OpenAI on/off switches: the route and what it does to the engine lists. The Settings page no longer shows them."""
 
     def setUp(self):
         super().setUp()
@@ -146,9 +161,10 @@ class Switches(AppCase):
         self.assertTrue(cloud.login_offered())            # a stored 'off' is ignored on a shared app
         os.environ.pop('FELIXA_PASSWORD')
         os.environ.pop('FELIXA_CLAUDE_LOGIN')
-        with mock.patch('cloud.switches_editable', return_value=False):
-            page = self.client.get('/settings').text
-            self.assertIn('host sets these switches', page)
+        for editable in (True, False):                                      # the page has no switches, whoever may change them
+            with mock.patch('cloud.switches_editable', return_value=editable):
+                page = self.client.get('/settings').text
+            self.assertNotIn('host sets these switches', page)
             self.assertNotIn('action="/settings/switches"', page)
 
 
