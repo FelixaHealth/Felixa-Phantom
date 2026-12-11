@@ -37,6 +37,12 @@ A model of its own needs a big, costly machine and is slow on a server's process
 
 Things to know about this setup: your own Claude login (Claude Code) never works here, because the app switches it off whenever a password is set, so a hosted app cannot spend anyone's personal Claude usage. Every Claude check spends tokens from the API key's account. Messages are sent to Anthropic to be read, and the page asks each person to tick a box first. The app has one shared password, not separate accounts. Keep one replica, because the database is SQLite, and back up the volume.
 
+## Checking a deploy
+
+1. Open `/health`. It shows how the app is set up: `"access"` (`master`, `password` or `open`), `"vault"`, `"claude_ready"`, and `"engine_host"` (`cloudflare` when the Ollama on the owner's Mac is reached through the tunnel, `remote` for another service, `local` for a model in the container).
+2. The first lines of the Railway deploy log hold one line, `Felixa Phantom config: ...`, that says the same, with each key shown only as `set` or `NOT set`. A key is never printed.
+3. Request access on the website form, approve it in the Master, enter the mailed code in the app. Keep one replica.
+
 ## The Phantom engine (Ollama) and the testing logins
 
 **The model.** Phantom engine = `qwen2.5:32b`. It is the only local model Hermit has measured (Tracks: 0.57 against 0.80 for Claude Sonnet and 0.76 for Haiku, on 24 made-up chats), and it is the base the Training Lab teaches. Hermit's own server default is `qwen2.5:14b` (about 10 GB of memory; 32b needs about 20 GB or a GPU). Use 14b only until a machine with enough memory is ready. Train in the Training Lab, then load the trained model under the same name or set `FELIXA_LOCAL_MODEL` to its new name.
