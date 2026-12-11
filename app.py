@@ -284,9 +284,18 @@ def vault_page(error='', paused=''):
     lic = licence.enabled()
     ask = licence.request_url()
     ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
-    code_box = ('''<div id="lic-code" hidden><p>Enter the code the Felixa team sent you.</p>
+    code_box = ('''<div id="lic-setup" hidden><h1 class="lk-h">Set up Phantom</h1><p>Phantom is licensed per organisation. Choose how you want to start.</p>
+    <button type="button" class="big" id="su-trial"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/></svg><span><b>Start a free trial</b><small id="su-days">14 days free. Set up your organisation now.</small></span></button>
+    <button type="button" class="big" id="su-code"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span><b>I have a code</b><small>Your administrator gave you a code.</small></span></button>''' + (f'''<a class="big ask" id="su-ask" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span><b>Ask for access</b><small>The Felixa team reviews your request and sends you a code.</small></span></a>''' if ask else '') + '''</div>
+    <form id="lic-trial" hidden novalidate><p>Start a free trial. You can add people later.</p>
+    <input id="su-org" autocomplete="organization" maxlength="80" placeholder="Organisation name" aria-label="Organisation name" style="letter-spacing:0">
+    <input id="su-name" autocomplete="name" maxlength="80" placeholder="Your name" aria-label="Your name" style="letter-spacing:0;margin-top:10px">
+    <input id="su-mail" type="email" autocomplete="email" maxlength="120" placeholder="Your e-mail" aria-label="Your e-mail" style="letter-spacing:0;margin-top:10px">
+    <select id="su-region" aria-label="Region"><option value="EU">Europe (EU)</option><option value="US">United States (US)</option></select>
+    <button type="submit" id="su-go">Continue</button><button type="button" class="file" id="su-back">Back</button></form>
+    <div id="lic-code" hidden><p>Enter the code the Felixa team sent you.</p>
     <input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX" maxlength="14">
-    <button type="button" id="lic-go">Continue</button><button type="button" class="file" id="mem-open">Sign in with e-mail</button><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''</div>
+    <button type="button" id="lic-go">Continue</button><button type="button" class="file" id="mem-open">Sign in with e-mail</button><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''<button type="button" class="file" id="lic-code-back">Back</button></div>
     <form id="lic-member" hidden novalidate><p>Use the e-mail and password of your account.</p>
     <input id="mem-mail" type="email" autocomplete="username" placeholder="you@example.com" aria-label="Your e-mail" style="letter-spacing:0">
     <input id="mem-pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" style="letter-spacing:0;margin-top:10px">
@@ -320,6 +329,9 @@ def vault_page(error='', paused=''):
     button,.file{box-sizing:border-box;display:block;width:100%;padding:13px;margin:10px 0 0;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;text-align:center;color:#2a1d03;border:1px solid #9a7008;
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
     .file{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:none}.file input{display:none}[hidden]{display:none!important}
+    .big{display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;box-sizing:border-box;width:100%;margin:12px 0 0;padding:16px 18px;border-radius:18px;cursor:pointer;color:#fff;font:700 19px system-ui,sans-serif;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);box-shadow:none}
+    .big svg{flex:none;width:26px;height:26px}.big small{display:block;margin-top:3px;font:400 15px/1.4 system-ui,sans-serif;color:#d6e6dc}.big.ask{border-color:#ffd04a;background:rgba(40,28,6,.55)}
+    select{box-sizing:border-box;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 17px system-ui,sans-serif;color:#222}
     #vault-msg:empty{display:none}button[disabled]{opacity:.6;cursor:default}
     .lk-h{margin:18px 0 10px;font:800 25px/1.1 'Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(180deg,#fff6b8 0%,#ffd04a 50%,#ffb02e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
     .lk-b{font-weight:700;color:#fff;margin-bottom:6px}button.lk-key{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px}.lk-key svg{flex:none;width:34px;height:16px}
@@ -361,6 +373,26 @@ async def vault_activate(request: Request):
         return JSONResponse({'token': answer['token'], 'status': licence.summary(answer)})
     why = {404: 'This code is not valid or has run out.', 429: 'Too many tries. Try again later.', 0: 'The Felixa team cannot be reached. Try again soon.'}
     return JSONResponse({'error': why.get(status, 'The code could not be used.')}, status_code=400 if status else 503)
+
+
+@app.post('/vault/signup')
+async def vault_signup(request: Request):
+    """A new organisation starts its free trial. The master sets it up; the device token that comes back goes to the browser and is not kept here."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    try:
+        b = await request.json()
+    except ValueError:
+        b = {}
+    b = b if isinstance(b, dict) else {}
+    body = {k: str(b.get(k, '')).strip()[:120] for k in ('org_name', 'contact_name', 'contact_email', 'region')}
+    status, answer = licence.signup(body)
+    if status == 201 and answer.get('token'):
+        return JSONResponse({'token': answer['token'], 'status': licence.summary(answer)})
+    why = {400: 'The Felixa team did not accept these details. Check them.', 403: 'Self set-up is switched off. Ask for access instead.',
+           409: 'That e-mail already has an organisation. Choose Back, then "I have a code".', 429: 'Too many tries. Wait a little and try again.',
+           0: 'The Felixa team cannot be reached. Try again soon.'}
+    return JSONResponse({'error': why.get(status, 'That did not work. Try again.')}, status_code=400 if status else 503)
 
 
 async def json_dict(request: Request) -> dict:

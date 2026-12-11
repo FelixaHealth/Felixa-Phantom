@@ -101,8 +101,13 @@
     var licensed = open.hasAttribute('data-licence'), KEY = 'phantom.licence';
     var codeBox = document.getElementById('lic-code'), pausedBox = document.getElementById('lic-paused'), why = document.getElementById('lic-why');
     var token = function () { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+    var setupBox = document.getElementById('lic-setup'), trialBox = document.getElementById('lic-trial');
+    var askSetup = function () {
+      choose.hidden = true; codeBox.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
+      msg.textContent = ''; if (setupBox) { setupBox.hidden = false; }
+    };
     var askCode = function (text) {
-      choose.hidden = true; if (pausedBox) { pausedBox.hidden = true; }
+      choose.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (setupBox) { setupBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
       msg.textContent = text || 'Welcome.'; codeBox.hidden = false;
     };
     var showPaused = function (text, blobAvailable) {
@@ -187,13 +192,34 @@
           })
           .catch(function () { msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
       });
+      /* the Set up screen: free trial, code, or ask for access */
+      document.getElementById('su-code').addEventListener('click', function () { askCode(''); });
+      document.getElementById('lic-code-back').addEventListener('click', function () { askSetup(); });
+      document.getElementById('su-trial').addEventListener('click', function () { setupBox.hidden = true; trialBox.hidden = false; msg.textContent = ''; document.getElementById('su-org').focus(); });
+      document.getElementById('su-back').addEventListener('click', function () { askSetup(); });
+      trialBox.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = { org_name: document.getElementById('su-org').value.trim(), contact_name: document.getElementById('su-name').value.trim(), contact_email: document.getElementById('su-mail').value.trim(), region: document.getElementById('su-region').value };
+        if (!v.org_name) { msg.textContent = 'Write the organisation name.'; return; } if (!v.contact_name) { msg.textContent = 'Write your name.'; return; }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.contact_email)) { msg.textContent = 'Write a valid e-mail.'; return; }
+        var go = document.getElementById('su-go'); go.disabled = true; msg.textContent = 'Setting up.';
+        fetch('/vault/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v), credentials: 'same-origin' })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (x) { go.disabled = false; if (!x.ok) { msg.textContent = (x.j && x.j.error) || 'That did not work. Try again.'; return; } signedIn(x.j.token); })
+          .catch(function () { go.disabled = false; msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
+      });
+      /* the trial length and whether self set-up is on come from the master */
+      var mb = (open.getAttribute('data-master') || '').replace(/\/+$/, '');
+      if (mb) { fetch(mb + '/api/license/config').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+        if (!c) { return; } var d = document.getElementById('su-days'); if (c.trial_days > 0 && d) { d.textContent = c.trial_days + ' days free. Set up your organisation now.'; }
+        if (c.self_signup === false) { document.getElementById('su-trial').hidden = true; } }).catch(function () { /* the card keeps its default text */ }); }
       document.getElementById('lic-again').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter a new code.'); });
     }
     document.getElementById('vault-new').addEventListener('click', function () { start(null); });
     document.getElementById('vault-file').addEventListener('change', function (e) { if (e.target.files[0]) { start(e.target.files[0]); } });
     if (new URLSearchParams(location.search).get('choose')) { show('Choose how to open your workspace.'); return; }
     if (licensed && new URLSearchParams(location.search).get('paused')) { showPaused('', true); return; }
-    if (licensed && !token()) { askCode(''); return; }
+    if (licensed && !token()) { askSetup(); return; }
     if (licensed && token() && passkeyId() && passkeyOk) { askLock(); return; }
     get('workspace').then(function (b) { if (b) { start(b); } else { show(''); msg.textContent = 'Welcome.'; } })
       .catch(function () { show('This browser cannot keep a workspace. Restore one from a backup file.'); });

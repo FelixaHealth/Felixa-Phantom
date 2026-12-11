@@ -173,6 +173,23 @@ class Licence(VaultCase):
         self.assertNotIn('token', r.json()['status'])
         self.assertEqual(self.master.calls[-1][2]['product'], 'phantom')           # a Hermit code does not open Phantom
 
+    def test_the_set_up_screen_offers_a_trial_a_code_and_a_request(self):
+        with mock.patch.dict('os.environ', {'FELIXA_REQUEST_URL': 'https://www.felixahealth.com/phantom/'}):
+            page = self.browser().get('/vault/open').text
+        for text in ('Start a free trial', 'I have a code', 'Ask for access'):
+            self.assertIn(text, page)
+
+    def test_a_trial_is_started_through_the_master_and_the_token_goes_to_the_browser(self):
+        client = self.browser()
+        sent = {'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU'}
+        with mock.patch('licence.signup', return_value=(201, {'token': 'T' * 30, 'state': 'trial'})) as call:
+            r = client.post('/vault/signup', json=sent)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()['token'], 'T' * 30)
+        self.assertEqual(call.call_args[0][0], sent)
+        with mock.patch('licence.signup', return_value=(409, {})):
+            self.assertEqual(client.post('/vault/signup', json=sent).status_code, 400)
+
     def test_open_with_a_good_device_works_and_a_revoked_one_is_asked_for_a_code(self):
         client = self.signed_in()
         self.assertEqual(client.get('/', headers={'accept': 'text/html'}).status_code, 200)

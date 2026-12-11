@@ -50,6 +50,11 @@ def activate(code: str) -> tuple[int, dict]:
     return _call('POST', '/api/license/activate', {'code': code, 'product': PRODUCT})
 
 
+def signup(body: dict) -> tuple[int, dict]:
+    """Starts a trial for a new organisation (the master decides whether self set-up is on)."""
+    return _call('POST', '/api/license/signup', {**body, 'product': PRODUCT})
+
+
 def status(token: str) -> tuple[int, dict]:
     return _call('GET', '/api/license/status', None, token)
 
