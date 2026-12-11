@@ -15,15 +15,15 @@
     document.dispatchEvent(new CustomEvent('phantom-signed-in', { detail: token }));
   }
   function answer(x, again) {
-    if (x.ok && x.j.step === 'code') { ticket = x.j.ticket; $('mem-pw').value = ''; show('pass'); msg.textContent = 'One more step.'; $('mem-code').focus(); return; }
+    if (x.ok && x.j.step === 'code') { ticket = x.j.ticket; $('mem-pw').value = ''; show('pass'); msg.textContent = ''; $('mem-code').focus(); return; }
     if (x.ok && x.j.token) { done(x.j.token); return; }
     if (x.j && x.j.code === 'again') { ticket = ''; show('mail'); }
     msg.textContent = (x.j && x.j.error) || again;
   }
-  open.addEventListener('click', function () { show('mail'); msg.textContent = 'Sign in with your e-mail.'; $('mem-mail').focus(); });
-  $('mem-back').addEventListener('click', function () { show('code'); msg.textContent = 'Welcome.'; });
+  open.addEventListener('click', function () { show('mail'); msg.textContent = ''; $('mem-mail').focus(); });
+  $('mem-back').addEventListener('click', function () { show('code'); msg.textContent = ''; });
   $('mem-set').addEventListener('click', function () { show(''); ticket = ''; document.dispatchEvent(new CustomEvent('phantom-setup')); });
-  $('mem-code-back').addEventListener('click', function () { ticket = ''; show('mail'); msg.textContent = 'Sign in with your e-mail.'; });
+  $('mem-code-back').addEventListener('click', function () { ticket = ''; show('mail'); msg.textContent = ''; });
   mail.addEventListener('submit', function (e) {
     e.preventDefault();
     var email = $('mem-mail').value.trim(), pw = $('mem-pw').value;

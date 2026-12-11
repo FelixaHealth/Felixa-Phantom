@@ -297,18 +297,18 @@ def vault_page(error='', paused=''):
     <input id="su-wp" maxlength="80" placeholder="First workplace (optional)" aria-label="First workplace (optional)" style="letter-spacing:0;margin-top:10px">
     <div id="su-confirm" class="ask-box" role="alert" hidden><span id="su-ask-t"></span><button type="button" id="su-yes">Yes, create it</button><button type="button" class="file" id="su-no">No</button></div>
     <button type="submit" id="su-go">Continue</button><button type="button" class="file" id="su-back">Back</button></form>
-    <div id="lic-code" hidden><p>Enter the code the Felixa team sent you.</p>
-    <input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX" maxlength="14">
-    <button type="button" id="lic-go">Continue</button><button type="button" class="file" id="mem-open">Sign in with e-mail</button><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''<button type="button" class="file" id="lic-code-back">Back</button></div>
-    <form id="lic-member" hidden novalidate><p>Use the e-mail and password of your account.</p>
-    <input id="mem-mail" type="email" autocomplete="username" placeholder="you@example.com" aria-label="Your e-mail" style="letter-spacing:0">
-    <input id="mem-pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" style="letter-spacing:0;margin-top:10px">
-    <button type="submit" id="mem-go">Continue</button><button type="button" class="file" id="mem-back">I have a code</button><button type="button" class="file" id="mem-set">Back</button></form>
-    <form id="lic-passcode" hidden novalidate><p>Enter the 6-digit passcode from your authenticator app.</p>
-    <input id="mem-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Passcode">
-    <button type="submit" id="mem-code-go">Continue</button><button type="button" class="file" id="mem-code-back">Back</button></form>
-    <div id="lic-lost" hidden><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
-    <input id="lic-mail" type="email" autocomplete="email" placeholder="you@example.com" style="letter-spacing:0">
+    <div id="lic-code" hidden><h1 class="lk-h">I have a code</h1><p>Enter the code the Felixa team sent you.</p>
+    <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
+    <div class="frow"><button type="button" id="lic-go">Continue</button><button type="button" class="file" id="mem-open">Sign in with e-mail</button></div><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''<button type="button" class="file" id="lic-code-back">Back</button></div>
+    <form id="lic-member" hidden novalidate><h1 class="lk-h">Sign in</h1><p>Sign in with the e-mail and password of your Phantom account.</p>
+    <label class="fl" for="mem-mail">E-mail</label><input id="mem-mail" type="email" autocomplete="username">
+    <label class="fl" for="mem-pw">Password</label><input id="mem-pw" type="password" autocomplete="current-password">
+    <div class="frow"><button type="submit" id="mem-go">Continue</button><button type="button" class="file" id="mem-back">I have a code</button></div><button type="button" class="file" id="mem-set">Back</button></form>
+    <form id="lic-passcode" hidden novalidate><h1 class="lk-h">One more step</h1><p>Enter the 6 digits from your authenticator app.</p>
+    <label class="fl" for="mem-code">Passcode</label><input id="mem-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <div class="frow"><button type="submit" id="mem-code-go">Continue</button><button type="button" class="file" id="mem-code-back">Back</button></div></form>
+    <div id="lic-lost" hidden><h1 class="lk-h">I lost my code</h1><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
+    <label class="fl" for="lic-mail">E-mail</label><input id="lic-mail" type="email" autocomplete="email" style="letter-spacing:0">
     <button type="button" id="lic-lost-go">E-mail me a new code</button><button type="button" class="file" id="lic-lost-back">Back</button></div>
     <div id="lic-lock" hidden><h1 class="lk-h">Welcome back</h1><p>This device is locked with your passkey.</p>
     <button type="button" id="lic-unlock" class="lk-key">''' + KEY_ICON + '''Sign in with a passkey</button>
@@ -318,7 +318,8 @@ def vault_page(error='', paused=''):
     <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
     <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
     <div id="lic-paused" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
-    <button type="button" id="lic-again">Enter a new code</button></div>''') if lic else ''
+    <button type="button" id="lic-again">Enter a new code</button></div>
+    <style>#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-trial{text-align:left}.fl{display:block;margin:14px 0 6px;font:700 15px system-ui,sans-serif;color:#fff}#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-trial input{text-align:left;background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.38);letter-spacing:0}#lic-code input,#lic-passcode input{letter-spacing:2px}#lic-code input:focus,#lic-member input:focus,#lic-passcode input:focus,#lic-lost input:focus,#lic-trial input:focus{outline:2px solid #ffd04a;outline-offset:0}#lic-trial input::placeholder{color:rgba(255,255,255,.6)}.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.frow button{margin-top:10px}</style>''') if lic else ''
     if paused:
         message = f'<p role="alert">{paused}</p>'
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">

@@ -113,7 +113,7 @@
     document.addEventListener('phantom-setup', function () { askSetup(); });
     var askCode = function (text) {
       choose.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (setupBox) { setupBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
-      msg.textContent = text || 'Welcome.'; codeBox.hidden = false;
+      msg.textContent = text || ''; codeBox.hidden = false;
     };
     var showPaused = function (text, blobAvailable) {
       choose.hidden = true; codeBox.hidden = true; pausedBox.hidden = false;
