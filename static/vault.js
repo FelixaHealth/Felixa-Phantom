@@ -143,7 +143,9 @@
     /* every launch on a set-up device asks first: the device passkey when one is on, otherwise the e-mail sign-in */
     var gate = function () {
       if (passkeyId() && passkeyOk) { askLock(); return; }
-      choose.hidden = true; codeBox.hidden = false; var mo = document.getElementById('mem-open'); if (mo) { mo.click(); }
+      choose.hidden = true; codeBox.hidden = false; msg.textContent = '';
+      var openMail = function () { var mo = document.getElementById('mem-open'); if (mo) { mo.click(); } };
+      if (document.readyState === 'complete') { openMail(); } else { window.addEventListener('load', openMail, { once: true }); }          /* member.js is a separate file that loads after this one */
     };
     var unlock = function () {
       if (unlocking) { return; }                          /* a prompt is open already; a second one would only be refused */
@@ -297,7 +299,8 @@
     var b = e.target.closest && e.target.closest('[data-vault-close]');
     if (!b) { return; }
     e.preventDefault();
+    try { sessionStorage.removeItem('phantom-unlocked'); } catch (err) { /* no session storage */ }          /* Logout: the next open asks for the passkey or the e-mail sign-in */
     sync();
-    setTimeout(function () { fetch('/vault/close', { method: 'POST', credentials: 'same-origin' }).then(function () { location.href = '/vault/open?out=1'; }); }, 600);
+    setTimeout(function () { fetch('/vault/close', { method: 'POST', credentials: 'same-origin' }).then(function () { location.href = '/vault/open'; }); }, 600);
   });
 })();
