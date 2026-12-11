@@ -173,6 +173,12 @@ class Licence(VaultCase):
         self.assertNotIn('token', r.json()['status'])
         self.assertEqual(self.master.calls[-1][2]['product'], 'phantom')           # a Hermit code does not open Phantom
 
+    def test_every_page_loads_the_first_open_guide(self):
+        client = self.signed_in()
+        page = client.get('/', headers={'accept': 'text/html'}).text
+        self.assertIn('/static/guide.js', page)
+        self.assertEqual(client.get('/static/guide.js').status_code, 200)
+
     def test_the_set_up_screen_offers_a_trial_a_code_and_a_request(self):
         with mock.patch.dict('os.environ', {'FELIXA_REQUEST_URL': 'https://www.felixahealth.com/phantom/'}):
             page = self.browser().get('/vault/open').text

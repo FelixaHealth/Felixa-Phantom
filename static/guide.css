@@ -1,0 +1,16 @@
+/* First-open guide: a short step-by-step tour that opens once per device on the Home page. */
+#px-guide{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,12,8,.72)}
+#px-guide[hidden]{display:none}
+#px-guide .pg-card{box-sizing:border-box;width:min(440px,100%);max-height:92vh;overflow:auto;padding:24px 22px 20px;border-radius:22px;background:#0b1f15;border:1px solid #3fbf7f;color:#fff;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#px-guide .pg-ic{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:rgba(63,191,127,.14);border:1px solid rgba(63,191,127,.5);color:#8ff0bd}
+#px-guide .pg-ic svg{width:32px;height:32px}
+#px-guide h2{margin:0 0 8px;font:800 24px/1.15 system-ui,sans-serif}
+#px-guide p{margin:0 0 16px;font:400 17px/1.55 system-ui,sans-serif;color:#d6e6dc}
+#px-guide .pg-dots{display:flex;justify-content:center;gap:8px;margin:0 0 16px}
+#px-guide .pg-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.28)}
+#px-guide .pg-dots i.on{background:#3fbf7f}
+#px-guide .pg-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#px-guide button{min-height:46px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
+#px-guide button.pg-go{background:#3fbf7f;border-color:#3fbf7f;color:#06220f}
+#px-guide .pg-skip{display:block;margin:14px auto 0;min-height:0;padding:6px 10px;border:0;font:600 14.5px system-ui,sans-serif;color:#9fb8a9;text-decoration:underline}
+@media (prefers-reduced-motion:no-preference){#px-guide .pg-card{animation:pgIn .25s ease both}@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
