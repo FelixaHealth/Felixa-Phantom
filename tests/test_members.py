@@ -35,6 +35,8 @@ class MemberMaster(FakeMaster):
         if path == '/api/license/member/signin':
             ok = body['email'] == 'ana@example.com' and body['password'] == 'correct horse battery' and body['product'] == 'phantom'
             return (200, {'step': 'code', 'ticket': 'TICKET'}) if ok else (401, {'error': 'Email or password is not right.', 'code': 'bad_login'})
+        if path == '/api/license/member/forgot':
+            return (200, {'ok': True, 'mail': True, 'sent': True}) if body.get('product') == 'phantom' and body.get('email') else (400, {})
         if path == '/api/license/member/signin/code':
             if body['ticket'] == 'TICKET' and body['code'] == '123456' and body['product'] == 'phantom':
                 return 200, {'token': MEMBER, **self.status, 'you': {'email': 'ana@example.com', 'name': 'Ana Lee', 'role': 'Admin'}}
@@ -118,6 +120,13 @@ class People(VaultCase):
         for path in ('/vault/member/signin', '/vault/member/code'):
             self.assertIn(path, member_js)
         self.assertIn('lic-pk-yes', vault_js)                                              # the passkey offer is still there
+
+    def test_forgot_password_goes_to_the_master_and_the_page_has_the_button(self):
+        client = self.browser()
+        r = client.post('/vault/member/forgot', json={'email': 'ana@example.com'}); self.assertEqual((r.status_code, r.json()), (200, {'ok': True, 'mail': True}))
+        self.assertEqual(self.master.calls[-1][1], '/api/license/member/forgot')
+        page = client.get('/vault/open').text
+        for key in ('id="mem-forgot"', 'id="lic-forgot"', 'id="fg-mail"'): self.assertIn(key, page)
 
     # ---- signing in
     def test_e_mail_and_password_then_the_passcode_give_the_device_token_to_the_browser(self):

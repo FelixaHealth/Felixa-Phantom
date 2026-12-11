@@ -107,7 +107,7 @@
     var setupBox = document.getElementById('lic-setup'), trialBox = document.getElementById('lic-trial');
     var askSetup = function () {
       choose.hidden = true; codeBox.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
-      var ml = document.getElementById('lic-member'), mp = document.getElementById('lic-passcode'); if (ml) { ml.hidden = true; } if (mp) { mp.hidden = true; }
+      var ml = document.getElementById('lic-member'), mp = document.getElementById('lic-passcode'), mf = document.getElementById('lic-forgot'); if (ml) { ml.hidden = true; } if (mp) { mp.hidden = true; } if (mf) { mf.hidden = true; }
       msg.textContent = ''; if (setupBox) { setupBox.hidden = false; } var ab = document.getElementById('su-confirm'); if (ab) { ab.hidden = true; }
     };
     document.addEventListener('phantom-setup', function () { askSetup(); });

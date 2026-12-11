@@ -303,7 +303,12 @@ def vault_page(error='', paused=''):
     <form id="lic-member" hidden novalidate><h1 class="lk-h">Sign in</h1><p>Sign in with the e-mail and password of your Phantom account.</p>
     <label class="fl" for="mem-mail">E-mail</label><input id="mem-mail" type="email" autocomplete="username">
     <label class="fl" for="mem-pw">Password</label><input id="mem-pw" type="password" autocomplete="current-password">
+    <button type="button" class="lnk" id="mem-forgot">Forgot password</button>
     <div class="hr"><button type="submit" id="mem-go" class="pri">Continue</button><button type="button" id="mem-back">I have a code</button><button type="button" id="mem-set">Back</button></div></form>
+    <form id="lic-forgot" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
+    <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
+    <p class="lk-msg" id="fg-msg" role="status" aria-live="polite"></p>
+    <div class="hr"><button type="submit" id="fg-go" class="pri">Send link</button><button type="button" id="fg-back">Back</button></div></form>
     <form id="lic-passcode" hidden novalidate><h1 class="lk-h">One more step</h1><p>Enter the 6 digits from your authenticator app.</p>
     <label class="fl" for="mem-code">Passcode</label><input id="mem-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
     <div class="hr"><button type="submit" id="mem-code-go" class="pri">Continue</button><button type="button" id="mem-code-back">Back</button></div></form>
@@ -322,13 +327,15 @@ def vault_page(error='', paused=''):
     <style>
 #vault-msg:empty{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
-#lic-code,#lic-member,#lic-passcode,#lic-lost{display:flex;flex-direction:column;gap:12px;text-align:left}
-#lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden]{display:none!important}
-#lic-code p,#lic-member p,#lic-passcode p,#lic-lost p{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e7ebf2}
-#lic-code h1.lk-h,#lic-member h1.lk-h,#lic-passcode h1.lk-h,#lic-lost h1.lk-h{margin:6px 0 0;font:800 22px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff2c8;-webkit-text-fill-color:#fff2c8;background:none;filter:none;text-transform:uppercase;letter-spacing:.04em}
-#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
-#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
-#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
+#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot{display:flex;flex-direction:column;gap:12px;text-align:left}
+#lic-member button.lnk{align-self:flex-start;width:auto;margin:-6px 0 0;padding:4px 0;font-size:14px}
+#lic-forgot .lk-msg{margin:0;min-height:0}
+#lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}
+#lic-code p,#lic-member p,#lic-passcode p,#lic-lost p,#lic-forgot p{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e7ebf2}
+#lic-code h1.lk-h,#lic-member h1.lk-h,#lic-passcode h1.lk-h,#lic-lost h1.lk-h,#lic-forgot h1.lk-h{margin:6px 0 0;font:800 22px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff2c8;-webkit-text-fill-color:#fff2c8;background:none;filter:none;text-transform:uppercase;letter-spacing:.04em}
+#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
+#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-forgot input{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
+#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible,#lic-forgot input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
 .hr{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
 .hr button{flex:1 1 150px;box-sizing:border-box;width:auto;min-height:46px;margin:0;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:none;cursor:pointer}
 .hr button.pri{border-color:#ffd04a;background:linear-gradient(180deg,rgba(255,208,74,.55),rgba(255,208,74,.25))}
@@ -448,6 +455,18 @@ async def vault_member_signin(request: Request):
         return JSONResponse({'error': 'licence_off'}, status_code=404)
     body = await json_dict(request)
     return member_signed_in(*await run_in_threadpool(licence.member_signin, str(body.get('email', ''))[:200], str(body.get('password', ''))[:200]))
+
+
+@app.post('/vault/member/forgot')
+async def vault_member_forgot(request: Request):
+    """Forgot password: the master mails a link; this app only passes the address on."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    status, answer = await run_in_threadpool(licence.member_forgot, str(body.get('email', ''))[:200])
+    if status == 200:
+        return JSONResponse({'ok': True, 'mail': answer.get('mail', True)})
+    return JSONResponse({'error': 'Too many tries. Wait a little and try again.' if status == 429 else 'That did not work. Try again in a minute.'}, status_code=429 if status == 429 else 503)
 
 
 @app.post('/vault/member/code')

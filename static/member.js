@@ -5,7 +5,8 @@
   var open = $('mem-open');
   if (!open) { return; }
   var codeBox = $('lic-code'), mail = $('lic-member'), pass = $('lic-passcode'), msg = $('vault-msg'), ticket = '';
-  function show(which) { codeBox.hidden = which !== 'code'; mail.hidden = which !== 'mail'; pass.hidden = which !== 'pass'; }
+  var fg = $('lic-forgot');
+  function show(which) { codeBox.hidden = which !== 'code'; mail.hidden = which !== 'mail'; pass.hidden = which !== 'pass'; if (fg) { fg.hidden = which !== 'forgot'; } }
   function post(url, body) {
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); });
@@ -22,6 +23,19 @@
   }
   open.addEventListener('click', function () { show('mail'); msg.textContent = ''; $('mem-mail').focus(); });
   $('mem-back').addEventListener('click', function () { show('code'); msg.textContent = ''; });
+  if (fg) {
+    $('mem-forgot').addEventListener('click', function () { show('forgot'); msg.textContent = ''; $('fg-msg').textContent = ''; $('fg-mail').value = $('mem-mail').value; $('fg-mail').focus(); });
+    $('fg-back').addEventListener('click', function () { show('mail'); msg.textContent = ''; });
+    fg.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = $('fg-mail').value.trim(), out = $('fg-msg');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { out.textContent = 'Write a valid e-mail.'; return; }
+      out.textContent = 'Sending.';
+      post('/vault/member/forgot', { email: email }).then(function (x) {
+        out.textContent = x.ok ? (x.j.mail === false ? 'E-mail is not set up here. Ask your administrator for a reset link.' : 'If that address has an account, a link is on its way. It works once and expires in 2 hours.') : (x.j && x.j.error) || 'That did not work. Try again in a minute.';
+      }).catch(function () { out.textContent = 'The server could not be reached. Try again.'; });
+    });
+  }
   $('mem-set').addEventListener('click', function () { show(''); ticket = ''; document.dispatchEvent(new CustomEvent('phantom-setup')); });
   $('mem-code-back').addEventListener('click', function () { ticket = ''; show('mail'); msg.textContent = ''; });
   mail.addEventListener('submit', function (e) {
