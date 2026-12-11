@@ -831,8 +831,17 @@ def error_response(request, status, heading, message, back=None):
     accept = request.headers.get('accept', '')
     if 'application/json' in accept and 'text/html' not in accept:
         return JSONResponse({'detail': message}, status_code=status)
+    focus = None                                                           # an error page keeps the side menu of the workplace it was about, so the menu never changes under the person
+    m = re.match(r'/analysis/(\d+)(?:/|$)', request.url.path)
+    if m and int(m.group(1)) < 2 ** 63:
+        try:
+            focus = store.get_analysis(int(m.group(1)))
+        except Exception:
+            focus = None
+    names = store.workplace_names()
     return templates.TemplateResponse(request=request, name='error.html', status_code=status, context={
-        'request': request, 'status': status, 'heading': heading, 'message': message, 'back': back})
+        'request': request, 'status': status, 'heading': heading, 'message': message, 'back': back,
+        'top_workplaces': names, 'safety_on': safety_module.AVAILABLE, 'cur': current_workplace(focus, names), 'update_ready': updater.cached_newer(), 'rail': {'steps': [], 'foot': None, 'setup': False}})
 
 
 @app.exception_handler(PageError)
