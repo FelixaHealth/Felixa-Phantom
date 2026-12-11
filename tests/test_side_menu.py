@@ -48,3 +48,15 @@ class FoldingMenu(AppCase):
         self.assertIn("felixa-side", js)
         self.assertIn("felixa-side", theme)                                  # read before the page is drawn, so a folded menu never flashes open
         self.assertNotIn(".sidebar a').forEach", js)                         # a link in the menu does not close it
+
+
+class ErrorPageMenu(AppCase):
+    def test_an_error_page_of_a_workplace_keeps_that_workplaces_side_menu(self):
+        aid = self.new_analysis(name='Menu Stays')
+        self.store.update_analysis(aid, status='ready')
+        page = self.client.get(f'/analysis/{aid}/track/escalation')          # no results yet: the page says so
+        self.assertEqual(page.status_code, 404)
+        menu = page.text.split('</aside>', 1)[0]
+        for label in ('Menu Stays', 'Overview', 'Heated language', 'Empathy', 'Full report', 'Settings'):
+            self.assertIn(f'<span>{label}</span>', menu, label)
+        self.assertIn('err-actions', page.text)

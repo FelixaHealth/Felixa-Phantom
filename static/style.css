@@ -1352,3 +1352,4 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 @media(min-width:901px){html[data-side="folded"] body.app{grid-template-columns:minmax(0,1fr)}html[data-side="folded"] .sidebar{display:none}}
 .sidebar{position:sticky}.side-fold{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:0;background:rgba(255,255,255,.12);color:#f1f6f2;cursor:pointer;padding:0}.side-fold:hover{background:rgba(255,255,255,.22)}.side-fold .ic{width:18px;height:18px}
 @media(max-width:900px){.sidebar{position:fixed}}
+.err-actions{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 0}
