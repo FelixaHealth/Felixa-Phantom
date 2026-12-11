@@ -102,16 +102,37 @@ class Licence(VaultCase):
         self.assertIn('userVerification', js)
         self.assertIn('/api/license/reissue', js)
 
-    def test_the_passkey_lock_says_what_went_wrong_and_asks_for_a_tap_where_a_browser_needs_one(self):
-        """A passkey that fails shows why in plain words; a device that cannot hold one is not offered it; Safari, which refuses a prompt that no tap asked for, is told to tap."""
+    def test_the_passkey_lock_says_what_went_wrong_and_waits_for_a_press(self):
+        """A passkey that fails shows why in plain words; a device that cannot hold one is not offered it; the browser's window opens on a press of the button, never on its own
+        (Safari refuses a prompt that no tap asked for)."""
         js = self.browser().get('/static/vault.js').text
         for key in ('isUserVerifyingPlatformAuthenticatorAvailable', 'passkeyWhy(', 'NotAllowedError', 'InvalidStateError', 'SecurityError', 'NotSupportedError',
-                    'Tap Unlock with passkey.', 'unlock(true)', 'unlock(false)', 'This device has no fingerprint, face or PIN lock that a passkey can use.',
-                    'Try again, or tap Not now.', 'A passkey prompt is already open.'):
+                    'This device has no fingerprint, face or PIN lock that a passkey can use.', 'Try again, or tap Not now.', 'A passkey prompt is already open.',
+                    'Tap Sign in with a passkey to try again'):
             self.assertIn(key, js)
+        self.assertIn("getElementById('lic-unlock').addEventListener('click', unlock)", js)
+        self.assertNotIn('unlock(true)', js)                                        # nothing opens the window before the button is pressed
+        self.assertNotIn("msg.textContent = 'Welcome back.'; unlock", js)
         self.assertNotIn('setTimeout(function () { pkBox.hidden = true; proceed(); }, 3500)', js)          # no timer moves on before the person has read why it failed
         self.assertNotIn('The passkey was not accepted. Try again.', js)          # the old answer that named no reason
-        self.assertNotIn("'The passkey was not made. Nothing changed.'", js)
+
+    def test_the_lock_screen_and_the_offer_are_screens_of_their_own_before_the_browsers_passkey_window(self):
+        """Like the Hermit sign-in: a heading, one plain line, the "Sign in with a passkey" button with the key on it, a link to the code, and a line for what went wrong."""
+        client = self.browser()
+        page = client.get('/vault/open').text
+        lock = page[page.index('id="lic-lock"'):page.index('id="lic-pk"')]
+        for key in ('class="lk-h">Welcome back</h1>', 'This device is locked with your passkey.', 'id="lic-unlock" class="lk-key"', 'class="kicon"', 'Sign in with a passkey</button>',
+                    'id="lic-forget"', 'id="lic-lock-msg"'):
+            self.assertIn(key, lock)
+        self.assertLess(lock.index('lk-h'), lock.index('id="lic-unlock"'))
+        offer = page[page.index('id="lic-pk"'):page.index('id="lic-paused"')]
+        for key in ('class="lk-h">Signed in</h1>', 'Lock this device with a passkey?', 'id="lic-pk-yes" class="lk-key"', 'class="kicon"', 'Set up a passkey</button>', 'id="lic-pk-no"', 'id="lic-pk-msg"'):
+            self.assertIn(key, offer)
+        self.assertEqual(page.count('class="kicon"'), 2)                              # the key is on both buttons
+        self.assertIn('.lk-h{', page)
+        js = client.get('/static/vault.js').text
+        self.assertIn("name: 'Felixa Phantom', displayName: 'Felixa Phantom'", js)     # what the browser's own window shows for the passkey
+        self.assertNotIn('this-device', js)
 
     def test_i_need_a_code_leads_to_the_request_form_not_to_the_front_page_of_the_website(self):
         """The link asks for the form itself: the Phantom page of the website, scrolled to the request form. A setting that names only the site, or only the page, still lands there."""

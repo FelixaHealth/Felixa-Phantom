@@ -41,11 +41,11 @@
   /* Whether this device has a fingerprint, face or PIN lock that a passkey can use. Without one, making a passkey can only fail, so nothing offers it. A browser that cannot say is trusted. */
   var platformKey = !passkeyOk ? Promise.resolve(false)
     : (PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return true; }) : Promise.resolve(true));
-  /* What went wrong, in plain words. A browser says NotAllowedError for a prompt that was closed, one that timed out and one that needed a tap first; the others are named. */
+  /* What went wrong, in plain words. A browser says NotAllowedError both for a prompt that was closed and for one that timed out; the others are named. */
   function passkeyWhy(err, making) {
     var n = err && err.name;
     try { console.warn('Phantom passkey: ' + (n || 'error') + (err && err.message ? ' - ' + err.message : '')); } catch (e) { /* no console */ }
-    if (n === 'NotAllowedError') { return making ? 'The passkey prompt was closed or timed out.' : 'The passkey prompt was closed or timed out. Tap Unlock with passkey to try again, or use your code.'; }
+    if (n === 'NotAllowedError') { return making ? 'The passkey prompt was closed or timed out.' : 'The passkey prompt was closed or timed out. Tap Sign in with a passkey to try again, or use a code instead.'; }
     if (n === 'InvalidStateError') { return 'A passkey prompt is already open. Finish it or close it first.'; }
     if (n === 'SecurityError') { return 'A passkey cannot be used at this address.'; }
     if (n === 'NotSupportedError') { return 'This device cannot make a passkey.'; }
@@ -53,7 +53,8 @@
   }
   function passkeyId() { try { return localStorage.getItem(PK) || ''; } catch (e) { return ''; } }
   function passkeyMake() {
-    return navigator.credentials.create({ publicKey: { rp: { name: 'Felixa Phantom' }, user: { id: rand(16), name: 'this-device', displayName: 'This device' }, challenge: rand(32),
+    /* the name is what the browser's own passkey window shows for it, so it names the product */
+    return navigator.credentials.create({ publicKey: { rp: { name: 'Felixa Phantom' }, user: { id: rand(16), name: 'Felixa Phantom', displayName: 'Felixa Phantom' }, challenge: rand(32),
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], timeout: 60000, attestation: 'none',
       authenticatorSelection: { residentKey: 'preferred', userVerification: 'required', authenticatorAttachment: 'platform' } } })
       .then(function (c) { try { localStorage.setItem(PK, b64(c.rawId)); } catch (e) { throw e; } });
@@ -125,23 +126,24 @@
     var pendingBlob = null;
     var lockBox = document.getElementById('lic-lock'), lostBox = document.getElementById('lic-lost');
     var openWorkspace = function () { get('workspace').then(function (b) { start(b || null); }).catch(function () { start(null); }); };
-    var unlocking = false;
-    var unlock = function (auto) {
+    /* The lock screen comes first and waits. The browser's passkey window opens when the button is pressed, which every browser accepts (Safari refuses a prompt nobody asked for). */
+    var unlocking = false, lockMsg = document.getElementById('lic-lock-msg');
+    var unlock = function () {
       if (unlocking) { return; }                          /* a prompt is open already; a second one would only be refused */
       unlocking = true;
-      var again = document.getElementById('lic-unlock'); if (again) { again.disabled = true; }
-      msg.textContent = 'Unlock with your passkey.';
-      var t0 = Date.now(), done = function () { unlocking = false; if (again) { again.disabled = false; } };
-      passkeyCheck().then(openWorkspace).catch(function (e) {
-        done();
-        /* A browser that wants a tap before it shows the prompt (Safari) refuses a call made on page load at once: that is not a failure, the button is the way in. */
-        if (auto && e && e.name === 'NotAllowedError' && Date.now() - t0 < 600) { msg.textContent = 'Tap Unlock with passkey.'; return; }
-        msg.textContent = passkeyWhy(e, false);
+      var key = document.getElementById('lic-unlock'); if (key) { key.disabled = true; }
+      if (lockMsg) { lockMsg.textContent = 'Use your fingerprint, face or PIN.'; }
+      passkeyCheck().then(function () { lockBox.hidden = true; openWorkspace(); }).catch(function (e) {
+        unlocking = false; if (key) { key.disabled = false; }
+        if (lockMsg) { lockMsg.textContent = passkeyWhy(e, false); }
       });
     };
-    var askLock = function () { choose.hidden = true; codeBox.hidden = true; lockBox.hidden = false; msg.textContent = 'Welcome back.'; unlock(true); };
+    var askLock = function () {
+      choose.hidden = true; codeBox.hidden = true; lockBox.hidden = false; msg.textContent = '';
+      var key = document.getElementById('lic-unlock'); if (key) { try { key.focus(); } catch (e) { /* not focusable */ } }
+    };
     if (licensed) {
-      document.getElementById('lic-unlock').addEventListener('click', function () { unlock(false); });
+      document.getElementById('lic-unlock').addEventListener('click', unlock);
       document.getElementById('lic-forget').addEventListener('click', function () { try { localStorage.removeItem(KEY); localStorage.removeItem(PK); } catch (e) {} lockBox.hidden = true; askCode('Enter your code.'); });
       document.getElementById('lic-lost-open').addEventListener('click', function () { codeBox.hidden = true; lostBox.hidden = false; msg.textContent = 'Lost your code?'; });
       document.getElementById('lic-lost-back').addEventListener('click', function () { lostBox.hidden = true; askCode(''); });
@@ -163,14 +165,15 @@
         if (!(passkeyOk && !passkeyId() && pkBox)) { proceed(); return; }
         platformKey.then(function (can) {
           if (!can) { proceed(); return; }                   /* nothing on this device could hold the passkey */
-          codeBox.hidden = true; pkBox.hidden = false; msg.textContent = 'Signed in.';           /* offer the passkey lock once, right after the sign-in */
-          var yes = document.getElementById('lic-pk-yes'), no = document.getElementById('lic-pk-no');
+          codeBox.hidden = true; pkBox.hidden = false; msg.textContent = '';           /* offer the passkey lock once, right after the sign-in */
+          var yes = document.getElementById('lic-pk-yes'), no = document.getElementById('lic-pk-no'), pkMsg = document.getElementById('lic-pk-msg');
           no.onclick = function () { pkBox.hidden = true; proceed(); };
           yes.onclick = function () {
-            yes.disabled = true; no.disabled = true;
+            yes.disabled = true; no.disabled = true; pkMsg.textContent = 'Use your fingerprint, face or PIN.';
             passkeyMake().then(function () { pkBox.hidden = true; proceed(); })
-              .catch(function (e) { yes.disabled = false; no.disabled = false; msg.textContent = passkeyWhy(e, true) + ' Try again, or tap Not now. Settings has it later.'; });
+              .catch(function (e) { yes.disabled = false; no.disabled = false; pkMsg.textContent = passkeyWhy(e, true) + ' Try again, or tap Not now. Settings has it later.'; });
           };
+          try { yes.focus(); } catch (e) { /* not focusable */ }
         });
       };
       document.addEventListener('phantom-signed-in', function (e) { signedIn(e.detail); });
