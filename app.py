@@ -1378,13 +1378,16 @@ async def settings_switches(request: Request):
 @app.post('/settings')
 async def settings_save(request: Request):
     form = await request.form()
+    full = 'default_engine' in form          # the page no longer has the engine list or the hide-names box: a form that still sends them is read as before, one that does not leaves them as they are
     engine = str(form.get('default_engine', '')).strip()
-    if engine not in {v for v, _l, _g in engine_choices()}:
+    if full and engine not in {v for v, _l, _g in engine_choices()}:
         return redirect('/settings', 'Choose one of the engines in the list.')
     sens = str(form.get('default_sensitivity', 'medium'))
     if sens not in store.SENSITIVITIES:
         return redirect('/settings', 'Choose how strict the check should be.')
-    store.set_setting('default_engine', engine)
+    if full:
+        store.set_setting('default_engine', engine)
+        store.set_setting('default_incognito', '1' if form.get('default_incognito') else '0')
     store.set_setting('default_sensitivity', sens)
     if 'retention_days' in form:
         keep = str(form.get('retention_days', '')).strip()
