@@ -6,7 +6,7 @@ only the sentence the worker wrote, which the workplace page already shows."""
 import re
 
 # (key, what the person reads, where the stage starts and ends on the bar, in percent)
-FULL = [('prepare', 'Getting ready', 0, 4), ('names', 'Taking names out of the messages', 4, 8), ('rate', 'Rating the 13 tones in every message', 8, 52),
+FULL = [('prepare', 'Getting ready', 0, 4), ('rate', 'Rating the 13 tones in every message', 4, 52),
         ('vibe', 'Vibe Check: reading the mood', 52, 90), ('guide', 'Writing the guidance', 90, 97), ('report', 'Building the report', 97, 100)]
 VIBE_ONLY = [('prepare', 'Getting ready', 0, 6), ('vibe', 'Vibe Check: reading the mood', 6, 96), ('report', 'Building the report', 96, 100)]
 
@@ -18,17 +18,16 @@ def _num(text) -> int:
     return int(str(text).replace(',', ''))
 
 
-def stages_for(kind, incognito):
-    base = VIBE_ONLY if kind == 'vibe' else FULL
-    return [s for s in base if s[0] != 'names' or incognito]
+def stages_for(kind):
+    return VIBE_ONLY if kind == 'vibe' else FULL
 
 
-def describe(job, incognito=False) -> dict:
+def describe(job) -> dict:
     """{'stages': [{'key', 'label', 'state': 'done' | 'now' | 'todo'}], 'percent': 0..100, 'detail': sentence, 'state': the job's status}. Empty for no job."""
     if not job:
         return {}
     status, message, kind = job.get('status'), str(job.get('message') or ''), job.get('kind')
-    stages = stages_for(kind, incognito)
+    stages = stages_for(kind)
     index = {s[0]: i for i, s in enumerate(stages)}
     current, percent = 'prepare', 0.0
     if status == 'complete':
@@ -37,9 +36,7 @@ def describe(job, incognito=False) -> dict:
         percent = 0.0
     else:
         low = message.lower()
-        if 'removing names' in low:
-            current = 'names'
-        elif (m := RATING.search(message)):
+        if (m := RATING.search(message)):
             current = 'rate'
         elif (m := VIBE.search(message)):
             current = 'vibe'

@@ -277,10 +277,10 @@ class SenderCapture(unittest.TestCase):
         self.assertEqual([(u['sender'], u['reply_to']) for u in units], [('Ana', 'Bo'), ('Bo', None)])
 
     def test_a_chat_label_and_a_mention_are_read_from_the_text(self):
-        import store
-        self.assertEqual(store._label_of('Alice Brown: hello there'), 'Alice Brown')
-        self.assertIsNone(store._label_of('Note: remember this'))
-        self.assertEqual(store._mention_of('hey @carol look at this'), 'carol')
+        import privacy
+        self.assertEqual(privacy.label_of('Alice Brown: hello there'), 'Alice Brown')
+        self.assertIsNone(privacy.label_of('Note: remember this'))
+        self.assertEqual(privacy.mention_of('hey @carol look at this'), 'carol')
 
 
 class TimeframeView(unittest.TestCase):

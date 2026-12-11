@@ -20,26 +20,23 @@ class Settings(AppCase):
         self.assertIn('href="/settings"', top)
         page = self.client.get('/settings').text
         for needle in ('Settings for the whole app', 'How a new check starts', 'Appearance', 'Your Claude login', 'About this app', 'Danger zone', 'name="default_engine"',
-                       'name="default_sensitivity"', 'name="default_incognito"', 'name="theme-choice"'):
+                       'name="default_sensitivity"', 'Names are always hidden', 'name="theme-choice"'):
             self.assertIn(needle, page, needle)
         self.assertIn('aria-current="page"', page.split('</header>', 1)[0])
 
     def test_saved_defaults_come_back_and_are_used_by_new_workplaces_and_new_checks(self):
-        r = self.client.post('/settings', data={'default_engine': 'rules:words', 'default_sensitivity': 'low', 'default_incognito': '1'})
+        r = self.client.post('/settings', data={'default_engine': 'rules:words', 'default_sensitivity': 'low'})
         self.assertIn('Settings saved', flash(r))
         page = self.client.get('/settings').text
         self.assertRegex(page, r'<option value="rules:words" selected>')
         self.assertRegex(page, r'name="default_sensitivity" value="low" checked')
-        self.assertRegex(page, r'name="default_incognito" value="1" checked')
         aid = self.new_analysis(name='Defaults')
         self.assertEqual(self.store.get_analysis(aid)['vibe_sensitivity'], 'low')
         self.store.new_check(aid)
-        self.assertEqual(self.store.get_analysis(aid)['incognito'], 1)
         engine_page = self.client.get(f'/analysis/{aid}/check/6').text
         self.assertRegex(engine_page, r'value="rules:words"\s+checked')
         self.client.post('/settings', data={'default_engine': '', 'default_sensitivity': 'medium'})
         self.store.new_check(aid)
-        self.assertEqual(self.store.get_analysis(aid)['incognito'], 0)
 
     def test_a_value_that_is_not_offered_is_refused_and_nothing_changes(self):
         self.client.post('/settings', data={'default_engine': '', 'default_sensitivity': 'high'})

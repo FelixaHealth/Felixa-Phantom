@@ -43,7 +43,7 @@ OTHER = 'Other'
 MAX_TEXT = 120
 
 SETUP_STEPS = [(1, 'Environment'), (2, 'Workplace'), (3, 'Area'), (4, 'Chat'), (5, 'You'), (6, 'Goals')]
-CHECK_STEPS = [(1, 'Upload'), (2, 'Volume'), (3, 'Incognito'), (4, 'Time frame'), (5, 'Sensitivity'), (6, 'Engine')]
+CHECK_STEPS = [(1, 'Upload'), (2, 'Volume'), (3, 'Privacy'), (4, 'Time frame'), (5, 'Sensitivity'), (6, 'Engine')]
 
 VOLUMES = [100, 300, 1000, 3000]                 # the presets; "all of them" and a number the person types are always offered too
 VOLUME_MIN = 5                                   # Vibe Check needs at least this many messages
