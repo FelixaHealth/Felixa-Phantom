@@ -120,6 +120,7 @@
       msg.textContent = 'Access paused'; why.textContent = text || 'Access is paused.';
       document.getElementById('lic-backup').hidden = !blobAvailable;
     };
+    var tries = 0;
     var start = function (blob) {
       msg.textContent = 'Opening your workspace.'; choose.hidden = true;
       var headers = {}; if (licensed) { headers['X-Phantom-Licence'] = token(); }
@@ -129,6 +130,7 @@
           if (x.ok) { location.href = safeNext(); return; }
           if (licensed && x.status === 401 && x.j && x.j.error === 'code_needed') { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter the code the Felixa team sent you.'); return; }
           if (licensed && x.status === 402) { get('workspace').then(function (b) { pendingBlob = b || null; showPaused(x.j.status && x.j.status.message, !!b); }); return; }
+          if (licensed && x.status === 503 && tries < 6) { tries += 1; msg.textContent = ((x.j && x.j.error) || 'The Felixa team cannot be reached.') + ' Trying again.'; setTimeout(function () { start(blob); }, 5000); return; }          /* the saved activation stays */
           show((x.j && x.j.error) || 'The workspace could not be opened.');
         })
         .catch(function () { show('The server could not be reached.'); });

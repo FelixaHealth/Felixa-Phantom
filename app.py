@@ -528,8 +528,10 @@ async def vault_open_post(request: Request):
         status, answer = licence.status(device) if device else (401, {})
         if status == 0:
             return JSONResponse({'error': 'The Felixa team cannot be reached. Try again soon.'}, status_code=503)
-        if status != 200 or answer.get('product') not in (None, licence.PRODUCT):
-            return JSONResponse({'error': 'code_needed'}, status_code=401)
+        if status in (401, 403, 404) or (status == 200 and answer.get('product') not in (None, licence.PRODUCT)):
+            return JSONResponse({'error': 'code_needed'}, status_code=401)          # the master does not know this device (any more): only now is the saved activation dropped
+        if status != 200:                                                           # busy, restarting or limiting: the device keeps its activation and tries again
+            return JSONResponse({'error': 'The Felixa team cannot be reached. Try again soon.'}, status_code=503)
         gate = licence.Gate(device, answer, time.monotonic())
         if gate.locked:
             return JSONResponse({'error': 'paused', 'status': licence.summary(answer)}, status_code=402)

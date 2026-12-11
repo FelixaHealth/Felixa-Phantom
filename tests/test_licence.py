@@ -196,6 +196,13 @@ class Licence(VaultCase):
         with mock.patch('licence.signup', return_value=(409, {})):
             self.assertEqual(client.post('/vault/signup', json=sent).status_code, 400)
 
+    def test_a_busy_master_does_not_make_the_device_forget_its_activation(self):
+        client = self.browser()
+        for code in (429, 500, 502, 503):
+            with mock.patch('licence.status', return_value=(code, {})):
+                r = self.open(client, token='T' * 30)
+            self.assertEqual((r.status_code, r.json()['error'] != 'code_needed'), (503, True), code)
+
     def test_open_with_a_good_device_works_and_a_revoked_one_is_asked_for_a_code(self):
         client = self.signed_in()
         self.assertEqual(client.get('/', headers={'accept': 'text/html'}).status_code, 200)
