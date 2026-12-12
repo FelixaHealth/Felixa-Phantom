@@ -227,6 +227,7 @@
       };
       document.getElementById('su-go').addEventListener('click', showTrial);
       document.getElementById('su-req').addEventListener('click', function () { askAccess(); });
+      document.getElementById('mem-req').addEventListener('click', function () { askAccess(); });                 /* "Request access" on the sign-in page: the shared request form */
       document.getElementById('su-back').addEventListener('click', function () { askSetup(); });
       document.getElementById('mem-back').addEventListener('click', function () { codeFrom = 'signin'; askCode(''); });         /* "I have a code" on the sign-in page (member.js also shows the code box) */
       document.getElementById('lic-code-back').addEventListener('click', function () { trialCtx = null; if (codeFrom === 'signin') { showSignIn(); } else { askSetup(); } });

@@ -133,6 +133,7 @@ class Licence(VaultCase):
                     'Tap Use passkey to try again'):
             self.assertIn(key, js)
         self.assertIn("getElementById('mem-pk').addEventListener('click', unlock)", js)
+        self.assertIn("getElementById('mem-req').addEventListener('click', function () { askAccess(); })", js)
         self.assertNotIn('unlock(true)', js)                                        # nothing opens the window before the button is pressed
         self.assertNotIn("msg.textContent = 'Welcome back.'; unlock", js)
         self.assertNotIn('setTimeout(function () { pkBox.hidden = true; proceed(); }, 3500)', js)          # no timer moves on before the person has read why it failed
@@ -195,8 +196,9 @@ class Licence(VaultCase):
         for part in ('Create your login', 'id="lg-mail"', 'readonly', 'id="lg-pw"', 'change them later in Settings'):
             self.assertIn(part, login)
         member = page[page.index('id="lic-member"'):page.index('id="lic-forgot"')]
-        for part in ('>Email</label>', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt">', 'Sign in with a passkey', 'Use a code</span>', 'id="mem-forgot">Forgot password?', '&larr; Back'):
+        for part in ('>Email</label>', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt">', 'Sign in with a passkey', 'Use a code</span>', 'id="mem-req" class="alt">', 'Request access</span>', 'id="mem-forgot">Forgot password?', '&larr; Back'):
             self.assertIn(part, member)
+        self.assertIn('src="/static/felixa-signin-logo.webp"', page)                      # the sign-in page shows the Felixa F with its name
         self.assertNotIn('id="lic-lock"', page)                                            # the passkey lock is part of the sign-in page
         for part in ('id="lic-ask"', 'id="rq-confirm"', 'id="lic-wait"', 'id="wt-check"', 'id="rq-opts"', 'id="lic-ask-full"'):          # asking for full access lives on the paused screen
             self.assertIn(part, page)

@@ -323,6 +323,7 @@ def vault_page(error='', paused=''):
     <div class="or"><span>or</span></div>
     <button type="button" id="mem-pk" class="alt"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg><span>Sign in with a passkey</span></button>
     <button type="button" id="mem-back" class="alt"><svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg><span>Use a code</span></button>
+    <button type="button" id="mem-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Request access</span></button>
     <button type="button" class="back" id="mem-set">&larr; Back</button></form>
     <form id="lic-forgot" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
     <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
@@ -361,10 +362,21 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 .si .or:before,.si .or:after{content:'';flex:1;height:2px;background:#8a8a8a}
 .si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
 .si button:disabled{opacity:.5}.si[hidden],.si [hidden]{display:none!important}
-.sil{display:none}
+.sil,.sil-logo{display:none}
+#lic-member label{font-size:19px!important}
+#lic-member input{border-color:#7a7a7a!important}
+#lic-member input:focus,#lic-member input:focus-visible{border-color:#f5c518!important}
+#lic-member .lnk{color:#f5c518!important;text-decoration:none!important;font-weight:600!important;font-size:17px!important}
+#lic-member .pri{margin-top:26px!important;min-height:66px!important;color:#1a1204!important;font-weight:800!important;font-size:26px!important;border:2px solid #e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
+#lic-member .or{color:#fff!important;font-size:21px!important}
+#lic-member .or:before,#lic-member .or:after{background:#f5c518!important;height:1.5px!important}
+#lic-member .alt{border:2px solid #f5c518!important;min-height:62px!important;font-size:22px!important;font-weight:700!important}
+#lic-member .back{color:#cfcfcf!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])){background:#000!important;align-content:start!important;place-items:start center!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) main img.logo{display:none!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) .sil{display:block!important;width:min(100vw,360px)!important;height:252px!important;object-fit:cover!important;margin:0 auto!important;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
+body:has(#lic-member:not([hidden])) .sil{display:none!important}
+body:has(#lic-member:not([hidden])) .sil-logo{display:block!important;width:176px!important;height:auto!important;margin:18px auto 4px!important}
 .si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 
 #lic-member .links{display:flex;flex-wrap:wrap;gap:4px 18px}#lic-member button.lnk{align-self:flex-start;width:auto;margin:0;padding:4px 0;font-size:14px}
@@ -407,7 +419,7 @@ body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) .sil{display:block!
     button.lnk{width:auto;margin:16px auto 0;padding:6px 4px;background:none;border:0;box-shadow:none;color:#ffe9a0;font:600 15px system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
     .lk-msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#ffe3a0}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
-    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil-logo" src="/static/felixa-signin-logo.webp" alt="Felixa" width="310" height="400"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>
