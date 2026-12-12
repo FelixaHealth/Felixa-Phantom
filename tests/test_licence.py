@@ -183,7 +183,7 @@ class Licence(VaultCase):
     def test_the_first_screen_offers_start_free_trial_or_sign_in_with_a_quiet_install_link_and_no_welcome_screen(self):
         page = self.browser().get('/vault/open').text
         setup = page[page.index('id="lic-setup"'):page.index('id="lic-trial"')]
-        for part in ('id="su-go" class="pri">Start free trial</button>', 'id="su-signin">Sign in</button>', 'id="su-dl">Install the app</button>', 'id="su-steps"'):
+        for part in ('id="su-go" class="pri">Start free trial</button>', 'id="su-req" class="alt">', '<span>Request access</span>', 'id="su-dl" class="alt">', '<span>Install app</span>', 'id="su-steps"', 'class="or"', '\u2190 Back to the website'):
             self.assertIn(part, setup)
         for gone in ('su-org', 'su-region', 'Region', 'su-code'):
             self.assertNotIn(gone, setup)

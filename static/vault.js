@@ -111,7 +111,7 @@
       if (typeof poll !== 'undefined' && poll) { clearInterval(poll); poll = null; }
     };
     var codeFrom = 'setup', trialCtx = null;          /* where the code screen's Back goes; the trial the code belongs to, when it came from Start free trial */
-    var askSetup = function () { showSignIn(); };
+    var askSetup = function () { if (new URLSearchParams(location.search).get('start') === '1' && setupBox) { hideScreens(); msg.textContent = ''; setupBox.hidden = false; } else { showSignIn(); } };
     document.addEventListener('phantom-setup', function () { askSetup(); });
     var askCode = function (text) {
       hideScreens();
@@ -215,7 +215,7 @@
       var region = function () { try { return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'US' : 'EU'; } catch (e) { return 'EU'; } };
       var showTrial = function () { if (!trialMode) { askAccess(); return; } hideScreens(); msg.textContent = ''; trialBox.hidden = false; document.getElementById('su-name').focus(); };
       document.getElementById('su-go').addEventListener('click', showTrial);
-      document.getElementById('su-signin').addEventListener('click', function () { codeFrom = 'setup'; showSignIn(); });
+      document.getElementById('su-req').addEventListener('click', function () { askAccess(); });
       document.getElementById('su-back').addEventListener('click', function () { askSetup(); });
       document.getElementById('mem-back').addEventListener('click', function () { codeFrom = 'signin'; askCode(''); });         /* "I have a code" on the sign-in page (member.js also shows the code box) */
       document.getElementById('lic-code-back').addEventListener('click', function () { trialCtx = null; if (codeFrom === 'signin') { showSignIn(); } else { askSetup(); } });
@@ -367,15 +367,15 @@
       /* the trial length and whether self set-up is on come from the master */
       var mb = (open.getAttribute('data-master') || '').replace(/\/+$/, '');
       if (mb) { fetch(mb + '/api/license/config').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
-        if (!c) { return; } var d = document.getElementById('su-days'); if (c.trial_days > 0 && d) { d.textContent = 'Try Phantom free for ' + c.trial_days + ' days. No card needed.'; var tp = document.getElementById('su-trial-p'); if (tp) { tp.textContent = 'Your ' + c.trial_days + '-day trial starts now. You can add people later.'; } }
-        if (c.self_signup === false) { trialMode = false; var sg = document.getElementById('su-go'); if (sg) { sg.textContent = 'Request access'; } if (d) { d.textContent = 'Tell the Felixa team who you are. You get a code once they approve.'; } } }).catch(function () { /* the card keeps its default text */ }); }
+        if (!c) { return; } var d = document.getElementById('su-days'); if (c.trial_days > 0 && d) { d.textContent = 'Try Phantom free for ' + c.trial_days + ' days. No card needed.'; var sgo = document.getElementById('su-go'); if (sgo) { sgo.textContent = 'Start free ' + c.trial_days + '-day trial'; } var tp = document.getElementById('su-trial-p'); if (tp) { tp.textContent = 'Your ' + c.trial_days + '-day trial starts now. You can add people later.'; } }
+        if (c.self_signup === false) { trialMode = false; var sg = document.getElementById('su-go'); if (sg) { sg.hidden = true; } var so = document.getElementById('su-or'); if (so) { so.hidden = true; } if (d) { d.textContent = 'Tell the Felixa team who you are. You get a code once they approve.'; } } }).catch(function () { /* the card keeps its default text */ }); }
       document.getElementById('lic-again').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter a new code.'); });
     }
     document.getElementById('vault-new').addEventListener('click', function () { start(null); });
     document.getElementById('vault-file').addEventListener('change', function (e) { if (e.target.files[0]) { start(e.target.files[0]); } });
     if (new URLSearchParams(location.search).get('choose')) { show('Choose how to open your workspace.'); return; }
     if (licensed && new URLSearchParams(location.search).get('paused')) { showPaused('', true); return; }
-    if (licensed && !token()) { if (new URLSearchParams(location.search).get('trial') === '1') { showTrial(); } else { showSignIn(); } return; }
+    if (licensed && !token()) { var qs = new URLSearchParams(location.search); if (qs.get('trial') === '1') { showTrial(); } else if (qs.get('start') === '1') { askSetup(); } else { showSignIn(); } return; }
     if (licensed && new URLSearchParams(location.search).get('out') && setupBox) {       /* after Logout: the sign-in page */
       showSignIn();
 
@@ -387,7 +387,7 @@
       .catch(function () { show('This browser cannot keep a workspace. Restore one from a backup file.'); });
     };
     /* the Welcome screen comes first; Start (or Enter) begins the sign-in, so nobody is sent on before they have seen it */
-    if (open.hasAttribute('data-licence') && new URLSearchParams(location.search).get('trial') === '1') {         /* the website's Try for free button goes straight to the trial form */
+    if (open.hasAttribute('data-licence') && (new URLSearchParams(location.search).get('trial') === '1' || new URLSearchParams(location.search).get('start') === '1')) {         /* the website's Try for free button goes straight to the trial form */
       try { sessionStorage.setItem('phantom-welcomed', '1'); } catch (e) { /* private mode */ }
       document.documentElement.classList.remove('wl-on'); var wl = document.getElementById('welcome'); if (wl) { wl.remove(); }
       runOpen();

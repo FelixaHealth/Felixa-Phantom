@@ -284,10 +284,12 @@ def vault_page(error='', paused=''):
     lic = licence.enabled()
     ask = licence.request_url()
     ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
-    code_box = ('''<div id="lic-setup" hidden><h1 class="lk-h">Felixa Phantom</h1><p id="su-days">Try Phantom free. No card needed.</p>
-    <div class="hr"><button type="button" id="su-go" class="pri">Start free trial</button><button type="button" id="su-signin">Sign in</button></div>
-    <button type="button" class="pill quiet" id="su-dl">Install the app</button><div id="su-steps" class="steps" hidden></div>
-    <a class="pill plain" href="https://www.felixahealth.com/phantom/">\u2190 Back to the website</a></div>
+    code_box = ('''<div id="lic-setup" class="si" hidden><h1 class="sr">Felixa Phantom</h1><p id="su-days" class="sr">Try Phantom free. No card needed.</p>
+    <button type="button" id="su-go" class="pri">Start free trial</button>
+    <div class="or" id="su-or"><span>or</span></div>
+    <button type="button" id="su-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Request access</span></button>
+    <button type="button" id="su-dl" class="alt"><img src="/apple-touch-icon.png" alt="" width="44" height="44" style="border-radius:10px"><span>Install app</span></button><div id="su-steps" class="steps" hidden></div>
+    <a class="back" href="https://www.felixahealth.com/phantom/">\u2190 Back to the website</a></div>
     <form id="lic-trial" hidden novalidate><h1 class="lk-h">Start free trial</h1><p id="su-trial-p">Your trial starts now. You can add people later.</p>
     <label class="fl" for="su-name">Your name</label><input id="su-name" autocomplete="name" maxlength="80">
     <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
@@ -357,11 +359,11 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 .si .or{display:flex!important;align-items:center!important;gap:18px!important;margin:22px 0 8px!important;color:#d8d8d8!important;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important}
 .si .or:before,.si .or:after{content:'';flex:1;height:2px;background:#8a8a8a}
 .si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
-.si button:disabled{opacity:.5}
+.si button:disabled{opacity:.5}.si[hidden],.si [hidden]{display:none!important}
 .sil{display:none}
-body:has(#lic-member:not([hidden])){background:#000!important}
-body:has(#lic-member:not([hidden])) main img.logo{display:none!important}
-body:has(#lic-member:not([hidden])) img.sil{display:block!important;width:min(26vw,120px)!important;height:auto!important;margin:18px auto 0!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])){background:#000!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) main img.logo{display:none!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) img.sil{display:block!important;width:min(26vw,120px)!important;height:auto!important;margin:18px auto 0!important}
 
 #lic-member .links{display:flex;flex-wrap:wrap;gap:4px 18px}#lic-member button.lnk{align-self:flex-start;width:auto;margin:0;padding:4px 0;font-size:14px}
 #lic-forgot .lk-msg{margin:0;min-height:0}
@@ -853,7 +855,7 @@ async def device_vault(request: Request, call_next):
     visit = vault.get(request.cookies.get(vault.COOKIE, ''))
     if visit is None:
         if request.method == 'GET' and 'text/html' in request.headers.get('accept', 'text/html'):
-            return RedirectResponse('/vault/open?next=' + quote(path if path.startswith('/') and not path.startswith('//') else '/', safe='/') + ('&trial=1' if request.query_params.get('trial') == '1' else ''), status_code=303)
+            return RedirectResponse('/vault/open?next=' + quote(path if path.startswith('/') and not path.startswith('//') else '/', safe='/') + ('&trial=1' if request.query_params.get('trial') == '1' else '') + ('&start=1' if request.query_params.get('start') == '1' else ''), status_code=303)
         return JSONResponse({'error': 'vault_closed'}, status_code=401)
     gate = visit.gate
     if gate is not None:
