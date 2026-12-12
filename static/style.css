@@ -1359,3 +1359,5 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 .appbar .menu-btn,.appbar .icon-pill,.appbar .wp-pick{flex:none}.appbar .search{min-width:0}.dash-link{flex:none;white-space:nowrap}
 @media(max-width:1100px){.dash-link span{display:none}}
 .an-fixed{display:inline-block;padding:8px 14px;border-radius:12px;background:var(--tile);border:1px solid var(--line2);font-weight:600}.plain-list{margin:12px 0 14px 20px;line-height:1.7}
+@media screen{.share-box .share-row{align-items:center;gap:10px;margin-top:4px}.share-box .share-row button{min-height:0;padding:8px 18px;font-size:14px;line-height:1.2;border-radius:999px}.share-box .share-row .btn-gold{box-shadow:none}.share-box .share-row .btn.quiet{padding:8px 12px}}
+@media screen{.share-box .share-msg{min-height:0;margin:0}.share-box .share-msg:not(:empty){margin:0 0 8px}}
