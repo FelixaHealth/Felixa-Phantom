@@ -361,7 +361,7 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 .si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
 .si button:disabled{opacity:.5}.si[hidden],.si [hidden]{display:none!important}
 .sil{display:none}
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])){background:#000!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])){background:#000!important;align-content:start!important;place-items:start center!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) main img.logo{display:none!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) .sil{display:block!important;width:min(100vw,360px)!important;height:252px!important;object-fit:cover!important;margin:0 auto!important;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
 .si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
