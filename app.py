@@ -312,12 +312,15 @@ def vault_page(error='', paused=''):
     <div id="lic-code" hidden><h1 class="lk-h">Enter your code</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
     <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
     <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="lic-code-back">Back</button><button type="button" id="mem-open" hidden>Sign in</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
-    <form id="lic-member" hidden novalidate><h1 class="lk-h">Sign in</h1><p>Sign in with your e-mail and password, a code or a passkey.</p>
-    <label class="fl" for="mem-mail">E-mail</label><input id="mem-mail" type="email" autocomplete="username">
-    <label class="fl" for="mem-pw">Password</label><input id="mem-pw" type="password" autocomplete="current-password">
-    <div class="hr"><button type="submit" id="mem-go" class="pri">Sign in</button><button type="button" id="mem-pk" hidden>Use passkey</button></div>
-    <div class="links"><button type="button" class="lnk" id="mem-back">I have a code</button><button type="button" class="lnk" id="mem-forgot">Forgot password</button><button type="button" class="lnk" id="mem-trial">Start free trial</button></div>
-    <button type="button" class="pill plain" id="mem-set">Back</button></form>
+    <form id="lic-member" hidden novalidate><h1 class="lk-h">Sign in</h1>
+    <label class="fl" for="mem-mail">Email</label><input id="mem-mail" type="email" autocomplete="username">
+    <div class="pwhead"><label class="fl" for="mem-pw">Password</label><button type="button" class="lnk" id="mem-forgot">Forgot password?</button></div>
+    <div class="pwwrap"><input id="mem-pw" type="password" autocomplete="current-password"><button type="button" class="eye" id="mem-eye" aria-label="Show password"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <button type="submit" id="mem-go" class="pri wide">Sign in</button>
+    <div class="or"><span>or</span></div>
+    <button type="button" id="mem-pk" class="alt wide" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg><span>Sign in with a passkey</span></button>
+    <button type="button" id="mem-back" class="alt wide"><svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg><span>Use a code</span></button>
+    <button type="button" class="back wide" id="mem-set">&larr; Back</button></form>
     <form id="lic-forgot" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
     <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
     <p class="lk-msg" id="fg-msg" role="status" aria-live="polite"></p>
@@ -338,6 +341,9 @@ def vault_page(error='', paused=''):
 #vault-msg:empty{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
 #lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
+#lic-member .pwhead{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}#lic-member .pwhead .fl{margin:6px 0 4px}#lic-member .pwhead .lnk{width:auto;margin:0;padding:0;font-size:14px;align-self:auto}.pwwrap{position:relative}#lic-member .pwwrap input{padding-right:52px}#lic-member .eye{position:absolute;right:4px;top:0;bottom:0;width:46px;margin:0;padding:0;border:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#lic-member .wide{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;box-sizing:border-box;min-height:56px;margin:12px 0 0;padding:8px 16px;border-radius:999px;background:transparent;color:#fff;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer}#lic-member .wide[hidden]{display:none}#lic-member .pri.wide{margin-top:16px;border:1.5px solid #ffd04a;background:linear-gradient(180deg,rgba(255,208,74,.55),rgba(255,208,74,.25))}#lic-member .alt{border:2px solid #ffd21f}#lic-member .back{border:0;color:#cfd5df}
+#lic-member .or{display:flex;align-items:center;gap:16px;margin:16px 0 4px;color:#cfd5df;font-size:20px;font-weight:700}#lic-member .or:before,#lic-member .or:after{content:'';flex:1;height:2px;background:rgba(255,255,255,.7)}
 #lic-member .links{display:flex;flex-wrap:wrap;gap:4px 18px}#lic-member button.lnk{align-self:flex-start;width:auto;margin:0;padding:4px 0;font-size:14px}
 #lic-forgot .lk-msg{margin:0;min-height:0}
 #lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}

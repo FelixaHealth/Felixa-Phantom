@@ -22,6 +22,7 @@
     msg.textContent = (x.j && x.j.error) || again;
   }
   open.addEventListener('click', function () { show('mail'); msg.textContent = ''; $('mem-mail').focus(); });
+  $('mem-eye').addEventListener('click', function () { var s = $('mem-pw').type === 'password'; $('mem-pw').type = s ? 'text' : 'password'; $('mem-eye').setAttribute('aria-label', s ? 'Hide password' : 'Show password'); });
   $('mem-back').addEventListener('click', function () { show('code'); msg.textContent = ''; });
   if (fg) {
     $('mem-forgot').addEventListener('click', function () { show('forgot'); msg.textContent = ''; $('fg-msg').textContent = ''; $('fg-mail').value = $('mem-mail').value; $('fg-mail').focus(); });

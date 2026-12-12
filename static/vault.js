@@ -214,7 +214,6 @@
       var region = function () { try { return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'US' : 'EU'; } catch (e) { return 'EU'; } };
       var showTrial = function () { if (!trialMode) { askAccess(); return; } hideScreens(); msg.textContent = ''; trialBox.hidden = false; document.getElementById('su-name').focus(); };
       document.getElementById('su-go').addEventListener('click', showTrial);
-      document.getElementById('mem-trial').addEventListener('click', showTrial);
       document.getElementById('su-signin').addEventListener('click', function () { codeFrom = 'setup'; showSignIn(); });
       document.getElementById('su-back').addEventListener('click', function () { askSetup(); });
       document.getElementById('mem-back').addEventListener('click', function () { codeFrom = 'signin'; askCode(''); });         /* "I have a code" on the sign-in page (member.js also shows the code box) */

@@ -195,7 +195,7 @@ class Licence(VaultCase):
         for part in ('Create your login', 'id="lg-mail"', 'readonly', 'id="lg-pw"', 'change them later in Settings'):
             self.assertIn(part, login)
         member = page[page.index('id="lic-member"'):page.index('id="lic-forgot"')]
-        for part in ('id="mem-mail"', 'id="mem-pw"', 'id="mem-go" class="pri">Sign in</button>', 'id="mem-pk" hidden>Use passkey</button>', 'id="mem-back">I have a code</button>', 'id="mem-forgot">Forgot password', 'id="mem-trial">Start free trial'):
+        for part in ('>Email</label>', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri wide">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt wide" hidden>', 'Sign in with a passkey', 'Use a code</span>', 'id="mem-forgot">Forgot password?', '&larr; Back'):
             self.assertIn(part, member)
         self.assertNotIn('id="lic-lock"', page)                                            # the passkey lock is part of the sign-in page
         for part in ('id="lic-ask"', 'id="rq-confirm"', 'id="lic-wait"', 'id="wt-check"', 'id="rq-opts"', 'id="lic-ask-full"'):          # asking for full access lives on the paused screen
