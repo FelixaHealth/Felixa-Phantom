@@ -1283,7 +1283,7 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 :root{--gold:#d9a82a;--gold-hi:#fbe9a6;--gold-lo:#a9780a;--orange:#c9972a;--hi:#c9972a;--yellow:#c9972a;--accent:#8a6208;--orange-hi:#fbe9a6;
   --metal-gold:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);
   --metal-gold-edge:#9a7008;--metal-gold-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(120,80,0,.35),0 4px 12px rgba(120,85,0,.32);
-  --velvet-green:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.07) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),radial-gradient(ellipse at 50% 0%,#2f4733 0%,#233525 45%,#16231a 100%);
+  --velvet-green:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.07) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),radial-gradient(ellipse at 50% 0%,#2f4733 0%,#242e22 45%,#16231a 100%);
   --metal-silver:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 44%,rgba(255,255,255,0) 58%),repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,rgba(120,105,85,.05) 1px 3px),linear-gradient(180deg,#f1ece4 0%,#d9d3c9 55%,#e6e0d6 100%)}
 .side-link.on,.btn.primary,.tab.on,.help-fab,.dz-icon,.rail-item.on b,.btn.primary:hover{background:var(--metal-gold)!important;color:#2a1d03!important;border:1px solid var(--metal-gold-edge)!important;box-shadow:var(--metal-gold-shadow)!important;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 .side-link.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 18px rgba(0,0,0,.35)!important}
@@ -1297,7 +1297,7 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 .module.tone-warn .sp-line{stroke:#b8860b}.module.tone-warn .sp-area{fill:rgba(201,151,42,.2)}.al .si{color:#b8860b}
 .seg button[aria-pressed="true"]{background:var(--metal-gold)!important;color:#2a1d03!important;border-color:var(--metal-gold-edge)!important}
 /* welcome screen on the polished green */
-#welcome{background:#233525!important;color:#fff}#welcome::before,#welcome .wl-scan,#welcome .wl-orbit{display:none!important}
+#welcome{background:#242e22!important;color:#fff}#welcome::before,#welcome .wl-scan,#welcome .wl-orbit{display:none!important}
 .wl-p{color:#e6efe8}.wl-orbit i{background:#fbe9a6}.wl-x{color:#fbe9a6}
 .wl-start{background:var(--metal-gold)!important;color:#2a1d03!important;border:1px solid var(--metal-gold-edge)!important;box-shadow:var(--metal-gold-shadow)!important;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 .side-link.sub.on{background:rgba(251,233,166,.16)!important;color:#fbe9a6!important;border:0!important;box-shadow:inset 3px 0 0 #e8c14e!important;text-shadow:none;border-radius:10px}
@@ -1373,14 +1373,14 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 /* ===== The side menu in the Felixa design (the same as in Hermit): an animated logo, the workplace row, a search, Collapse all,
    groups with a colour each, a tree line and a gold mark for the open page, and a footer with Settings, Dark mode and Logout.
    It follows the look: light by default, dark in Dark mode. This block comes last and wins over the older layers above. ===== */
-.sidebar{--sx-panel:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),#233525;--sx-ink:#f5f4f1;--sx-muted:#b4b6c0;--sx-gold:#efc884;--sx-line:rgba(255,255,255,.12);--sx-hover:rgba(255,255,255,.07);--sx-active:#342c20;--sx-field:rgba(255,255,255,.06)}
+.sidebar{--sx-panel:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),#242e22;--sx-ink:#f5f4f1;--sx-muted:#b4b6c0;--sx-gold:#efc884;--sx-line:rgba(255,255,255,.12);--sx-hover:rgba(255,255,255,.07);--sx-active:#342c20;--sx-field:rgba(255,255,255,.06)}
 
-@media screen{:root[data-theme="dark"] .sidebar{--sx-panel:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),#233525;--sx-ink:#f5f4f1;--sx-muted:#b4b6c0;--sx-gold:#efc884;--sx-line:rgba(255,255,255,.09);--sx-hover:rgba(255,255,255,.045);--sx-active:#342c20;--sx-field:rgba(255,255,255,.035)}}
+@media screen{:root[data-theme="dark"] .sidebar{--sx-panel:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),#242e22;--sx-ink:#f5f4f1;--sx-muted:#b4b6c0;--sx-gold:#efc884;--sx-line:rgba(255,255,255,.09);--sx-hover:rgba(255,255,255,.045);--sx-active:#342c20;--sx-field:rgba(255,255,255,.035)}}
 html body .sidebar{background:var(--sx-panel);color:var(--sx-ink);padding:0;gap:0;border-right:1px solid var(--sx-line);font-family:Arial,system-ui,sans-serif;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(136,136,136,.35) transparent}
 html body .sidebar>*{flex-shrink:0}
 .sx-head{position:sticky;top:0;z-index:3;background:var(--sx-panel);padding:10px 15px 8px;border-bottom:1px solid var(--sx-line)}
 .sx-brand{display:flex;justify-content:flex-start;margin:0 0 2px}
-.sx-brand{justify-content:center}.sx-logo{display:block;width:190px;height:190px;margin:-6px 0 -22px;border-radius:0;object-fit:cover;background:#233525;border:0;cursor:pointer;box-shadow:none}
+.sx-brand{justify-content:center}.sx-logo{display:block;width:190px;height:190px;margin:-6px 0 -22px;border-radius:0;object-fit:cover;background:#242e22;border:0;cursor:pointer;box-shadow:none}
 html body .sidebar .side-fold{top:10px;right:10px;z-index:4;background:var(--sx-hover);border:1px solid var(--sx-line);color:var(--sx-muted);width:34px;height:34px}
 .sidebar .side-fold:hover{background:var(--sx-line)}
 .sx-all{display:block;width:100%;height:28px;margin:6px 0 0;border:0;background:none;color:var(--sx-gold);font:600 13px Arial,system-ui,sans-serif;cursor:pointer;border-radius:8px}

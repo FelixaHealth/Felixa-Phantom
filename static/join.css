@@ -1,5 +1,5 @@
 body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
-background:#233525}
+background:#242e22}
 main{box-sizing:border-box;padding:24px;width:min(400px,92vw);text-align:center}.logo{display:block;width:min(210px,60vw);height:min(210px,60vw);margin:0 auto -10px;object-fit:cover}
 p{line-height:1.5;color:#eef6f0;margin:0 0 14px}[role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px}
 button,.file{box-sizing:border-box;display:block;width:100%;padding:13px;margin:10px 0 0;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;text-align:center;color:#2a1d03;border:1px solid #9a7008;

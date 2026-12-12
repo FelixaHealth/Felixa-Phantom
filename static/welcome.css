@@ -1,5 +1,5 @@
 /* ===== welcome screen (the same as Felixa Hermit's, with no glow) ===== */
-#welcome{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:5000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));box-sizing:border-box;text-align:center;color:#f3f6fb;background:#233525;overflow:hidden;transition:opacity .42s ease,transform .42s ease}
+#welcome{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:5000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));box-sizing:border-box;text-align:center;color:#f3f6fb;background:#242e22;overflow:hidden;transition:opacity .42s ease,transform .42s ease}
 html.wl-on #welcome{display:flex}
 #welcome.wl-out{opacity:0;transform:scale(1.04);pointer-events:none}
 html.wl-on,html.wl-on body{overflow:hidden}
@@ -37,3 +37,12 @@ html.wl-on,html.wl-on body{overflow:hidden}
 @media print{#welcome{display:none!important}html.wl-on,html.wl-on body{overflow:visible}}
 
 #welcome::before,#welcome .wl-scan,#welcome .wl-orbit{display:none!important}
+
+/* The Welcome screen is the supplied video (the text and the Start button are drawn in it). The real Start button lies invisibly over the drawn one,
+   and the heading and line of text stay in the page for screen readers. */
+#welcome{padding:0;gap:0;background:#242e22;overflow:hidden}
+.wl-frame{position:relative;flex:none;width:min(160vh,192vw);aspect-ratio:1.6}
+.wl-video{display:block;width:100%;height:100%;object-fit:cover;opacity:1!important;transform:none!important;animation:none!important}
+#welcome .wl-frame .wl-start{position:absolute;left:37%;top:84%;width:26%;height:11%;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;opacity:1;animation:none}
+#welcome .wl-frame .wl-start:focus-visible{outline:3px solid #f5c518;outline-offset:2px}
+#welcome .wl-h,#welcome .wl-p{position:absolute!important;width:1px;height:1px;margin:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
