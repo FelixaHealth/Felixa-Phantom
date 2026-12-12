@@ -8,6 +8,7 @@ import re
 
 import cyber_rules
 import hermit_safety
+import config
 import store
 
 CATEGORIES = [
@@ -52,7 +53,7 @@ def matched_uids(aid) -> set:
     neutral = {u['id'] for u in base if {'mention', 'self'} & {x for x in str(u.get('reading') or '').split(',')}}
     vibe = store.latest_vibe(aid) or {}
     flagged = (vibe.get('flagged') or []) if vibe.get('status') == 'ok' else []
-    key = (aid, len(base), len(flagged), len(neutral))
+    key = (str(config.db_path()), aid, len(base), len(flagged), len(neutral))          # the workspace too: another visit can have the same numbers
     if _MATCHED.get('key') == key:
         return _MATCHED['uids']
     by_text: dict = {}

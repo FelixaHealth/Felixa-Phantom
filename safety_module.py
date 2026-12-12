@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import datetime as _dt
 
+import config
 import store
 from vibe_check.common import parse_ts
 
@@ -90,7 +91,7 @@ def build(aid) -> dict:
     if not AVAILABLE:
         return EMPTY
     units = store.units_for(aid)
-    key = (aid, len(units), units[-1]['id'] if units else 0, store.evidence_generation(aid))
+    key = (str(config.db_path()), aid, len(units), units[-1]['id'] if units else 0, store.evidence_generation(aid))     # the workspace too: another visit can have the same numbers
     if key in _CACHE:
         return _CACHE[key]
     by_id = {u['id']: u for u in units}

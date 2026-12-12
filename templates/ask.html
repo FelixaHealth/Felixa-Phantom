@@ -1,6 +1,20 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Ask Felixa{% endblock %}
 {% block content %}
-<div class="stage"><section class="dash-head"><div class="eyebrow">Ask Felixa</div><h1>Ask Felixa is coming next.</h1>
-<p class="lead">A short chat that explains your results and guides you, using only the numbers and messages of your workplace. It is the next thing to be built.</p></section>
-<section class="panel"><ul class="ask-list"><li>Explains any number or flag in plain words.</li><li>Answers "what should I do first?" from your guidance.</li><li>Shows the messages behind every answer.</li></ul>
-<p><a class="btn primary" href="/">{{ icon('back') }} Back to Home</a></p></section></div>{% endblock %}
+<div class="stage ask-stage"><section class="dash-head"><div class="eyebrow">Ask Felixa{% if a %} · {{ a.person_name or 'Workplace' }}{% endif %}</div><h1>What would you like to understand?</h1>
+<p class="lead">Ask about your results in your own words. Felixa explains the numbers, the alerts and the next step, using only what this workplace's results show. It does not know who anyone is, and it never gives a verdict on a person.</p></section>
+{% if a and ready %}
+<section class="panel ask-box" data-ask data-aid="{{ aid }}">
+<div class="ask-log" id="ask-log" role="log" aria-live="polite" aria-label="Conversation with Felixa"></div>
+<div class="ask-chips" id="ask-chips">{% for s in suggestions %}<button type="button" class="ask-chip" data-q="{{ s }}">{{ s }}</button>{% endfor %}</div>
+<form class="ask-form" id="ask-form" autocomplete="off"><label class="sr-only" for="ask-input">Your question</label><input id="ask-input" name="q" maxlength="400" placeholder="Ask about your results…" required><button class="btn primary" type="submit">Ask</button></form>
+<p class="small-note">Nothing you type here is kept. Felixa forgets the conversation when you leave this page.</p>
+</section>
+{% elif a %}
+<section class="panel"><h2>No results yet</h2><p>Run the first analysis of {{ a.person_name or 'this workplace' }} and Felixa can explain what it shows.</p>
+<p><a class="btn primary" href="/analysis/{{ aid }}/analytics">{{ icon('plussq') }} Start the analysis</a></p></section>
+{% else %}
+<section class="panel"><h2>Create a workplace first</h2><p>Ask Felixa explains the results of a workplace, so it needs one.</p>
+<p><a class="btn primary" href="/new">{{ icon('plus') }} Create a workplace</a></p></section>
+{% endif %}
+</div>
+<script src="/static/ask.js?v={{ asset_v }}" defer></script>{% endblock %}
