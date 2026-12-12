@@ -230,9 +230,9 @@ def login_page(error=False, wait=0):
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#233525"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
-    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.05) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,rgba(0,0,0,.3) 1px 3px),radial-gradient(ellipse at 50% 0%,#202020 0%,#101010 45%,#050505 100%)}
+    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.07) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),radial-gradient(ellipse at 50% 0%,#2f4733 0%,#233525 45%,#16231a 100%)}
     main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
     .logo{display:block;width:min(300px,76vw);height:auto;margin:0 auto 6px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .tag{margin:0 0 20px;font-size:15px;color:#e6efe8;text-wrap:balance}form{text-align:left}
@@ -385,7 +385,7 @@ body:has(#lic-member:not([hidden]),.sg:not([hidden])) img.sil-logo{width:108px!i
 #lic-member .alt svg{width:24px!important;height:24px!important}
 #lic-member .back{margin-top:8px!important;min-height:40px!important;font-size:17px!important}
 }
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:#000!important;align-content:start!important;place-items:start center!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:#233525!important;align-content:start!important;place-items:start center!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) main img.logo{display:none!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) .sil{display:block!important;width:min(100vw,360px)!important;height:252px!important;object-fit:cover!important;margin:0 auto!important;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
 body:has(#lic-member:not([hidden])) .sil{display:none!important}
@@ -425,9 +425,9 @@ body:has(#lic-member:not([hidden]),.sg:not([hidden])) .sil-logo{display:block!im
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="/static/welcome.css"><script src="/static/theme.js"></script>
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#233525"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
-    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.05) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,rgba(0,0,0,.3) 1px 3px),radial-gradient(ellipse at 50% 0%,#202020 0%,#101010 45%,#050505 100%)}
+    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.07) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),radial-gradient(ellipse at 50% 0%,#2f4733 0%,#233525 45%,#16231a 100%)}
     main{box-sizing:border-box;padding:24px;width:min(400px,92vw);text-align:center}.logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto 10px}
     p{line-height:1.5;color:#eef6f0;margin:0 0 14px}[role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px}
     button,.file{box-sizing:border-box;display:block;width:100%;padding:13px;margin:10px 0 0;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;text-align:center;color:#2a1d03;border:1px solid #9a7008;

@@ -31,10 +31,11 @@ class SideMenu(AppCase):
         super().setUp()
         self.store.delete_everything()
 
-    def test_the_menu_is_black_in_light_and_dark_so_the_logo_blends_in_and_is_open_on_every_screen_until_the_person_closes_it(self):
+    def test_the_menu_is_velvet_green_in_light_and_dark_and_is_open_on_every_screen_until_the_person_closes_it(self):
         css = (ROOT / 'static' / 'style.css').read_text()
-        self.assertIn('.sidebar{--sx-panel:#000;', css)                                 # black by default, not only in Dark mode
-        self.assertIn(':root[data-theme="dark"] .sidebar{--sx-panel:#000;', css)
+        self.assertIn('.sidebar{--sx-panel:repeating-linear-gradient', css)            # velvet green (#233525) by default, not only in Dark mode
+        self.assertIn(':root[data-theme="dark"] .sidebar{--sx-panel:repeating-linear-gradient', css)
+        self.assertIn('#233525;--sx-ink', css)
         theme = (ROOT / 'static' / 'theme.js').read_text()
         self.assertNotIn('innerWidth', theme)                                           # open on a phone too
         self.assertIn("sessionStorage.getItem('phantom-side')==='folded'", theme)       # unless the person folded it during this visit
