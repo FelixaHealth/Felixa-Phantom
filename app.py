@@ -372,6 +372,19 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 #lic-member .or:before,#lic-member .or:after{background:#f5c518!important;height:1.5px!important}
 #lic-member .alt{border:2px solid #f5c518!important;min-height:62px!important;font-size:22px!important;font-weight:700!important}
 #lic-member .back{color:#cfcfcf!important}
+@media(max-width:600px),(max-height:800px){
+body:has(#lic-member:not([hidden])) img.sil-logo{width:108px!important;margin:10px auto 0!important}
+#lic-member label{font-size:16px!important;margin:8px 0 5px!important}
+#lic-member .pwhead label,#lic-member .pwhead .lnk{margin:8px 0 5px!important}
+#lic-member .lnk{font-size:15px!important}
+#lic-member input{min-height:46px!important;font-size:16px!important;padding:4px 14px!important;border-radius:12px!important}
+#lic-member .eye{width:42px!important}
+#lic-member .pri{margin-top:14px!important;min-height:52px!important;font-size:21px!important}
+#lic-member .or{margin:12px 0 2px!important;font-size:17px!important}
+#lic-member .alt{margin-top:9px!important;min-height:48px!important;font-size:18px!important;gap:10px!important}
+#lic-member .alt svg{width:24px!important;height:24px!important}
+#lic-member .back{margin-top:8px!important;min-height:40px!important;font-size:17px!important}
+}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])){background:#000!important;align-content:start!important;place-items:start center!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) main img.logo{display:none!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) .sil{display:block!important;width:min(100vw,360px)!important;height:252px!important;object-fit:cover!important;margin:0 auto!important;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
