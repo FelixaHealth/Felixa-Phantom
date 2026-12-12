@@ -363,7 +363,8 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 .sil{display:none}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])){background:#000!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) main img.logo{display:none!important}
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) img.sil{display:block!important;width:min(26vw,120px)!important;height:auto!important;margin:18px auto 0!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) .sil{display:block!important;width:min(100vw,360px)!important;height:252px!important;object-fit:cover!important;margin:0 auto!important;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
+.si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 
 #lic-member .links{display:flex;flex-wrap:wrap;gap:4px 18px}#lic-member button.lnk{align-self:flex-start;width:auto;margin:0;padding:4px 0;font-size:14px}
 #lic-forgot .lk-msg{margin:0;min-height:0}
