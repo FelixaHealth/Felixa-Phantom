@@ -20,11 +20,11 @@
 <a class="side-link sub{% if path.endswith('/results') %} on{% endif %}" href="{{ go('/results') }}"><span>All results</span></a>
 <a class="side-link sub{% if '/results/vibe' in path %} on{% endif %}" href="{{ go('/results/vibe') }}"><span>Vibe Check</span></a>
 <a class="side-link sub{% if '/results/sentiment' in path or '/results/passive' in path %} on{% endif %}" href="{{ go('/results/sentiment') }}"><span>Sentiment</span></a>
+{% for k, label in [('escalation','Heated language'),('empathy','Empathy')] %}<a class="side-link sub{% if '/track/' + k in path %} on{% endif %}" href="{{ go('/track/' + k) }}"><span>{{ label }}</span></a>
+{% endfor %}
 <a class="side-link sub{% if '/results/alerts' in path %} on{% endif %}" href="{{ go('/results/alerts') }}"><span>Badges &amp; Alerts</span></a>
 <a class="side-link sub{% if '/safety' in path or '/incident/' in path %} on{% endif %}" href="{{ go('/safety') }}"><span>High Risk</span></a>
-</div><button class="sx-g" type="button" id="g-trk" aria-expanded="true" aria-controls="gi-trk"><span>Track</span><i class="chev" aria-hidden="true"></i></button><div class="sx-gi" id="gi-trk">
-{% for k, label in [('escalation','Heated language'),('empathy','Empathy')] %}<a class="side-link sub{% if '/track/' + k in path %} on{% endif %}" href="{{ go('/track/' + k) }}"><span>{{ label }}</span></a>
-{% endfor %}</div><button class="sx-g" type="button" id="g-rep" aria-expanded="true" aria-controls="gi-rep"><span>Reports</span><i class="chev" aria-hidden="true"></i></button><div class="sx-gi" id="gi-rep">
+</div><button class="sx-g" type="button" id="g-rep" aria-expanded="true" aria-controls="gi-rep"><span>Reports</span><i class="chev" aria-hidden="true"></i></button><div class="sx-gi" id="gi-rep">
 <a class="side-link sub{% if path.endswith('/report') %} on{% endif %}" href="{{ go('/report') }}"><span>Full report</span></a></div>
 </nav>
 <div class="side-foot"><button class="side-link small" type="button" data-install hidden>{{ icon('plus') }}<span>Install app</span></button>{% if update_ready %}<a class="side-update" href="/settings#updates">{{ icon('spark') }}<span>Update ready</span></a>{% endif %}<a class="side-link small{% if path.startswith('/settings') %} on{% endif %}" href="/settings"{% if path.startswith('/settings') %} aria-current="page"{% endif %}>{{ icon('gear') }}<span>Settings</span></a>

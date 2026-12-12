@@ -1422,7 +1422,7 @@ html body .sidebar .side-nav>.side-link.on,html body .sidebar .side-wp>.side-lin
 .sx-hide{display:none!important}
 .sx-none{display:block;padding:12px 15px;color:var(--sx-muted);font:14px Arial,system-ui,sans-serif}
 /* the footer */
-html body .sidebar .side-foot{margin-top:auto;position:sticky;bottom:0;z-index:3;background:var(--sx-panel);border-top:1px solid var(--sx-line);padding:8px 15px;display:flex;flex-direction:column;gap:0}
+html body .sidebar .side-foot{margin-top:auto;position:static;background:var(--sx-panel);border-top:1px solid var(--sx-line);padding:8px 15px;display:flex;flex-direction:column;gap:0}
 html body .sidebar .side-foot .side-link,html body .sidebar .side-foot .side-link.small{display:flex;align-items:center;gap:12px;width:100%;height:36px;min-height:0;margin:0;padding:0 12px;border:0!important;border-radius:9px;background:none!important;box-shadow:none!important;color:var(--sx-muted);font:600 14px Arial,system-ui,sans-serif;text-align:left}
 html body .sidebar .side-foot .side-link:hover{background:var(--sx-hover)!important}
 html body .sidebar .side-foot .side-link.on{background:var(--sx-active)!important;color:var(--sx-gold)}

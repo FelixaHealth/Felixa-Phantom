@@ -380,7 +380,7 @@ class SideMenu(unittest.TestCase):
         html = open('templates/base.html').read()
         for label in ('Overview', 'Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Full report'):
             self.assertEqual(html.count('<span>' + label + '</span>'), 1, label)
-        for head in ('Results', 'Track', 'Reports'):
+        for head in ('Results', 'Reports'):
             self.assertIn('<span>' + head + '</span><i class="chev"', html)
         for k in ('Heated language', 'Empathy'):
             self.assertEqual(html.count("'" + k + "'"), 1, k)

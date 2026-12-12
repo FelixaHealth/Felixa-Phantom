@@ -5115,7 +5115,7 @@ class WorkplaceManagement(AppCase):
         menu = page.split('</aside>', 1)[0]
         for label in ('Side Tab One', 'Overview', 'Analysis', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
-        for head in ('Results', 'Track', 'Reports'):                                                 # the menu is whole in every workplace, results or not
+        for head in ('Results', 'Reports'):                                                 # the menu is whole in every workplace, results or not
             self.assertIn(f'<span>{head}</span><i class="chev"', menu, head)
         for kept in ('Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report'):
             self.assertIn(f'<span>{kept}</span>', menu, kept)

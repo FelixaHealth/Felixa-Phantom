@@ -48,7 +48,7 @@ class SideMenu(AppCase):
         self.assertIn('id="wl-logo"', page)                           # the Welcome screen keeps the frog
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
         foot = re.search(r'html body \.sidebar \.side-foot\{[^}]*\}', css).group(0)
-        self.assertIn('position:sticky', foot)                        # the footer (Settings, Help, Dark mode, Logout) stays at the bottom of the menu, as in the Felixa design
+        self.assertIn('margin-top:auto', foot)                        # the footer (Settings, Help, Dark mode, Logout) sits at the end of the menu and never lies over the menu items
         sidebar = re.search(r'\.sidebar\{position:sticky;top:0;height:100vh;[^}]*\}', css).group(0)
         self.assertIn('overflow-y:auto', sidebar)                     # a window shorter than the menu scrolls it instead of cutting the footer off
         self.assertNotIn('overflow:hidden', sidebar)
@@ -110,9 +110,9 @@ class SideMenu(AppCase):
         self.assertNotIn('appear here after the first analysis', menu)
         for label in (demo_data.NAME, 'Overview', 'Analysis', 'All results', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
-        for head in ('Results', 'Track', 'Reports'):
+        for head in ('Results', 'Reports'):
             self.assertIn(f'<span>{head}</span><i class="chev"', menu, head)
-        for gone in ('Trends', 'Conflict', 'De-escalation'):
+        for gone in ('Track', 'Trends', 'Conflict', 'De-escalation'):
             self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         cards = re.findall(r'<a class="hcard[^"]*" href="([^"]+)"', self.client.get(f'/?w={aid}').text)
         self.assertIn(f'/analysis/{aid}/results/health', cards)       # with results, each card opens its own screen
