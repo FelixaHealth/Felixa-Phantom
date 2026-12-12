@@ -943,6 +943,8 @@ def members_on() -> bool:
 
 LICENCE_FEATURES = ((re.compile(r'^/analysis/[^/]+/(run-ai|run-vibe)$'), 'analysis'), (re.compile(r'^/new$'), 'analysis'),
                     (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-text|upload|raw-csv)$'), 'upload'),
+                    (re.compile(r'^/analysis/[^/]+/track/escalation'), 'heated'), (re.compile(r'^/analysis/[^/]+/track/empathy'), 'empathy'),
+                    (re.compile(r'^/analysis/[^/]+/vibe$'), 'vibe'), (re.compile(r'^/analysis/[^/]+/sentiment$'), 'sentiment'), (re.compile(r'^/analysis/[^/]+/alerts$'), 'badges'),
                     (re.compile(r'^/analysis/[^/]+/track/'), 'tracks'), (re.compile(r'^/analysis/[^/]+/safety'), 'highrisk'),
                     (re.compile(r'^/analysis/[^/]+/(report\.pdf|flagged\.csv)$'), 'pdf'),
                     (re.compile(r'^/analysis/[^/]+/share\.json$'), 'teach'))
@@ -2416,9 +2418,9 @@ def start_job(aid, kind):
     gate = licence_gate()
     if gate is not None:
         wanted = gate.st.get('engine')
-        local = not rules.is_rules(a['engine']) and not cloud.is_cloud(a['engine'])
-        if wanted == 'claude' and local or wanted == 'local' and cloud.is_cloud(a['engine']):
-            return redirect(destination, 'Your organisation uses the ' + ('Claude' if wanted == 'claude' else 'local') + ' reader. Choose that engine for this check.')
+        if not licence.engine_allowed(wanted, a['engine']):
+            names = {'claude': 'Claude', 'claude_login': 'Claude login', 'openai_login': 'OpenAI login', 'ollama': 'Ollama'}
+            return redirect(destination, 'Your organisation may use: ' + ', '.join(names.get(k, k) for k in sorted(licence.engines_of(wanted))) + '. Choose one of those engines for this check.')
     with JOB_LOCK:
         if store.active_job(aid):
             return redirect(destination, 'A task is already in progress.')

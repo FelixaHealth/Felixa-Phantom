@@ -5,6 +5,8 @@
 import re
 import time
 import unittest
+
+import licence
 from unittest import mock
 
 from starlette.testclient import TestClient
@@ -323,7 +325,10 @@ class Licence(VaultCase):
         client.post(f'/analysis/{aid}/upload', files=[('files', ('chat.txt', b'Alice: hi\nBob: hello\nAlice: ok', 'text/plain'))])
         r = client.post(f'/analysis/{aid}/run-vibe')
         self.assertEqual(r.status_code, 303)
-        self.assertIn('Claude%20reader', r.headers.get('set-cookie', ''))
+        self.assertIn('may%20use%3A%20Claude', r.headers.get('set-cookie', ''))
+        self.assertTrue(licence.engine_allowed('claude_login,ollama', 'ollama') and licence.engine_allowed('claude_login,ollama', 'claudecode:sonnet'))
+        self.assertFalse(licence.engine_allowed('claude_login,ollama', 'codex:default') or licence.engine_allowed('openai_login', 'claude:x'))
+        self.assertTrue(licence.engine_allowed('local', 'llama3') and licence.engine_allowed('', 'claude:x') and licence.engine_allowed('openai_login', __import__('rules').ENGINE))
         self.assertFalse([c for c in self.master.calls if c[1] == '/api/license/use'])
 
     def test_one_analysis_is_counted_with_a_number_only_and_the_cap_stops_it(self):

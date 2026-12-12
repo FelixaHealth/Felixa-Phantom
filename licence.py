@@ -209,3 +209,27 @@ class Gate:
 
     def allows(self, feature: str) -> bool:
         return bool(self.st.get('features', {}).get(feature, True))
+
+
+def engines_of(assigned) -> set:
+    """The readers the master gave an organisation: one word or a comma list (claude, claude_login, openai_login, ollama; the older word local means ollama). Empty: the master named none."""
+    out = {x.strip() for x in str(assigned or '').split(',') if x.strip()}
+    if 'local' in out:
+        out.discard('local')
+        out.add('ollama')
+    return out
+
+
+def engine_allowed(assigned, engine) -> bool:
+    """Whether a check's engine is one of the readers the organisation may use. Word lists never leave the computer, so they are always allowed. With no assignment everything is."""
+    import cloud, rules
+    ok = engines_of(assigned)
+    if not ok or rules.is_rules(engine):
+        return True
+    if cloud.is_api(engine):
+        return 'claude' in ok
+    if cloud.is_login(engine):
+        return 'claude_login' in ok or 'claude' in ok
+    if cloud.is_codex(engine) or cloud.is_openai(engine):
+        return 'openai_login' in ok or ok == {'claude'}
+    return 'ollama' in ok

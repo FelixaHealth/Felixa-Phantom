@@ -11,6 +11,7 @@ import re
 import cloud
 import config
 import contact_mask
+import licence
 import model
 import pipeline
 import report
@@ -146,12 +147,16 @@ def engine_for(aid, assigned=None):
     """The model function that writes the answers, or None when none can. The Felixa master assigns the engine of an organisation ('claude' or 'local'); that is the one used,
     whatever a workplace was last checked with. Only the statements go to it, never a message, so the consent box of a check is not what decides here. With no master (a computer
     of your own) the engine of the workplace is used. An assignment this app does not know gives no engine: the statements answer."""
-    if assigned == 'claude':
-        name = 'claude:' + cloud.CLAUDE_MODELS[1][0]
-        return cloud.api_call(name) if cloud.available(name) else None
-    if assigned == 'local':
-        return (lambda instructions, text, **kw: model.local_model_call(instructions, text, model=config.model_name(), **kw)) if model.local_model_ready() else None
     if assigned:
+        ok = licence.engines_of(assigned)
+        if 'claude' in ok and cloud.available(cloud.PREFIX + cloud.CLAUDE_MODELS[1][0]):
+            return cloud.api_call('claude:' + cloud.CLAUDE_MODELS[1][0])
+        if 'claude_login' in ok and cloud.login_available():
+            return cloud.claude_call(cloud.LOGIN_PREFIX + 'sonnet')
+        if 'openai_login' in ok and cloud.codex_available():
+            return cloud.claude_call(cloud.CODEX_PREFIX + 'default')
+        if 'ollama' in ok and model.local_model_ready():
+            return lambda instructions, text, **kw: model.local_model_call(instructions, text, model=config.model_name(), **kw)
         return None
     a = store.get_analysis(aid)
     return None if not a or rules.is_rules(a['engine']) else pipeline.engine_call(a)

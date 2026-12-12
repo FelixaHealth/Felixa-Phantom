@@ -20,6 +20,7 @@ header img{mask-image:none;height:auto}
 ['Badges & Alerts','Badges highlighting positive interactions and alerts for exchanges that may need attention.'],
 ['High Risk','Messages flagged for possible serious concerns, such as threats or discriminatory language, for you to review.'],
 ['Report','A community report summarizing key findings from the conversations reviewed.']];
+  var KEYS = { 'Vibe Check': 'vibe', 'Sentiment': 'sentiment', 'Heated language': 'heated', 'Empathy': 'empathy', 'Badges & Alerts': 'badges', 'High Risk': 'highrisk', 'Report': 'pdf' };
   var GOALS = ['Trust & Safety', 'Gaming', 'Online community', 'Research', 'Relationships', 'Other'];
   var host = null;
   function close() { if (host) { host.remove(); host = null; document.documentElement.style.overflow = ''; } }
@@ -70,6 +71,7 @@ header img{mask-image:none;height:auto}
       var fd = new FormData(form), n = function (k) { var v = fd.get(k); return v === null || v === '' ? undefined : Number(v); };
       var data = { name: String(fd.get('person') || '').trim(), org_name: String(fd.get('org') || '').trim(), email: String(fd.get('email') || '').trim(),
         profile: { goals: fd.getAll('goal'), detail: other.checked ? String(fd.get('detail') || '').trim() : undefined, size: fd.get('size') || undefined, estimate: n('estimate'), admins: n('admins'), devices: n('devices'), features: fd.getAll('feature') } };
+      data.options = data.profile.features.map(function (f) { return KEYS[f]; }).filter(Boolean);
       busy = true; var btn = $('button[type=submit]'); btn.disabled = true; say(trial ? 'Setting up your trial ...' : 'Sending ...');
       Promise.resolve(o.onSubmit ? o.onSubmit(data) : null).then(function (r) {
         busy = false; btn.disabled = false;
