@@ -292,7 +292,7 @@ def vault_page(error='', paused=''):
     <label class="fl" for="su-org">Organisation name</label><input id="su-org" autocomplete="organization" maxlength="80">
     <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
     <div class="hr"><button type="submit" id="su-start" class="pri">Start free trial</button><button type="button" id="su-back">Back</button></div></form>
-    <form id="lic-login" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. You can change them later in Settings.</p>
+    <form id="lic-login" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters. You can change them later in Settings.</p>
     <label class="fl" for="lg-mail">E-mail</label><input id="lg-mail" type="email" readonly>
     <label class="fl" for="lg-pw">Password</label><input id="lg-pw" type="password" autocomplete="new-password">
     <div class="hr"><button type="submit" id="lg-go" class="pri">Save login</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
