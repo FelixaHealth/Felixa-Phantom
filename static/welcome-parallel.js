@@ -128,23 +128,37 @@ function skyDraw(now) {
 function skyLoop(now) { skyDraw(now); skyRaf = requestAnimationFrame(skyLoop); }
 function skyStart() { if (!sky) return; skyInit(); if (skyRaf) cancelAnimationFrame(skyRaf); if (reduce) { skyDraw(0); skyRaf = 0; } else skyRaf = requestAnimationFrame(skyLoop); }
 function skyStop() { if (skyRaf) cancelAnimationFrame(skyRaf); skyRaf = 0; }
-window.addEventListener('resize', function () { if (root.classList.contains('wl-on')) skyStart(); });
-var epoch = 0;
+window.addEventListener('resize', function () { if (!root.classList.contains('wl-on')) return; if ((window.innerHeight > window.innerWidth) !== pt) play(); else skyStart(); });
+var epoch = 0, pt = false;
+/* an upright phone gets the animation's own portrait layout: a live drawing from the first second, no wide intro video, nothing cropped */
+function setMode() {
+  var p = window.innerHeight > window.innerWidth;
+  w.classList.toggle('wl-pt', p);
+  if (p !== pt || !stage.dataset.m) { pt = p; stage.dataset.m = '1'; stage.width = pt ? 1080 : 2560; stage.height = pt ? 1812 : 1600; g.setTransform(2, 0, 0, 2, 0, 0); }
+}
 function tick(now) {
   if (!running) return;
   if (frog.readyState >= 2 && matte.complete) {
     ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(frog, 0, 0);
     ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(matte, 0, 0);
-    g.save(); paint(g, v, 12 + (now - epoch) / 1000, false, true); g.restore();
-    g.drawImage(copyImg, 280, 500, 720, 300); g.drawImage(uiImg, 0, 158, 720, 142, 280, 658, 720, 142);
+    if (pt) {
+      var t = reduce ? 12 : (now - epoch) / 1000, k = Math.min(1, Math.max(0, (t - 3.2) / 1));
+      g.save(); paint(g, v, t, true, true); g.restore();
+      g.globalAlpha = k; g.drawImage(copyImg, -90, 530, 720, 300); g.drawImage(uiImg, 0, 158, 720, 142, -90, 688, 720, 142); g.globalAlpha = 1;
+      startBtn.hidden = t < 3.5;
+    } else {
+      g.save(); paint(g, v, 12 + (now - epoch) / 1000, false, true); g.restore();
+      g.drawImage(copyImg, 280, 500, 720, 300); g.drawImage(uiImg, 0, 158, 720, 142, 280, 658, 720, 142);
+    }
     intro.hidden = true;
   }
   raf = requestAnimationFrame(tick);
 }
 function stop() { skyStop(); running = false; if (raf) cancelAnimationFrame(raf); raf = 0; try { intro.pause(); frog.pause(); } catch (e) { /* no video */ } }
 function play() {
-  stop(); skyStart(); running = false; intro.hidden = false; frog.hidden = true; startBtn.hidden = reduce ? false : true;
-  g.clearRect(0, 0, 1280, 800);
+  stop(); skyStart(); setMode(); running = false; intro.hidden = false; frog.hidden = true; startBtn.hidden = reduce ? false : true;
+  g.clearRect(0, 0, 1280, 906);
+  if (pt) { intro.hidden = true; epoch = performance.now(); running = true; try { frog.currentTime = 0; } catch (e) { /* ok */ } var q = frog.play(); if (q && q.catch) q.catch(function () { /* the picture stays */ }); raf = requestAnimationFrame(tick); return; }
   try { intro.currentTime = 0; } catch (e) { /* not loaded yet */ }
   if (reduce) { intro.addEventListener('loadedmetadata', function f() { intro.removeEventListener('loadedmetadata', f); try { intro.currentTime = Math.max(0, intro.duration - .1); } catch (e) { /* ok */ } }); startBtn.hidden = false; return; }
   var p = intro.play(); if (p && p.catch) p.catch(function () { intro.controls = false; });

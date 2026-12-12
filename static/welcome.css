@@ -11,5 +11,7 @@ html.wl-on,html.wl-on body{overflow:hidden}
 #welcome .wl-main .wl-start[hidden]{display:none}
 #welcome .wl-main .wl-start:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #welcome .wl-h,#welcome .wl-p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-aspect-ratio:1/1){.wl-main{width:170vw}}   /* a phone held upright: the animation is larger than the screen is wide, so the frog, the text and Start fill it */
+/* an upright phone: the portrait layout of the animation (540 x 906). The drawing is wider than the screen only where it is empty, so nothing is cut and the logo is large */
+#welcome.wl-pt .wl-main{width:min(135vw,64vh);width:min(135vw,64dvh);aspect-ratio:540/906;max-width:none}
+#welcome.wl-pt .wl-main .wl-start{left:30.2%;top:78.4%;width:39.6%;height:6.4%}
 @media print{#welcome{display:none!important}html.wl-on,html.wl-on body{overflow:visible}}
