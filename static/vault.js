@@ -352,7 +352,7 @@
           host.appendChild(p); host.appendChild(ol); steps.hidden = false;
         };
         if (isIos && navigator.share) {
-          dl.textContent = 'Open the Share menu';
+          var dls = dl.querySelector('span'); if (dls) { dls.textContent = 'Open the Share menu'; } else { dl.textContent = 'Open the Share menu'; }
           dl.addEventListener('click', function () { try { navigator.share({ title: 'Felixa Phantom', url: location.href.split('#')[0] }).catch(function () {}); } catch (e) { /* the steps stay */ } });
         } else {
           dl.addEventListener('click', function () {
