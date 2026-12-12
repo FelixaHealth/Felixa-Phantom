@@ -163,13 +163,17 @@ class Licence(VaultCase):
             page = self.browser().get('/vault/open').text
         self.assertIn('href="https://www.felixahealth.com/phantom/?a=1&amp;b=&quot;2&quot;#access"', page)
 
-    def test_the_set_up_screen_has_the_download_steps_and_has_the_ask_for_access_steps(self):
+    def test_the_set_up_screen_is_one_form_with_a_code_link_a_quiet_install_link_and_no_welcome_screen(self):
         page = self.browser().get('/vault/open').text
-        self.assertIn('id="su-dl"', page)
-        self.assertIn('id="su-steps"', page)
-        self.assertIn('id="su-ask"', page)
-        for part in ('id="lic-ask"', 'id="rq-confirm"', 'id="lic-wait"', 'id="wt-check"', 'id="rq-opts"'):
+        setup = page[page.index('id="lic-setup"'):page.index('id="lic-ask"')]
+        for part in ('id="su-org"', 'id="su-name"', 'id="su-mail"', 'id="su-go" class="pri">Start free trial</button>', 'id="su-code">I have a code</button>', 'id="su-dl">Install the app</button>', 'id="su-steps"'):
+            self.assertIn(part, setup)
+        for gone in ('su-trial', 'su-region', 'su-confirm', 'Region', 'Ask for access</b>'):
+            self.assertNotIn(gone, setup)
+        for part in ('id="lic-ask"', 'id="rq-confirm"', 'id="lic-wait"', 'id="wt-check"', 'id="rq-opts"', 'id="lic-ask-full"'):          # asking for full access lives on the paused screen
             self.assertIn(part, page)
+        js = self.browser().get('/static/vault.js').text
+        self.assertIn("sessionStorage.setItem('phantom-welcomed', '1')", js)
 
     def test_a_request_for_access_goes_to_the_master_with_only_the_form_fields_and_is_polled(self):
         client = self.browser()
@@ -205,12 +209,6 @@ class Licence(VaultCase):
         page = client.get('/', headers={'accept': 'text/html'}).text
         self.assertIn('/static/guide.js', page)
         self.assertEqual(client.get('/static/guide.js').status_code, 200)
-
-    def test_the_set_up_screen_offers_a_trial_a_code_and_a_request(self):
-        with mock.patch.dict('os.environ', {'FELIXA_REQUEST_URL': 'https://www.felixahealth.com/phantom/'}):
-            page = self.browser().get('/vault/open').text
-        for text in ('Start a free trial', 'I have a code', 'Ask for access'):
-            self.assertIn(text, page)
 
     def test_a_trial_is_started_through_the_master_and_the_token_goes_to_the_browser(self):
         client = self.browser()

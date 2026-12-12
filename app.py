@@ -284,20 +284,13 @@ def vault_page(error='', paused=''):
     lic = licence.enabled()
     ask = licence.request_url()
     ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
-    code_box = ('''<div id="lic-setup" hidden><h1 class="lk-h">Set up Phantom</h1><p>Phantom is licensed per organisation. Choose how you want to start.</p>
-    <button type="button" class="big" id="su-trial"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/></svg><span><b>Start a free trial</b><small id="su-days">14 days free. Set up your organisation now.</small></span></button>
-    <button type="button" class="big" id="su-code"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span><b>I have a code</b><small>Your administrator gave you a code.</small></span></button><button type="button" class="big ask" id="su-ask"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span><b>Ask for access</b><small>The Felixa team reviews your request and sends you a code.</small></span></button>
-    
-    <button type="button" class="pill" id="su-dl">Download the app</button><div id="su-steps" class="steps" hidden></div>
-    <a class="pill plain" href="https://www.felixahealth.com/phantom/">\u2190 Back to the website</a></div>
-    <form id="lic-trial" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p id="su-trial-p">Start a free trial. You can add people later.</p>
-    <label class="fl" for="su-org">Organisation name</label><input id="su-org" autocomplete="organization" maxlength="80">
+    code_box = ('''<div id="lic-setup" hidden><h1 class="lk-h">Set up Phantom</h1><p id="su-days">Start your free trial. You can add people later.</p>
+    <div id="su-fields"><label class="fl" for="su-org">Organisation name</label><input id="su-org" autocomplete="organization" maxlength="80">
     <label class="fl" for="su-name">Your name</label><input id="su-name" autocomplete="name" maxlength="80">
-    <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
-    <label class="fl" for="su-region">Region</label><select id="su-region"><option value="EU">Europe (EU)</option><option value="US">United States (US)</option></select>
-    <label class="fl" for="su-wp">First workplace (optional)</label><input id="su-wp" maxlength="80">
-    <div id="su-confirm" class="ask-box" role="alert" hidden><span id="su-ask-t"></span><button type="button" id="su-yes">Yes, create it</button><button type="button" class="file" id="su-no">No</button></div>
-    <div class="hr"><button type="submit" id="su-go" class="pri">Continue</button><button type="button" id="su-back">Back</button></div></form>
+    <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120"></div>
+    <div class="hr"><button type="button" id="su-go" class="pri">Start free trial</button><button type="button" id="su-code">I have a code</button></div>
+    <button type="button" class="pill quiet" id="su-dl">Install the app</button><div id="su-steps" class="steps" hidden></div>
+    <a class="pill plain" href="https://www.felixahealth.com/phantom/">\u2190 Back to the website</a></div>
     <form id="lic-ask" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p>Tell the Felixa team who you are. You get a code once they approve.</p>
     <label class="fl" for="rq-name">Your name</label><input id="rq-name" autocomplete="name" maxlength="80" style="letter-spacing:0">
     <label class="fl" for="rq-mail">Your e-mail</label><input id="rq-mail" type="email" autocomplete="email" maxlength="120" style="letter-spacing:0">
@@ -336,19 +329,19 @@ def vault_page(error='', paused=''):
     <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
     <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
     <div id="lic-paused" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
-    <button type="button" id="lic-again">Enter a new code</button></div>
+    <button type="button" id="lic-again">Enter a new code</button><button type="button" id="lic-ask-full">Ask for full access</button></div>
     <style>
 #vault-msg:empty{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
-#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-lock,#lic-trial{display:flex;flex-direction:column;gap:12px;text-align:left}
+#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-lock,#lic-setup{display:flex;flex-direction:column;gap:12px;text-align:left}
 #lic-member button.lnk{align-self:flex-start;width:auto;margin:-6px 0 0;padding:4px 0;font-size:14px}
 #lic-forgot .lk-msg{margin:0;min-height:0}
 #lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}
 #lic-code p,#lic-member p,#lic-passcode p,#lic-lost p,#lic-forgot p{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e7ebf2}
 #lic-code h1.lk-h,#lic-member h1.lk-h,#lic-passcode h1.lk-h,#lic-lost h1.lk-h,#lic-forgot h1.lk-h{margin:6px 0 0;font:800 22px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff2c8;-webkit-text-fill-color:#fff2c8;background:none;filter:none;text-transform:uppercase;letter-spacing:.04em}
-#lic-trial .fl,#lic-ask .fl,#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
-#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-forgot input,#lic-trial input,#lic-trial select,#lic-ask input:not([type=checkbox]){width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
-#lic-trial input:focus-visible,#lic-trial select:focus-visible,#lic-ask input:focus-visible,#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible,#lic-forgot input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
+#lic-setup .fl,#lic-ask .fl,#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
+#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-forgot input,#lic-setup input,#lic-ask input:not([type=checkbox]){width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
+#lic-setup input:focus-visible,#lic-ask input:focus-visible,#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible,#lic-forgot input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
 .hr{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
 .hr button{flex:1 1 150px;box-sizing:border-box;width:auto;min-height:46px;margin:0;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:none;cursor:pointer}
 .hr button.pri{border-color:#ffd04a;background:linear-gradient(180deg,rgba(255,208,74,.55),rgba(255,208,74,.25))}
@@ -372,7 +365,7 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
     .big svg{flex:none;width:26px;height:26px}.big small{display:block;margin-top:3px;font:400 15px/1.4 system-ui,sans-serif;color:#d6e6dc}.big.ask{border-color:#ffd04a;background:rgba(40,28,6,.55)}
     select{box-sizing:border-box;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 17px system-ui,sans-serif;color:#222}
     .pill{display:block;box-sizing:border-box;width:100%;margin:14px 0 0;padding:15px;border-radius:999px;text-align:center;text-decoration:none;cursor:pointer;color:#fff;font:700 18px system-ui,sans-serif;background:rgba(40,28,6,.55);border:1px solid #ffd04a}
-    .pill.plain{background:transparent;border-color:rgba(255,255,255,.35)}.steps{text-align:left;font-size:15.5px;line-height:1.5;margin-top:10px;color:#eef6f0}.steps ol{margin:8px 0;padding-left:22px}
+    .pill.quiet{background:transparent;border-color:rgba(255,255,255,.25);font-size:16px;font-weight:600;padding:12px}.pill.plain{background:transparent;border-color:rgba(255,255,255,.35)}.steps{text-align:left;font-size:15.5px;line-height:1.5;margin-top:10px;color:#eef6f0}.steps ol{margin:8px 0;padding-left:22px}
     fieldset.opts{border:0;margin:6px 0 0;padding:0;text-align:left}fieldset.opts legend{font:700 16px system-ui,sans-serif;color:#fff2c8;padding:0 0 6px}label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font:400 15px/1.35 system-ui,sans-serif}label.opt input{width:auto;margin:3px 0 0}label.opt .ot{flex:1}label.opt small{display:block;color:#d6e6dc}label.opt .op{white-space:nowrap;color:#ffd04a;font-size:14px}
     .ask-box{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.35);color:#ffe3a0;text-align:left}
     #vault-msg:empty{display:none}button[disabled]{opacity:.6;cursor:default}
