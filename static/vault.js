@@ -350,7 +350,7 @@
       /* the trial length and whether self set-up is on come from the master */
       var mb = (open.getAttribute('data-master') || '').replace(/\/+$/, '');
       if (mb) { fetch(mb + '/api/license/config').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
-        if (!c) { return; } var d = document.getElementById('su-days'); if (c.trial_days > 0 && d) { d.textContent = c.trial_days + ' days free. Set up your organisation now.'; }
+        if (!c) { return; } var d = document.getElementById('su-days'); if (c.trial_days > 0 && d) { d.textContent = c.trial_days + ' days free. Set up your organisation now.'; var tp = document.getElementById('su-trial-p'); if (tp) { tp.textContent = 'Start a ' + c.trial_days + '-day free trial. You can add people later.'; } }
         if (c.self_signup === false) { document.getElementById('su-trial').hidden = true; } }).catch(function () { /* the card keeps its default text */ }); }
       document.getElementById('lic-again').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter a new code.'); });
     }
