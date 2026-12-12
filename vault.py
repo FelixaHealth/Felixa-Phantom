@@ -138,7 +138,7 @@ def check_blob(blob: bytes) -> bytes:
     return data
 
 
-def open_session(blob: bytes | None = None, gate=None) -> str:
+def open_session(blob: bytes | None = None, gate=None, seed=None) -> str:
     """Starts a visit with the person's workspace (or an empty one) and returns the random key for the cookie. ValueError for a workspace file that cannot be used."""
     data = check_blob(blob) if blob else None
     folder = Path(tempfile.mkdtemp(prefix='visit-', dir=root()))
@@ -152,6 +152,8 @@ def open_session(blob: bytes | None = None, gate=None) -> str:
             import maintenance
             import store
             store.init_db()
+            if data is None and seed is not None:
+                seed()                                  # a brand new workspace may start with something in it (the demo of a trial)
             if data is not None:
                 maintenance.expire()                    # messages past the retention time go when the workspace is opened; the numbers stay
         finally:

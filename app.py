@@ -621,7 +621,8 @@ async def vault_open_post(request: Request):
         if gate.locked:
             return JSONResponse({'error': 'paused', 'status': licence.summary(answer)}, status_code=402)
     try:
-        token = vault.open_session(body or None, gate)
+        trial = bool(gate and not body and gate.st.get('state') == 'trial')            # a new workspace of a trial starts with the demo in it, ready to explore
+        token = vault.open_session(body or None, gate, demo_data.load if trial else None)
     except ValueError as why:
         return JSONResponse({'error': str(why)}, status_code=400)
     response = JSONResponse({'ok': True, 'status': licence.summary(gate.st) if gate else None})
@@ -1135,15 +1136,6 @@ def index(request: Request, w: int = 0):
     cur = current_workplace(focus, names)
     home = home_view(cur['id']) if cur else None
     return render(request, 'index.html', home=home, focus=focus, alert_count=home['alerts'] if home else 0, scope=store.scope(cur['id']) if cur else None)
-
-
-@app.post('/demo')
-def load_demo():
-    """Fills the workspace with a demo workplace and its finished analysis, so every page has something to show."""
-    if demo_data.loaded():
-        return redirect('/', 'The demo workplaces are already here.')
-    aid = demo_data.load()
-    return redirect(f'/analysis/{aid}/results', 'Demo data loaded: two workplaces with invented messages, each checked several times and read by word rules.')
 
 
 @app.post('/demo/remove')

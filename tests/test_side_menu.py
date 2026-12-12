@@ -53,19 +53,24 @@ class SideMenu(AppCase):
         self.assertIn('prefers-color-scheme: dark', theme)            # with no saved choice the page takes the full dark theme, cards included
         self.assertLess(theme.index('felixa-theme'), theme.index('prefers-color-scheme'))      # a choice made with the switch is read first and wins
 
-    def test_a_new_workplace_offers_no_page_that_cannot_exist_yet(self):
+    def test_a_new_workplace_has_the_whole_menu_and_so_has_a_workspace_with_no_workplace(self):
         aid = self.new_analysis(name='Brand new')
         menu = menu_of(self.client.get(f'/analysis/{aid}/workspace').text)
-        for gone in ('/results/vibe', '/results/sentiment', '/results/alerts', '/safety', '/track/escalation', '/track/empathy', '/report', f'/analysis/{aid}/results"'):
-            self.assertNotIn(gone, menu)
-        self.assertIn('appear here after the first analysis', menu)
-        self.assertIn(f'/analysis/{aid}/analytics', menu)             # the way forward stays
+        for here in ('/results/vibe', '/results/sentiment', '/results/alerts', '/safety', '/track/escalation', '/track/empathy', '/report', f'/analysis/{aid}/results"'):
+            self.assertIn(here, menu)
+        self.assertIn(f'/analysis/{aid}/analytics', menu)
+        self.store.delete_everything()
+        menu = menu_of(self.client.get('/').text)
+        for label in ('All results', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'High Risk', 'Heated language', 'Empathy', 'Full report'):
+            self.assertIn(f'<span>{label}</span>', menu, label)            # with no workplace the items lead to the page that creates one
+        self.assertIn('href="/new"', menu)
+        aid = self.new_analysis(name='Brand new')
         for page in (f'/?w={aid}', f'/analysis/{aid}/results'):       # the cards say "Not run" and lead to the first analysis
             cards = re.findall(r'<a class="hcard[^"]*" href="([^"]+)"', self.client.get(page).text)
             self.assertTrue(cards, page)
             self.assertEqual(set(cards), {f'/analysis/{aid}/analytics'}, page)
 
-    def test_no_link_of_a_new_workplace_ends_on_an_error_page(self):
+    def test_no_link_of_a_new_workplace_ends_on_a_blank_screen(self):
         aid = self.new_analysis(name='Brand new')
         start = ['/', f'/?w={aid}', '/dashboard', '/settings', '/ask', f'/analysis/{aid}/workspace', f'/analysis/{aid}/analytics', f'/analysis/{aid}/results']
         seen, queue, dead, examined = set(), list(start), [], 0
@@ -84,7 +89,7 @@ class SideMenu(AppCase):
                 links = anchors(r.text)
                 examined += len(links)
                 queue.extend(a for a in links if a not in seen)
-        self.assertEqual(dead, [], 'links of a workplace with no results that lead to an error page')
+        self.assertEqual([d for d in dead if d[0] not in (404, 409)], [], 'links of a workplace with no results that lead to a failure')
         self.assertGreater(examined, 60)                              # the crawl really looked at the menus and cards of every page
 
     def test_a_workplace_with_results_keeps_every_page_in_the_menu(self):
@@ -160,7 +165,6 @@ class ErrorPageMenu(AppCase):
         page = self.client.get(f'/analysis/{aid}/track/escalation')          # no results yet: the page says so
         self.assertEqual(page.status_code, 404)
         menu = page.text.split('</aside>', 1)[0]
-        for label in ('Menu Stays', 'Overview', 'Analysis', 'Settings'):
+        for label in ('Menu Stays', 'Overview', 'Analysis', 'Vibe Check', 'Heated language', 'Full report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
-        self.assertIn('appear here after the first analysis', menu)
         self.assertIn('err-actions', page.text)

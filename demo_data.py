@@ -1,4 +1,4 @@
-"""Demo data: two workplaces with invented messages and finished checks, so Felixa Phantom can be explored before real messages are added.
+"""Demo data: a community of 100 invented people and a small team, with finished checks, so every trial of Felixa Phantom opens with something to explore. It loads by itself when a trial workspace is created.
 
 The messages are the invented chats in `sample_data/`. They are read by the Word rules engine, which needs no model and sends nothing anywhere, so the
 demo works on every deployment and costs nothing. Each workplace is checked several times over growing stretches of its chat, and each check is dated
@@ -7,6 +7,7 @@ import datetime
 import json
 from pathlib import Path
 
+import demo_community
 import pipeline
 import rules
 import store
@@ -14,14 +15,18 @@ from vibe_check import ingest
 from vibe_check.common import parse_ts
 
 DATA = Path(__file__).resolve().parent / 'sample_data'
-NAME = 'Night Owls (demo)'
+NAME = 'Night Owls Community (demo)'
 TEAM = 'Harbour Support Team (demo)'
 NAMES = (NAME, TEAM)
-NEWEST = datetime.date(2026, 12, 16)                    # the day of the newest check of every demo workplace
+
+def newest() -> datetime.date:
+    """The day of the newest check of every demo workplace: today, so the demo always looks current."""
+    return datetime.date.today()
+
 
 WORKPLACES = [
-    dict(name=NAME, kind='Online community', area='Gaming', channel='Discord', members=40, checks=4, goals=['Is my community healthy?', 'How do people communicate?', 'Why are people leaving?'],
-         files=['demo_night_owls.csv']),
+    dict(name=NAME, kind='Online community', area='Gaming', channel='Discord', members=100, checks=6, goals=['Is my community healthy?', 'How do people communicate?', 'Why are people leaving?'],
+         built=True),
     dict(name=TEAM, kind='Team', area='Customer service', channel='Slack', members=12, checks=3, goals=['How do people communicate?', 'Is my community healthy?'],
          files=['sample_guild_chat.csv', 'sample_team_retro.txt']),
 ]
@@ -62,13 +67,16 @@ def _build(spec, newest) -> int:
     aid = store.create_analysis()
     store.update_analysis(aid, subject_type=spec['kind'], person_name=spec['name'], person_role=spec['area'], channel=spec['channel'], user_name='Demo owner',
                           user_role='Owner or founder', members=spec['members'], goals_json=json.dumps(spec['goals']), goal_text='', status='ready')
-    units = [u for name in spec['files'] for u in ingest.units_from_file(str(DATA / name), label=name, clean=False)]
+    if spec.get('built'):
+        units = demo_community.build(newest)                                          # 100 invented people, six weeks, one story
+    else:
+        units = [u for name in spec['files'] for u in ingest.units_from_file(str(DATA / name), label=name, clean=False)]
     parts = _stretches(units, spec['checks'])
     for i, (_, mine) in enumerate(parts):
         end = newest - datetime.timedelta(days=7 * (len(parts) - 1 - i))               # a check a week, every workplace's newest on the same day
         store.new_check(aid)                                                          # a new check starts from nothing; the numbers of earlier ones stay
         store.update_analysis(aid, engine=rules.ENGINE)
-        store.add_upload(aid, spec['files'][0] if len(spec['files']) == 1 else 'chat export', mine, f'demo-{spec["name"]}-{i}')
+        store.add_upload(aid, 'demo community chat' if spec.get('built') else (spec['files'][0] if len(spec['files']) == 1 else 'chat export'), mine, f'demo-{spec["name"]}-{i}')
         jid = store.create_job(aid, 'full')
         pipeline.run_job(jid, aid, 'full')
         _restamp(aid, datetime.datetime.combine(end, datetime.time(18)).isoformat(timespec='seconds'))
@@ -87,5 +95,5 @@ def remove() -> int:
 
 def load() -> int:
     """Creates the demo workplaces in the current workspace, runs their checks, and returns the id of the first one."""
-    ids = [_build(spec, NEWEST) for spec in WORKPLACES]
+    ids = [_build(spec, newest()) for spec in WORKPLACES]
     return ids[0]

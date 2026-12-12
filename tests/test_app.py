@@ -5115,10 +5115,11 @@ class WorkplaceManagement(AppCase):
         menu = page.split('</aside>', 1)[0]
         for label in ('Side Tab One', 'Overview', 'Analysis', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
-        self.assertIn('appear here after the first analysis', menu, 'nothing was analysed here: the menu says where the results will appear')
-        for head in ('Results', 'Track', 'Reports'):                                                 # the menu of a workplace with results is in test_side_menu
-            self.assertNotIn(f'<p class="side-head">{head}</p>', menu, head)
-        for gone in ('Trends', 'Conflict', 'De-escalation', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report'):
+        for head in ('Results', 'Track', 'Reports'):                                                 # the menu is whole in every workplace, results or not
+            self.assertIn(f'<p class="side-head">{head}</p>', menu, head)
+        for kept in ('Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report'):
+            self.assertIn(f'<span>{kept}</span>', menu, kept)
+        for gone in ('Trends', 'Conflict', 'De-escalation'):
             self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         self.assertNotIn(f'href="/analysis/{first}/step/1"', page)
         for step in range(1, 7):                                                                    # setting up keeps its own steps
