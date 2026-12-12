@@ -230,9 +230,9 @@ def login_page(error=False, wait=0):
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
-    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.16) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.04) 1px 3px),linear-gradient(180deg,#58c08f 0%,#2f9a6a 26%,#1f7d52 55%,#27895a 78%,#14603d 100%)}
+    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.05) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,rgba(0,0,0,.3) 1px 3px),radial-gradient(ellipse at 50% 0%,#202020 0%,#101010 45%,#050505 100%)}
     main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
     .logo{display:block;width:min(300px,76vw);height:auto;margin:0 auto 6px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .tag{margin:0 0 20px;font-size:15px;color:#e6efe8;text-wrap:balance}form{text-align:left}
@@ -411,9 +411,9 @@ body:has(#lic-member:not([hidden])) .sil-logo{display:block!important;width:176p
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="/static/welcome.css"><script src="/static/theme.js"></script>
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
-    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.22) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.04) 1px 3px),linear-gradient(180deg,#58c08f 0%,#2f9a6a 26%,#1f7d52 55%,#27895a 78%,#14603d 100%)}
+    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.05) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,rgba(0,0,0,.3) 1px 3px),radial-gradient(ellipse at 50% 0%,#202020 0%,#101010 45%,#050505 100%)}
     main{box-sizing:border-box;padding:24px;width:min(400px,92vw);text-align:center}.logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto 10px}
     p{line-height:1.5;color:#eef6f0;margin:0 0 14px}[role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px}
     button,.file{box-sizing:border-box;display:block;width:100%;padding:13px;margin:10px 0 0;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;text-align:center;color:#2a1d03;border:1px solid #9a7008;
