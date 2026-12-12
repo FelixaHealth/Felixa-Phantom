@@ -1,7 +1,7 @@
 /* Welcome screen, the same as Felixa Hermit's: shown once per visit (per browser tab). It has its own script, so it can never lock anyone out of the app.
    The head script (theme.js) puts the class wl-on on the page before the first paint; Start (or Enter) takes it off. */
 (function () {
-  var w = document.getElementById('welcome'), go = document.getElementById('wl-start'), img = document.getElementById('wl-logo');
+  var w = document.getElementById('welcome'), go = document.getElementById('wl-start'), img = document.getElementById('wl-logo'), scene = document.getElementById('wl-scene'), frame = w && w.querySelector('.wl-frame'), intro = w && w.querySelector('.wl-intro'), sceneTimer = null;
   if (!w || !go) return;
   var root = document.documentElement;
   var H = w.querySelector('.wl-h'), P = w.querySelector('.wl-p'), reduce = false;
@@ -28,6 +28,17 @@
   }
   function begin(o, delay, dur) { var now = Date.now(); o.t0 = now + delay; o.dur = dur; var n = o.slots.length; o.slots.forEach(function (sl, i) { sl.at = o.t0 + (i / Math.max(1, n - 1)) * dur * 0.82 + Math.random() * dur * 0.18; }); }
   function finish(o) { o.done = true; o.el.removeAttribute('data-final'); o.el.textContent = o.txt; o.el.setAttribute('data-decoded', '1'); }
+  /* part two: the intro fades into the supplied video, with its own Start button */
+  function showScene(on) {
+    w.classList.toggle('wl-scene', on);
+    if (frame) frame.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (intro) intro.setAttribute('aria-hidden', on ? 'true' : 'false');
+    go.tabIndex = on ? 0 : -1;
+    if (!scene) return;
+    if (on) { try { scene.currentTime = 0; var pr = scene.play(); if (pr && pr.catch) pr.catch(function () { /* the still picture stays */ }); } catch (e) { /* no video */ } }
+    else { try { scene.pause(); } catch (e) { /* no video */ } }
+  }
+  function sceneSoon(delay) { if (sceneTimer) clearTimeout(sceneTimer); var g = gen; sceneTimer = setTimeout(function () { if (g === gen && !w.classList.contains('wl-out')) showScene(true); }, delay); }
   var timer = null, started = false, gen = 0, T = { h: H.textContent, p: P.textContent };
   function tick() {
     var now = Date.now(), all = true;
@@ -36,20 +47,20 @@
       o.slots.forEach(function (sl) { if (sl.done) return; if (o.t0 && now >= sl.at) { sl.done = true; sl.el.textContent = sl.ch; sl.el.className = 'wl-ch'; } else { left++; if (Math.random() < 0.55) sl.el.textContent = rnd(); } });
       if (!left) finish(o); else all = false;
     });
-    if (all) { clearInterval(timer); w.classList.add('wl-done'); }
+    if (all) { clearInterval(timer); w.classList.add('wl-done'); sceneSoon(1300); }
   }
   function ready() { if (started) return; started = true; w.classList.add('wl-ready'); if (!reduce && window.__wlc) { begin(window.__wlc.h, 450, 800); begin(window.__wlc.p, 900, 1500); } }
   /* (re)start the whole animation: the text scrambles into code and decodes, the rings turn, the logo rises, Start fades in */
   function play(replay) {
-    gen++; var g = gen; cip = []; window.__wlc = null; if (timer) { clearInterval(timer); timer = null; }
+    gen++; var g = gen; showScene(false); cip = []; window.__wlc = null; if (timer) { clearInterval(timer); timer = null; }
     w.classList.remove('wl-ready', 'wl-done', 'wl-out'); started = false;
     H.textContent = T.h; P.textContent = T.p; H.removeAttribute('data-decoded'); P.removeAttribute('data-decoded');
     void w.offsetWidth;
-    if (reduce) { w.classList.add('wl-done'); ready(); return; }
+    if (reduce) { w.classList.add('wl-done'); ready(); sceneSoon(0); return; }
     try {
       var oh = cipher(H), op = cipher(P); window.__wlc = { h: oh, p: op }; timer = setInterval(tick, 45);
-      setTimeout(function () { if (g !== gen) return; cip.forEach(function (o) { if (!o.done) finish(o); }); w.classList.add('wl-done'); if (timer) clearInterval(timer); }, 7500);
-    } catch (e) { w.classList.add('wl-done'); }
+      setTimeout(function () { if (g !== gen) return; cip.forEach(function (o) { if (!o.done) finish(o); }); w.classList.add('wl-done'); if (timer) clearInterval(timer); sceneSoon(1300); }, 7500);
+    } catch (e) { w.classList.add('wl-done'); sceneSoon(0); }
     if (replay) ready();
   }
   var seen = !root.classList.contains('wl-on');
@@ -66,6 +77,7 @@
     setTimeout(function () { if (done) w.classList.remove('wl-out'); }, 460);
   }
   go.addEventListener('click', start);
+  if (intro) intro.addEventListener('click', function () { showScene(true); });          /* a tap on the intro moves on to the video */
   /* the button in Settings shows the Welcome screen again without reloading the page */
   window.__showWelcome = function (viaKey) {
     if (root.classList.contains('wl-on')) return;
