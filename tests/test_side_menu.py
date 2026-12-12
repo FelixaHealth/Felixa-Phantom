@@ -50,7 +50,7 @@ class SideMenu(AppCase):
         self.assertNotIn('sx-search', menu_of(page))
         self.assertIn('Felixa Phantom', menu_of(page))
         self.assertIn('/static/phantom-forest.mp4', menu_of(page))
-        self.assertIn('id="wl-logo"', page)                           # the Welcome screen plays the same animated logo
+        self.assertIn('id="wl-intro"', page)                           # the Welcome screen plays the supplied animation
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
         foot = re.search(r'html body \.sidebar \.side-foot\{[^}]*\}', css).group(0)
         self.assertIn('margin-top:auto', foot)                        # the footer (Settings, Help, Dark mode, Logout) sits at the end of the menu and never lies over the menu items
