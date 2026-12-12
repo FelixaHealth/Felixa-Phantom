@@ -31,6 +31,15 @@ class SideMenu(AppCase):
         super().setUp()
         self.store.delete_everything()
 
+    def test_the_menu_is_black_in_light_and_dark_so_the_logo_blends_in_and_is_open_on_every_screen_until_the_person_closes_it(self):
+        css = (ROOT / 'static' / 'style.css').read_text()
+        self.assertIn('.sidebar{--sx-panel:#000;', css)                                 # black by default, not only in Dark mode
+        self.assertIn(':root[data-theme="dark"] .sidebar{--sx-panel:#000;', css)
+        theme = (ROOT / 'static' / 'theme.js').read_text()
+        self.assertNotIn('innerWidth', theme)                                           # open on a phone too
+        self.assertIn("sessionStorage.getItem('phantom-side')==='folded'", theme)       # unless the person folded it during this visit
+        self.assertIn("sessionStorage.setItem('phantom-side'", (ROOT / 'static' / 'app.js').read_text())
+
     def test_the_menu_has_the_animated_logo_and_no_gap_before_its_footer(self):
         page = self.client.get('/').text
         self.assertIn('id="sx-logo"', page)                           # the menu carries the animated Felixa logo, with Collapse all and a search

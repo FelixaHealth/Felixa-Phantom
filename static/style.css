@@ -1373,13 +1373,14 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 /* ===== The side menu in the Felixa design (the same as in Hermit): an animated logo, the workplace row, a search, Collapse all,
    groups with a colour each, a tree line and a gold mark for the open page, and a footer with Settings, Dark mode and Logout.
    It follows the look: light by default, dark in Dark mode. This block comes last and wins over the older layers above. ===== */
-.sidebar{--sx-panel:#fff;--sx-ink:#202129;--sx-muted:#525663;--sx-gold:#84530b;--sx-line:rgba(0,0,0,.13);--sx-hover:rgba(0,0,0,.065);--sx-active:#fff1d6;--sx-field:rgba(0,0,0,.05)}
-@media screen{:root[data-theme="dark"] .sidebar{--sx-panel:#131419;--sx-ink:#f5f4f1;--sx-muted:#b4b6c0;--sx-gold:#efc884;--sx-line:rgba(255,255,255,.09);--sx-hover:rgba(255,255,255,.045);--sx-active:#342c20;--sx-field:rgba(255,255,255,.035)}}
+.sidebar{--sx-panel:#000;--sx-ink:#f5f4f1;--sx-muted:#b4b6c0;--sx-gold:#efc884;--sx-line:rgba(255,255,255,.12);--sx-hover:rgba(255,255,255,.07);--sx-active:#342c20;--sx-field:rgba(255,255,255,.06)}
+#g-res{--c:#74dcb5}#g-trk{--c:#efc884}#g-rep{--c:#91bafa}
+@media screen{:root[data-theme="dark"] .sidebar{--sx-panel:#000;--sx-ink:#f5f4f1;--sx-muted:#b4b6c0;--sx-gold:#efc884;--sx-line:rgba(255,255,255,.09);--sx-hover:rgba(255,255,255,.045);--sx-active:#342c20;--sx-field:rgba(255,255,255,.035)}}
 html body .sidebar{background:var(--sx-panel);color:var(--sx-ink);padding:0;gap:0;border-right:1px solid var(--sx-line);font-family:Arial,system-ui,sans-serif;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(136,136,136,.35) transparent}
 html body .sidebar>*{flex-shrink:0}
 .sx-head{position:sticky;top:0;z-index:3;background:var(--sx-panel);padding:10px 15px 8px;border-bottom:1px solid var(--sx-line)}
 .sx-brand{display:flex;justify-content:center;margin:0 0 8px}
-.sx-logo{display:block;width:92px;height:92px;border-radius:18px;object-fit:cover;background:#000;border:1px solid var(--sx-line);cursor:pointer;box-shadow:0 6px 22px -10px rgba(0,0,0,.6)}
+.sx-logo{display:block;width:92px;height:92px;border-radius:18px;object-fit:cover;background:#000;border:0;cursor:pointer;box-shadow:none}
 html body .sidebar .side-fold{top:10px;right:10px;z-index:4;background:var(--sx-hover);border:1px solid var(--sx-line);color:var(--sx-muted);width:34px;height:34px}
 .sidebar .side-fold:hover{background:var(--sx-line)}
 .sx-search{display:flex;align-items:center;gap:10px;height:40px;margin:9px 0 0;padding:0 12px 0 3px;border:1px solid var(--sx-line);border-radius:10px;background:var(--sx-field);color:var(--sx-muted)}
