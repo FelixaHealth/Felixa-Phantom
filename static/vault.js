@@ -213,7 +213,18 @@
          and follows the trial's end. The code opens the app; then the new person chooses a password for next time. When trials are switched off, Start becomes a request. */
       var trialMode = true;
       var region = function () { try { return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'US' : 'EU'; } catch (e) { return 'EU'; } };
-      var showTrial = function () { if (!trialMode) { askAccess(); return; } hideScreens(); msg.textContent = ''; trialBox.hidden = false; document.getElementById('su-name').focus(); };
+      var trialDays = 0;
+      var postJson = function (url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j || {} }; }); }); };
+      var showTrial = function () {
+        if (!trialMode) { askAccess(); return; } hideScreens(); msg.textContent = '';
+        if (!window.FelixaForm) { askSetup(); msg.textContent = 'The form did not load. Reload the page and try again.'; return; }
+        window.FelixaForm.open({ mode: 'trial', logo: '/static/felixa-form-logo.webp', lead: trialDays ? 'Your ' + trialDays + '-day trial starts now.' : 'Your trial starts now.',
+          onBack: function () { askSetup(); },
+          onSubmit: function (d) { return postJson('/vault/signup', { org_name: d.org_name, contact_name: d.name, contact_email: d.email, region: region(), profile: d.profile }).then(function (x) { if (!x.ok || !(x.j.code || x.j.mailed)) { return { error: x.j.error || 'That did not work. Try again.' }; } return { j: x.j }; }); },
+          onDone: function (r, d) { var j = (r && r.j) || {}; trialCtx = { email: d.email }; codeFrom = 'setup'; askCode('');
+            document.getElementById('lic-code-p').textContent = j.code ? 'Your code is ready. Press Activate to start your trial.' : 'We sent a code to ' + d.email + '. Write it here and press Activate.';
+            document.getElementById('lic-input').value = j.code ? String(j.code) : ''; document.getElementById(j.code ? 'lic-go' : 'lic-input').focus(); } });
+      };
       document.getElementById('su-go').addEventListener('click', showTrial);
       document.getElementById('su-req').addEventListener('click', function () { askAccess(); });
       document.getElementById('su-back').addEventListener('click', function () { askSetup(); });
@@ -283,7 +294,14 @@
         }).catch(function () { optsLoaded = false; });
       };
       var picked = function () { return optBoxes.filter(function (b) { return b.cb.checked && !b.cb.disabled; }); };
-      var askAccess = function () { hideAll(); msg.textContent = ''; document.getElementById('rq-confirm').hidden = true; askBox.hidden = false; loadOpts(); document.getElementById('rq-name').focus(); };
+      var askAccess = function () {
+        hideAll(); msg.textContent = '';
+        if (!window.FelixaForm) { askSetup(); msg.textContent = 'The form did not load. Reload the page and try again.'; return; }
+        window.FelixaForm.open({ mode: 'access', logo: '/static/felixa-form-logo.webp',
+          onBack: function () { askSetup(); },
+          onSubmit: function (d) { return postJson('/vault/request', { name: d.name, email: d.email, org_name: d.org_name, profile: d.profile }).then(function (x) { if (!x.ok || !x.j.request_id) { return { error: x.j.error || 'That did not work. Try again.' }; } rqPut({ id: x.j.request_id, secret: x.j.poll_secret, email: d.email }); return {}; }); },
+          onDone: function () { waitReq(); } });
+      };
       var checkReq = function (manual) {
         var q = rqGet(), m = document.getElementById('wt-msg'); if (!q) { return; } if (manual) { m.textContent = 'Checking.'; }
         fetch('/vault/request/poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: q.id, secret: q.secret }), credentials: 'same-origin' })
@@ -367,7 +385,7 @@
       /* the trial length and whether self set-up is on come from the master */
       var mb = (open.getAttribute('data-master') || '').replace(/\/+$/, '');
       if (mb) { fetch(mb + '/api/license/config').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
-        if (!c) { return; } var d = document.getElementById('su-days'); if (c.trial_days > 0 && d) { d.textContent = 'Try Phantom free for ' + c.trial_days + ' days. No card needed.'; var sgo = document.getElementById('su-go'); if (sgo) { sgo.textContent = 'Start free ' + c.trial_days + '-day trial'; } var tp = document.getElementById('su-trial-p'); if (tp) { tp.textContent = 'Your ' + c.trial_days + '-day trial starts now. You can add people later.'; } }
+        if (!c) { return; } var d = document.getElementById('su-days'); if (c.trial_days > 0 && d) { d.textContent = 'Try Phantom free for ' + c.trial_days + ' days. No card needed.'; var sgo = document.getElementById('su-go'); if (sgo) { sgo.textContent = 'Start free ' + c.trial_days + '-day trial'; } trialDays = +c.trial_days; var tp = document.getElementById('su-trial-p'); if (tp) { tp.textContent = 'Your ' + c.trial_days + '-day trial starts now. You can add people later.'; } }
         if (c.self_signup === false) { trialMode = false; var sg = document.getElementById('su-go'); if (sg) { sg.hidden = true; } var so = document.getElementById('su-or'); if (so) { so.hidden = true; } if (d) { d.textContent = 'Tell the Felixa team who you are. You get a code once they approve.'; } } }).catch(function () { /* the card keeps its default text */ }); }
       document.getElementById('lic-again').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter a new code.'); });
     }

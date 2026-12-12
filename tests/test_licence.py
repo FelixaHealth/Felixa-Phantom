@@ -238,6 +238,22 @@ class Licence(VaultCase):
         self.assertIn('/static/guide.js', page)
         self.assertEqual(client.get('/static/guide.js').status_code, 200)
 
+    def test_the_form_profile_goes_to_the_master_for_a_trial_and_a_request_and_the_shared_form_is_served(self):
+        client = self.browser()
+        prof = {'goals': ['Gaming'], 'size': '101+', 'admins': 2, 'features': ['Toxicity']}
+        with mock.patch('licence.signup', return_value=(201, {'code': 'ABCDEFGH2345', 'mailed': False})) as call:
+            client.post('/vault/signup', json={'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU', 'profile': prof})
+        self.assertEqual(call.call_args[0][0]['profile'], prof)
+        with mock.patch('licence.request_access', return_value=(201, {'request_id': 'REQ-ABC123', 'poll_secret': 's' * 20})) as call:
+            client.post('/vault/request', json={'name': 'Ana', 'email': 'ana@example.org', 'org_name': 'Clinic', 'profile': prof})
+        self.assertEqual(call.call_args[0][0]['profile'], prof)
+        with mock.patch('licence.signup', return_value=(201, {'code': 'ABCDEFGH2345', 'mailed': False})) as call:
+            client.post('/vault/signup', json={'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU', 'profile': 'x'})
+        self.assertNotIn('profile', call.call_args[0][0])                                  # only an object passes
+        js = client.get('/static/felixa-form.js')
+        self.assertEqual(js.status_code, 200); self.assertIn('Free trial', js.text); self.assertIn('Request access', js.text); self.assertIn('Community privacy', js.text)
+        self.assertIn('/static/felixa-form.js', client.get('/vault/open').text)
+
     def test_a_trial_gets_a_code_from_the_master_and_the_first_login_is_made_with_the_device_token(self):
         client = self.browser()
         sent = {'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU', 'workplace': 'Main'}

@@ -411,7 +411,7 @@ body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) .sil{display:block!
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>
     <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
-    <script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
+    <script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-form.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
 
 
 @app.get('/vault/open', response_class=HTMLResponse)
@@ -443,6 +443,12 @@ async def vault_activate(request: Request):
     return JSONResponse({'error': why.get(status, 'The code could not be used.')}, status_code=400 if status else 503)
 
 
+def _profile_in(b: dict) -> dict:
+    """The form's profile (goals, group size, admins, devices, features) goes on to the master, which keeps only what is valid. Only a small object passes."""
+    p = b.get('profile')
+    return {'profile': p} if isinstance(p, dict) and len(json.dumps(p)) <= 3000 else {}
+
+
 @app.post('/vault/signup')
 async def vault_signup(request: Request):
     """A new organisation starts its free trial. The master sets it up; the device token that comes back goes to the browser and is not kept here."""
@@ -454,7 +460,7 @@ async def vault_signup(request: Request):
         b = {}
     b = b if isinstance(b, dict) else {}
     body = {k: str(b.get(k, '')).strip()[:120] for k in ('org_name', 'contact_name', 'contact_email', 'region', 'workplace')}
-    status, answer = licence.signup({**body, 'want_code': True})
+    status, answer = licence.signup({**body, 'want_code': True, **_profile_in(b)})
     if status == 201 and (answer.get('code') or answer.get('mailed')):           # the code is mailed to the address; with no mail set up at the master it is shown on the screen
         return JSONResponse({'mailed': bool(answer.get('mailed')), **({'code': str(answer['code'])} if answer.get('code') else {})})
     if status == 201 and answer.get('token'):
@@ -495,6 +501,7 @@ async def vault_request(request: Request):
         return JSONResponse({'error': 'The Felixa team did not accept these details.'}, status_code=400)
     if opts:
         body['options'] = opts
+    body.update(_profile_in(b))
     status, answer = licence.request_access(body)
     if status == 201 and answer.get('request_id'):
         return JSONResponse({'request_id': str(answer['request_id']), 'poll_secret': str(answer.get('poll_secret', ''))})
