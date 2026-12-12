@@ -312,15 +312,15 @@ def vault_page(error='', paused=''):
     <div id="lic-code" hidden><h1 class="lk-h">Enter your code</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
     <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
     <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="lic-code-back">Back</button><button type="button" id="mem-open" hidden>Sign in</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
-    <form id="lic-member" hidden novalidate><h1 class="lk-h">Sign in</h1>
+    <form id="lic-member" class="si" hidden novalidate><h1 class="lk-h">Sign in</h1>
     <label class="fl" for="mem-mail">Email</label><input id="mem-mail" type="email" autocomplete="username">
     <div class="pwhead"><label class="fl" for="mem-pw">Password</label><button type="button" class="lnk" id="mem-forgot">Forgot password?</button></div>
     <div class="pwwrap"><input id="mem-pw" type="password" autocomplete="current-password"><button type="button" class="eye" id="mem-eye" aria-label="Show password"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    <button type="submit" id="mem-go" class="pri wide">Sign in</button>
+    <button type="submit" id="mem-go" class="pri">Sign in</button>
     <div class="or"><span>or</span></div>
-    <button type="button" id="mem-pk" class="alt wide" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg><span>Sign in with a passkey</span></button>
-    <button type="button" id="mem-back" class="alt wide"><svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg><span>Use a code</span></button>
-    <button type="button" class="back wide" id="mem-set">&larr; Back</button></form>
+    <button type="button" id="mem-pk" class="alt"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg><span>Sign in with a passkey</span></button>
+    <button type="button" id="mem-back" class="alt"><svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg><span>Use a code</span></button>
+    <button type="button" class="back" id="mem-set">&larr; Back</button></form>
     <form id="lic-forgot" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
     <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
     <p class="lk-msg" id="fg-msg" role="status" aria-live="polite"></p>
@@ -341,9 +341,28 @@ def vault_page(error='', paused=''):
 #vault-msg:empty{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
 #lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
-#lic-member .pwhead{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}#lic-member .pwhead .fl{margin:6px 0 4px}#lic-member .pwhead .lnk{width:auto;margin:0;padding:0;font-size:14px;align-self:auto}.pwwrap{position:relative}#lic-member .pwwrap input{padding-right:52px}#lic-member .eye{position:absolute;right:4px;top:0;bottom:0;width:46px;margin:0;padding:0;border:0;background:none!important;box-shadow:none!important;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-#lic-member .wide{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;box-sizing:border-box;min-height:56px;margin:12px 0 0;padding:8px 16px;border-radius:999px;background:transparent;color:#fff;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer}#lic-member .wide[hidden]{display:none}#lic-member .pri.wide{margin-top:16px;border:1.5px solid #ffd04a;background:linear-gradient(180deg,rgba(255,208,74,.55),rgba(255,208,74,.25))}#lic-member .alt{border:2px solid #ffd21f}#lic-member .back{border:0!important;background:none!important;box-shadow:none!important;color:#cfd5df}
-#lic-member .or{display:flex;align-items:center;gap:16px;margin:16px 0 4px;color:#cfd5df;font-size:20px;font-weight:700}#lic-member .or:before,#lic-member .or:after{content:'';flex:1;height:2px;background:rgba(255,255,255,.7)}
+.si{display:flex!important;flex-direction:column!important;gap:0!important;text-align:left!important}
+.si h1{margin:18px 0 14px!important;font:800 36px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important;background:none!important;-webkit-text-fill-color:#fff2c8!important}
+.si label{display:block!important;margin:14px 0 8px!important;font:700 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;color:#fff!important}
+.si input{box-sizing:border-box!important;width:100%!important;min-height:58px!important;padding:8px 16px!important;border-radius:14px!important;border:2px solid #6e6e6e!important;background:#0d0d0d!important;color:#fff!important;font:400 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-align:left!important;box-shadow:none!important;margin:0!important}
+.si input:focus,.si input:focus-visible{border-color:#ffe81a!important;outline:none!important}
+.si .pwhead{display:flex!important;justify-content:space-between!important;align-items:center!important}.si .pwhead label{margin:14px 0 8px!important}.si .pwhead .lnk{margin-top:6px!important}
+.si .lnk{width:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#ffe81a!important;font:400 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;text-decoration:underline!important;text-underline-offset:4px!important;cursor:pointer}
+.si .pwwrap{position:relative!important}.si .pwwrap input{padding-right:60px!important}
+.si .eye{position:absolute!important;right:6px!important;top:0!important;bottom:0!important;width:50px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}
+.si .pri,.si .alt,.si .back{display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;box-sizing:border-box!important;width:100%!important;flex:none!important;min-height:64px!important;margin:0!important;padding:8px 16px!important;border-radius:999px!important;color:#fff!important;font:700 24px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;text-decoration:none!important;cursor:pointer;box-shadow:none!important}
+.si .pri{margin-top:28px!important;border:2px solid #ffb02e!important;background:linear-gradient(180deg,#c98a35 0%,#6f4413 100%)!important}
+.si .alt{margin-top:14px!important;min-height:58px!important;font-size:22px!important;border:2px solid #e9cf3a!important;background:transparent!important}
+.si .back{margin-top:22px!important;border:0!important;background:none!important;color:#d8d8d8!important;font-size:20px!important}
+.si .or{display:flex!important;align-items:center!important;gap:18px!important;margin:22px 0 8px!important;color:#d8d8d8!important;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important}
+.si .or:before,.si .or:after{content:'';flex:1;height:2px;background:#8a8a8a}
+.si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
+.si button:disabled{opacity:.5}
+.sil{display:none}
+body:has(#lic-member:not([hidden])){background:#000!important}
+body:has(#lic-member:not([hidden])) main img.logo{display:none!important}
+body:has(#lic-member:not([hidden])) img.sil{display:block!important;width:min(26vw,120px)!important;height:auto!important;margin:18px auto 0!important}
+
 #lic-member .links{display:flex;flex-wrap:wrap;gap:4px 18px}#lic-member button.lnk{align-self:flex-start;width:auto;margin:0;padding:4px 0;font-size:14px}
 #lic-forgot .lk-msg{margin:0;min-height:0}
 #lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}
@@ -384,7 +403,7 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
     button.lnk{width:auto;margin:16px auto 0;padding:6px 4px;background:none;border:0;box-shadow:none;color:#ffe9a0;font:600 15px system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
     .lk-msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#ffe3a0}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
-    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil" src="/static/felixa-logo.webp" alt="Felixa" width="265" height="400"><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>

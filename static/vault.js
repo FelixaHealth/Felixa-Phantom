@@ -148,12 +148,13 @@
     /* the one sign-in page: e-mail and password, a code, or the device passkey. Shown at every launch of a set-up device and from Sign in on a new one. */
     var showSignIn = function () {
       hideScreens(); msg.textContent = ''; codeBox.hidden = false;
-      var openMail = function () { var mo = document.getElementById('mem-open'); if (mo) { mo.click(); } var pk = document.getElementById('mem-pk'); if (pk) { pk.hidden = !(token() && passkeyId() && passkeyOk); } };
+      var openMail = function () { var mo = document.getElementById('mem-open'); if (mo) { mo.click(); } };
       if (document.readyState === 'complete') { openMail(); } else { window.addEventListener('load', openMail, { once: true }); }          /* member.js is a separate file that loads after this one */
     };
     var gate = showSignIn;
     var unlock = function () {
       if (unlocking) { return; }                          /* a prompt is open already; a second one would only be refused */
+      if (!(token() && passkeyId() && passkeyOk)) { msg.textContent = 'No passkey is saved on this device yet. Sign in with your email and password first, then choose to add one.'; return; }
       unlocking = true;
       var key = document.getElementById('mem-pk'); if (key) { key.disabled = true; }
       msg.textContent = 'Use your fingerprint, face or PIN.';
