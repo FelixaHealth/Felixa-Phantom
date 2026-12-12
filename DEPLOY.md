@@ -41,7 +41,8 @@ Things to know about this setup: your own Claude login (Claude Code) never works
 
 1. Open `/health`. It shows how the app is set up: `"access"` (`master`, `password` or `open`), `"vault"`, `"claude_ready"`, and `"engine_host"` (`cloudflare` when the Ollama on the owner's Mac is reached through the tunnel, `remote` for another service, `local` for a model in the container).
 2. The first lines of the Railway deploy log hold one line, `Felixa Phantom config: ...`, that says the same, with each key shown only as `set` or `NOT set`. A key is never printed.
-3. Request access on the website form, approve it in the Master, enter the mailed code in the app. Keep one replica.
+3. Ask Felixa uses the engine the Felixa master assigned to the organisation: `claude` needs `FELIXA_ANTHROPIC_API_KEY` on this service, `local` needs the Ollama model reachable. When the assigned engine is not ready, it answers from the result statements without a model, so it never fails.
+4. Request access on the website form, approve it in the Master, enter the mailed code in the app. Keep one replica.
 
 ## The Phantom engine (Ollama) and the testing logins
 
