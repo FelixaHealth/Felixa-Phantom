@@ -44,7 +44,11 @@ class SideMenu(AppCase):
         page = self.client.get('/').text
         self.assertIn('id="sx-logo"', page)                           # the menu carries the animated Felixa logo, with Collapse all and a search
         self.assertIn('id="sx-all"', page)
-        self.assertIn('id="sx-q"', page)
+        self.assertNotIn('id="sx-q"', page)                           # the menu has no search field, no hint and no filter
+        self.assertNotIn('<kbd>', menu_of(page))
+        self.assertNotIn('sx-search', menu_of(page))
+        self.assertIn('Felixa Infinity', menu_of(page))
+        self.assertIn('/static/phantom-infinity.mp4', menu_of(page))
         self.assertIn('id="wl-logo"', page)                           # the Welcome screen keeps the frog
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
         foot = re.search(r'html body \.sidebar \.side-foot\{[^}]*\}', css).group(0)
@@ -70,7 +74,7 @@ class SideMenu(AppCase):
         self.assertIn(f'/analysis/{aid}/analytics', menu)
         self.store.delete_everything()
         menu = menu_of(self.client.get('/').text)
-        for label in ('All results', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'High Risk', 'Heated language', 'Empathy', 'Full report'):
+        for label in ('All results', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'High Risk', 'Heated language', 'Empathy', 'Report'):
             self.assertIn(f'<span>{label}</span>', menu, label)            # with no workplace the items lead to the page that creates one
         self.assertIn('href="/new"', menu)
         aid = self.new_analysis(name='Brand new')
@@ -108,11 +112,14 @@ class SideMenu(AppCase):
         for here in ('/results/vibe', '/results/sentiment', '/results/alerts', '/track/escalation', '/track/empathy', '/report', f'/analysis/{aid}/results"'):
             self.assertIn(here, menu)
         self.assertNotIn('appear here after the first analysis', menu)
-        for label in (demo_data.NAME, 'Overview', 'Analysis', 'All results', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report', 'Settings'):
+        for label in ('Analysis', 'All results', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', 'Report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
-        for head in ('Results', 'Reports'):
-            self.assertIn(f'<span>{head}</span><i class="chev"', menu, head)
-        for gone in ('Track', 'Trends', 'Conflict', 'De-escalation'):
+        self.assertIn('<span>Results</span><i class="chev"', menu)       # Results is the one group that folds
+        self.assertEqual(menu.count('class="sx-g"'), 1)
+        order = [menu.index(x) for x in ('Analysis', '>Results<', 'All results', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', 'Settings', 'Help')]
+        self.assertEqual(order, sorted(order))                 # the order of the design
+        self.assertEqual(menu.count('/report"'), 1)                      # one Report link, no Full report, no second link
+        for gone in ('Full report', 'Reports', 'Overview', 'Track', 'Trends', 'Conflict', 'De-escalation'):
             self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         cards = re.findall(r'<a class="hcard[^"]*" href="([^"]+)"', self.client.get(f'/?w={aid}').text)
         self.assertIn(f'/analysis/{aid}/results/health', cards)       # with results, each card opens its own screen
@@ -164,7 +171,7 @@ class ErrorPageMenu(AppCase):
         page = self.client.get(f'/analysis/{aid}/track/conflict')            # a page this app no longer has
         self.assertEqual(page.status_code, 404)
         menu = page.text.split('</aside>', 1)[0]
-        for label in (demo_data.NAME, 'Overview', 'Heated language', 'Empathy', 'Full report', 'Settings'):
+        for label in ('Heated language', 'Empathy', 'Report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertIn('err-actions', page.text)
 
@@ -174,6 +181,6 @@ class ErrorPageMenu(AppCase):
         page = self.client.get(f'/analysis/{aid}/track/escalation')          # no results yet: the page says so
         self.assertEqual(page.status_code, 404)
         menu = page.text.split('</aside>', 1)[0]
-        for label in ('Menu Stays', 'Overview', 'Analysis', 'Vibe Check', 'Heated language', 'Full report', 'Settings'):
+        for label in ('Analysis', 'Vibe Check', 'Heated language', 'Report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertIn('err-actions', page.text)

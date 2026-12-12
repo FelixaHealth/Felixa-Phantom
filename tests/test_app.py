@@ -5113,11 +5113,10 @@ class WorkplaceManagement(AppCase):
         self.assertIn(f'<option value="{first}" selected>Side Tab One</option>', self.client.get(f'/analysis/{first}/workspace').text)
         page = self.client.get(f'/analysis/{first}/workspace').text
         menu = page.split('</aside>', 1)[0]
-        for label in ('Side Tab One', 'Overview', 'Analysis', 'Settings'):
+        for label in ('Analysis', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
-        for head in ('Results', 'Reports'):                                                 # the menu is whole in every workplace, results or not
-            self.assertIn(f'<span>{head}</span><i class="chev"', menu, head)
-        for kept in ('Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report'):
+        self.assertIn('<span>Results</span><i class="chev"', menu)                         # the menu is whole in every workplace, results or not
+        for kept in ('Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Report'):
             self.assertIn(f'<span>{kept}</span>', menu, kept)
         for gone in ('Trends', 'Conflict', 'De-escalation'):
             self.assertNotIn(f'<span>{gone}</span>', menu, gone)
