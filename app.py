@@ -232,9 +232,9 @@ def login_page(error=False, wait=0):
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#233525"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
-    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.07) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),radial-gradient(ellipse at 50% 0%,#2f4733 0%,#233525 45%,#16231a 100%)}
+    background:#233525}
     main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
-    .logo{display:block;width:min(210px,60vw);height:min(210px,60vw);margin:0 auto -10px}.flogo{-webkit-mask-image:radial-gradient(circle,#000 49%,transparent 70%);mask-image:radial-gradient(circle,#000 49%,transparent 70%);object-fit:cover}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .logo{display:block;width:min(210px,60vw);height:min(210px,60vw);margin:0 auto -10px}.flogo{object-fit:cover}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .tag{margin:0 0 20px;font-size:15px;color:#e6efe8;text-wrap:balance}form{text-align:left}
     input[type=text],input[type=password]{box-sizing:border-box;width:100%;padding:13px 15px;margin:0 0 10px;font:inherit;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff}
     input::placeholder{color:rgba(255,255,255,.6)}input:focus{outline:2px solid #fbe9a6}
@@ -387,7 +387,7 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:#233525!important;align-content:start!important;place-items:start center!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) main img.logo{display:none!important}
 .sil{display:none!important}
-.flogo{-webkit-mask-image:radial-gradient(circle,#000 49%,transparent 70%);mask-image:radial-gradient(circle,#000 49%,transparent 70%);object-fit:cover}
+.flogo{object-fit:cover}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) .sil-logo{display:block!important;width:240px!important;height:240px!important;margin:0 auto -34px!important}
 @media(max-width:600px),(max-height:800px){body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) .sil-logo{width:180px!important;height:180px!important;margin:0 auto -26px!important}}
 .sg h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
@@ -427,7 +427,7 @@ body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) .
     <link rel="stylesheet" href="/static/welcome.css"><script src="/static/theme.js"></script>
     <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#233525"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
-    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.07) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),radial-gradient(ellipse at 50% 0%,#2f4733 0%,#233525 45%,#16231a 100%)}
+    background:#233525}
     main{box-sizing:border-box;padding:24px;width:min(400px,92vw);text-align:center}.logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto 10px}
     p{line-height:1.5;color:#eef6f0;margin:0 0 14px}[role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px}
     button,.file{box-sizing:border-box;display:block;width:100%;padding:13px;margin:10px 0 0;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;text-align:center;color:#2a1d03;border:1px solid #9a7008;
