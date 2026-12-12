@@ -1,0 +1,7 @@
+{# Icon and colour pickers, and a badge. `chip(icon, color)` draws the round badge a workplace or folder wears. #}
+{% from "_icons.html" import icon %}
+{% macro chip(ic, col, fallback='building') %}<span class="lk-chip" style="--lc:{{ col if col in look_colors else look_colors[0] }}">{{ icon(ic if ic in look_icons else fallback) }}</span>{% endmacro %}
+{% macro picker(ic, col, fallback='building', uid='x') %}
+<fieldset class="lk-set"><legend class="field-legend">Icon</legend><div class="lk-row">{% for n in look_icons %}<label class="lk-opt"><input type="radio" name="icon" value="{{ n }}"{% if (ic if ic in look_icons else fallback) == n %} checked{% endif %}><span>{{ icon(n) }}<span class="sr-only">{{ n }}</span></span></label>{% endfor %}</div></fieldset>
+<fieldset class="lk-set"><legend class="field-legend">Colour</legend><div class="lk-row">{% for c in look_colors %}<label class="lk-opt lk-col"><input type="radio" name="color" value="{{ c }}"{% if (col if col in look_colors else look_colors[0]) == c %} checked{% endif %}><span style="background:{{ c }}"><span class="sr-only">{{ c }}</span></span></label>{% endfor %}</div></fieldset>
+{% endmacro %}
