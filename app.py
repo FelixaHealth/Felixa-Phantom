@@ -1231,11 +1231,20 @@ def onboarding_get(request: Request, aid: AnalysisId, step: int):
     return render(request, 'onboarding.html', **setup_context(a, step))
 
 
+def share_workplace(aid):
+    """Tells the felixa master the workplace answers as they are now (labels and numbers only). Does nothing without a master or a visit."""
+    gate = licence_gate()
+    row = store.get_analysis(aid) if gate else None
+    if row:
+        licence.send_workplace(gate.token, row)
+
+
 def setup_saved(aid, step, error, **fields):
     """Saves one step and moves on, or goes back to the step with what was wrong."""
     if error:
         return redirect(f'/analysis/{aid}/step/{step}', error)
     store.update_analysis(aid, **fields)
+    share_workplace(aid)
     return redirect(f'/analysis/{aid}/step/{step + 1}')
 
 
@@ -1292,6 +1301,7 @@ async def step6(request: Request, aid: AnalysisId):
     if error:
         return redirect(f'/analysis/{aid}/step/6', error)
     store.update_analysis(aid, goals_json=json.dumps(goals), goal_text=other, status='ready')
+    share_workplace(aid)
     return redirect(f'/analysis/{aid}/workspace')
 
 
@@ -1661,6 +1671,7 @@ async def edit_post(request: Request, aid: AnalysisId):
         typed = {'members': str(form.get('members', ''))[:12], 'time_zone': str(form.get('time_zone', ''))[:60]}
         return workspace_page(request, aid, {**dict(a), **fields, **typed}, errors=errors, msg=errors[0], edit_open=True)
     store.update_analysis(aid, **fields)
+    share_workplace(aid)
     return redirect(f'/analysis/{aid}/workspace', 'Workplace saved.')
 
 
@@ -1675,6 +1686,7 @@ async def members_post(request: Request, aid: AnalysisId):
     if error:
         return redirect(f'/analysis/{aid}/analytics', error)
     store.update_analysis(aid, members=members)
+    share_workplace(aid)
     return redirect(f'/analysis/{aid}/analytics', 'Members saved.' if members else 'Members cleared.')
 
 
