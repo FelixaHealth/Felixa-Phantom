@@ -134,6 +134,7 @@ class Licence(VaultCase):
             self.assertIn(key, js)
         self.assertIn("getElementById('mem-pk').addEventListener('click', unlock)", js)
         self.assertIn("getElementById('mem-req').addEventListener('click', function () { askAccess(); })", js)
+        self.assertIn('var hideAll = function () { hideScreens();', js)                     # showing the waiting or request screen hides every other screen, the sign-in page too
         self.assertNotIn('unlock(true)', js)                                        # nothing opens the window before the button is pressed
         self.assertNotIn("msg.textContent = 'Welcome back.'; unlock", js)
         self.assertNotIn('setTimeout(function () { pkBox.hidden = true; proceed(); }, 3500)', js)          # no timer moves on before the person has read why it failed

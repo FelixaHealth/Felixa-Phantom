@@ -296,11 +296,11 @@ def vault_page(error='', paused=''):
     <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
     <label class="fl" for="su-org">Organisation name (optional)</label><input id="su-org" autocomplete="organization" maxlength="80">
     <div class="hr"><button type="submit" id="su-start" class="pri">Start free trial</button><button type="button" id="su-back">Back</button></div></form>
-    <form id="lic-login" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters. You can change them later in Settings.</p>
+    <form id="lic-login" class="si sg" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters. You can change them later in Settings.</p>
     <label class="fl" for="lg-mail">E-mail</label><input id="lg-mail" type="email" readonly>
     <label class="fl" for="lg-pw">Password</label><input id="lg-pw" type="password" autocomplete="new-password">
     <div class="hr"><button type="submit" id="lg-go" class="pri">Save login</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
-    <form id="lic-ask" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p>Tell the Felixa team who you are. You get a code once they approve.</p>
+    <form id="lic-ask" class="si sg" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p>Tell the Felixa team who you are. You get a code once they approve.</p>
     <label class="fl" for="rq-name">Your name</label><input id="rq-name" autocomplete="name" maxlength="80" style="letter-spacing:0">
     <label class="fl" for="rq-mail">Your e-mail</label><input id="rq-mail" type="email" autocomplete="email" maxlength="120" style="letter-spacing:0">
     <label class="fl" for="rq-org">Organisation</label><input id="rq-org" autocomplete="organization" maxlength="80" style="letter-spacing:0">
@@ -308,11 +308,11 @@ def vault_page(error='', paused=''):
     <fieldset id="rq-opts" class="opts" hidden></fieldset>
     <div id="rq-confirm" class="ask-box" role="alert" hidden><span id="rq-confirm-t"></span><button type="button" id="rq-yes">Yes, send it</button><button type="button" class="file" id="rq-no">No</button></div>
     <div class="hr"><button type="submit" id="rq-go" class="pri">Continue</button><button type="button" id="rq-back">Back</button></div></form>
-    <div id="lic-wait" hidden><h1 class="lk-h">Set up Phantom</h1><p id="wt-p">Your request was sent. Waiting for the Felixa team to approve it. You can leave this page open or come back later.</p>
+    <div id="lic-wait" class="si sg" hidden><h1 class="lk-h">Set up Phantom</h1><p id="wt-p">Your request was sent. Waiting for the Felixa team to approve it. You can leave this page open or come back later.</p>
     <p class="lk-msg" id="wt-msg" role="status" aria-live="polite"></p>
     <div id="wt-cancel" class="ask-box" role="alert" hidden><span>Cancel your request? You can send a new one later.</span><button type="button" id="wt-yes">Yes, cancel it</button><button type="button" class="file" id="wt-no">No, keep waiting</button></div>
     <div class="hr"><button type="button" id="wt-check" class="pri">Check now</button><button type="button" id="wt-stop">Cancel the request</button></div></div>
-    <div id="lic-code" hidden><h1 class="lk-h">Enter your code</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
+    <div id="lic-code" class="si sg" hidden><h1 class="lk-h">Enter your code</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
     <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
     <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="lic-code-back">Back</button><button type="button" id="mem-open" hidden>Sign in</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
     <form id="lic-member" class="si" hidden novalidate><h1 class="lk-h sr">Sign in</h1>
@@ -325,21 +325,21 @@ def vault_page(error='', paused=''):
     <button type="button" id="mem-back" class="alt"><svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg><span>Use a code</span></button>
     <button type="button" id="mem-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Request access</span></button>
     <button type="button" class="back" id="mem-set">&larr; Back</button></form>
-    <form id="lic-forgot" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
+    <form id="lic-forgot" class="si sg" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
     <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
     <p class="lk-msg" id="fg-msg" role="status" aria-live="polite"></p>
     <div class="hr"><button type="submit" id="fg-go" class="pri">Send link</button><button type="button" id="fg-back">Back</button></div></form>
-    <form id="lic-passcode" hidden novalidate><h1 class="lk-h">One more step</h1><p>Enter the 6 digits from your authenticator app.</p>
+    <form id="lic-passcode" class="si sg" hidden novalidate><h1 class="lk-h">One more step</h1><p>Enter the 6 digits from your authenticator app.</p>
     <label class="fl" for="mem-code">Passcode</label><input id="mem-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
     <div class="hr"><button type="submit" id="mem-code-go" class="pri">Continue</button><button type="button" id="mem-code-back">Back</button></div></form>
-    <div id="lic-lost" hidden><h1 class="lk-h">I lost my code</h1><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
+    <div id="lic-lost" class="si sg" hidden><h1 class="lk-h">I lost my code</h1><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
     <label class="fl" for="lic-mail">E-mail</label><input id="lic-mail" type="email" autocomplete="email" style="letter-spacing:0">
     <div class="hr"><button type="button" id="lic-lost-go" class="pri">E-mail me a new code</button><button type="button" id="lic-lost-back">Back</button></div></div>
-    <div id="lic-pk" hidden><h1 class="lk-h">Signed in</h1><p class="lk-b">Lock this device with a passkey?</p>
+    <div id="lic-pk" class="si sg" hidden><h1 class="lk-h">Signed in</h1><p class="lk-b">Lock this device with a passkey?</p>
     <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you; nothing about the passkey leaves it.</p>
     <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
     <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
-    <div id="lic-paused" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
+    <div id="lic-paused" class="si sg" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
     <button type="button" id="lic-again">Enter a new code</button><button type="button" id="lic-ask-full">Ask for full access</button></div>
     <style>
 #vault-msg:empty{display:none}
@@ -373,7 +373,7 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 #lic-member .alt{border:2px solid #f5c518!important;min-height:62px!important;font-size:22px!important;font-weight:700!important}
 #lic-member .back{color:#cfcfcf!important}
 @media(max-width:600px),(max-height:800px){
-body:has(#lic-member:not([hidden])) img.sil-logo{width:108px!important;margin:10px auto 0!important}
+body:has(#lic-member:not([hidden]),.sg:not([hidden])) img.sil-logo{width:108px!important;margin:10px auto 0!important}
 #lic-member label{font-size:16px!important;margin:8px 0 5px!important}
 #lic-member .pwhead label,#lic-member .pwhead .lnk{margin:8px 0 5px!important}
 #lic-member .lnk{font-size:15px!important}
@@ -385,11 +385,25 @@ body:has(#lic-member:not([hidden])) img.sil-logo{width:108px!important;margin:10
 #lic-member .alt svg{width:24px!important;height:24px!important}
 #lic-member .back{margin-top:8px!important;min-height:40px!important;font-size:17px!important}
 }
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])){background:#000!important;align-content:start!important;place-items:start center!important}
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) main img.logo{display:none!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:#000!important;align-content:start!important;place-items:start center!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) main img.logo{display:none!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) .sil{display:block!important;width:min(100vw,360px)!important;height:252px!important;object-fit:cover!important;margin:0 auto!important;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
 body:has(#lic-member:not([hidden])) .sil{display:none!important}
-body:has(#lic-member:not([hidden])) .sil-logo{display:block!important;width:176px!important;height:auto!important;margin:18px auto 4px!important}
+body:has(#lic-member:not([hidden]),.sg:not([hidden])) .sil-logo{display:block!important;width:150px!important;height:auto!important;margin:14px auto 2px!important}
+.sg h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
+.sg p{margin:0 0 8px!important;font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}
+.sg label{margin:10px 0 5px!important;font-size:16px!important}
+.sg input,.sg select,.sg textarea{min-height:46px!important;font-size:16px!important;padding:6px 14px!important;border-radius:12px!important}
+.sg .hr{display:flex!important;gap:10px!important;flex-wrap:wrap!important;margin-top:14px!important}
+.sg .hr>button,.sg>button,.sg>a.file{flex:1 1 140px;box-sizing:border-box;min-height:48px;padding:8px 14px;border-radius:999px;border:2px solid #f5c518;background:transparent;color:#fff;font:700 17px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.sg .hr>button.pri{border-color:#e2a92c;color:#1a1204;font-weight:800;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)}
+.sg .hr>button[hidden],.sg>button[hidden]{display:none!important}
+.sg .hr>button{margin:0!important;min-height:48px!important;font-size:17px!important}
+.sg .hr>button.pri,.si.sg .pri,.si.sg form>.pri{margin:0!important;min-height:48px!important;font-size:18px!important;color:#1a1204!important;font-weight:800!important;border:2px solid #e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
+.sg>button,.sg>a.file{flex:none!important;width:100%!important;margin:8px 0 0!important;min-height:46px!important}
+.sg>button.lnk{width:auto!important;min-height:0!important;background:none!important;border:0!important}
+.sg form>.pri{margin-top:14px!important;min-height:48px!important;font-size:18px!important}
+.sg .lk-key{margin-top:8px}.sg .lnk{align-self:center;margin-top:6px!important;color:#f5c518!important;font-size:16px!important}
 .si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 
 #lic-member .links{display:flex;flex-wrap:wrap;gap:4px 18px}#lic-member button.lnk{align-self:flex-start;width:auto;margin:0;padding:4px 0;font-size:14px}

@@ -273,7 +273,7 @@
       var RQ = 'phantom.req', askBox = document.getElementById('lic-ask'), waitBox = document.getElementById('lic-wait'), poll = null, optBoxes = [], optsLoaded = false;
       var rqGet = function () { try { return JSON.parse(localStorage.getItem(RQ) || 'null'); } catch (e) { return null; } };
       var rqPut = function (o) { try { if (o) { localStorage.setItem(RQ, JSON.stringify(o)); } else { localStorage.removeItem(RQ); } } catch (e) { /* kept for this visit only */ } };
-      var hideAll = function () { setupBox.hidden = true; codeBox.hidden = true; askBox.hidden = true; waitBox.hidden = true; choose.hidden = true; if (poll) { clearInterval(poll); poll = null; } };
+      var hideAll = function () { hideScreens(); setupBox.hidden = true; codeBox.hidden = true; askBox.hidden = true; waitBox.hidden = true; choose.hidden = true; if (poll) { clearInterval(poll); poll = null; } };      /* every screen, the sign-in page too: the waiting screen once showed under the sign-in form */
       var money = function (c, cur) { return (cur === 'USD' ? '$' + (c / 100).toFixed(2) : (c / 100).toFixed(2) + ' ' + cur); };
       var loadOpts = function () {
         if (optsLoaded) { return; } optsLoaded = true;
