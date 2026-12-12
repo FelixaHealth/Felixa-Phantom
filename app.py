@@ -289,8 +289,9 @@ def vault_page(error='', paused=''):
     <button type="button" class="pill quiet" id="su-dl">Install the app</button><div id="su-steps" class="steps" hidden></div>
     <a class="pill plain" href="https://www.felixahealth.com/phantom/">\u2190 Back to the website</a></div>
     <form id="lic-trial" hidden novalidate><h1 class="lk-h">Start free trial</h1><p id="su-trial-p">Your trial starts now. You can add people later.</p>
-    <label class="fl" for="su-org">Organisation name</label><input id="su-org" autocomplete="organization" maxlength="80">
+    <label class="fl" for="su-name">Your name</label><input id="su-name" autocomplete="name" maxlength="80">
     <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
+    <label class="fl" for="su-org">Organisation name (optional)</label><input id="su-org" autocomplete="organization" maxlength="80">
     <div class="hr"><button type="submit" id="su-start" class="pri">Start free trial</button><button type="button" id="su-back">Back</button></div></form>
     <form id="lic-login" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters. You can change them later in Settings.</p>
     <label class="fl" for="lg-mail">E-mail</label><input id="lg-mail" type="email" readonly>

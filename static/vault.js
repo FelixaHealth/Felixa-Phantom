@@ -212,7 +212,7 @@
          and follows the trial's end. The code opens the app; then the new person chooses a password for next time. When trials are switched off, Start becomes a request. */
       var trialMode = true;
       var region = function () { try { return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'US' : 'EU'; } catch (e) { return 'EU'; } };
-      var showTrial = function () { if (!trialMode) { askAccess(); return; } hideScreens(); msg.textContent = ''; trialBox.hidden = false; document.getElementById('su-org').focus(); };
+      var showTrial = function () { if (!trialMode) { askAccess(); return; } hideScreens(); msg.textContent = ''; trialBox.hidden = false; document.getElementById('su-name').focus(); };
       document.getElementById('su-go').addEventListener('click', showTrial);
       document.getElementById('mem-trial').addEventListener('click', showTrial);
       document.getElementById('su-signin').addEventListener('click', function () { codeFrom = 'setup'; showSignIn(); });
@@ -221,11 +221,11 @@
       document.getElementById('lic-code-back').addEventListener('click', function () { trialCtx = null; if (codeFrom === 'signin') { showSignIn(); } else { askSetup(); } });
       trialBox.addEventListener('submit', function (e) {
         e.preventDefault();
-        var org = document.getElementById('su-org').value.trim(), mail = document.getElementById('su-mail').value.trim(), go = document.getElementById('su-start');
-        if (!org) { msg.textContent = 'Write the organisation name.'; document.getElementById('su-org').focus(); return; }
+        var who = document.getElementById('su-name').value.trim(), org = document.getElementById('su-org').value.trim() || who, mail = document.getElementById('su-mail').value.trim(), go = document.getElementById('su-start');
+        if (!who) { msg.textContent = 'Write your name.'; document.getElementById('su-name').focus(); return; }
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) { msg.textContent = 'Write a valid e-mail.'; document.getElementById('su-mail').focus(); return; }
         go.disabled = true; msg.textContent = 'Setting up.';
-        fetch('/vault/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ org_name: org, contact_name: mail.split('@')[0], contact_email: mail, region: region() }), credentials: 'same-origin' })
+        fetch('/vault/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ org_name: org, contact_name: who, contact_email: mail, region: region() }), credentials: 'same-origin' })
           .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (x) {
             go.disabled = false;

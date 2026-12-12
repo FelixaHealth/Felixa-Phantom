@@ -188,9 +188,9 @@ class Licence(VaultCase):
         for gone in ('su-org', 'su-region', 'Region', 'su-code'):
             self.assertNotIn(gone, setup)
         trial = page[page.index('id="lic-trial"'):page.index('id="lic-login"')]
-        for part in ('id="su-org"', 'id="su-mail"', 'id="su-start" class="pri">Start free trial</button>'):
+        for part in ('id="su-name"', 'id="su-mail"', 'id="su-org"', 'Organisation name (optional)', 'id="su-start" class="pri">Start free trial</button>'):
             self.assertIn(part, trial)
-        self.assertNotIn('su-name', trial)                                                 # an organisation name and an e-mail, nothing more
+        self.assertLess(trial.index('su-name'), trial.index('su-org'))                     # name and e-mail first; the organisation is optional and last
         login = page[page.index('id="lic-login"'):page.index('id="lic-ask"')]
         for part in ('Create your login', 'id="lg-mail"', 'readonly', 'id="lg-pw"', 'change them later in Settings'):
             self.assertIn(part, login)
