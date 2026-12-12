@@ -1430,3 +1430,12 @@ html body .sidebar .side-foot .sx-sw::after{content:"";margin-left:auto;width:34
 @media screen{:root[data-theme="dark"] .sidebar .side-foot .sx-sw::after,html body .sidebar .side-foot .sx-sw[aria-pressed=true]::after{border-color:var(--sx-gold);background:var(--sx-gold) radial-gradient(circle,#171719 0 50%,transparent 52%) 100% 50%/14px 14px no-repeat}}
 .sidebar .side-form{margin:0}
 @media(max-width:900px){html body .sidebar{padding:0;width:min(300px,86vw)}html body .sidebar .side-nav>.side-link,html body .sidebar .side-wp>.side-link,.sx-g{height:44px}html body .sidebar .sx-gi>.side-link.sub{height:40px}html body .sidebar .side-foot .side-link{height:44px}.sx-all{height:36px}html body .sidebar .side-foot{margin:0;width:auto}}
+
+.lk-chip{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--lc,#0f4a2e);color:#fff;flex:none}.lk-chip .ic{width:18px;height:18px}
+.wp-ic.lk-big{background:none;width:auto;height:auto}.lk-big .lk-chip{width:54px;height:54px;border-radius:16px}.lk-big .lk-chip .ic{width:28px;height:28px}
+.lk-set{border:0;padding:0;margin:10px 0}.lk-row{display:flex;flex-wrap:wrap;gap:8px}.lk-opt{position:relative;cursor:pointer}.lk-opt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.lk-opt>span{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:2px solid var(--line,#d9d9d9)}.lk-opt .ic{width:20px;height:20px}
+.lk-opt input:checked+span{border-color:#d4a62a;box-shadow:0 0 0 2px rgba(212,166,42,.35)}.lk-opt input:focus-visible+span{outline:2px solid #d4a62a;outline-offset:2px}.lk-col>span{border-radius:50%}
+.fo-tree{list-style:none;margin:0;padding:0}.fo-item{padding:8px 0 8px calc(var(--d,0)*22px);border-bottom:1px solid var(--line,#e5e5e5)}.fo-line{display:flex;align-items:center;gap:10px}.fo-line small{color:var(--muted)}
+.fo-edit{margin-top:6px}.fo-src{list-style:none;margin:0;padding:0}.fo-src li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;flex-wrap:wrap}.fo-move{display:flex;gap:8px;align-items:center}
+.look-fold>summary{display:inline-flex;cursor:pointer;list-style:none}.look-fold>summary::-webkit-details-marker{display:none}.look-fold[open]>summary{margin-bottom:14px}

@@ -54,6 +54,15 @@ CREATE TABLE IF NOT EXISTS analyses(
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS folders(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  analysis_id INTEGER NOT NULL,
+  parent_id INTEGER,
+  name TEXT NOT NULL,
+  icon TEXT,
+  color TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS sources(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   analysis_id INTEGER NOT NULL,
@@ -167,9 +176,9 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'),
-                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
-                 'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT')]}
+                 'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
 
 
 @contextlib.contextmanager
@@ -542,7 +551,7 @@ def rated_text_units(aid) -> list:
 def evidence_by_source(aid) -> list:
     with db() as c:
         return [dict(r) for r in c.execute(
-            "SELECT source_label, source_type, COUNT(*) n, MIN(NULLIF(timestamp, '')) first_ts, MAX(NULLIF(timestamp, '')) last_ts "
+            "SELECT source_label, source_type, MAX(folder_id) folder_id, COUNT(*) n, MIN(NULLIF(timestamp, '')) first_ts, MAX(NULLIF(timestamp, '')) last_ts "
             "FROM communication_units WHERE analysis_id=? GROUP BY source_label, source_type ORDER BY MIN(id)", (aid,))]
 
 
@@ -611,7 +620,7 @@ def delete_analysis(aid) -> bool:
             return False
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
-        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs'):
+        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute('DELETE FROM analyses WHERE id=?', (aid,))
     empty_log()
@@ -939,3 +948,98 @@ def measure_history(aid) -> list:
         if snap:
             out.append(snap)
     return out
+
+
+# ---- names, icons, colours and folders ---------------------------------------------------
+ICONS = ('building', 'users', 'chat', 'folder', 'heart', 'shield', 'award', 'spark', 'home', 'target', 'chart', 'layers')
+COLORS = ('#0f4a2e', '#233525', '#2d6cdf', '#7c4dbd', '#c2410c', '#b91c1c', '#b7791f', '#0e7490')
+MAX_DEPTH = 4
+
+
+def look(icon, color, default_icon='building'):
+    """An icon and a colour as picked on a form: only the ones on offer are kept, anything else falls back to the default."""
+    return (icon if icon in ICONS else default_icon), (color if color in COLORS else COLORS[0])
+
+
+def org_name() -> str:
+    """The name of the organisation the whole account belongs to (Settings). Blank until it is set."""
+    return setting('org_name').strip()
+
+
+def folder_rows(aid) -> list:
+    with db() as c:
+        return [dict(r) for r in c.execute('SELECT id, parent_id, name, icon, color FROM folders WHERE analysis_id=? ORDER BY id', (aid,))]
+
+
+def folder_tree(aid) -> list:
+    """The folders of one workplace, depth first, each with its depth and how many sources sit directly in it."""
+    rows = folder_rows(aid)
+    counts = {}
+    for e in evidence_by_source(aid):
+        counts[e['folder_id']] = counts.get(e['folder_id'], 0) + 1
+    kids = {}
+    for r in rows:
+        kids.setdefault(r['parent_id'], []).append(r)
+    out = []
+
+    def walk(parent, depth):
+        for r in kids.get(parent, []):
+            out.append({**r, 'depth': depth, 'sources': counts.get(r['id'], 0)})
+            walk(r['id'], depth + 1)
+    walk(None, 0)
+    return out
+
+
+def folder_depth(aid, fid) -> int:
+    by_id = {r['id']: r for r in folder_rows(aid)}
+    depth = 0
+    while fid in by_id and depth < 50:
+        fid = by_id[fid]['parent_id']
+        depth += 1
+    return depth
+
+
+def add_folder(aid, name, parent_id=None, icon='', color=''):
+    """A new folder in a workplace, at the top or inside another folder of the same workplace. Returns its id, or None when the name is blank,
+    the parent is not in this workplace, or the folders would nest deeper than MAX_DEPTH."""
+    name = ' '.join(str(name or '').split())[:80]
+    parent_id = parent_id or None
+    if not name:
+        return None
+    if parent_id is not None and (parent_id not in {r['id'] for r in folder_rows(aid)} or folder_depth(aid, parent_id) >= MAX_DEPTH):
+        return None
+    icon, color = look(icon, color, 'folder')
+    with db() as c:
+        return c.execute('INSERT INTO folders(analysis_id, parent_id, name, icon, color) VALUES(?,?,?,?,?)', (aid, parent_id, name, icon, color)).lastrowid
+
+
+def edit_folder(aid, fid, name, icon, color) -> bool:
+    name = ' '.join(str(name or '').split())[:80]
+    if not name or fid not in {r['id'] for r in folder_rows(aid)}:
+        return False
+    icon, color = look(icon, color, 'folder')
+    with db() as c:
+        c.execute('UPDATE folders SET name=?, icon=?, color=? WHERE id=? AND analysis_id=?', (name, icon, color, fid, aid))
+    return True
+
+
+def delete_folder(aid, fid) -> bool:
+    """Removes a folder. What was inside (folders and sources) moves up to the folder's own parent; no message is deleted."""
+    by_id = {r['id']: r for r in folder_rows(aid)}
+    if fid not in by_id:
+        return False
+    up = by_id[fid]['parent_id']
+    with db() as c:
+        c.execute('UPDATE folders SET parent_id=? WHERE parent_id=? AND analysis_id=?', (up, fid, aid))
+        c.execute('UPDATE communication_units SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
+        c.execute('DELETE FROM folders WHERE id=? AND analysis_id=?', (fid, aid))
+    return True
+
+
+def move_source(aid, label, folder_id) -> bool:
+    """Puts one source (an uploaded file or chat, by its label) in a folder of the workplace, or back at the top when `folder_id` is None."""
+    if folder_id is not None and folder_id not in {r['id'] for r in folder_rows(aid)}:
+        return False
+    with db() as c:
+        c.execute('UPDATE communication_units SET folder_id=? WHERE analysis_id=? AND source_label IS ?', (folder_id, aid, label))
+    return True

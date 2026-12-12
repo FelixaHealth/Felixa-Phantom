@@ -13,6 +13,9 @@
 <section class="panel set-card" aria-labelledby="set-look"><div class="set-head"><span class="set-ic c-violet">{{ icon('moon') }}</span><div><h2 id="set-look">Appearance</h2><p class="small-note">Light, dark, or the same as your computer. This is remembered in this browser.</p></div></div>
 <div class="option-grid three" role="radiogroup" aria-label="Theme"><label class="option"><input type="radio" name="theme-choice" value="system"><span>Same as my computer</span></label><label class="option"><input type="radio" name="theme-choice" value="light"><span>Light</span></label><label class="option"><input type="radio" name="theme-choice" value="dark"><span>Dark</span></label></div></section>
 
+<section class="panel set-card" id="organization" aria-labelledby="set-org"><div class="set-head"><span class="set-ic c-blue">{{ icon('building') }}</span><div><h2 id="set-org">Organization</h2><p class="small-note">The name of the organization all your workplaces belong to. It shows on each workplace page.</p></div></div>
+<form method="post" action="/settings/organization" class="set-form"><label class="field">Organization name<input name="org_name" value="{{ org_name() }}" maxlength="80" autocomplete="organization"></label><div class="actions"><span></span><button class="btn primary">Save</button></div></form></section>
+
 {% if vault_on() %}<section class="panel set-card" id="workspace" aria-labelledby="set-workspace"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-workspace">Your workspace</h2><p>Your work is kept on this device. The server keeps it only while you use the app, and deletes it when you leave.</p></div></div>
 <div class="set-body"><div data-passkey></div>
 <p><a class="btn quiet" href="/vault/export?download=1">Download a backup</a> <button class="btn quiet" type="button" data-vault-close>Close and delete the server copy</button></p>

@@ -995,7 +995,7 @@ async def protect_online_workspace(request: Request, call_next):
 app.mount('/static', StaticFiles(directory=BASE_DIR / 'static'), name='static')
 templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.globals.update(
-    vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
+    org_name=store.org_name, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
     asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css', 'guide.js', 'guide.css', 'vault.js', 'member.js'))).hexdigest()[:8])
 
@@ -1730,6 +1730,70 @@ async def edit_post(request: Request, aid: AnalysisId):
     return redirect(f'/analysis/{aid}/workspace', 'Workplace saved.')
 
 
+@app.post('/analysis/{aid}/look')
+async def look_post(request: Request, aid: AnalysisId):
+    """The name, icon and colour of a workplace, changed on their own so no other answer has to be touched."""
+    a = store.get_analysis(aid)
+    if not a:
+        return not_found()
+    form = await request.form()
+    name = ' '.join(str(form.get('name', '')).split())[:200]
+    if not name:
+        return redirect(f'/analysis/{aid}/workspace', 'A workplace needs a name.')
+    icon, color = store.look(str(form.get('icon', '')), str(form.get('color', '')))
+    store.update_analysis(aid, person_name=name, icon=icon, color=color)
+    share_workplace(aid)
+    return redirect(f'/analysis/{aid}/workspace', 'Name, icon and colour saved.')
+
+
+def folder_id_of(form, key='parent_id'):
+    value = str(form.get(key, '')).strip()
+    return int(value) if value.isdigit() else None
+
+
+@app.post('/analysis/{aid}/folders/add')
+async def folder_add(request: Request, aid: AnalysisId):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    ok = store.add_folder(aid, form.get('name', ''), folder_id_of(form), str(form.get('icon', '')), str(form.get('color', '')))
+    return redirect(f'/analysis/{aid}/workspace#tab-folders', 'Folder added.' if ok else 'Give the folder a name. Folders can sit up to 4 levels deep.')
+
+
+@app.post('/analysis/{aid}/folders/{fid}/edit')
+async def folder_edit(request: Request, aid: AnalysisId, fid: int):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    ok = store.edit_folder(aid, fid, form.get('name', ''), str(form.get('icon', '')), str(form.get('color', '')))
+    return redirect(f'/analysis/{aid}/workspace#tab-folders', 'Folder saved.' if ok else 'That folder needs a name.')
+
+
+@app.post('/analysis/{aid}/folders/{fid}/delete')
+def folder_delete(aid: AnalysisId, fid: int):
+    if not store.get_analysis(aid):
+        return not_found()
+    ok = store.delete_folder(aid, fid)
+    return redirect(f'/analysis/{aid}/workspace#tab-folders', 'Folder removed. What was inside moved up one level.' if ok else 'That folder is gone.')
+
+
+@app.post('/analysis/{aid}/sources/move')
+async def source_move(request: Request, aid: AnalysisId):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    ok = store.move_source(aid, str(form.get('label', '')), folder_id_of(form, 'folder_id'))
+    return redirect(f'/analysis/{aid}/workspace#tab-folders', 'Moved.' if ok else 'That folder is gone.')
+
+
+@app.post('/settings/organization')
+async def organization_save(request: Request):
+    form = await request.form()
+    name = ' '.join(str(form.get('org_name', '')).split())[:80]
+    store.set_setting('org_name', name)
+    return redirect('/settings#organization', 'Organization name saved.' if name else 'Organization name cleared.')
+
+
 @app.post('/analysis/{aid}/members')
 async def members_post(request: Request, aid: AnalysisId):
     """The number of members as it is now, set when a check starts: each check keeps the number it was made with, so the trend can follow the group."""
@@ -1781,7 +1845,7 @@ def workspace_page(request, aid, shown=None, **extra):
         when = datetime.datetime.fromisoformat(str(job['created_at'])[:19]).strftime('%b %-d, %Y') if job and job['created_at'] else ''
     except ValueError:
         when = ''
-    return render(request, 'workspace.html', **ctx, **form, goal_items=goals, last_when=when, local_model_ready=local_model_ready(), job=job, job_progress=progress_of(job), model=config.model_name(),
+    return render(request, 'workspace.html', **ctx, **form, folders=store.folder_tree(aid), goal_items=goals, last_when=when, local_model_ready=local_model_ready(), job=job, job_progress=progress_of(job), model=config.model_name(),
                   local_enabled=config.local_model_enabled(), claude_ready=cloud.available() or cloud.login_available(),
                   summary_title='Your workplace', summary_rows=setup_rows(a), **extra)
 
