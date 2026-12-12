@@ -147,13 +147,14 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
 })();
 
 
-// Side menu: the menu button folds it away (the page then uses the whole window) and opens it again. It is open on every visit on a computer; the arrow folds it for the visit.
+// Side menu: the menu button folds it away (the page then uses the whole window) and opens it again. It is open on every visit, on a phone too; the arrow folds it, and the choice is kept for the visit.
 (() => {
   const btns = [...document.querySelectorAll('[data-menu]')]; if (!btns.length) return;
   const root = document.documentElement;
   const paint = () => btns.forEach((b) => b.setAttribute('aria-expanded', String(root.dataset.side === 'open')));
-  const set = (open) => { root.dataset.side = open ? 'open' : 'folded'; paint(); };
+  const set = (open) => { root.dataset.side = open ? 'open' : 'folded'; try { sessionStorage.setItem('phantom-side', open ? 'open' : 'folded'); } catch (e) { /* the choice is only kept for the visit */ } paint(); };
   btns.forEach((b) => b.addEventListener('click', () => set(root.dataset.side !== 'open')));
+  document.querySelectorAll('#side a.side-link').forEach((l) => l.addEventListener('click', () => { if (window.innerWidth <= 900) { try { sessionStorage.setItem('phantom-side', 'folded'); } catch (e) { /* kept for the visit only */ } } }));   // on a phone the menu covers the page: choosing a page closes it for the next one
   document.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => set(false)));     // the dark area beside the phone menu
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.innerWidth <= 900 && root.dataset.side === 'open') set(false); });
   paint();
