@@ -54,7 +54,7 @@
   }
   var seen = !root.classList.contains('wl-on');
   if (seen) { w.classList.add('wl-ready', 'wl-done'); } else { play(false); }
-  if (img) { img.onload = ready; if (img.complete && img.naturalWidth) ready(); } else { ready(); }
+  if (img && img.tagName === 'VIDEO') { ready(); } else if (img) { img.onload = ready; if (img.complete && img.naturalWidth) ready(); } else { ready(); }
   setTimeout(ready, 2500);
   w.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); go.focus(); } });
   var done = false;
