@@ -362,7 +362,7 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 .si .or:before,.si .or:after{content:'';flex:1;height:2px;background:#8a8a8a}
 .si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
 .si button:disabled{opacity:.5}.si[hidden],.si [hidden]{display:none!important}
-.sil,.sil-logo{display:none}
+.sil{display:none}
 #lic-member label{font-size:19px!important}
 #lic-member input{border-color:#7a7a7a!important}
 #lic-member input:focus,#lic-member input:focus-visible{border-color:#f5c518!important}
@@ -385,11 +385,11 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 #lic-member .back{margin-top:8px!important;min-height:40px!important;font-size:17px!important}
 }
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:#242e22!important;align-content:start!important;place-items:start center!important}
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) main img.logo{display:none!important}
+main img.logo{display:none!important}
 .sil{display:none!important}
 .flogo{object-fit:cover}
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) .sil-logo{display:block!important;width:240px!important;height:240px!important;margin:0 auto -34px!important}
-@media(max-width:600px),(max-height:800px){body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) .sil-logo{width:180px!important;height:180px!important;margin:0 auto -26px!important}}
+.sil-logo{display:block!important;width:240px!important;height:240px!important;margin:0 auto -34px!important}
+@media(max-width:600px),(max-height:800px){.sil-logo{width:180px!important;height:180px!important;margin:0 auto -26px!important}}
 .sg h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
 .sg p{margin:0 0 8px!important;font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}
 .sg label{margin:10px 0 5px!important;font-size:16px!important}
