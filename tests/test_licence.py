@@ -80,7 +80,7 @@ class Licence(VaultCase):
         """The frog Welcome screen (the text decodes letter by letter) is the first thing on the sign-in page, as in Felixa Hermit; the sign-in starts after Start."""
         client = self.browser()
         page = client.get('/vault/open').text
-        for key in ('id="welcome"', 'id="wl-start"', 'class="wl-h"', '/static/welcome.css', '/static/welcome.js', '/static/theme.js', 'logo_side.png'):
+        for key in ('id="welcome"', 'id="wl-start"', 'class="wl-h"', '/static/welcome.css', '/static/welcome.js', '/static/theme.js', 'phantom-forest.mp4'):
             self.assertIn(key, page)
         self.assertLess(page.index('id="welcome"'), page.index('data-vault-open'))
         self.assertIn('#welcome', client.get('/static/welcome.css').text)
@@ -386,7 +386,7 @@ class SideMenu(unittest.TestCase):
         html = open('templates/base.html').read()
         for label in ('Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Report'):
             self.assertEqual(html.count('<span>' + label + '</span>'), 1, label)
-        self.assertIn('<span>Results</span><i class="chev"', html)
+        self.assertIn('<span>Results</span></a><button class="sx-gt"', html)
         for k in ('Heated language', 'Empathy'):
             self.assertEqual(html.count("'" + k + "'"), 1, k)
         for k in ('Trends', 'Conflict', 'De-escalation'):

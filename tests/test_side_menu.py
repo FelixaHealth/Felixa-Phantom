@@ -48,9 +48,9 @@ class SideMenu(AppCase):
         self.assertNotIn('id="sx-q"', page)                           # the menu has no search field, no hint and no filter
         self.assertNotIn('<kbd>', menu_of(page))
         self.assertNotIn('sx-search', menu_of(page))
-        self.assertIn('Felixa Infinity', menu_of(page))
-        self.assertIn('/static/phantom-infinity.mp4', menu_of(page))
-        self.assertIn('id="wl-logo"', page)                           # the Welcome screen keeps the frog
+        self.assertIn('Felixa Phantom', menu_of(page))
+        self.assertIn('/static/phantom-forest.mp4', menu_of(page))
+        self.assertIn('id="wl-logo"', page)                           # the Welcome screen plays the same animated logo
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
         foot = re.search(r'html body \.sidebar \.side-foot\{[^}]*\}', css).group(0)
         self.assertIn('margin-top:auto', foot)                        # the footer (Settings, Help, Dark mode, Logout) sits at the end of the menu and never lies over the menu items
@@ -75,7 +75,7 @@ class SideMenu(AppCase):
         self.assertIn(f'/analysis/{aid}/analytics', menu)
         self.store.delete_everything()
         menu = menu_of(self.client.get('/').text)
-        for label in ('All results', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'High Risk', 'Heated language', 'Empathy', 'Report'):
+        for label in ('Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'High Risk', 'Heated language', 'Empathy', 'Report'):
             self.assertIn(f'<span>{label}</span>', menu, label)            # with no workplace the items lead to the page that creates one
         self.assertIn('href="/new"', menu)
         aid = self.new_analysis(name='Brand new')
@@ -113,11 +113,12 @@ class SideMenu(AppCase):
         for here in ('/results/vibe', '/results/sentiment', '/results/alerts', '/track/escalation', '/track/empathy', '/report', f'/analysis/{aid}/results"'):
             self.assertIn(here, menu)
         self.assertNotIn('appear here after the first analysis', menu)
-        for label in ('Analysis', 'All results', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', 'Report', 'Settings'):
+        for label in ('Analysis', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', 'Report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
-        self.assertIn('<span>Results</span><i class="chev"', menu)       # Results is the one group that folds
-        self.assertEqual(menu.count('class="sx-g"'), 1)
-        order = [menu.index(x) for x in ('Analysis', '>Results<', 'All results', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', 'Settings', 'Help')]
+        self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
+        self.assertNotIn('<span>All results</span>', menu)
+        self.assertEqual(menu.count('class="sx-g sx-grow'), 1)
+        order = [menu.index(x) for x in ('Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', 'Settings', 'Help')]
         self.assertEqual(order, sorted(order))                 # the order of the design
         self.assertEqual(menu.count('/report"'), 1)                      # one Report link, no Full report, no second link
         for gone in ('Full report', 'Reports', 'Overview', 'Track', 'Trends', 'Conflict', 'De-escalation'):
