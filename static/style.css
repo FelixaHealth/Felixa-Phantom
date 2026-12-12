@@ -1307,8 +1307,8 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 /* Sharing for training */
 .share-card{padding:16px;margin:12px 0}.share-card h2{margin:0 0 6px;font-size:18px}.share-card p{margin:0 0 10px}
 .share-rights{display:flex;gap:8px;align-items:center;margin:8px 0}.share-msg{min-height:1.2em;color:var(--muted,#555);font-size:14px}
-.share-dialog{border:0;border-radius:18px;padding:0;max-width:min(440px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.4)}.share-dialog::backdrop{background:rgba(0,0,0,.55)}
-.share-box{padding:18px}.share-box h2{margin:0 0 8px}.share-terms{max-height:38vh;overflow:auto;white-space:pre-wrap;font-size:13px;background:rgba(0,0,0,.05);border-radius:10px;padding:10px;margin-bottom:10px}
+.share-dialog{border:0;border-radius:18px;padding:0;max-width:min(520px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.4)}.share-dialog::backdrop{background:rgba(0,0,0,.55)}
+.share-box{padding:18px}.share-box h2{margin:0 0 8px}.share-terms{max-height:46vh;overflow:auto;font-size:13px;line-height:1.5;background:rgba(0,0,0,.05);border-radius:10px;padding:12px 14px;margin-bottom:10px}.share-terms p{margin:0 0 8px}.share-terms .share-h{margin:12px 0 4px}.share-terms .share-h:first-child{margin-top:0}.share-terms ul{margin:0 0 8px;padding-left:18px}.share-terms li{margin:0 0 3px}
 .share-row{display:flex;gap:8px;flex-wrap:wrap}.share-line{margin:0 0 6px}
 
 /* side menu grouped like Hermit */
@@ -1359,3 +1359,5 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 .appbar .menu-btn,.appbar .icon-pill,.appbar .wp-pick{flex:none}.appbar .search{min-width:0}.dash-link{flex:none;white-space:nowrap}
 @media(max-width:1100px){.dash-link span{display:none}}
 .an-fixed{display:inline-block;padding:8px 14px;border-radius:12px;background:var(--tile);border:1px solid var(--line2);font-weight:600}.plain-list{margin:12px 0 14px 20px;line-height:1.7}
+@media screen{.share-box .share-row{align-items:center;gap:10px;margin-top:4px}.share-box .share-row button{min-height:0;padding:8px 18px;font-size:14px;line-height:1.2;border-radius:999px}.share-box .share-row .btn-gold{box-shadow:none}.share-box .share-row .btn.quiet{padding:8px 12px}}
+@media screen{.share-box .share-msg{min-height:0;margin:0}.share-box .share-msg:not(:empty){margin:0 0 8px}}

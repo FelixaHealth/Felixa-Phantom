@@ -19,13 +19,30 @@
   function button(text, cls, fn) { var b = el('button', cls || 'btn quiet', text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   function clear(n) { while (n.firstChild) { n.removeChild(n.firstChild); } }
 
+  /* The terms come from the master as plain text: a line wrapped in ** is a title, a line that starts with "- " is a bullet, and a blank line ends a paragraph.
+     A line that starts with # (the older form) is a title too. Built with text nodes only, so nothing in the terms can run as markup. */
+  function terms(box, text) {
+    var list = null, para = null;
+    String(text || '').split(/\r?\n/).forEach(function (raw) {
+      var line = raw.replace(/\s+$/, ''), m;
+      if (!line.trim()) { list = null; para = null; return; }
+      if ((m = line.match(/^\s*\*\*(.+?)\*\*\s*$/)) || (m = line.match(/^\s*#{1,6}\s+(.+)$/))) {
+        list = null; para = null; var h = el('p', 'share-h'); h.appendChild(el('strong', '', m[1])); box.appendChild(h); return;
+      }
+      if ((m = line.match(/^\s*[-*]\s+(.+)$/))) { if (!list) { list = el('ul', 'share-list'); box.appendChild(list); } list.appendChild(el('li', '', m[1])); para = null; return; }
+      list = null;
+      if (!para) { para = el('p', 'share-p'); box.appendChild(para); } else { para.appendChild(document.createTextNode(' ')); }
+      para.appendChild(document.createTextNode(line.trim()));
+    });
+  }
+
   /* the first-run question */
   function ask(done) {
     api('GET', '/api/contribute/terms?product=phantom').then(function (t) {
       if (t.status !== 200 || !t.json.text) { return; }
       var d = el('dialog', 'share-dialog'), box = el('div', 'share-box');
       box.appendChild(el('h2', '', 'Help improve Felixa?'));
-      var tx = el('div', 'share-terms'); tx.textContent = t.json.text; box.appendChild(tx);
+      var tx = el('div', 'share-terms'); terms(tx, t.json.text); box.appendChild(tx);
       var msg = el('p', 'share-msg'); box.appendChild(msg);
       var row = el('div', 'share-row');
       row.appendChild(button('Yes, I agree', 'btn-gold', function () {
