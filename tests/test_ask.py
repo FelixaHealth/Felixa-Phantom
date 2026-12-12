@@ -70,6 +70,42 @@ class Ask(AppCase):
         for u in self.store.units_for(self.aid)[:40]:
             self.assertNotIn(u['text'], sent)
 
+    def test_the_engine_the_master_assigned_writes_the_answer(self):
+        seen = []
+
+        def fake(instructions, text, **kw):
+            seen.append(text)
+            return json.dumps({'answer': 'Written by the assigned engine.'}), 'm'
+        with mock.patch('cloud.available', return_value=True), mock.patch('cloud.api_call', return_value=fake) as made:
+            r = ask.answer(self.aid, 'How healthy is this community?', assigned='claude')
+        self.assertEqual((r['by'], r['text']), ('engine', 'Written by the assigned engine.'))
+        self.assertEqual(made.call_args[0][0], 'claude:claude-sonnet-5-5')
+        self.assertTrue(seen and 'FACTS' in seen[0])
+        with mock.patch('model.local_model_ready', return_value=True), mock.patch('model.local_model_call', return_value=(json.dumps({'answer': 'From the local engine.'}), 'q')) as local:
+            r = ask.answer(self.aid, 'How healthy is this community?', assigned='local')
+        self.assertEqual((r['by'], r['text']), ('engine', 'From the local engine.'))
+        self.assertEqual(local.call_args.kwargs['model'], ask.config.model_name())
+
+    def test_the_masters_engine_wins_over_the_engine_of_the_workplace(self):
+        self.store.update_analysis(self.aid, engine='qwen2.5:7b')                      # a workplace set to a local model, but the master assigned Claude
+        with mock.patch('cloud.available', return_value=False), mock.patch('pipeline.engine_call') as own:
+            r = ask.answer(self.aid, 'How healthy is this community?', assigned='claude')
+        own.assert_not_called()
+        self.assertEqual(r['by'], 'facts')                                              # no key on this server: the statements answer, the workplace's engine is not used
+        with mock.patch('model.local_model_ready', return_value=False):
+            self.assertEqual(ask.answer(self.aid, 'How healthy is this community?', assigned='local')['by'], 'facts')
+        self.assertEqual(ask.answer(self.aid, 'How healthy is this community?', assigned='something-new')['by'], 'facts')
+
+    def test_the_route_gives_the_engine_of_the_visits_licence(self):
+        class Gate:
+            st = {'engine': 'claude'}
+        with mock.patch('app.licence_gate', return_value=Gate()), mock.patch('ask.answer', return_value={'text': 'x', 'pages': [], 'by': 'engine'}) as answered:
+            self.assertEqual(self.post('hello there').status_code, 200)
+        self.assertEqual(answered.call_args[0][3], 'claude')
+        with mock.patch('ask.answer', return_value={'text': 'x', 'pages': [], 'by': 'facts'}) as answered:
+            self.post('hello there')
+        self.assertIsNone(answered.call_args[0][3])                                     # no master: the workplace's own engine
+
     def test_when_the_engine_fails_or_answers_badly_the_statements_answer(self):
         self.store.update_analysis(self.aid, engine='qwen2.5:7b')
         for bad in (ask.ModelUnavailable('down'), RuntimeError('cut'), ValueError('x')):

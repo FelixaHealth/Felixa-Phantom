@@ -1192,7 +1192,8 @@ async def ask_answer(request: Request, aid: AnalysisId):
     if not isinstance(question, str) or not question.strip():
         return JSONResponse({'error': 'Type a question first.'}, status_code=400)
     history = body.get('history') if isinstance(body.get('history'), list) else []
-    result = await run_in_threadpool(ask.answer, aid, question, history)
+    gate = licence_gate()
+    result = await run_in_threadpool(ask.answer, aid, question, history, gate.st.get('engine') if gate is not None else None)      # the master assigns the engine
     return JSONResponse({'text': result['text'], 'pages': result['pages'], 'by': result['by']}, headers={'Cache-Control': 'no-store'})
 
 

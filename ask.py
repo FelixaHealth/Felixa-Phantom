@@ -4,11 +4,14 @@ What it knows is a list of plain statements built from the results page itself: 
 comparison with the last check and the counts of the High Risk page. It never sees a message, a name or a file name. A question is masked for contact details before it goes
 anywhere, and the answer can only use the statements. Nothing is stored: the page keeps the conversation and forgets it on reload.
 
-Two ways to answer, one result: the engine of the check writes the answer from the statements when it can; when it cannot (word rules, no model reachable, a cloud engine whose box
-was not ticked, a bad answer) the same statements are matched to the question by keyword and the answer is built from them. Either way the answer is only ever the statements."""
+Two ways to answer, one result: the engine the Felixa master assigned to the organisation writes the answer from the statements when it can; when it cannot (no key, no model
+reachable, a bad answer) the same statements are matched to the question by keyword and the answer is built from them. Either way the answer is only ever the statements."""
 import re
 
+import cloud
+import config
 import contact_mask
+import model
 import pipeline
 import report
 import rules
@@ -139,12 +142,26 @@ def by_keywords(f: dict, question: str) -> dict:
     return {'text': text, 'pages': list(dict.fromkeys(pages))}
 
 
-def _model_answer(aid, f: dict, question: str, history: list):
-    a = store.get_analysis(aid)
-    if not a or rules.is_rules(a['engine']):
+def engine_for(aid, assigned=None):
+    """The model function that writes the answers, or None when none can. The Felixa master assigns the engine of an organisation ('claude' or 'local'); that is the one used,
+    whatever a workplace was last checked with. Only the statements go to it, never a message, so the consent box of a check is not what decides here. With no master (a computer
+    of your own) the engine of the workplace is used. An assignment this app does not know gives no engine: the statements answer."""
+    if assigned == 'claude':
+        name = 'claude:' + cloud.CLAUDE_MODELS[1][0]
+        return cloud.api_call(name) if cloud.available(name) else None
+    if assigned == 'local':
+        return (lambda instructions, text, **kw: model.local_model_call(instructions, text, model=config.model_name(), **kw)) if model.local_model_ready() else None
+    if assigned:
         return None
+    a = store.get_analysis(aid)
+    return None if not a or rules.is_rules(a['engine']) else pipeline.engine_call(a)
+
+
+def _model_answer(aid, f: dict, question: str, history: list, assigned=None):
     try:
-        call = pipeline.engine_call(a)
+        call = engine_for(aid, assigned)
+        if call is None:
+            return None
         numbered = '\n'.join(f'{i}. {t}' for i, (_k, t) in enumerate(f['lines'], 1))
         talk = '\n'.join(f"{'Person' if h['role'] == 'user' else 'Felixa'}: {h['text']}" for h in history)
         text, _model = call(INSTRUCTIONS, f'FACTS\n{numbered}\n\nCONVERSATION\n{talk or "(none)"}\n\nQUESTION\n{question}', schema=SCHEMA)
@@ -154,7 +171,7 @@ def _model_answer(aid, f: dict, question: str, history: list):
     return answer[:1200] if len(answer) >= 3 else None
 
 
-def answer(aid, question, history=None) -> dict:
+def answer(aid, question, history=None, assigned=None) -> dict:
     """{'text', 'pages': [(label, href)], 'by'}; the question is cleaned first and only the last few turns of the conversation are used."""
     q = _clean(question, MAX_QUESTION)
     if not q:
@@ -165,5 +182,5 @@ def answer(aid, question, history=None) -> dict:
     turns = [{'role': 'user' if h.get('role') == 'user' else 'felixa', 'text': _clean(h.get('text'), MAX_TURN_CHARS)} for h in (history or [])[-MAX_TURNS:] if isinstance(h, dict)]
     turns = [t for t in turns if t['text']]
     built = by_keywords(f, q)
-    written = _model_answer(aid, f, q, turns)
+    written = _model_answer(aid, f, q, turns, assigned)
     return {'text': written or built['text'], 'pages': built['pages'], 'by': 'engine' if written else 'facts'}
