@@ -5,6 +5,7 @@ the behaviours of the High Risk page. It adds to what the page finds and takes n
 only the literal word rules run). Held, never live; questions, never verdicts; unvalidated."""
 from __future__ import annotations
 
+import config
 import store
 from vibe_check.common import parse_ts
 
@@ -43,7 +44,7 @@ def build(aid) -> dict:
     if not AVAILABLE:
         return out
     units = store.units_for(aid) or []
-    key = (aid, len(units), units[-1]['id'] if units else 0, store.evidence_generation(aid))
+    key = (str(config.db_path()), aid, len(units), units[-1]['id'] if units else 0, store.evidence_generation(aid))     # the workspace too: another visit can have the same numbers
     if key in _CACHE:
         return _CACHE[key]
     if units:

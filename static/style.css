@@ -1361,3 +1361,11 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 .an-fixed{display:inline-block;padding:8px 14px;border-radius:12px;background:var(--tile);border:1px solid var(--line2);font-weight:600}.plain-list{margin:12px 0 14px 20px;line-height:1.7}
 @media screen{.share-box .share-row{align-items:center;gap:10px;margin-top:4px}.share-box .share-row button{min-height:0;padding:8px 18px;font-size:14px;line-height:1.2;border-radius:999px}.share-box .share-row .btn-gold{box-shadow:none}.share-box .share-row .btn.quiet{padding:8px 12px}}
 @media screen{.share-box .share-msg{min-height:0;margin:0}.share-box .share-msg:not(:empty){margin:0 0 8px}}
+.ask-stage{max-width:760px}.ask-box{padding:16px}.ask-log{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:4px 2px 10px}
+.ask-msg{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.5;font-size:15px}.ask-msg p{margin:0}
+.ask-felixa{align-self:flex-start;background:rgba(0,0,0,.05)}.ask-you{align-self:flex-end;background:#0f4a2e;color:#fff}.ask-wait{opacity:.65;font-style:italic}
+.ask-pages{margin-top:6px!important;font-size:13px;opacity:.9}.ask-pages a{font-weight:600}
+.ask-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.ask-chip{border:1px solid rgba(0,0,0,.18);background:transparent;border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;color:inherit}.ask-chip:hover{background:rgba(0,0,0,.06)}
+.ask-form{display:flex;gap:8px}.ask-form input{flex:1;min-width:0;padding:11px 14px;border-radius:999px;border:1px solid rgba(0,0,0,.2);font-size:15px;background:#fff;color:inherit}
+@media screen{:root[data-theme="dark"] .ask-felixa{background:rgba(255,255,255,.08)}:root[data-theme="dark"] .ask-chip{border-color:rgba(255,255,255,.25)}:root[data-theme="dark"] .ask-form input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.25)}}
+.ask-chips[hidden]{display:none}.ask-you,.ask-you p{color:#fff!important}

@@ -55,6 +55,7 @@ import licence
 import vault
 from starlette.concurrency import run_in_threadpool
 import timeframes
+import ask
 import demo_data
 import pipeline
 import prices
@@ -1160,7 +1161,39 @@ def home_view(aid):
 
 @app.get('/ask', response_class=HTMLResponse)
 def ask_page(request: Request):
-    return render(request, 'ask.html')
+    """Ask Felixa opens on the current workplace; with none, it says where to start."""
+    names = store.workplace_names()
+    cur = current_workplace(None, names)
+    if cur:
+        return redirect(f'/analysis/{cur["id"]}/ask')
+    return render(request, 'ask.html', a=None, aid=0, suggestions=ask.SUGGESTIONS, ready=False)
+
+
+@app.get('/analysis/{aid}/ask', response_class=HTMLResponse)
+def ask_workplace(request: Request, aid: AnalysisId):
+    a = store.get_analysis(aid)
+    if not a or a['status'] == 'draft':
+        return not_found()
+    return render(request, 'ask.html', a=a, aid=aid, suggestions=ask.SUGGESTIONS, ready=ask.facts(aid) is not None)
+
+
+@app.post('/analysis/{aid}/ask')
+async def ask_answer(request: Request, aid: AnalysisId):
+    """One question in, one answer out. Nothing is kept: the page holds the conversation and sends the last few turns back with each question."""
+    a = store.get_analysis(aid)
+    if not a or a['status'] == 'draft':
+        return JSONResponse({'error': 'not_found'}, status_code=404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    question = body.get('question')
+    if not isinstance(question, str) or not question.strip():
+        return JSONResponse({'error': 'Type a question first.'}, status_code=400)
+    history = body.get('history') if isinstance(body.get('history'), list) else []
+    result = await run_in_threadpool(ask.answer, aid, question, history)
+    return JSONResponse({'text': result['text'], 'pages': result['pages'], 'by': result['by']}, headers={'Cache-Control': 'no-store'})
 
 
 @app.get('/', response_class=HTMLResponse)
