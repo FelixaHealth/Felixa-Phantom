@@ -31,15 +31,15 @@ class SideMenu(AppCase):
         super().setUp()
         self.store.delete_everything()
 
-    def test_the_menu_has_no_logo_and_no_gap_before_its_footer(self):
+    def test_the_menu_has_the_animated_logo_and_no_gap_before_its_footer(self):
         page = self.client.get('/').text
-        self.assertNotIn('side-logo', page)
-        self.assertIn('id="wl-logo"', page)                           # the Welcome screen keeps the frog; the menu does not
+        self.assertIn('id="sx-logo"', page)                           # the menu carries the animated Felixa logo, with Collapse all and a search
+        self.assertIn('id="sx-all"', page)
+        self.assertIn('id="sx-q"', page)
+        self.assertIn('id="wl-logo"', page)                           # the Welcome screen keeps the frog
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
-        self.assertNotIn('side-logo', css)
-        self.assertNotIn('side-logo', (ROOT / 'static' / 'welcome.js').read_text(encoding='utf-8'))
-        for rule in re.findall(r'\.side-foot\{[^}]*\}', css):
-            self.assertNotIn('margin-top:auto', rule, 'a footer pushed to the bottom leaves an empty gap in a tall window')
+        foot = re.search(r'html body \.sidebar \.side-foot\{[^}]*\}', css).group(0)
+        self.assertIn('position:sticky', foot)                        # the footer (Settings, Help, Dark mode, Logout) stays at the bottom of the menu, as in the Felixa design
         sidebar = re.search(r'\.sidebar\{position:sticky;top:0;height:100vh;[^}]*\}', css).group(0)
         self.assertIn('overflow-y:auto', sidebar)                     # a window shorter than the menu scrolls it instead of cutting the footer off
         self.assertNotIn('overflow:hidden', sidebar)
@@ -102,7 +102,7 @@ class SideMenu(AppCase):
         for label in (demo_data.NAME, 'Overview', 'Analysis', 'All results', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Full report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         for head in ('Results', 'Track', 'Reports'):
-            self.assertIn(f'<p class="side-head">{head}</p>', menu, head)
+            self.assertIn(f'<span>{head}</span><i class="chev"', menu, head)
         for gone in ('Trends', 'Conflict', 'De-escalation'):
             self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         cards = re.findall(r'<a class="hcard[^"]*" href="([^"]+)"', self.client.get(f'/?w={aid}').text)
@@ -139,8 +139,8 @@ class FoldingMenu(AppCase):
         self.assertGreaterEqual(page.count('data-menu'), 2)                 # the button in the top bar and the arrow in the menu itself
         js = self.client.get('/static/app.js').text
         theme = self.client.get('/static/theme.js').text
-        self.assertIn("felixa-side", js)
-        self.assertIn("felixa-side", theme)                                  # read before the page is drawn, so a folded menu never flashes open
+        self.assertNotIn("felixa-side", js)                                  # the menu is open on every visit on a computer; a fold is not remembered
+        self.assertIn("dataset.side", theme)                                 # set before the page is drawn, so the menu never flashes
         self.assertNotIn(".sidebar a').forEach", js)                         # a link in the menu does not close it
 
 

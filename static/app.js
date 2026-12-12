@@ -147,12 +147,12 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
 })();
 
 
-// Side menu: the menu button folds it away (the page then uses the whole window) and opens it again. The choice is kept in this browser, so moving to another page never changes it.
+// Side menu: the menu button folds it away (the page then uses the whole window) and opens it again. It is open on every visit on a computer; the arrow folds it for the visit.
 (() => {
   const btns = [...document.querySelectorAll('[data-menu]')]; if (!btns.length) return;
   const root = document.documentElement;
   const paint = () => btns.forEach((b) => b.setAttribute('aria-expanded', String(root.dataset.side === 'open')));
-  const set = (open) => { root.dataset.side = open ? 'open' : 'folded'; try { localStorage.setItem('felixa-side', root.dataset.side); } catch (e) {} paint(); };
+  const set = (open) => { root.dataset.side = open ? 'open' : 'folded'; paint(); };
   btns.forEach((b) => b.addEventListener('click', () => set(root.dataset.side !== 'open')));
   document.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => set(false)));     // the dark area beside the phone menu
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.innerWidth <= 900 && root.dataset.side === 'open') set(false); });
@@ -274,4 +274,50 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     paint();
   });
   paint();
+})();
+
+// Side menu: group folding, search, Collapse all / Expand all, "/" to search, and the animated logo (press to pause or play; paused when the person asks the browser for less motion).
+(() => {
+  const side = document.getElementById('side'), q = document.getElementById('sx-q'), all = document.getElementById('sx-all'); if (!side || !q || !all) return;
+  const groups = () => [...side.querySelectorAll('.sx-g')];
+  const body = (b) => document.getElementById(b.getAttribute('aria-controls'));
+  const setOpen = (b, open) => { b.setAttribute('aria-expanded', String(open)); const c = body(b); if (c) c.hidden = !open; };
+  const sync = () => { all.textContent = groups().some((b) => b.getAttribute('aria-expanded') === 'true') ? 'Collapse all' : 'Expand all'; };
+  const none = document.createElement('div'); none.className = 'sx-none sx-hide'; none.setAttribute('role', 'status'); none.textContent = 'No matching items';
+  side.querySelector('.side-nav').appendChild(none);
+  const was = new Map(), txt = (e) => (e.textContent || '').toLowerCase();
+  groups().forEach((b) => b.addEventListener('click', () => { setOpen(b, b.getAttribute('aria-expanded') !== 'true'); sync(); }));
+  const filter = () => {
+    const s = q.value.trim().toLowerCase(); let any = false;
+    side.querySelectorAll('.side-nav > .side-link, .side-nav > .side-wp').forEach((e) => { const m = !s || txt(e).includes(s); e.classList.toggle('sx-hide', !m); if (m) any = true; });
+    groups().forEach((b) => {
+      const c = body(b); if (!c) return;
+      if (s && !was.has(b.id)) was.set(b.id, b.getAttribute('aria-expanded') === 'true');
+      const gm = !s || txt(b).includes(s); let shown = 0;
+      [...c.children].forEach((ch) => { const m = gm || txt(ch).includes(s); ch.classList.toggle('sx-hide', !m); if (m) shown++; });
+      const vis = !s || gm || shown > 0; b.classList.toggle('sx-hide', !vis); c.classList.toggle('sx-hide', !vis);
+      if (vis) any = true;
+      if (s && vis) setOpen(b, true); else if (!s && was.has(b.id)) { setOpen(b, was.get(b.id)); was.delete(b.id); }
+    });
+    none.classList.toggle('sx-hide', any || !s); sync();
+  };
+  q.addEventListener('input', filter);
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && q.value.trim()) { const f = [...side.querySelectorAll('.side-nav a.side-link')].find((x) => x.offsetParent); if (f) f.click(); }
+    if (e.key === 'Escape') { q.value = ''; filter(); q.blur(); }
+  });
+  all.addEventListener('click', () => { q.value = ''; filter(); const open = all.textContent === 'Expand all'; groups().forEach((b) => setOpen(b, open)); sync(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target, tag = t && t.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    e.preventDefault(); if (document.documentElement.dataset.side !== 'open') document.querySelector('[data-menu]').click(); q.focus();
+  });
+  sync();
+  const v = document.getElementById('sx-logo');
+  if (v) {
+    const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+    v.addEventListener('click', toggle); v.tabIndex = 0; v.setAttribute('role', 'button');
+    v.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); } } catch (e) {}
+  }
 })();
