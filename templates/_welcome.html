@@ -1,13 +1,11 @@
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h">
-  <div class="wl-intro">
-    <div class="wl-stage" aria-hidden="true">
-      <div class="wl-logowrap"><video id="wl-logo" class="wl-logo" src="/static/phantom-forest.mp4" poster="/static/phantom-forest-poster.webp" autoplay muted loop playsinline disablepictureinpicture width="288" height="288"></video></div>
-    </div>
-    <h1 id="wl-h" class="wl-h">Welcome</h1>
-    <p class="wl-p">Felixa Phantom monitors your community to keep people safe online.</p>
+  <div class="wl-main">
+    <canvas id="wl-stage" width="2560" height="1600" aria-hidden="true"></canvas>
+    <video id="wl-intro" muted autoplay playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1" poster="/static/welcome-poster.webp" src="/static/welcome-intro.mp4"></video>
+    <video hidden id="wl-frog" loop muted playsinline preload="auto" aria-hidden="true" src="/static/welcome-frog.mp4"></video>
+    <img hidden id="wl-matte" alt="" src="/static/welcome-matte.png"><img hidden id="wl-copy" alt="" src="/static/welcome-copy.png"><img hidden id="wl-ui" alt="" src="/static/welcome-ui.png">
+    <button hidden type="button" id="wl-start" class="wl-start" aria-label="Start"></button>
   </div>
-  <div class="wl-frame" aria-hidden="true">
-    <video id="wl-scene" class="wl-video" src="/static/phantom-welcome.mp4" poster="/static/phantom-welcome-poster.webp" muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
-    <button type="button" id="wl-start" class="wl-start" aria-label="Start" tabindex="-1"></button>
-  </div>
+  <h1 id="wl-h" class="wl-h">Welcome</h1>
+  <p class="wl-p">Felixa Phantom monitors your community to keep people safe online.</p>
 </div>

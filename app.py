@@ -451,7 +451,7 @@ body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) .
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>
     <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
-    <script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-form.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
+    <script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-form.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome-parallel.js" defer></script><script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
 
 
 @app.get('/vault/open', response_class=HTMLResponse)
@@ -997,7 +997,7 @@ templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.globals.update(
     org_name=store.org_name, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
-    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css', 'guide.js', 'guide.css', 'vault.js', 'member.js'))).hexdigest()[:8])
+    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js'))).hexdigest()[:8])
 
 if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
     vault.wipe_all()

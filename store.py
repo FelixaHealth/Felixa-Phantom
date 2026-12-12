@@ -952,7 +952,7 @@ def measure_history(aid) -> list:
 
 # ---- names, icons, colours and folders ---------------------------------------------------
 ICONS = ('building', 'users', 'chat', 'folder', 'heart', 'shield', 'award', 'spark', 'home', 'target', 'chart', 'layers')
-COLORS = ('#0f4a2e', '#233525', '#2d6cdf', '#7c4dbd', '#c2410c', '#b91c1c', '#b7791f', '#0e7490')
+COLORS = ('#242e22', '#4a6b45', '#2d6cdf', '#7c4dbd', '#c2410c', '#b91c1c', '#b7791f', '#0e7490')
 MAX_DEPTH = 4
 
 

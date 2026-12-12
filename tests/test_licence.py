@@ -80,7 +80,7 @@ class Licence(VaultCase):
         """The frog Welcome screen (the text decodes letter by letter) is the first thing on the sign-in page, as in Felixa Hermit; the sign-in starts after Start."""
         client = self.browser()
         page = client.get('/vault/open').text
-        for key in ('id="welcome"', 'id="wl-start"', 'class="wl-h"', '/static/welcome.css', '/static/welcome.js', '/static/theme.js', 'phantom-welcome.mp4'):
+        for key in ('id="welcome"', 'id="wl-start"', 'class="wl-h"', '/static/welcome.css', '/static/welcome.js', '/static/theme.js', 'welcome-intro.mp4'):
             self.assertIn(key, page)
         self.assertLess(page.index('id="welcome"'), page.index('data-vault-open'))
         self.assertIn('#welcome', client.get('/static/welcome.css').text)

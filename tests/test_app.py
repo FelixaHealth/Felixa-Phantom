@@ -5222,12 +5222,17 @@ class WelcomeScreen(AppCase):
         self.assertIn('phantom-welcomed', theme)
         self.assertIn('wl-on', theme)
         js = self.client.get('/static/welcome.js').text
-        for needle in ('cipher(', 'wlc', 'sessionStorage.setItem', 'prefers-reduced-motion', '__showWelcome'):
+        for needle in ('sessionStorage.setItem', '__showWelcome', '__wlPlay', '__wlStop'):
             self.assertIn(needle, js)
+        self.assertIn('src="/static/welcome-parallel.js', page)                  # the supplied animation: intro video, then the frog over a starfield that a canvas draws
+        for needle in ('wl-intro', 'wl-frog', 'wl-stage', 'wl-matte', 'wl-copy', 'wl-ui'):
+            self.assertIn(f'id="{needle}"', page)
+        anim = self.client.get('/static/welcome-parallel.js').text
+        for needle in ('prefers-reduced-motion', "'#242e22'", 'currentTime < 3.5', 'window.__wlPlay'):
+            self.assertIn(needle, anim)
+        for asset in ('welcome-intro.mp4', 'welcome-frog.mp4', 'welcome-matte.png', 'welcome-copy.png', 'welcome-ui.png', 'welcome-poster.webp'):
+            self.assertIn('/static/' + asset, page)
         css = self.client.get('/static/welcome.css').text                  # the Welcome style lives in its own file, shared with the sign-in page
-        for needle in ('@keyframes wlSpin', '@keyframes wlScan', 'html.wl-on #welcome', '.wl-start'):
+        for needle in ('html.wl-on #welcome', '.wl-start', 'background:#242e22'):
             self.assertIn(needle, css)
-        block = css[css.index('welcome screen (the same'):]
-        for glow in ('drop-shadow', 'text-shadow', 'wlPulse', 'wlBtn', 'wl-glow', 'rgba(255,170,70'):
-            self.assertNotIn(glow, block, 'the welcome screen has no glow')
         self.assertIn('data-show-welcome', self.client.get('/settings').text)
