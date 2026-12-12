@@ -104,29 +104,17 @@
     var licensed = open.hasAttribute('data-licence'), KEY = 'phantom.licence';
     var codeBox = document.getElementById('lic-code'), pausedBox = document.getElementById('lic-paused'), why = document.getElementById('lic-why');
     var token = function () { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
-    var setupBox = document.getElementById('lic-setup'), trialBox = null;
-    var askSetup = function () {
-      choose.hidden = true; codeBox.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
-      var ml = document.getElementById('lic-member'), mp = document.getElementById('lic-passcode'), mf = document.getElementById('lic-forgot'); if (ml) { ml.hidden = true; } if (mp) { mp.hidden = true; } if (mf) { mf.hidden = true; }
+    var setupBox = document.getElementById('lic-setup'), trialBox = document.getElementById('lic-trial'), loginBox = document.getElementById('lic-login');
+    var SCREENS = ['lic-setup', 'lic-trial', 'lic-code', 'lic-member', 'lic-passcode', 'lic-forgot', 'lic-ask', 'lic-wait', 'lic-lost', 'lic-login', 'lic-pk', 'lic-paused'];
+    var hideScreens = function () {
+      choose.hidden = true; SCREENS.forEach(function (id) { var e = document.getElementById(id); if (e) { e.hidden = true; } });
       if (typeof poll !== 'undefined' && poll) { clearInterval(poll); poll = null; }
-      var qa = document.getElementById('lic-ask'), qw = document.getElementById('lic-wait'); if (qa) { qa.hidden = true; } if (qw) { qw.hidden = true; }
-      var lk = document.getElementById('lic-lock'); if (lk) { lk.hidden = true; }
-      msg.textContent = ''; openCard(); if (setupBox) { setupBox.hidden = false; } var ab = document.getElementById('su-confirm'); if (ab) { ab.hidden = true; }
     };
-    var openCard = function () {          /* a device that is already set up gets a way back in at the top of the form */
-      if (!token() || !setupBox) { return; }
-      var ob = document.getElementById('su-open');
-      if (!ob) {
-        ob = document.createElement('button'); ob.type = 'button'; ob.className = 'pri'; ob.id = 'su-open'; ob.textContent = 'Open Phantom';
-        var first = document.getElementById('su-fields'); first.parentNode.insertBefore(ob, first);
-        ob.addEventListener('click', function () { gate(); });
-      }
-    };
+    var codeFrom = 'setup', trialCtx = null;          /* where the code screen's Back goes; the trial the code belongs to, when it came from Start free trial */
+    var askSetup = function () { hideScreens(); msg.textContent = ''; if (setupBox) { setupBox.hidden = false; } };
     document.addEventListener('phantom-setup', function () { askSetup(); });
     var askCode = function (text) {
-      choose.hidden = true; if (pausedBox) { pausedBox.hidden = true; } if (setupBox) { setupBox.hidden = true; } if (trialBox) { trialBox.hidden = true; }
-      if (typeof poll !== 'undefined' && poll) { clearInterval(poll); poll = null; }
-      var qa = document.getElementById('lic-ask'), qw = document.getElementById('lic-wait'); if (qa) { qa.hidden = true; } if (qw) { qw.hidden = true; }
+      hideScreens();
       var cp = document.getElementById('lic-code-p'); if (cp) { cp.textContent = 'Write the code your administrator gave you.'; }
       msg.textContent = text || ''; codeBox.hidden = false;
     };
@@ -151,37 +139,31 @@
         .catch(function () { show('The server could not be reached.'); });
     };
     var pendingBlob = null;
-    var lockBox = document.getElementById('lic-lock'), lostBox = document.getElementById('lic-lost');
+    var lostBox = document.getElementById('lic-lost');
     var openWorkspace = function () { get('workspace').then(function (b) { start(b || null); }).catch(function () { start(null); }); };
-    /* The lock screen comes first and waits. The browser's passkey window opens when the button is pressed, which every browser accepts (Safari refuses a prompt nobody asked for). */
-    var unlocking = false, lockMsg = document.getElementById('lic-lock-msg');
+    /* The passkey window opens when its button is pressed, which every browser accepts (Safari refuses a prompt nobody asked for). */
+    var unlocking = false;
     var flagOk = function () { try { sessionStorage.setItem('phantom-unlocked', '1'); } catch (e) { /* no session storage */ } };
     var isOk = function () { try { return sessionStorage.getItem('phantom-unlocked') === '1'; } catch (e) { return false; } };
-    /* every launch on a set-up device asks first: the device passkey when one is on, otherwise the e-mail sign-in */
-    var gate = function () {
-      if (passkeyId() && passkeyOk) { askLock(); return; }
-      choose.hidden = true; codeBox.hidden = false; msg.textContent = '';
-      var openMail = function () { var mo = document.getElementById('mem-open'); if (mo) { mo.click(); } };
+    /* the one sign-in page: e-mail and password, a code, or the device passkey. Shown at every launch of a set-up device and from Sign in on a new one. */
+    var showSignIn = function () {
+      hideScreens(); msg.textContent = ''; codeBox.hidden = false;
+      var openMail = function () { var mo = document.getElementById('mem-open'); if (mo) { mo.click(); } var pk = document.getElementById('mem-pk'); if (pk) { pk.hidden = !(token() && passkeyId() && passkeyOk); } };
       if (document.readyState === 'complete') { openMail(); } else { window.addEventListener('load', openMail, { once: true }); }          /* member.js is a separate file that loads after this one */
     };
+    var gate = showSignIn;
     var unlock = function () {
       if (unlocking) { return; }                          /* a prompt is open already; a second one would only be refused */
       unlocking = true;
-      var key = document.getElementById('lic-unlock'); if (key) { key.disabled = true; }
-      if (lockMsg) { lockMsg.textContent = 'Use your fingerprint, face or PIN.'; }
-      passkeyCheck().then(function () { flagOk(); lockBox.hidden = true; openWorkspace(); }).catch(function (e) {
+      var key = document.getElementById('mem-pk'); if (key) { key.disabled = true; }
+      msg.textContent = 'Use your fingerprint, face or PIN.';
+      passkeyCheck().then(function () { flagOk(); hideScreens(); openWorkspace(); }).catch(function (e) {
         unlocking = false; if (key) { key.disabled = false; }
-        if (lockMsg) { lockMsg.textContent = passkeyWhy(e, false); }
+        msg.textContent = passkeyWhy(e, false);
       });
     };
-    var askLock = function () {
-      choose.hidden = true; codeBox.hidden = true; lockBox.hidden = false; msg.textContent = '';
-      var key = document.getElementById('lic-unlock'); if (key) { try { key.focus(); } catch (e) { /* not focusable */ } }
-    };
     if (licensed) {
-      document.getElementById('lic-unlock').addEventListener('click', unlock);
-      document.getElementById('lic-lock-mail').addEventListener('click', function () { lockBox.hidden = true; codeBox.hidden = false; var mo = document.getElementById('mem-open'); if (mo) { mo.click(); } });
-      document.getElementById('lic-lock-back').addEventListener('click', function () { lockBox.hidden = true; askSetup(); });
+      document.getElementById('mem-pk').addEventListener('click', unlock);
       document.getElementById('lic-lost-open').addEventListener('click', function () { codeBox.hidden = true; lostBox.hidden = false; msg.textContent = 'Lost your code?'; });
       document.getElementById('lic-lost-back').addEventListener('click', function () { lostBox.hidden = true; askCode(''); });
       document.getElementById('lic-lost-go').addEventListener('click', function () {
@@ -221,35 +203,60 @@
           .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (x) {
             if (!x.ok) { msg.textContent = (x.j && x.j.error) || 'The code could not be used.'; return; }
+            if (trialCtx) { try { localStorage.setItem(KEY, x.j.token); } catch (e) { msg.textContent = 'This browser cannot keep your sign-in.'; return; } flagOk(); showLogin(x.j.token); return; }          /* a new trial: choose the login first */
             signedIn(x.j.token);
           })
           .catch(function () { msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
       });
-      /* the Set up screen is one form. Start free trial makes the organisation at once (no approval; the Felixa team follows the trial's end and mails a reminder).
-         When trials are switched off, the same form sends a request and waits for the code. */
+      /* The first screen: Start free trial or Sign in. The trial needs no approval: the master makes the organisation, sends the code at once (or shows it when it cannot send mail),
+         and follows the trial's end. The code opens the app; then the new person chooses a password for next time. When trials are switched off, Start becomes a request. */
       var trialMode = true;
-      document.getElementById('su-code').addEventListener('click', function () { askCode(''); });
-      document.getElementById('lic-code-back').addEventListener('click', function () { askSetup(); });
       var region = function () { try { return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'US' : 'EU'; } catch (e) { return 'EU'; } };
-      var goBtn = document.getElementById('su-go');
-      goBtn.addEventListener('click', function () {
-        var org = document.getElementById('su-org').value.trim(), who = document.getElementById('su-name').value.trim(), mail = document.getElementById('su-mail').value.trim();
+      var showTrial = function () { if (!trialMode) { askAccess(); return; } hideScreens(); msg.textContent = ''; trialBox.hidden = false; document.getElementById('su-org').focus(); };
+      document.getElementById('su-go').addEventListener('click', showTrial);
+      document.getElementById('mem-trial').addEventListener('click', showTrial);
+      document.getElementById('su-signin').addEventListener('click', function () { codeFrom = 'setup'; showSignIn(); });
+      document.getElementById('su-back').addEventListener('click', function () { askSetup(); });
+      document.getElementById('mem-back').addEventListener('click', function () { codeFrom = 'signin'; askCode(''); });         /* "I have a code" on the sign-in page (member.js also shows the code box) */
+      document.getElementById('lic-code-back').addEventListener('click', function () { trialCtx = null; if (codeFrom === 'signin') { showSignIn(); } else { askSetup(); } });
+      trialBox.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var org = document.getElementById('su-org').value.trim(), mail = document.getElementById('su-mail').value.trim(), go = document.getElementById('su-start');
         if (!org) { msg.textContent = 'Write the organisation name.'; document.getElementById('su-org').focus(); return; }
-        if (!who) { msg.textContent = 'Write your name.'; document.getElementById('su-name').focus(); return; }
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) { msg.textContent = 'Write a valid e-mail.'; document.getElementById('su-mail').focus(); return; }
-        goBtn.disabled = true; msg.textContent = trialMode ? 'Setting up.' : 'Sending.';
-        var url = trialMode ? '/vault/signup' : '/vault/request';
-        var body = trialMode ? { org_name: org, contact_name: who, contact_email: mail, region: region() } : { name: who, email: mail, org_name: org };
-        fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
+        go.disabled = true; msg.textContent = 'Setting up.';
+        fetch('/vault/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ org_name: org, contact_name: mail.split('@')[0], contact_email: mail, region: region() }), credentials: 'same-origin' })
           .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (x) {
-            goBtn.disabled = false;
-            if (trialMode) { if (!x.ok || !x.j.token) { msg.textContent = (x.j && x.j.error) || 'That did not work. Try again.'; return; } signedIn(x.j.token); return; }
-            if (!x.ok || !x.j.request_id) { msg.textContent = (x.j && x.j.error) || 'That did not work. Try again.'; return; }
-            rqPut({ id: x.j.request_id, secret: x.j.poll_secret, email: mail }); waitReq();
+            go.disabled = false;
+            if (!x.ok || !(x.j.code || x.j.mailed)) { msg.textContent = (x.j && x.j.error) || 'That did not work. Try again.'; return; }
+            trialCtx = { email: mail }; codeFrom = 'setup'; askCode('');
+            document.getElementById('lic-code-p').textContent = x.j.code ? 'Your code is ready. Press Activate to start your trial.' : 'We sent a code to ' + mail + '. Write it here and press Activate.';
+            document.getElementById('lic-input').value = x.j.code ? String(x.j.code) : ''; document.getElementById((x.j.code ? 'lic-go' : 'lic-input')).focus();
           })
-          .catch(function () { goBtn.disabled = false; msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
+          .catch(function () { go.disabled = false; msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
       });
+      /* the first login of a new trial: e-mail (the contact's) and a password, for the next sign-in; changed later in Settings */
+      var showLogin = function (tok) {
+        hideScreens(); msg.textContent = ''; loginBox.hidden = false;
+        document.getElementById('lg-mail').value = trialCtx ? trialCtx.email : ''; document.getElementById('lg-skip').hidden = true; document.getElementById('lg-pw').focus();
+        document.getElementById('lg-skip').onclick = function () { trialCtx = null; signedIn(tok); };
+        loginBox.onsubmit = function (e) {
+          e.preventDefault();
+          var pw = document.getElementById('lg-pw').value, go = document.getElementById('lg-go');
+          if (!pw) { msg.textContent = 'Choose a password.'; return; }
+          go.disabled = true; msg.textContent = 'Saving.';
+          fetch('/vault/member/setup', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': tok }, body: JSON.stringify({ password: pw }), credentials: 'same-origin' })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+            .then(function (x) {
+              go.disabled = false;
+              if (x.ok && x.j.ok) { document.getElementById('lg-pw').value = ''; trialCtx = null; signedIn(tok); return; }
+              msg.textContent = (x.j && x.j.error) || 'The login could not be saved.';
+              if (x.status === 409) { document.getElementById('lg-skip').hidden = false; }
+            })
+            .catch(function () { go.disabled = false; msg.textContent = 'The Felixa team cannot be reached. Try again soon.'; });
+        };
+      };
       /* Ask for access: the form, the confirm step, then waiting for the Felixa team's answer */
       var RQ = 'phantom.req', askBox = document.getElementById('lic-ask'), waitBox = document.getElementById('lic-wait'), poll = null, optBoxes = [], optsLoaded = false;
       var rqGet = function () { try { return JSON.parse(localStorage.getItem(RQ) || 'null'); } catch (e) { return null; } };
@@ -360,8 +367,8 @@
       /* the trial length and whether self set-up is on come from the master */
       var mb = (open.getAttribute('data-master') || '').replace(/\/+$/, '');
       if (mb) { fetch(mb + '/api/license/config').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
-        if (!c) { return; } var d = document.getElementById('su-days'); if (c.trial_days > 0 && d) { d.textContent = 'Start your ' + c.trial_days + '-day free trial. You can add people later.'; }
-        if (c.self_signup === false) { trialMode = false; goBtn.textContent = 'Request access'; if (d) { d.textContent = 'Tell the Felixa team who you are. You get a code once they approve.'; } } }).catch(function () { /* the card keeps its default text */ }); }
+        if (!c) { return; } var d = document.getElementById('su-days'); if (c.trial_days > 0 && d) { d.textContent = 'Try Phantom free for ' + c.trial_days + ' days. No card needed.'; var tp = document.getElementById('su-trial-p'); if (tp) { tp.textContent = 'Your ' + c.trial_days + '-day trial starts now. You can add people later.'; } }
+        if (c.self_signup === false) { trialMode = false; var sg = document.getElementById('su-go'); if (sg) { sg.textContent = 'Request access'; } if (d) { d.textContent = 'Tell the Felixa team who you are. You get a code once they approve.'; } } }).catch(function () { /* the card keeps its default text */ }); }
       document.getElementById('lic-again').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter a new code.'); });
     }
     document.getElementById('vault-new').addEventListener('click', function () { start(null); });

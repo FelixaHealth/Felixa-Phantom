@@ -284,13 +284,18 @@ def vault_page(error='', paused=''):
     lic = licence.enabled()
     ask = licence.request_url()
     ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
-    code_box = ('''<div id="lic-setup" hidden><h1 class="lk-h">Set up Phantom</h1><p id="su-days">Start your free trial. You can add people later.</p>
-    <div id="su-fields"><label class="fl" for="su-org">Organisation name</label><input id="su-org" autocomplete="organization" maxlength="80">
-    <label class="fl" for="su-name">Your name</label><input id="su-name" autocomplete="name" maxlength="80">
-    <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120"></div>
-    <div class="hr"><button type="button" id="su-go" class="pri">Start free trial</button><button type="button" id="su-code">I have a code</button></div>
+    code_box = ('''<div id="lic-setup" hidden><h1 class="lk-h">Felixa Phantom</h1><p id="su-days">Try Phantom free. No card needed.</p>
+    <div class="hr"><button type="button" id="su-go" class="pri">Start free trial</button><button type="button" id="su-signin">Sign in</button></div>
     <button type="button" class="pill quiet" id="su-dl">Install the app</button><div id="su-steps" class="steps" hidden></div>
     <a class="pill plain" href="https://www.felixahealth.com/phantom/">\u2190 Back to the website</a></div>
+    <form id="lic-trial" hidden novalidate><h1 class="lk-h">Start free trial</h1><p id="su-trial-p">Your trial starts now. You can add people later.</p>
+    <label class="fl" for="su-org">Organisation name</label><input id="su-org" autocomplete="organization" maxlength="80">
+    <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
+    <div class="hr"><button type="submit" id="su-start" class="pri">Start free trial</button><button type="button" id="su-back">Back</button></div></form>
+    <form id="lic-login" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. You can change them later in Settings.</p>
+    <label class="fl" for="lg-mail">E-mail</label><input id="lg-mail" type="email" readonly>
+    <label class="fl" for="lg-pw">Password</label><input id="lg-pw" type="password" autocomplete="new-password">
+    <div class="hr"><button type="submit" id="lg-go" class="pri">Save login</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
     <form id="lic-ask" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p>Tell the Felixa team who you are. You get a code once they approve.</p>
     <label class="fl" for="rq-name">Your name</label><input id="rq-name" autocomplete="name" maxlength="80" style="letter-spacing:0">
     <label class="fl" for="rq-mail">Your e-mail</label><input id="rq-mail" type="email" autocomplete="email" maxlength="120" style="letter-spacing:0">
@@ -303,14 +308,15 @@ def vault_page(error='', paused=''):
     <p class="lk-msg" id="wt-msg" role="status" aria-live="polite"></p>
     <div id="wt-cancel" class="ask-box" role="alert" hidden><span>Cancel your request? You can send a new one later.</span><button type="button" id="wt-yes">Yes, cancel it</button><button type="button" class="file" id="wt-no">No, keep waiting</button></div>
     <div class="hr"><button type="button" id="wt-check" class="pri">Check now</button><button type="button" id="wt-stop">Cancel the request</button></div></div>
-    <div id="lic-code" hidden><h1 class="lk-h">Set up Phantom</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
+    <div id="lic-code" hidden><h1 class="lk-h">Enter your code</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
     <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
-    <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="mem-open">Sign in with e-mail</button><button type="button" id="lic-code-back">Back</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
-    <form id="lic-member" hidden novalidate><h1 class="lk-h">Sign in</h1><p>Sign in with the e-mail and password of your Phantom account.</p>
+    <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="lic-code-back">Back</button><button type="button" id="mem-open" hidden>Sign in</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
+    <form id="lic-member" hidden novalidate><h1 class="lk-h">Sign in</h1><p>Sign in with your e-mail and password, a code or a passkey.</p>
     <label class="fl" for="mem-mail">E-mail</label><input id="mem-mail" type="email" autocomplete="username">
     <label class="fl" for="mem-pw">Password</label><input id="mem-pw" type="password" autocomplete="current-password">
-    <button type="button" class="lnk" id="mem-forgot">Forgot password</button>
-    <div class="hr"><button type="submit" id="mem-go" class="pri">Continue</button><button type="button" id="mem-back">I have a code</button><button type="button" id="mem-set">Back</button></div></form>
+    <div class="hr"><button type="submit" id="mem-go" class="pri">Sign in</button><button type="button" id="mem-pk" hidden>Use passkey</button></div>
+    <div class="links"><button type="button" class="lnk" id="mem-back">I have a code</button><button type="button" class="lnk" id="mem-forgot">Forgot password</button><button type="button" class="lnk" id="mem-trial">Start free trial</button></div>
+    <button type="button" class="pill plain" id="mem-set">Back</button></form>
     <form id="lic-forgot" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
     <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
     <p class="lk-msg" id="fg-msg" role="status" aria-live="polite"></p>
@@ -321,9 +327,6 @@ def vault_page(error='', paused=''):
     <div id="lic-lost" hidden><h1 class="lk-h">I lost my code</h1><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
     <label class="fl" for="lic-mail">E-mail</label><input id="lic-mail" type="email" autocomplete="email" style="letter-spacing:0">
     <div class="hr"><button type="button" id="lic-lost-go" class="pri">E-mail me a new code</button><button type="button" id="lic-lost-back">Back</button></div></div>
-    <div id="lic-lock" hidden><h1 class="lk-h">Unlock Phantom</h1><p>Use your fingerprint, face or PIN to open Phantom on this device.</p>
-    <p id="lic-lock-msg" class="lk-msg" role="status" aria-live="polite"></p>
-    <div class="hr"><button type="button" id="lic-unlock" class="pri">Use passkey</button><button type="button" id="lic-lock-mail">Sign in with e-mail</button><button type="button" id="lic-lock-back">Back</button></div></div>
     <div id="lic-pk" hidden><h1 class="lk-h">Signed in</h1><p class="lk-b">Lock this device with a passkey?</p>
     <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you; nothing about the passkey leaves it.</p>
     <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
@@ -333,15 +336,15 @@ def vault_page(error='', paused=''):
     <style>
 #vault-msg:empty{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
-#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-lock,#lic-setup{display:flex;flex-direction:column;gap:12px;text-align:left}
-#lic-member button.lnk{align-self:flex-start;width:auto;margin:-6px 0 0;padding:4px 0;font-size:14px}
+#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
+#lic-member .links{display:flex;flex-wrap:wrap;gap:4px 18px}#lic-member button.lnk{align-self:flex-start;width:auto;margin:0;padding:4px 0;font-size:14px}
 #lic-forgot .lk-msg{margin:0;min-height:0}
 #lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}
 #lic-code p,#lic-member p,#lic-passcode p,#lic-lost p,#lic-forgot p{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e7ebf2}
 #lic-code h1.lk-h,#lic-member h1.lk-h,#lic-passcode h1.lk-h,#lic-lost h1.lk-h,#lic-forgot h1.lk-h{margin:6px 0 0;font:800 22px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff2c8;-webkit-text-fill-color:#fff2c8;background:none;filter:none;text-transform:uppercase;letter-spacing:.04em}
-#lic-setup .fl,#lic-ask .fl,#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
-#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-forgot input,#lic-setup input,#lic-ask input:not([type=checkbox]){width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
-#lic-setup input:focus-visible,#lic-ask input:focus-visible,#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible,#lic-forgot input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
+#lic-trial .fl,#lic-login .fl,#lic-ask .fl,#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
+#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-forgot input,#lic-trial input,#lic-login input,#lic-ask input:not([type=checkbox]){width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
+#lic-trial input:focus-visible,#lic-login input:focus-visible,#lic-ask input:focus-visible,#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible,#lic-forgot input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
 .hr{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
 .hr button{flex:1 1 150px;box-sizing:border-box;width:auto;min-height:46px;margin:0;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:none;cursor:pointer}
 .hr button.pri{border-color:#ffd04a;background:linear-gradient(180deg,rgba(255,208,74,.55),rgba(255,208,74,.25))}
@@ -422,7 +425,9 @@ async def vault_signup(request: Request):
         b = {}
     b = b if isinstance(b, dict) else {}
     body = {k: str(b.get(k, '')).strip()[:120] for k in ('org_name', 'contact_name', 'contact_email', 'region', 'workplace')}
-    status, answer = licence.signup(body)
+    status, answer = licence.signup({**body, 'want_code': True})
+    if status == 201 and (answer.get('code') or answer.get('mailed')):           # the code is mailed to the address; with no mail set up at the master it is shown on the screen
+        return JSONResponse({'mailed': bool(answer.get('mailed')), **({'code': str(answer['code'])} if answer.get('code') else {})})
     if status == 201 and answer.get('token'):
         return JSONResponse({'token': answer['token'], 'status': licence.summary(answer)})
     why = {400: 'The Felixa team did not accept these details. Check them.', 403: 'Self set-up is switched off. Ask for access instead.',
@@ -533,6 +538,20 @@ async def vault_member_forgot(request: Request):
     if status == 200:
         return JSONResponse({'ok': True, 'mail': answer.get('mail', True)})
     return JSONResponse({'error': 'Too many tries. Wait a little and try again.' if status == 429 else 'That did not work. Try again in a minute.'}, status_code=429 if status == 429 else 503)
+
+
+@app.post('/vault/member/setup')
+async def vault_member_setup(request: Request):
+    """The first login of a new trial: e-mail (the contact's) and a password, made at the master with this device's token."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    token = request.headers.get('x-phantom-licence', '')
+    status, answer = await run_in_threadpool(licence.member_setup, token, str(body.get('password', ''))[:200])
+    if status == 200 and answer.get('ok'):
+        return JSONResponse({'ok': True})
+    msg = str(answer.get('error', '')) if status in (400, 409) else ''
+    return JSONResponse({'error': msg or ('Sign in with the code again.' if status == 401 else 'That did not work. Try again in a minute.')}, status_code=status if status in (400, 401, 409) else 503)
 
 
 @app.post('/vault/member/code')

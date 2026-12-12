@@ -89,6 +89,11 @@ def member_forgot(email: str) -> tuple[int, dict]:
     return _call('POST', '/api/license/member/forgot', {'product': PRODUCT, 'email': email})
 
 
+def member_setup(token: str, password: str) -> tuple[int, dict]:
+    """The first login of a new trial: the master makes the account for the organisation's contact e-mail with this password."""
+    return _call('POST', '/api/license/member/setup', {'product': PRODUCT, 'password': password}, token)
+
+
 def member_code(ticket: str, code: str) -> tuple[int, dict]:
     """The passcode of the person's authenticator app, with the ticket of the first step. The answer carries the device token, as the answer to a code does."""
     return _call('POST', '/api/license/member/signin/code', {'product': PRODUCT, 'ticket': ticket, 'code': code})

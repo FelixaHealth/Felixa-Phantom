@@ -69,7 +69,7 @@ class Licence(VaultCase):
 
     def test_the_sign_in_page_has_the_lost_code_form_the_passkey_lock_and_the_master_address(self):
         page = self.browser().get('/vault/open').text
-        for key in ('lic-lost-open', 'lic-mail', 'lic-lost-go', 'lic-lock', 'lic-unlock', 'data-master="https://master.test"'):
+        for key in ('lic-lost-open', 'lic-mail', 'lic-lost-go', 'mem-pk', 'data-master="https://master.test"'):
             self.assertIn(key, page)
         self.assertIn("connect-src 'self' https://master.test", self.browser().get('/vault/open').headers['content-security-policy'])
 
@@ -110,25 +110,20 @@ class Licence(VaultCase):
                     'This device has no fingerprint, face or PIN lock that a passkey can use.', 'Try again, or tap Not now.', 'A passkey prompt is already open.',
                     'Tap Use passkey to try again'):
             self.assertIn(key, js)
-        self.assertIn("getElementById('lic-unlock').addEventListener('click', unlock)", js)
+        self.assertIn("getElementById('mem-pk').addEventListener('click', unlock)", js)
         self.assertNotIn('unlock(true)', js)                                        # nothing opens the window before the button is pressed
         self.assertNotIn("msg.textContent = 'Welcome back.'; unlock", js)
         self.assertNotIn('setTimeout(function () { pkBox.hidden = true; proceed(); }, 3500)', js)          # no timer moves on before the person has read why it failed
         self.assertNotIn('The passkey was not accepted. Try again.', js)          # the old answer that named no reason
 
-    def test_the_lock_screen_and_the_offer_are_screens_of_their_own_before_the_browsers_passkey_window(self):
-        """Like the Hermit sign-in: a heading, one plain line, the "Sign in with a passkey" button with the key on it, a link to the code, and a line for what went wrong."""
+    def test_the_passkey_offer_is_a_screen_of_its_own_before_the_browsers_passkey_window(self):
+        """Like the Hermit sign-in: a heading, one plain line, the "Set up a passkey" button with the key on it. The passkey lock itself is the Use passkey button of the sign-in page."""
         client = self.browser()
         page = client.get('/vault/open').text
-        lock = page[page.index('id="lic-lock"'):page.index('id="lic-pk"')]
-        for key in ('class="lk-h">Unlock Phantom</h1>', 'Use your fingerprint, face or PIN to open Phantom on this device.', 'id="lic-unlock" class="pri">Use passkey</button>',
-                    'id="lic-lock-mail">Sign in with e-mail</button>', 'id="lic-lock-back">Back</button>', 'id="lic-lock-msg"'):
-            self.assertIn(key, lock)
-        self.assertLess(lock.index('lk-h'), lock.index('id="lic-unlock"'))
         offer = page[page.index('id="lic-pk"'):page.index('id="lic-paused"')]
         for key in ('class="lk-h">Signed in</h1>', 'Lock this device with a passkey?', 'id="lic-pk-yes" class="lk-key"', 'class="kicon"', 'Set up a passkey</button>', 'id="lic-pk-no"', 'id="lic-pk-msg"'):
             self.assertIn(key, offer)
-        self.assertEqual(page.count('class="kicon"'), 1)                              # the key is on the passkey offer button; the lock screen is plain like Hermit's
+        self.assertEqual(page.count('class="kicon"'), 1)                              # the key is on the passkey offer button
         self.assertIn('.lk-h{', page)
         js = client.get('/static/vault.js').text
         self.assertIn("name: 'Felixa Phantom', displayName: 'Felixa Phantom'", js)     # what the browser's own window shows for the passkey
@@ -163,13 +158,24 @@ class Licence(VaultCase):
             page = self.browser().get('/vault/open').text
         self.assertIn('href="https://www.felixahealth.com/phantom/?a=1&amp;b=&quot;2&quot;#access"', page)
 
-    def test_the_set_up_screen_is_one_form_with_a_code_link_a_quiet_install_link_and_no_welcome_screen(self):
+    def test_the_first_screen_offers_start_free_trial_or_sign_in_with_a_quiet_install_link_and_no_welcome_screen(self):
         page = self.browser().get('/vault/open').text
-        setup = page[page.index('id="lic-setup"'):page.index('id="lic-ask"')]
-        for part in ('id="su-org"', 'id="su-name"', 'id="su-mail"', 'id="su-go" class="pri">Start free trial</button>', 'id="su-code">I have a code</button>', 'id="su-dl">Install the app</button>', 'id="su-steps"'):
+        setup = page[page.index('id="lic-setup"'):page.index('id="lic-trial"')]
+        for part in ('id="su-go" class="pri">Start free trial</button>', 'id="su-signin">Sign in</button>', 'id="su-dl">Install the app</button>', 'id="su-steps"'):
             self.assertIn(part, setup)
-        for gone in ('su-trial', 'su-region', 'su-confirm', 'Region', 'Ask for access</b>'):
+        for gone in ('su-org', 'su-region', 'Region', 'su-code'):
             self.assertNotIn(gone, setup)
+        trial = page[page.index('id="lic-trial"'):page.index('id="lic-login"')]
+        for part in ('id="su-org"', 'id="su-mail"', 'id="su-start" class="pri">Start free trial</button>'):
+            self.assertIn(part, trial)
+        self.assertNotIn('su-name', trial)                                                 # an organisation name and an e-mail, nothing more
+        login = page[page.index('id="lic-login"'):page.index('id="lic-ask"')]
+        for part in ('Create your login', 'id="lg-mail"', 'readonly', 'id="lg-pw"', 'change them later in Settings'):
+            self.assertIn(part, login)
+        member = page[page.index('id="lic-member"'):page.index('id="lic-forgot"')]
+        for part in ('id="mem-mail"', 'id="mem-pw"', 'id="mem-go" class="pri">Sign in</button>', 'id="mem-pk" hidden>Use passkey</button>', 'id="mem-back">I have a code</button>', 'id="mem-forgot">Forgot password', 'id="mem-trial">Start free trial'):
+            self.assertIn(part, member)
+        self.assertNotIn('id="lic-lock"', page)                                            # the passkey lock is part of the sign-in page
         for part in ('id="lic-ask"', 'id="rq-confirm"', 'id="lic-wait"', 'id="wt-check"', 'id="rq-opts"', 'id="lic-ask-full"'):          # asking for full access lives on the paused screen
             self.assertIn(part, page)
         js = self.browser().get('/static/vault.js').text
@@ -210,16 +216,23 @@ class Licence(VaultCase):
         self.assertIn('/static/guide.js', page)
         self.assertEqual(client.get('/static/guide.js').status_code, 200)
 
-    def test_a_trial_is_started_through_the_master_and_the_token_goes_to_the_browser(self):
+    def test_a_trial_gets_a_code_from_the_master_and_the_first_login_is_made_with_the_device_token(self):
         client = self.browser()
         sent = {'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU', 'workplace': 'Main'}
-        with mock.patch('licence.signup', return_value=(201, {'token': 'T' * 30, 'state': 'trial'})) as call:
+        with mock.patch('licence.signup', return_value=(201, {'code': 'ABCDEFGH2345', 'state': 'trial', 'mailed': False})) as call:
             r = client.post('/vault/signup', json=sent)
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json()['token'], 'T' * 30)
-        self.assertEqual(call.call_args[0][0], sent)
+        self.assertEqual(r.json(), {'mailed': False, 'code': 'ABCDEFGH2345'})           # no mail at the master: the code is shown
+        self.assertEqual(call.call_args[0][0], {**sent, 'want_code': True})
+        with mock.patch('licence.signup', return_value=(201, {'mailed': True, 'state': 'trial'})):
+            self.assertEqual(client.post('/vault/signup', json=sent).json(), {'mailed': True})      # mailed: the code is not on the screen
         with mock.patch('licence.signup', return_value=(409, {})):
             self.assertEqual(client.post('/vault/signup', json=sent).status_code, 400)
+        with mock.patch('licence.member_setup', return_value=(200, {'ok': True, 'email': 'ann@example.com'})) as call:
+            r = client.post('/vault/member/setup', json={'password': 'correct horse battery'}, headers={'x-phantom-licence': 'T' * 30})
+        self.assertEqual((r.status_code, r.json()), (200, {'ok': True})); self.assertEqual(call.call_args[0], ('T' * 30, 'correct horse battery'))
+        with mock.patch('licence.member_setup', return_value=(400, {'error': 'Use a password of at least 10 characters.'})):
+            r = client.post('/vault/member/setup', json={'password': 'x'}, headers={'x-phantom-licence': 'T' * 30})
+        self.assertEqual((r.status_code, r.json()['error']), (400, 'Use a password of at least 10 characters.'))
 
     def test_a_busy_master_does_not_make_the_device_forget_its_activation(self):
         client = self.browser()

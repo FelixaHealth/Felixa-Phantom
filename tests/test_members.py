@@ -104,7 +104,6 @@ class People(VaultCase):
         self.assertIn('autocomplete="current-password"', page)
         self.assertIn('autocomplete="one-time-code"', page)
         self.assertLess(page.index('/static/vault.js'), page.index('/static/member.js'))
-        self.assertNotIn('hidden', re.search(r'<button[^>]*id="mem-open"[^>]*>', page).group(0))          # it sits in the box the page shows; hidden itself it would never be offered
         with mock.patch.dict('os.environ', {'FELIXA_MASTER_URL': ''}):                  # no master, no sign-in with e-mail
             plain = self.browser().get('/vault/open').text
         for key in ('mem-open', 'lic-member', 'member.js'):
