@@ -277,48 +277,22 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   paint();
 })();
 
-// Side menu: group folding, search, Collapse all / Expand all, "/" to search, and the animated logo (press to pause or play; paused when the person asks the browser for less motion).
+// Side menu: Results folds and opens (its heading and "Collapse all" / "Expand all" do the same thing), and the Felixa Infinity logo plays or pauses (paused when the person asks the browser for less motion).
 (() => {
-  const side = document.getElementById('side'), q = document.getElementById('sx-q'), all = document.getElementById('sx-all'); if (!side || !q || !all) return;
-  const groups = () => [...side.querySelectorAll('.sx-g')];
-  const body = (b) => document.getElementById(b.getAttribute('aria-controls'));
-  const setOpen = (b, open) => { b.setAttribute('aria-expanded', String(open)); const c = body(b); if (c) c.hidden = !open; };
-  const sync = () => { all.textContent = groups().some((b) => b.getAttribute('aria-expanded') === 'true') ? 'Collapse all' : 'Expand all'; };
-  const none = document.createElement('div'); none.className = 'sx-none sx-hide'; none.setAttribute('role', 'status'); none.textContent = 'No matching items';
-  side.querySelector('.side-nav').appendChild(none);
-  const was = new Map(), txt = (e) => (e.textContent || '').toLowerCase();
-  groups().forEach((b) => b.addEventListener('click', () => { setOpen(b, b.getAttribute('aria-expanded') !== 'true'); sync(); }));
-  const filter = () => {
-    const s = q.value.trim().toLowerCase(); let any = false;
-    side.querySelectorAll('.side-nav > .side-link, .side-nav > .side-wp').forEach((e) => { const m = !s || txt(e).includes(s); e.classList.toggle('sx-hide', !m); if (m) any = true; });
-    groups().forEach((b) => {
-      const c = body(b); if (!c) return;
-      if (s && !was.has(b.id)) was.set(b.id, b.getAttribute('aria-expanded') === 'true');
-      const gm = !s || txt(b).includes(s); let shown = 0;
-      [...c.children].forEach((ch) => { const m = gm || txt(ch).includes(s); ch.classList.toggle('sx-hide', !m); if (m) shown++; });
-      const vis = !s || gm || shown > 0; b.classList.toggle('sx-hide', !vis); c.classList.toggle('sx-hide', !vis);
-      if (vis) any = true;
-      if (s && vis) setOpen(b, true); else if (!s && was.has(b.id)) { setOpen(b, was.get(b.id)); was.delete(b.id); }
-    });
-    none.classList.toggle('sx-hide', any || !s); sync();
-  };
-  q.addEventListener('input', filter);
-  q.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && q.value.trim()) { const f = [...side.querySelectorAll('.side-nav a.side-link')].find((x) => x.offsetParent); if (f) f.click(); }
-    if (e.key === 'Escape') { q.value = ''; filter(); q.blur(); }
-  });
-  all.addEventListener('click', () => { q.value = ''; filter(); const open = all.textContent === 'Expand all'; groups().forEach((b) => setOpen(b, open)); sync(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = e.target, tag = t && t.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-    e.preventDefault(); if (document.documentElement.dataset.side !== 'open') document.querySelector('[data-menu]').click(); q.focus();
-  });
-  sync();
+  const side = document.getElementById('side'), all = document.getElementById('sx-all'), res = document.getElementById('g-res'); if (!side || !all || !res) return;
+  const body = document.getElementById(res.getAttribute('aria-controls'));
+  const setOpen = (open) => { res.setAttribute('aria-expanded', String(open)); if (body) body.hidden = !open; all.textContent = open ? 'Collapse all' : 'Expand all'; };
+  res.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
+  all.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
+  setOpen(res.getAttribute('aria-expanded') === 'true');
   const v = document.getElementById('sx-logo');
   if (v) {
+    const label = () => v.setAttribute('aria-label', v.paused ? 'Play Felixa Infinity' : 'Pause Felixa Infinity');
     const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
     v.addEventListener('click', toggle); v.tabIndex = 0; v.setAttribute('role', 'button');
     v.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
-    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); } } catch (e) {}
+    v.addEventListener('pause', label); v.addEventListener('play', label);
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); } } catch (e) { /* the logo just plays */ }
+    label();
   }
 })();

@@ -379,10 +379,9 @@ if __name__ == '__main__':
 class SideMenu(unittest.TestCase):
     def test_menu_groups_each_page_once(self):
         html = open('templates/base.html').read()
-        for label in ('Overview', 'Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Full report'):
+        for label in ('Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Report'):
             self.assertEqual(html.count('<span>' + label + '</span>'), 1, label)
-        for head in ('Results', 'Reports'):
-            self.assertIn('<span>' + head + '</span><i class="chev"', html)
+        self.assertIn('<span>Results</span><i class="chev"', html)
         for k in ('Heated language', 'Empathy'):
             self.assertEqual(html.count("'" + k + "'"), 1, k)
         for k in ('Trends', 'Conflict', 'De-escalation'):
