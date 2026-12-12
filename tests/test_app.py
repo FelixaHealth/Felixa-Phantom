@@ -5225,7 +5225,7 @@ class WelcomeScreen(AppCase):
         for needle in ('sessionStorage.setItem', '__showWelcome', '__wlPlay', '__wlStop'):
             self.assertIn(needle, js)
         self.assertIn('src="/static/welcome-parallel.js', page)                  # the supplied animation: intro video, then the frog over a starfield that a canvas draws
-        for needle in ('wl-intro', 'wl-frog', 'wl-stage', 'wl-matte', 'wl-copy', 'wl-ui'):
+        for needle in ('wl-intro', 'wl-frog', 'wl-stage', 'wl-sky', 'wl-matte', 'wl-copy', 'wl-ui'):
             self.assertIn(f'id="{needle}"', page)
         anim = self.client.get('/static/welcome-parallel.js').text
         for needle in ('prefers-reduced-motion', "'#242e22'", 'currentTime < 3.5', 'window.__wlPlay'):
