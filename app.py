@@ -328,9 +328,9 @@ def vault_page(error='', paused=''):
     <div id="lic-lost" hidden><h1 class="lk-h">I lost my code</h1><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
     <label class="fl" for="lic-mail">E-mail</label><input id="lic-mail" type="email" autocomplete="email" style="letter-spacing:0">
     <div class="hr"><button type="button" id="lic-lost-go" class="pri">E-mail me a new code</button><button type="button" id="lic-lost-back">Back</button></div></div>
-    <div id="lic-lock" hidden><h1 class="lk-h">Welcome back</h1><p>This device is locked with your passkey.</p>
-    <button type="button" id="lic-unlock" class="lk-key">''' + KEY_ICON + '''Sign in with a passkey</button>
-    <button type="button" class="lnk" id="lic-forget">Use a code instead</button><p id="lic-lock-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
+    <div id="lic-lock" hidden><h1 class="lk-h">Unlock Phantom</h1><p>Use your fingerprint, face or PIN to open Phantom on this device.</p>
+    <p id="lic-lock-msg" class="lk-msg" role="status" aria-live="polite"></p>
+    <div class="hr"><button type="button" id="lic-unlock" class="pri">Use passkey</button><button type="button" id="lic-lock-mail">Sign in with e-mail</button><button type="button" id="lic-lock-back">Back</button></div></div>
     <div id="lic-pk" hidden><h1 class="lk-h">Signed in</h1><p class="lk-b">Lock this device with a passkey?</p>
     <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you; nothing about the passkey leaves it.</p>
     <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
@@ -340,7 +340,7 @@ def vault_page(error='', paused=''):
     <style>
 #vault-msg:empty{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
-#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait{display:flex;flex-direction:column;gap:12px;text-align:left}
+#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-lock{display:flex;flex-direction:column;gap:12px;text-align:left}
 #lic-member button.lnk{align-self:flex-start;width:auto;margin:-6px 0 0;padding:4px 0;font-size:14px}
 #lic-forgot .lk-msg{margin:0;min-height:0}
 #lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}

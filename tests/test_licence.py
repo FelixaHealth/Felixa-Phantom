@@ -108,7 +108,7 @@ class Licence(VaultCase):
         js = self.browser().get('/static/vault.js').text
         for key in ('isUserVerifyingPlatformAuthenticatorAvailable', 'passkeyWhy(', 'NotAllowedError', 'InvalidStateError', 'SecurityError', 'NotSupportedError',
                     'This device has no fingerprint, face or PIN lock that a passkey can use.', 'Try again, or tap Not now.', 'A passkey prompt is already open.',
-                    'Tap Sign in with a passkey to try again'):
+                    'Tap Use passkey to try again'):
             self.assertIn(key, js)
         self.assertIn("getElementById('lic-unlock').addEventListener('click', unlock)", js)
         self.assertNotIn('unlock(true)', js)                                        # nothing opens the window before the button is pressed
@@ -121,14 +121,14 @@ class Licence(VaultCase):
         client = self.browser()
         page = client.get('/vault/open').text
         lock = page[page.index('id="lic-lock"'):page.index('id="lic-pk"')]
-        for key in ('class="lk-h">Welcome back</h1>', 'This device is locked with your passkey.', 'id="lic-unlock" class="lk-key"', 'class="kicon"', 'Sign in with a passkey</button>',
-                    'id="lic-forget"', 'id="lic-lock-msg"'):
+        for key in ('class="lk-h">Unlock Phantom</h1>', 'Use your fingerprint, face or PIN to open Phantom on this device.', 'id="lic-unlock" class="pri">Use passkey</button>',
+                    'id="lic-lock-mail">Sign in with e-mail</button>', 'id="lic-lock-back">Back</button>', 'id="lic-lock-msg"'):
             self.assertIn(key, lock)
         self.assertLess(lock.index('lk-h'), lock.index('id="lic-unlock"'))
         offer = page[page.index('id="lic-pk"'):page.index('id="lic-paused"')]
         for key in ('class="lk-h">Signed in</h1>', 'Lock this device with a passkey?', 'id="lic-pk-yes" class="lk-key"', 'class="kicon"', 'Set up a passkey</button>', 'id="lic-pk-no"', 'id="lic-pk-msg"'):
             self.assertIn(key, offer)
-        self.assertEqual(page.count('class="kicon"'), 2)                              # the key is on both buttons
+        self.assertEqual(page.count('class="kicon"'), 1)                              # the key is on the passkey offer button; the lock screen is plain like Hermit's
         self.assertIn('.lk-h{', page)
         js = client.get('/static/vault.js').text
         self.assertIn("name: 'Felixa Phantom', displayName: 'Felixa Phantom'", js)     # what the browser's own window shows for the passkey

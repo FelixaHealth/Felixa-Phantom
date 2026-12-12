@@ -45,7 +45,7 @@
   function passkeyWhy(err, making) {
     var n = err && err.name;
     try { console.warn('Phantom passkey: ' + (n || 'error') + (err && err.message ? ' - ' + err.message : '')); } catch (e) { /* no console */ }
-    if (n === 'NotAllowedError') { return making ? 'The passkey prompt was closed or timed out.' : 'The passkey prompt was closed or timed out. Tap Sign in with a passkey to try again, or use a code instead.'; }
+    if (n === 'NotAllowedError') { return making ? 'The passkey prompt was closed or timed out.' : 'The passkey prompt was closed or timed out. Tap Use passkey to try again, or sign in with your e-mail, or use a code instead.'; }
     if (n === 'InvalidStateError') { return 'A passkey prompt is already open. Finish it or close it first.'; }
     if (n === 'SecurityError') { return 'A passkey cannot be used at this address.'; }
     if (n === 'NotSupportedError') { return 'This device cannot make a passkey.'; }
@@ -110,6 +110,7 @@
       var ml = document.getElementById('lic-member'), mp = document.getElementById('lic-passcode'), mf = document.getElementById('lic-forgot'); if (ml) { ml.hidden = true; } if (mp) { mp.hidden = true; } if (mf) { mf.hidden = true; }
       if (typeof poll !== 'undefined' && poll) { clearInterval(poll); poll = null; }
       var qa = document.getElementById('lic-ask'), qw = document.getElementById('lic-wait'); if (qa) { qa.hidden = true; } if (qw) { qw.hidden = true; }
+      var lk = document.getElementById('lic-lock'); if (lk) { lk.hidden = true; }
       msg.textContent = ''; if (setupBox) { setupBox.hidden = false; } var ab = document.getElementById('su-confirm'); if (ab) { ab.hidden = true; }
     };
     document.addEventListener('phantom-setup', function () { askSetup(); });
@@ -170,7 +171,8 @@
     };
     if (licensed) {
       document.getElementById('lic-unlock').addEventListener('click', unlock);
-      document.getElementById('lic-forget').addEventListener('click', function () { try { localStorage.removeItem(KEY); localStorage.removeItem(PK); } catch (e) {} lockBox.hidden = true; askCode('Enter your code.'); });
+      document.getElementById('lic-lock-mail').addEventListener('click', function () { lockBox.hidden = true; codeBox.hidden = false; var mo = document.getElementById('mem-open'); if (mo) { mo.click(); } });
+      document.getElementById('lic-lock-back').addEventListener('click', function () { lockBox.hidden = true; askSetup(); });
       document.getElementById('lic-lost-open').addEventListener('click', function () { codeBox.hidden = true; lostBox.hidden = false; msg.textContent = 'Lost your code?'; });
       document.getElementById('lic-lost-back').addEventListener('click', function () { lostBox.hidden = true; askCode(''); });
       document.getElementById('lic-lost-go').addEventListener('click', function () {
