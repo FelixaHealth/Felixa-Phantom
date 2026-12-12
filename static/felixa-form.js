@@ -51,7 +51,7 @@
     function choice(rootEl, name, value, description) {
       var l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span');
       l.className = 'pick'; c.type = 'checkbox'; c.name = name; c.value = value; s.textContent = value; l.append(c, s);
-      if (description) { l.classList.add('item'); var d = document.createElement('small'), p = document.createElement('b'); d.textContent = description; s.append(d); p.textContent = price(value); l.append(p); }
+      if (description) { l.classList.add('item'); var d = document.createElement('small'), p = document.createElement('b'); d.textContent = description; s.append(d); c.checked = true; p.className = 'st'; p.textContent = price(value); c.addEventListener('change', function () { p.textContent = c.checked ? 'Included' : 'Add'; }); l.append(p); }
       rootEl.append(l); return c;
     }
     GOALS.forEach(function (g) { other = choice($('#goals'), 'goal', g); });
