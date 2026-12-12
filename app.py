@@ -1239,6 +1239,16 @@ def share_workplace(aid):
         licence.send_workplace(gate.token, row)
 
 
+def unshare_workplaces(rows):
+    """After a delete: tells the felixa master about each of these workplaces (wid, name) that is gone from the device. The demo was never sent."""
+    gate = licence_gate()
+    if not gate:
+        return
+    for wid, name in rows:
+        if name not in demo_data.NAMES and wid and not store.wid_exists(wid):
+            licence.send_workplace_removed(gate.token, wid)
+
+
 def setup_saved(aid, step, error, **fields):
     """Saves one step and moves on, or goes back to the step with what was wrong."""
     if error:
@@ -1598,7 +1608,9 @@ async def settings_delete_selected(request: Request):
     ids = [int(x) for x in form.getlist('ids') if str(x).isdigit() and int(x) in known]
     if not ids:
         return redirect('/settings#danger', 'Nothing was deleted. Tick the workplaces to delete.')
+    before = [(r['wid'], r['person_name']) for r in map(store.get_analysis, ids) if r]
     done = sum(1 for aid in ids if store.delete_analysis(aid))
+    unshare_workplaces(before)
     left = len(ids) - done
     return redirect('/settings#danger', f'Deleted {done} workplace{"" if done == 1 else "s"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
@@ -1608,7 +1620,9 @@ async def settings_delete_all(request: Request):
     form = await request.form()
     if str(form.get('confirm', '')).strip().lower() != 'delete everything':
         return redirect('/settings', 'Nothing was deleted. Type delete everything in the box to confirm.')
+    before = [(r['wid'], r['person_name']) for r in map(store.get_analysis, [w['id'] for w in store.workplaces(limit=100000)]) if r]
     done, left = store.delete_everything()
+    unshare_workplaces(before)
     return redirect('/settings', f'Deleted {done} workplace{"" if done == 1 else "s"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
 
@@ -1697,6 +1711,7 @@ def delete_workplace(aid: AnalysisId):
         return not_found()
     if not store.delete_analysis(aid):
         return redirect(f'/analysis/{aid}/workspace#edit', 'Wait for the current task to finish, or cancel it, before deleting this workplace.')
+    unshare_workplaces([(a['wid'], a['person_name'])])
     return redirect('/', f'Deleted {a["person_name"] or "the workplace"}, with its messages, results and the numbers of its earlier checks.')
 
 

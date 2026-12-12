@@ -7,6 +7,7 @@ minutes, and counts one analysis with a bare number. Results, chats and names ne
 Without FELIXA_MASTER_URL nothing here is active and the app works as before."""
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -77,6 +78,11 @@ def status(token: str) -> tuple[int, dict]:
 
 WORKPLACE_KEYS = ('environment', 'workplace_name', 'members', 'time_zone', 'area', 'channel', 'role', 'goals')
 WORKPLACE_TEXT, WORKPLACE_GOALS = 200, 10
+WORKPLACE_ID = re.compile(r'[A-Za-z0-9._:-]{1,40}')
+
+
+def workplace_id_ok(wid) -> bool:
+    return isinstance(wid, str) and WORKPLACE_ID.fullmatch(wid) is not None
 
 
 def workplace_body(a) -> dict:
@@ -90,7 +96,7 @@ def workplace_body(a) -> dict:
     goals = [text(g) for g in goals + [a['goal_text'] or ''] if text(g)][:WORKPLACE_GOALS]
     row = {'environment': text(a['subject_type']), 'workplace_name': text(a['person_name']), 'members': text(a['members']), 'time_zone': text(a['time_zone']),
            'area': text(a['person_role']), 'channel': text(a['channel']), 'role': text(a['user_role']), 'goals': goals}
-    return {'workplace': {k: v for k, v in row.items() if v}}
+    return {'workplace_id': a['wid'], 'workplace': {k: v for k, v in row.items() if v}}
 
 
 def send_workplace(token: str, a) -> None:
@@ -98,7 +104,16 @@ def send_workplace(token: str, a) -> None:
     if not token or not enabled():
         return
     body = workplace_body(a)
+    if not workplace_id_ok(body['workplace_id']):                  # the master would refuse it: never sent
+        return
     threading.Thread(target=_call, args=('POST', '/api/license/workplace', body, token), daemon=True).start()
+
+
+def send_workplace_removed(token: str, wid) -> None:
+    """A workplace was deleted on the device: the master drops its entry (the same id, an empty workplace). Background, failures ignored."""
+    if not token or not enabled() or not workplace_id_ok(wid):
+        return
+    threading.Thread(target=_call, args=('POST', '/api/license/workplace', {'workplace_id': wid, 'workplace': {}}, token), daemon=True).start()
 
 
 def use(token: str, ref: str) -> tuple[int, dict]:

@@ -19,6 +19,7 @@ import json
 import math
 import os
 import re
+import secrets
 import time
 import sqlite3
 import threading
@@ -166,7 +167,7 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'),
-                              ('members', 'INTEGER'), ('time_zone', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
                  'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT')]}
 
@@ -198,6 +199,8 @@ def init_db():
             for name, decl in cols:
                 if name not in have:
                     c.execute(f'ALTER TABLE {table} ADD COLUMN {name} {decl}')
+        for r in c.execute('SELECT id FROM analyses WHERE wid IS NULL').fetchall():       # a workplace made before the id existed gets one, for good
+            c.execute('UPDATE analyses SET wid=? WHERE id=?', (new_wid(), r['id']))
         c.execute('UPDATE analyses SET incognito=0 WHERE incognito')           # there is no Incognito switch any more: names are always replaced
         fingerprint_history(c)
     with contextlib.suppress(OSError):          # the file holds the messages: owner only. The -wal and -shm files beside it take its mode
@@ -251,11 +254,21 @@ def set_setting(key, value):
         c.execute('INSERT INTO app_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (key, str(value)))
 
 
+def new_wid() -> str:
+    """The id the Felixa master knows a workplace by: random, 17 characters, the same for the workplace's whole life, and different on every device."""
+    return 'w' + secrets.token_hex(8)
+
+
+def wid_exists(wid) -> bool:
+    with db() as c:
+        return c.execute('SELECT 1 FROM analyses WHERE wid=?', (wid,)).fetchone() is not None
+
+
 def create_analysis() -> int:
     """A new workplace, with the app-wide defaults of the Settings page: how strict the check is and whether names are removed."""
     sens = setting('default_sensitivity')
     with db() as c:
-        aid = c.execute('INSERT INTO analyses DEFAULT VALUES').lastrowid
+        aid = c.execute('INSERT INTO analyses(wid) VALUES(?)', (new_wid(),)).lastrowid
         if sens in SENSITIVITIES:
             c.execute('UPDATE analyses SET vibe_sensitivity=? WHERE id=?', (sens, aid))
     return aid
