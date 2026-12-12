@@ -234,7 +234,7 @@ def login_page(error=False, wait=0):
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.07) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,.14) 1px 3px),radial-gradient(ellipse at 50% 0%,#2f4733 0%,#233525 45%,#16231a 100%)}
     main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
-    .logo{display:block;width:min(300px,76vw);height:auto;margin:0 auto 6px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .logo{display:block;width:min(210px,60vw);height:min(210px,60vw);margin:0 auto -10px}.flogo{-webkit-mask-image:radial-gradient(circle,#000 49%,transparent 70%);mask-image:radial-gradient(circle,#000 49%,transparent 70%);object-fit:cover}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .tag{margin:0 0 20px;font-size:15px;color:#e6efe8;text-wrap:balance}form{text-align:left}
     input[type=text],input[type=password]{box-sizing:border-box;width:100%;padding:13px 15px;margin:0 0 10px;font:inherit;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff}
     input::placeholder{color:rgba(255,255,255,.6)}input:focus{outline:2px solid #fbe9a6}
@@ -243,7 +243,7 @@ def login_page(error=False, wait=0):
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
     [role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px;margin:0 0 12px}
     #plain-http{background:rgba(0,0,0,.3);color:#ffe3a0;padding:12px 16px;border-radius:10px;font-size:15px;text-align:left}</style></head>
-    <body><main><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="300" height="255"><h1 class="sr">Sign in</h1>
+    <body><main><video class="logo flogo" src="/logo-video.mp4" poster="/logo-video-poster.webp" autoplay muted loop playsinline disablepictureinpicture aria-label="Felixa Phantom" width="210" height="210"></video><h1 class="sr">Sign in</h1>
     <p class="tag">Felixa Phantom monitors your community to keep people safe online.</p>
     <p id="plain-http" role="alert" hidden>Sign-in needs a secure connection. This page is open over plain http, so your browser would not keep
     your sign-in and you would land back here. Open the app over https, or on the computer that runs it at http://127.0.0.1 (same port).</p>""" + message + """
@@ -373,7 +373,6 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 #lic-member .alt{border:2px solid #f5c518!important;min-height:62px!important;font-size:22px!important;font-weight:700!important}
 #lic-member .back{color:#cfcfcf!important}
 @media(max-width:600px),(max-height:800px){
-body:has(#lic-member:not([hidden]),.sg:not([hidden])) img.sil-logo{width:108px!important;margin:10px auto 0!important}
 #lic-member label{font-size:16px!important;margin:8px 0 5px!important}
 #lic-member .pwhead label,#lic-member .pwhead .lnk{margin:8px 0 5px!important}
 #lic-member .lnk{font-size:15px!important}
@@ -387,9 +386,10 @@ body:has(#lic-member:not([hidden]),.sg:not([hidden])) img.sil-logo{width:108px!i
 }
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:#233525!important;align-content:start!important;place-items:start center!important}
 body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) main img.logo{display:none!important}
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden])) .sil{display:block!important;width:min(100vw,360px)!important;height:252px!important;object-fit:cover!important;margin:0 auto!important;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
-body:has(#lic-member:not([hidden])) .sil{display:none!important}
-body:has(#lic-member:not([hidden]),.sg:not([hidden])) .sil-logo{display:block!important;width:150px!important;height:auto!important;margin:14px auto 2px!important}
+.sil{display:none!important}
+.flogo{-webkit-mask-image:radial-gradient(circle,#000 49%,transparent 70%);mask-image:radial-gradient(circle,#000 49%,transparent 70%);object-fit:cover}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) .sil-logo{display:block!important;width:240px!important;height:240px!important;margin:0 auto -34px!important}
+@media(max-width:600px),(max-height:800px){body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])) .sil-logo{width:180px!important;height:180px!important;margin:0 auto -26px!important}}
 .sg h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
 .sg p{margin:0 0 8px!important;font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}
 .sg label{margin:10px 0 5px!important;font-size:16px!important}
@@ -446,7 +446,7 @@ body:has(#lic-member:not([hidden]),.sg:not([hidden])) .sil-logo{display:block!im
     button.lnk{width:auto;margin:16px auto 0;padding:6px 4px;background:none;border:0;box-shadow:none;color:#ffe9a0;font:600 15px system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
     .lk-msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#ffe3a0}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
-    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil-logo" src="/static/felixa-signin-logo.webp" alt="Felixa" width="310" height="400"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><video class="sil-logo flogo" src="/logo-video.mp4" poster="/logo-video-poster.webp" autoplay muted loop playsinline disablepictureinpicture aria-label="Felixa" width="210" height="210"></video><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>
@@ -884,7 +884,7 @@ class BodyLimit:
 app.add_middleware(BodyLimit)
 
 
-PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/logo.png': 'logo_wide.png', '/logo-side.png': 'logo_side.png',
+PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/logo.png': 'logo_wide.png', '/logo-side.png': 'logo_side.png', '/logo-video.mp4': 'felixa-logo.mp4', '/logo-video-poster.webp': 'felixa-logo-poster.webp',
                 '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/manifest.webmanifest': 'manifest.webmanifest',
                 '/icon-maskable-192.png': 'icon-maskable-192.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/sw.js': 'sw.js', '/pwa.js': 'pwa.js'}
 
