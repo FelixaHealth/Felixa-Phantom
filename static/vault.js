@@ -111,7 +111,7 @@
       if (typeof poll !== 'undefined' && poll) { clearInterval(poll); poll = null; }
     };
     var codeFrom = 'setup', trialCtx = null;          /* where the code screen's Back goes; the trial the code belongs to, when it came from Start free trial */
-    var askSetup = function () { hideScreens(); msg.textContent = ''; if (setupBox) { setupBox.hidden = false; } };
+    var askSetup = function () { showSignIn(); };
     document.addEventListener('phantom-setup', function () { askSetup(); });
     var askCode = function (text) {
       hideScreens();
@@ -375,9 +375,9 @@
     document.getElementById('vault-file').addEventListener('change', function (e) { if (e.target.files[0]) { start(e.target.files[0]); } });
     if (new URLSearchParams(location.search).get('choose')) { show('Choose how to open your workspace.'); return; }
     if (licensed && new URLSearchParams(location.search).get('paused')) { showPaused('', true); return; }
-    if (licensed && !token()) { askSetup(); return; }
-    if (licensed && new URLSearchParams(location.search).get('out') && setupBox) {       /* after Logout: the Set up screen, with a way back in on a device that is already set up */
-      askSetup();
+    if (licensed && !token()) { if (new URLSearchParams(location.search).get('trial') === '1') { showTrial(); } else { showSignIn(); } return; }
+    if (licensed && new URLSearchParams(location.search).get('out') && setupBox) {       /* after Logout: the sign-in page */
+      showSignIn();
 
       return;
     }
@@ -387,7 +387,7 @@
       .catch(function () { show('This browser cannot keep a workspace. Restore one from a backup file.'); });
     };
     /* the Welcome screen comes first; Start (or Enter) begins the sign-in, so nobody is sent on before they have seen it */
-    if (open.hasAttribute('data-licence')) {         /* a set-up form comes first on a licensed app: no Welcome screen in front of it */
+    if (open.hasAttribute('data-licence') && new URLSearchParams(location.search).get('trial') === '1') {         /* the website's Try for free button goes straight to the trial form */
       try { sessionStorage.setItem('phantom-welcomed', '1'); } catch (e) { /* private mode */ }
       document.documentElement.classList.remove('wl-on'); var wl = document.getElementById('welcome'); if (wl) { wl.remove(); }
       runOpen();

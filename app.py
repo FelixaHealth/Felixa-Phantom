@@ -853,7 +853,7 @@ async def device_vault(request: Request, call_next):
     visit = vault.get(request.cookies.get(vault.COOKIE, ''))
     if visit is None:
         if request.method == 'GET' and 'text/html' in request.headers.get('accept', 'text/html'):
-            return RedirectResponse('/vault/open?next=' + quote(path if path.startswith('/') and not path.startswith('//') else '/', safe='/'), status_code=303)
+            return RedirectResponse('/vault/open?next=' + quote(path if path.startswith('/') and not path.startswith('//') else '/', safe='/') + ('&trial=1' if request.query_params.get('trial') == '1' else ''), status_code=303)
         return JSONResponse({'error': 'vault_closed'}, status_code=401)
     gate = visit.gate
     if gate is not None:

@@ -37,7 +37,7 @@
       }).catch(function () { out.textContent = 'The server could not be reached. Try again.'; });
     });
   }
-  $('mem-set').addEventListener('click', function () { show(''); ticket = ''; document.dispatchEvent(new CustomEvent('phantom-setup')); });
+  $('mem-set').addEventListener('click', function () { location.href = 'https://www.felixahealth.com/phantom/'; });
   $('mem-code-back').addEventListener('click', function () { ticket = ''; show('mail'); msg.textContent = ''; });
   mail.addEventListener('submit', function (e) {
     e.preventDefault();
