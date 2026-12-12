@@ -7,6 +7,7 @@ minutes, and counts one analysis with a bare number. Results, chats and names ne
 Without FELIXA_MASTER_URL nothing here is active and the app works as before."""
 import json
 import os
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -72,6 +73,32 @@ def request_poll(rid: str, secret: str) -> tuple[int, dict]:
 
 def status(token: str) -> tuple[int, dict]:
     return _call('GET', '/api/license/status', None, token)
+
+
+WORKPLACE_KEYS = ('environment', 'workplace_name', 'members', 'time_zone', 'area', 'channel', 'role', 'goals')
+WORKPLACE_TEXT, WORKPLACE_GOALS = 200, 10
+
+
+def workplace_body(a) -> dict:
+    """The setup answers the master may hold: labels and numbers, at most 200 characters each. No chat text, no name or e-mail of the person."""
+    def text(v):
+        return str(v or '').strip()[:WORKPLACE_TEXT]
+    try:
+        goals = [g for g in json.loads(a['goals_json'] or '[]') if isinstance(g, str)]
+    except ValueError:
+        goals = []
+    goals = [text(g) for g in goals + [a['goal_text'] or ''] if text(g)][:WORKPLACE_GOALS]
+    row = {'environment': text(a['subject_type']), 'workplace_name': text(a['person_name']), 'members': text(a['members']), 'time_zone': text(a['time_zone']),
+           'area': text(a['person_role']), 'channel': text(a['channel']), 'role': text(a['user_role']), 'goals': goals}
+    return {'workplace': {k: v for k, v in row.items() if v}}
+
+
+def send_workplace(token: str, a) -> None:
+    """Gives the master the full current set of workplace answers, in the background. A failure (or a 401) is ignored: it never holds up the person's work."""
+    if not token or not enabled():
+        return
+    body = workplace_body(a)
+    threading.Thread(target=_call, args=('POST', '/api/license/workplace', body, token), daemon=True).start()
 
 
 def use(token: str, ref: str) -> tuple[int, dict]:
