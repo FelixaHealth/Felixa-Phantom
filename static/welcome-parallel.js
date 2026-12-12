@@ -48,7 +48,7 @@ g.fillStyle=base;g.fillRect(0,0,W,H)
 for(let [a,b,r,p] of stars){
 let x=a*W,y=b*H
 if(y>H-250&&Math.abs(x-C)<335||m&&r<.5)continue
-g.globalAlpha=(.45+.32*Math.sin(t*tau/12*(1+Math.floor(r*4))+p))*(.35+.65*r)
+g.globalAlpha=Math.max(0,(.5+.45*Math.sin(t*tau/3.4*(1+Math.floor(r*3))+p))*(.4+.6*r))
 if(r>.965)spark(x,y,1.3+r);else circle(x,y,.3+.91*r,ivory)
 }g.globalAlpha=1
 g.drawImage(vid,C-S/2,Y-S/2,S,S);g.save();let at=((t-3.5)/2.3+2)%4;
@@ -98,6 +98,37 @@ g.restore()}
 
 var g = stage.getContext('2d'), v = document.createElement('canvas'), ctx = v.getContext('2d');
 v.width = v.height = 960; g.scale(2, 2);
+
+/* the sky: stars that blink across the whole screen, behind the animation (which keeps its own aspect ratio) */
+var sky = document.getElementById('wl-sky'), sctx = sky ? sky.getContext('2d') : null, stars2 = [], skyRaf = 0, sw = 0, sh = 0, sdpr = 1, sseed = 4242;
+function srnd() { sseed = sseed * 16807 % 2147483647; return sseed / 2147483647; }
+function skyInit() {
+  if (!sky) return;
+  sdpr = Math.min(2, window.devicePixelRatio || 1); sw = Math.max(1, window.innerWidth); sh = Math.max(1, window.innerHeight);
+  sky.width = Math.round(sw * sdpr); sky.height = Math.round(sh * sdpr);
+  var n = Math.max(140, Math.min(560, Math.round(sw * sh / 2600))); sseed = 4242; stars2 = [];
+  for (var i = 0; i < n; i++) { var r = srnd(); stars2.push({ x: srnd() * sw, y: srnd() * sh, r: r, ph: srnd() * 6.283, sp: 1.1 + srnd() * 3.4, big: r > .94 }); }
+}
+function skyDraw(now) {
+  if (!sctx) return;
+  var t = now / 1000, c = sctx; c.setTransform(sdpr, 0, 0, sdpr, 0, 0); c.clearRect(0, 0, sw, sh);
+  for (var i = 0; i < stars2.length; i++) {
+    var st = stars2[i], a = reduce ? .55 : Math.max(0, .5 + .5 * Math.sin(t * st.sp + st.ph));
+    a = (.12 + .88 * a * a) * (.45 + .55 * st.r);
+    c.globalAlpha = a;
+    if (st.big) {
+      var rr = 1.3 + st.r * 1.3, g2 = c.createRadialGradient(st.x, st.y, 0, st.x, st.y, rr * 5); g2.addColorStop(0, 'rgba(255,191,70,.35)'); g2.addColorStop(1, 'rgba(255,165,15,0)');
+      c.fillStyle = g2; c.beginPath(); c.arc(st.x, st.y, rr * 5, 0, tau); c.fill();
+      c.beginPath(); for (var k = 0; k < 8; k++) { var an = k * tau / 8, bb = k % 2 ? rr * .35 : rr * 2.7; c.lineTo(st.x + bb * Math.cos(an), st.y + bb * Math.sin(an)); }
+      c.closePath(); c.fillStyle = gold; c.fill();
+    } else { c.beginPath(); c.arc(st.x, st.y, .5 + .9 * st.r, 0, tau); c.fillStyle = ivory; c.fill(); }
+  }
+  c.globalAlpha = 1;
+}
+function skyLoop(now) { skyDraw(now); skyRaf = requestAnimationFrame(skyLoop); }
+function skyStart() { if (!sky) return; skyInit(); if (skyRaf) cancelAnimationFrame(skyRaf); if (reduce) { skyDraw(0); skyRaf = 0; } else skyRaf = requestAnimationFrame(skyLoop); }
+function skyStop() { if (skyRaf) cancelAnimationFrame(skyRaf); skyRaf = 0; }
+window.addEventListener('resize', function () { if (root.classList.contains('wl-on')) skyStart(); });
 var epoch = 0;
 function tick(now) {
   if (!running) return;
@@ -110,9 +141,9 @@ function tick(now) {
   }
   raf = requestAnimationFrame(tick);
 }
-function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; try { intro.pause(); frog.pause(); } catch (e) { /* no video */ } }
+function stop() { skyStop(); running = false; if (raf) cancelAnimationFrame(raf); raf = 0; try { intro.pause(); frog.pause(); } catch (e) { /* no video */ } }
 function play() {
-  stop(); running = false; intro.hidden = false; frog.hidden = true; startBtn.hidden = reduce ? false : true;
+  stop(); skyStart(); running = false; intro.hidden = false; frog.hidden = true; startBtn.hidden = reduce ? false : true;
   g.clearRect(0, 0, 1280, 800);
   try { intro.currentTime = 0; } catch (e) { /* not loaded yet */ }
   if (reduce) { intro.addEventListener('loadedmetadata', function f() { intro.removeEventListener('loadedmetadata', f); try { intro.currentTime = Math.max(0, intro.duration - .1); } catch (e) { /* ok */ } }); startBtn.hidden = false; return; }
