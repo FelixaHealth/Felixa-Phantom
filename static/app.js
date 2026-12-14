@@ -99,7 +99,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
   document.documentElement.classList.add('js-tabs'); let current = null;
   const route = () => {
     let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { id = ''; }
-    const alias = { 'tab-alerts': 'tab-act', 'tab-badges': 'tab-act', 'tab-guidance': 'tab-act', 'tab-signals': 'tab-understand', 'tab-vibe': 'tab-understand' };   // the names of the tabs before they were merged
+    const alias = { 'tab-alerts': 'tab-act', 'tab-badges': 'tab-act', 'tab-guidance': 'tab-act', 'tab-signals': 'tab-understand', 'tab-vibe': 'tab-understand', 'tab-folders': 'folders', 'tab-members': 'members' };   // the names of the tabs before they were merged
     if (alias[id]) id = alias[id];
     const el = id && document.getElementById(id);
     const inside = el && el.closest('.tabpanel');
@@ -110,6 +110,25 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
     if (el && el !== panel) el.scrollIntoView({ block: 'start' });
   };
   window.addEventListener('hashchange', route); route();
+})();
+
+// Workplace page: the pencil beside the name, the + of the folders and the pencil of a folder open a small form in a dialog; the minus of a folder asks before it removes.
+(() => {
+  const show = (d) => { if (!d || d.open) return; if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); };
+  document.querySelectorAll('[data-dialog]').forEach((b) => b.addEventListener('click', () => show(document.getElementById(b.dataset.dialog))));
+  document.querySelectorAll('dialog.wp-dialog').forEach((d) => {
+    d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => d.close()));
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });                      // a click on the dimmed page behind it closes it
+  });
+  const edit = document.getElementById('fo-edit');
+  if (edit) document.querySelectorAll('[data-fo-edit]').forEach((b) => b.addEventListener('click', () => {
+    const f = edit.querySelector('form'), name = f.elements.namedItem('name');
+    f.action = b.dataset.action; name.value = b.dataset.name;                                   // the one dialog is filled with the folder that was chosen
+    f.querySelectorAll('input[name=icon]').forEach((r) => { r.checked = r.value === b.dataset.icon; });
+    f.querySelectorAll('input[name=color]').forEach((r) => { r.checked = r.value === b.dataset.color; });
+    show(edit); name.focus();
+  }));
+  document.querySelectorAll('[data-fo-no]').forEach((b) => b.addEventListener('click', () => { const d = b.closest('details'); if (d) { d.open = false; d.querySelector('summary').focus(); } }));
 })();
 
 // Settings: the theme choice (system, light or dark), kept in this browser.

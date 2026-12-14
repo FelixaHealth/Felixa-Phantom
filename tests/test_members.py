@@ -221,22 +221,22 @@ class People(VaultCase):
         for path in ('/settings/members.json', "'/settings/members/'", '/vault/join?token='):
             self.assertIn(path, js)
 
-    def test_the_workplace_page_has_a_members_tab_only_with_a_licence(self):
+    def test_the_workplace_page_shows_members_on_its_overview_only_with_a_licence(self):
         client = self.signed_in()
         aid = self.make_workplace(client, 'Acme')
         page = client.get(f'/analysis/{aid}/workspace').text
-        self.assertEqual(page.count('href="#tab-members"'), 1)
-        self.assertEqual(page.count('id="tab-members"'), 1)
-        self.assertEqual(page.count('data-members'), 1)                                      # one card, inside the panel of the tab
-        self.assertLess(page.index('href="#tab-data"'), page.index('href="#tab-members"'))      # after Overview, Teams and Data
-        self.assertRegex(page, r'<div class="tabpanel" id="tab-members"[^>]*\bhidden\b')         # the panel starts closed
-        self.assertLess(page.index('id="tab-members"'), page.index('data-members'))
+        self.assertNotIn('tab-members', page)                                                # no tab of its own: Members sits on the Overview, like in Hermit
+        self.assertEqual(page.count('data-members'), 1)                                      # one card
+        overview = page[page.index('id="tab-overview"'):page.index('id="tab-teams"')]
+        self.assertIn('data-members', overview)                                              # inside the Overview panel
+        self.assertLess(overview.index('id="folders"'), overview.index('data-members'))      # below the folders
+        self.assertLess(overview.index('data-members'), overview.index('id="edit"'))         # above the workplace settings
         for key in ('/static/members.js', '/static/members.css'):
             self.assertIn(key, page)
-        self.assertEqual((page.count('Members</span>'), page.count('>Members</h2>')), (1, 1))                   # the word on the tab and on the card
-        self.assertFalse([c for c in self.master.calls if c[1].startswith('/api/license/members')])      # the page itself asks the master nothing: the card does, once its tab opens
-        device = self.signed_in(token='T' * 30)                                           # a device opened with a code sees the tab too, in a workspace of its own
-        self.assertIn('href="#tab-members"', device.get(f'/analysis/{self.make_workplace(device, "Beta")}/workspace').text)
+        self.assertEqual(page.count('>Members</h2>'), 1)
+        self.assertFalse([c for c in self.master.calls if c[1].startswith('/api/license/members')])      # the page itself asks the master nothing: the card does, in the browser
+        device = self.signed_in(token='T' * 30)                                           # a device opened with a code sees the card too, in a workspace of its own
+        self.assertIn('data-members', device.get(f'/analysis/{self.make_workplace(device, "Beta")}/workspace').text)
         with mock.patch.dict('os.environ', {'FELIXA_MASTER_URL': ''}):                  # a visit with no licence has nobody to manage
             plain = self.browser()
             self.assertEqual(plain.post('/vault/open', content=b'').status_code, 200)
