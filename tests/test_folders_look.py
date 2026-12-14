@@ -133,3 +133,7 @@ class FoldersLook(AppCase):
         js = self.client.get('/static/app.js').text
         for key in ('[data-dialog]', 'showModal', '[data-fo-edit]', '[data-fo-no]', "'tab-folders': 'folders'", "'tab-members': 'members'"):
             self.assertIn(key, js)
+
+    def test_the_dialogs_sit_in_the_middle_of_the_window(self):
+        css = self.client.get('/static/style.css').text
+        self.assertIn('dialog.wp-dialog{margin:auto}', css)                      # the dialogs live inside .stage, whose ".stage>*+*{margin-top:0}" would pin them to the top edge of the window

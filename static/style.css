@@ -1452,6 +1452,7 @@ html body .sidebar .side-foot .sx-sw::after{content:"";margin-left:auto;width:34
 .wd-act{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;flex-wrap:wrap}
 .fo-src-fold{margin:6px 0 0}.fo-src-fold>summary{display:inline-flex;cursor:pointer;list-style:none}.fo-src-fold>summary::-webkit-details-marker{display:none}.fo-src-fold[open]>summary{margin-bottom:10px}
 .wp-dialog{width:min(560px,calc(100% - 32px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);box-shadow:0 24px 70px rgba(40,20,0,.35);overflow:auto}.wp-dialog::backdrop{background:rgba(30,18,6,.45)}
+dialog.wp-dialog{margin:auto}/* the dialogs sit inside .stage, whose ".stage>*+*{margin-top:0}" would pin them to the top of the window; auto margins centre them */
 .wp-dialog form{display:grid;gap:12px;padding:24px 26px 22px}.wp-dialog h2{margin:0;font-size:24px;color:var(--ink)}.wp-dialog .field{margin:4px 0 0}
 
 .sx-grow{padding:0 0 0 12px}.sx-gl{flex:1;display:flex;align-items:center;gap:12px;height:100%;color:inherit;text-decoration:none}.sx-gt{height:100%;width:42px;display:grid;place-items:center;border:0;background:none;cursor:pointer;border-radius:0 9px 9px 0}.sx-gt .chev{margin:0}#g-res[aria-expanded=true] .chev{transform:rotate(45deg)}
