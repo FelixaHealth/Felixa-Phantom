@@ -1757,7 +1757,7 @@ async def folder_add(request: Request, aid: AnalysisId):
         return not_found()
     form = await request.form()
     ok = store.add_folder(aid, form.get('name', ''), folder_id_of(form), str(form.get('icon', '')), str(form.get('color', '')))
-    return redirect(f'/analysis/{aid}/workspace#tab-folders', 'Folder added.' if ok else 'Give the folder a name. Folders can sit up to 4 levels deep.')
+    return redirect(f'/analysis/{aid}/workspace#folders', 'Folder added.' if ok else 'Give the folder a name. Folders can sit up to 4 levels deep.')
 
 
 @app.post('/analysis/{aid}/folders/{fid}/edit')
@@ -1766,7 +1766,7 @@ async def folder_edit(request: Request, aid: AnalysisId, fid: int):
         return not_found()
     form = await request.form()
     ok = store.edit_folder(aid, fid, form.get('name', ''), str(form.get('icon', '')), str(form.get('color', '')))
-    return redirect(f'/analysis/{aid}/workspace#tab-folders', 'Folder saved.' if ok else 'That folder needs a name.')
+    return redirect(f'/analysis/{aid}/workspace#folders', 'Folder saved.' if ok else 'That folder needs a name.')
 
 
 @app.post('/analysis/{aid}/folders/{fid}/delete')
@@ -1774,7 +1774,7 @@ def folder_delete(aid: AnalysisId, fid: int):
     if not store.get_analysis(aid):
         return not_found()
     ok = store.delete_folder(aid, fid)
-    return redirect(f'/analysis/{aid}/workspace#tab-folders', 'Folder removed. What was inside moved up one level.' if ok else 'That folder is gone.')
+    return redirect(f'/analysis/{aid}/workspace#folders', 'Folder removed. What was inside moved up one level.' if ok else 'That folder is gone.')
 
 
 @app.post('/analysis/{aid}/sources/move')
@@ -1783,7 +1783,7 @@ async def source_move(request: Request, aid: AnalysisId):
         return not_found()
     form = await request.form()
     ok = store.move_source(aid, str(form.get('label', '')), folder_id_of(form, 'folder_id'))
-    return redirect(f'/analysis/{aid}/workspace#tab-folders', 'Moved.' if ok else 'That folder is gone.')
+    return redirect(f'/analysis/{aid}/workspace#folders', 'Moved.' if ok else 'That folder is gone.')
 
 
 @app.post('/settings/organization')
