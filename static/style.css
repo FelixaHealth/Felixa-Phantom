@@ -1457,3 +1457,14 @@ dialog.wp-dialog{margin:auto}/* the dialogs sit inside .stage, whose ".stage>*+*
 
 .sx-grow{padding:0 0 0 12px}.sx-gl{flex:1;display:flex;align-items:center;gap:12px;height:100%;color:inherit;text-decoration:none}.sx-gt{height:100%;width:42px;display:grid;place-items:center;border:0;background:none;cursor:pointer;border-radius:0 9px 9px 0}.sx-gt .chev{margin:0}#g-res[aria-expanded=true] .chev{transform:rotate(45deg)}
 .wl-stage{aspect-ratio:1/1}.wl-logo{width:100%!important}
+/* Dark mode: rows and buttons that turn pale on hover or while a file is dragged over them take a dark highlight, so their light text stays readable. */
+@media screen{
+:root[data-theme="dark"] .an-upload:hover,:root[data-theme="dark"] .btn:hover,:root[data-theme="dark"] .an-btn:hover,:root[data-theme="dark"] .rnav a:hover,:root[data-theme="dark"] .rnav>a:hover,:root[data-theme="dark"] .rn-more>summary:hover,:root[data-theme="dark"] .rn-more[open]>summary,:root[data-theme="dark"] .rn-menu a:hover,:root[data-theme="dark"] .to-top:hover,:root[data-theme="dark"] .inc-card:hover{background:var(--stripe);color:var(--ink)}
+:root[data-theme="dark"] .an-upload.drag{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent);color:var(--ink)}
+:root[data-theme="dark"] .btn.danger:hover,:root[data-theme="dark"] .rm-x:hover{background:#3a1b1b;color:#ff9a8f}
+:root[data-theme="dark"] .an-upbox,:root[data-theme="dark"] .an-row{border-color:var(--line)}
+:root[data-theme="dark"] .an-t h2,:root[data-theme="dark"] .an-pick,:root[data-theme="dark"] .an-added h3,:root[data-theme="dark"] .ff-box h3,:root[data-theme="dark"] .an-method>summary{color:var(--ink)}
+:root[data-theme="dark"] .an-added li,:root[data-theme="dark"] .ff-box{background:var(--panel);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .an-ev input:checked+span,:root[data-theme="dark"] .dash-filter[open]>summary{background:var(--green-s);border-color:var(--green);color:var(--ink)}
+:root[data-theme="dark"] .an-ev strong,:root[data-theme="dark"] .ab-h,:root[data-theme="dark"] .an-head h1,:root[data-theme="dark"] .an-two h3,:root[data-theme="dark"] .dash-kpi span b,:root[data-theme="dark"] .dash-kpi strong,:root[data-theme="dark"] .dash-filter>summary,:root[data-theme="dark"] .facts dd,:root[data-theme="dark"] .guidance h2,:root[data-theme="dark"] .hv-score strong,:root[data-theme="dark"] .wp-head h1,:root[data-theme="dark"] .home-top h1,:root[data-theme="dark"] .an-btn,:root[data-theme="dark"] .menu-btn,:root[data-theme="dark"] .dk-ic{color:var(--ink)}
+}
