@@ -163,7 +163,8 @@ def engine_for(aid, assigned=None):
 
 
 NUMBER = re.compile(r'(?<![\w.])\d+(?:[.,]\d+)?')
-QUOTE = re.compile(r'[“"«„]([^”"»“]{3,})[”"»]')
+ALIAS = re.compile(r'\bP\d+\b')
+QUOTE = re.compile(r'[“"«„]([^”"»“]{3,})[”"»“]|‘[^’]{3,}’')
 
 
 def _numbers(text) -> set:
@@ -181,6 +182,8 @@ def grounded(answer: str, f: dict, question: str = '') -> bool:
     rounded to a whole number. A quotation is never allowed: the engine never sees a message, so any quoted words are invented. An answer that fails goes unused and the
     statements answer instead. Plain code: no model decides this."""
     if QUOTE.search(answer):
+        return False
+    if ALIAS.search(answer) and not ALIAS.search(' '.join(t for _k, t in f['lines']) + ' ' + question):          # an alias (P3) the statements never name
         return False
     known = _numbers(question)
     for _k, t in f['lines']:
