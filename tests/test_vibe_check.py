@@ -730,6 +730,20 @@ class NormalizeAnswers(unittest.TestCase):
             self.assertEqual(r[key], plain[key], key)                                             # the numbers are not touched
         self.assertEqual((plain['recommendation'], plain['screened']), ('Celebrate the members who welcome newcomers.', 0))
 
+    def test_a_written_part_with_a_quotation_or_a_figure_no_count_backs_is_replaced(self):
+        base = dict(friendly=6, neutral=3, unfriendly=1)
+        plain = engine.normalize_chunk(reply(10, **base), self.MSGS)
+        for bad in ('One member wrote "you are all useless" in the chat.', 'People said \u201cthis group is a joke\u201d.', 'Messages are rated 7345 times.', 'Friendliness is up 83% this week.'):
+            with self.subTest(bad=bad):
+                r = engine.normalize_chunk(reply(10, **base, rec=bad), self.MSGS)
+                self.assertEqual((r['recommendation'], r['screened']), (engine.STANDARD_RECOMMENDATION, 1))
+                for key in ('n', 'score', 'sentiment', 'flagged', 'toxicity'):
+                    self.assertEqual(r[key], plain[key], key)
+        for ok in ('6 of the 10 messages are friendly, which is 60%.', 'Celebrate the members who welcome newcomers.', 'Only 1 message was unfriendly out of 10.'):
+            with self.subTest(ok=ok):
+                r = engine.normalize_chunk(reply(10, **base, rec=ok), self.MSGS)
+                self.assertEqual((r['recommendation'], r['screened']), (ok, 0))
+
     def test_the_wording_check_stops_plain_punishments_and_leaves_ordinary_advice_alone(self):
         punitive = ('Ban the three worst offenders immediately.', 'Banning repeat offenders will help.', 'Mute the loud members.', 'Kick them out of the group.',
                     'Issue formal warnings.', 'Warn repeat offenders.', 'Punish the offenders.', 'Take disciplinary action.', 'Apply a zero-tolerance policy.',
