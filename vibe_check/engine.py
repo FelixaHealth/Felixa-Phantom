@@ -200,11 +200,30 @@ def _text(value, limit: int = 700) -> str:
     return ' '.join(str(value or '').split())[:limit]
 
 
-def _narrative(obj, fallbacks: dict) -> tuple[dict, int]:
-    """The written parts of a model answer (the keys of `fallbacks`), each on one line. A part that suggests bans, warnings or punishments
-    is replaced by its fallback. Returns the parts and how many were replaced. An empty part stays empty, so an incomplete answer still shows."""
+_FIGURE = re.compile(r'(?<![\w.])\d+(?:[.,]\d+)?')
+_QUOTED = re.compile(r'[“"«„]([^”"»“]{3,})[”"»“]|‘[^’]{3,}’')
+
+
+def _invented(text: str, allowed: set) -> bool:
+    """True when a written part holds a figure that is not one of the counts the code worked out (`allowed`) or any quotation. The model is given numbered messages
+    and asked for numbers and a few sentences; a quotation in the sentences cannot be checked against a message, and a figure that no count backs is a guess."""
+    if _QUOTED.search(text):
+        return True
+    for m in _FIGURE.findall(text):
+        try:
+            if float(m.replace(',', '.')) not in allowed:
+                return True
+        except ValueError:
+            return True
+    return False
+
+
+def _narrative(obj, fallbacks: dict, allowed: set | None = None) -> tuple[dict, int]:
+    """The written parts of a model answer (the keys of `fallbacks`), each on one line. A part that suggests bans, warnings or punishments, or (when `allowed` is given)
+    holds a quotation or a figure that no count backs, is replaced by its fallback. Returns the parts and how many were replaced. An empty part stays empty, so an
+    incomplete answer still shows."""
     parts = {key: _text(obj.get(key)) for key in fallbacks}
-    unsafe = {key for key, text in parts.items() if _PUNITIVE.search(text)}
+    unsafe = {key for key, text in parts.items() if _PUNITIVE.search(text) or (allowed is not None and _invented(text, allowed))}
     return {key: fallbacks[key] if key in unsafe else text for key, text in parts.items()}, len(unsafe)
 
 
@@ -301,7 +320,10 @@ def normalize_chunk(obj, messages: list[str]) -> dict:
                 tox[key] += 1
 
     # a summary that is replaced stays empty: merge_source then writes the sentiment-mix sentence in its place
-    words, screened = _narrative(obj, {'communityStrengths': STANDARD_STRENGTHS, 'recommendation': STANDARD_RECOMMENDATION, 'summary': ''})
+    shares = {float(round(100 * c / n)) for c in counts} if n else set()
+    allowed = {float(v) for v in (n, len(flagged), *counts, *tox.values(), *shares)} | {float(clamp(score, 0.0, 10.0)), float(round(clamp(score, 0.0, 10.0))), 10.0, 100.0}
+    allowed |= {round(clamp(score, 0.0, 10.0), 1)}
+    words, screened = _narrative(obj, {'communityStrengths': STANDARD_STRENGTHS, 'recommendation': STANDARD_RECOMMENDATION, 'summary': ''}, allowed)
     return {
         'n': n, 'score': clamp(score, 0.0, 10.0),
         'sentiment': dict(zip(('friendly', 'neutral', 'unfriendly'), counts)),
