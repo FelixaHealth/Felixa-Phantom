@@ -1,0 +1,1 @@
+faster-whisper==1.2.1     # speech-to-text for voice recordings; the online image installs it, local installs add it with: pip install -r requirements-voice.txt
