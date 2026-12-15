@@ -69,6 +69,7 @@ import cloud
 import linkfetch
 import progress_report
 import voice
+import whisper_models
 import workplace
 from model import local_model_ready, local_models
 import vibe_check
@@ -750,7 +751,7 @@ def script_hash(text):
 
 
 # The Vibe Check charts ship their own small script inline (the hover tooltips); it is allowed by its hash, so nothing else inline can run.
-CSP = ("default-src 'self'; media-src 'self' data:; script-src 'self' " + script_hash(LOGIN_SCRIPT) + ' ' + script_hash(vibe_check.JS) + "; "
+CSP = ("default-src 'self'; media-src 'self' data:; script-src 'self' 'wasm-unsafe-eval' " + script_hash(LOGIN_SCRIPT) + ' ' + script_hash(vibe_check.JS) + "; "
        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
 
 
@@ -769,7 +770,7 @@ def harden(response, path, request=None):
     response.headers['Content-Security-Policy'] = csp()
     if request is not None and request.headers.get('x-forwarded-proto', request.url.scheme).split(',')[0].strip().lower() == 'https':
         response.headers['Strict-Transport-Security'] = 'max-age=31536000'
-    if not path.startswith('/static/'):
+    if not path.startswith(('/static/', '/whisper-models/')):             # the speech model files hold nothing private: a device keeps them
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -942,7 +943,7 @@ def members_on() -> bool:
 
 
 LICENCE_FEATURES = ((re.compile(r'^/analysis/[^/]+/(run-ai|run-vibe)$'), 'analysis'), (re.compile(r'^/new$'), 'analysis'),
-                    (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-text|upload|raw-csv)$'), 'upload'),
+                    (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-transcript|add-text|upload|raw-csv)$'), 'upload'),
                     (re.compile(r'^/analysis/[^/]+/track/escalation'), 'heated'), (re.compile(r'^/analysis/[^/]+/track/empathy'), 'empathy'),
                     (re.compile(r'^/analysis/[^/]+/vibe$'), 'vibe'), (re.compile(r'^/analysis/[^/]+/sentiment$'), 'sentiment'), (re.compile(r'^/analysis/[^/]+/alerts$'), 'badges'),
                     (re.compile(r'^/analysis/[^/]+/track/'), 'tracks'), (re.compile(r'^/analysis/[^/]+/safety'), 'highrisk'),
@@ -2315,6 +2316,52 @@ def add_link(aid: AnalysisId, links: str = Form(''), back: str = Form('')):
         else:
             added += stored
     return redirect(where, upload_message(added, problems))
+
+
+@app.post('/analysis/{aid}/add-transcript')
+def add_transcript(aid: AnalysisId, items: str = Form(''), back: str = Form('')):
+    """Stores text that the person's own browser made from a recording (Whisper runs in the page; the recording itself is never sent). The page
+    sends, for each recording, its name, the SHA-256 of its bytes (so the same recording is not added twice) and the sentences."""
+    if not store.get_analysis(aid):
+        return not_found()
+    where = check_destination(aid, back)
+    if store.active_job(aid):
+        return redirect(where, 'Wait for the current task to finish before editing evidence.')
+    try:
+        listed = json.loads(items)
+    except ValueError:
+        listed = None
+    if not isinstance(listed, list) or not listed or len(listed) > config.MAX_UPLOAD_FILES:
+        return redirect(where, 'Choose a recording to transcribe.')
+    added, problems = 0, []
+    for item in listed:
+        if not isinstance(item, dict):
+            continue
+        name = file_label(str(item.get('name') or 'Recording'))
+        digest = str(item.get('digest') or '').lower()
+        sentences = item.get('sentences')
+        if not re.fullmatch(r'[0-9a-f]{64}', digest) or not isinstance(sentences, list):
+            problems.append(f'{name}: could not be read')
+            continue
+        if store.has_upload(aid, digest):
+            problems.append(f'{name}: {REPEATED_FILE}')
+            continue
+        text = '\n'.join(' '.join(str(x).split()) for x in sentences if str(x).strip())[:ingest.MAX_TEXT_CHARS]
+        units = ingest.units_from_text(text, name, mode='lines', clean=False)
+        if not units:
+            problems.append(f'{name}: no speech was found')
+            continue
+        added += store.add_upload(aid, name, units, digest) or 0
+    return redirect(where, upload_message(added, problems))
+
+
+@app.get('/whisper-models/{path:path}')
+def whisper_model_file(path: str):
+    """A file of the browser speech models, fetched from Hugging Face the first time anyone asks and kept next to the data."""
+    found = whisper_models.get(path) if whisper_models.wanted(path) else None
+    if found is None:
+        return Response(status_code=404)
+    return FileResponse(found, headers={'Cache-Control': 'public, max-age=31536000, immutable'})
 
 
 @app.post('/analysis/{aid}/add-voice')
