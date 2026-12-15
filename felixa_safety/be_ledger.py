@@ -1,6 +1,6 @@
 """Ordered facts from the stored acts: a per-episode chronology, a commitment ledger and the follow-ups after a refusal.
 
-Built from evidence rows (anonymous speaker key, time, order, act ids). It holds no wording, names or message ids; speakers are numbered per run.
+Built from evidence rows (pseudonymous speaker key, time, order, act ids). It holds no wording, names or message ids; speakers are numbered per run.
 Nothing here is a finding. A commitment with no visible follow-through is NOT evidence of failure or deception: the channel may be incomplete, the task may have been done elsewhere,
 or an outside party may have delayed it. A refusal followed by a request is NOT evidence of pressure. The detectors that judge those sequences come later and carry their own rules."""
 from __future__ import annotations
