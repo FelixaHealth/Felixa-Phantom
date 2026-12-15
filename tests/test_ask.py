@@ -117,6 +117,22 @@ class Ask(AppCase):
         with mock.patch('pipeline.engine_call', return_value=lambda *a, **k: ('not json at all', 'm')):
             self.assertEqual(self.post('How healthy is this community?').json()['by'], 'facts')
 
+    def test_an_answer_with_an_invented_figure_or_quotation_is_thrown_away_and_the_statements_answer(self):
+        f = ask.facts(self.aid)
+        real = next(n for n in sorted(ask._numbers(' '.join(t for _k, t in f['lines']))))
+        for bad in (f'The score is {real + 977} out of 100.', 'One person wrote "you are all useless" in the chat.', 'People said \u201cthis group is a joke\u201d.'):
+            with mock.patch('pipeline.engine_call', return_value=lambda *a, _b=bad, **k: (json.dumps({'answer': _b}), 'm')):
+                self.store.update_analysis(self.aid, engine='qwen2.5:7b')
+                r = self.post('How healthy is this community?').json()
+            self.assertEqual(r['by'], 'facts', bad)
+            self.assertNotIn(str(real + 977), r['text']); self.assertNotIn('useless', r['text'])
+        good = f'The health score is {int(real)} out of 100, as the results say.'
+        self.assertTrue(ask.grounded('Nothing needs urgent attention.', f))
+        self.assertTrue(ask.grounded(f'It is {int(real)}.', f))
+        self.assertTrue(ask.grounded('You wrote 4242 and I repeat 4242.', f, 'is 4242 good?'))           # a figure the person typed may be repeated
+        self.assertFalse(ask.grounded('The number is 4242.', f))
+        self.assertTrue(ask.grounded(good, f))
+
     def test_only_the_last_turns_go_to_the_engine_and_they_are_cleaned(self):
         self.store.update_analysis(self.aid, engine='qwen2.5:7b')
         seen = []

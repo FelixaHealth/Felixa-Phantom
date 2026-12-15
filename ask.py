@@ -5,7 +5,7 @@ comparison with the last check and the counts of the High Risk page. It never se
 anywhere, and the answer can only use the statements. Nothing is stored: the page keeps the conversation and forgets it on reload.
 
 Two ways to answer, one result: the engine the Felixa master assigned to the organisation writes the answer from the statements when it can; when it cannot (no key, no model
-reachable, a bad answer) the same statements are matched to the question by keyword and the answer is built from them. Either way the answer is only ever the statements."""
+reachable, a bad answer) the same statements are matched to the question by keyword and the answer is built from them. Either way the answer is only ever the statements: a written answer with a figure or a quotation that the statements do not hold is thrown away (`grounded`)."""
 import re
 
 import cloud
@@ -162,6 +162,34 @@ def engine_for(aid, assigned=None):
     return None if not a or rules.is_rules(a['engine']) else pipeline.engine_call(a)
 
 
+NUMBER = re.compile(r'(?<![\w.])\d+(?:[.,]\d+)?')
+QUOTE = re.compile(r'[“"«„]([^”"»“]{3,})[”"»]')
+
+
+def _numbers(text) -> set:
+    out = set()
+    for m in NUMBER.findall(str(text)):
+        try:
+            out.add(float(m.replace(',', '.')))
+        except ValueError:
+            pass
+    return out
+
+
+def grounded(answer: str, f: dict, question: str = '') -> bool:
+    """True only when the written answer holds nothing the statements do not hold. A figure must be one of the statements' figures (or one the person typed), or that figure
+    rounded to a whole number. A quotation is never allowed: the engine never sees a message, so any quoted words are invented. An answer that fails goes unused and the
+    statements answer instead. Plain code: no model decides this."""
+    if QUOTE.search(answer):
+        return False
+    known = _numbers(question)
+    for _k, t in f['lines']:
+        for n in _numbers(t):
+            known.add(n)
+            known.add(float(round(n)))
+    return all(n in known for n in _numbers(answer))
+
+
 def _model_answer(aid, f: dict, question: str, history: list, assigned=None):
     try:
         call = engine_for(aid, assigned)
@@ -173,7 +201,7 @@ def _model_answer(aid, f: dict, question: str, history: list, assigned=None):
         answer = ' '.join(str(parse_json_loose(text).get('answer') or '').split())
     except (ModelUnavailable, RuntimeError, ValueError, KeyError, TypeError, AttributeError):
         return None
-    return answer[:1200] if len(answer) >= 3 else None
+    return answer[:1200] if len(answer) >= 3 and grounded(answer, f, question) else None
 
 
 def answer(aid, question, history=None, assigned=None) -> dict:
