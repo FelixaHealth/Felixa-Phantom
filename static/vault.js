@@ -218,7 +218,7 @@
       var showTrial = function () {
         if (!trialMode) { askAccess(); return; } hideScreens(); msg.textContent = '';
         if (!window.FelixaForm) { askSetup(); msg.textContent = 'The form did not load. Reload the page and try again.'; return; }
-        window.FelixaForm.open({ mode: 'trial', logo: '/logo-video.mp4', lead: trialDays ? 'Your ' + trialDays + '-day trial starts now.' : 'Your trial starts now.',
+        window.FelixaForm.open({ mode: 'trial', logo: '/logo-anim.webp', lead: trialDays ? 'Your ' + trialDays + '-day trial starts now.' : 'Your trial starts now.',
           onBack: function () { askSetup(); },
           onSubmit: function (d) { return postJson('/vault/signup', { org_name: d.org_name, contact_name: d.name, contact_email: d.email, region: region(), profile: d.profile, options: d.options }).then(function (x) { if (!x.ok || !(x.j.code || x.j.mailed)) { return { error: x.j.error || 'That did not work. Try again.' }; } return { j: x.j }; }); },
           onDone: function (r, d) { var j = (r && r.j) || {}; trialCtx = { email: d.email }; codeFrom = 'setup'; askCode('');
@@ -298,7 +298,7 @@
       var askAccess = function () {
         hideAll(); msg.textContent = '';
         if (!window.FelixaForm) { askSetup(); msg.textContent = 'The form did not load. Reload the page and try again.'; return; }
-        window.FelixaForm.open({ mode: 'access', logo: '/logo-video.mp4',
+        window.FelixaForm.open({ mode: 'access', logo: '/logo-anim.webp',
           onBack: function () { askSetup(); },
           onSubmit: function (d) { return postJson('/vault/request', { name: d.name, email: d.email, org_name: d.org_name, profile: d.profile, options: d.options }).then(function (x) { if (!x.ok || !x.j.request_id) { return { error: x.j.error || 'That did not work. Try again.' }; } rqPut({ id: x.j.request_id, secret: x.j.poll_secret, email: d.email }); return {}; }); },
           onDone: function () { waitReq(); } });
