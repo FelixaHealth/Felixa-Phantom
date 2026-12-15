@@ -4891,8 +4891,7 @@ class Workplaces(AppCase):
     def test_voice_says_what_to_install_and_works_when_it_is_there(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        with mock.patch.object(self.app.voice, 'available', return_value=False):
-            self.assertIn('faster-whisper', self.client.get(f'/analysis/{aid}/analytics').text)
+        self.assertIn('inside your browser', page)                                      # the page turns recordings into text on the device; the server route below is the fallback
         with mock.patch.dict(sys.modules, {'faster_whisper': None}):
             r = self.client.post(f'/analysis/{aid}/add-voice', data={'back': 'check'}, files=[('files', ('talk.wav', b'RIFFxxxx', 'audio/wav'))])
             self.assertIn('pip install faster-whisper', flash(r))

@@ -1468,3 +1468,6 @@ dialog.wp-dialog{margin:auto}/* the dialogs sit inside .stage, whose ".stage>*+*
 :root[data-theme="dark"] .an-ev input:checked+span,:root[data-theme="dark"] .dash-filter[open]>summary{background:var(--green-s);border-color:var(--green);color:var(--ink)}
 :root[data-theme="dark"] .an-ev strong,:root[data-theme="dark"] .ab-h,:root[data-theme="dark"] .an-head h1,:root[data-theme="dark"] .an-two h3,:root[data-theme="dark"] .dash-kpi span b,:root[data-theme="dark"] .dash-kpi strong,:root[data-theme="dark"] .dash-filter>summary,:root[data-theme="dark"] .facts dd,:root[data-theme="dark"] .guidance h2,:root[data-theme="dark"] .hv-score strong,:root[data-theme="dark"] .wp-head h1,:root[data-theme="dark"] .home-top h1,:root[data-theme="dark"] .an-btn,:root[data-theme="dark"] .menu-btn,:root[data-theme="dark"] .dk-ic{color:var(--ink)}
 }
+/* Voice in the browser: the model picker and the progress line under the recording button. */
+.vb-pick{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted)}.vb-pick select{max-width:100%}
+.vb-status{margin:0;font-weight:600;color:var(--ink)}.vb-bar{width:100%;height:10px;accent-color:#a8780f}
