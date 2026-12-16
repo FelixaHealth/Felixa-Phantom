@@ -316,3 +316,14 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     label();
   }
 })();
+
+// Add a community: with no place chosen, say so beside the question and take the person to it (a hidden radio cannot show the browser's own message).
+(() => {
+  const form = document.querySelector('form.np-form'); if (!form) return;
+  const err = document.getElementById('np-err'), where = document.getElementById('np-where');
+  form.addEventListener('submit', (e) => {
+    if (form.querySelector('input[name=platform]:checked')) return;
+    e.preventDefault(); err.hidden = false; where.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  form.querySelectorAll('input[name=platform]').forEach((r) => r.addEventListener('change', () => { err.hidden = true; }));
+})();
