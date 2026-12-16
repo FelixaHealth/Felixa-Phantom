@@ -12,7 +12,10 @@
 
 <section class="ovsec" aria-labelledby="og-h"><div class="ovx-h"><div><h2 id="og-h">Communities</h2><p>Each community has its own folders, checks and results.</p></div></div>
 {% if cards %}<ul class="og-grid" aria-label="Communities">{% for c in cards %}{% set p = communities.get(c.platform) %}
-<li class="og-card"><div class="og-top">{{ pf_tile(c.platform, 44)|safe }}<div class="og-name"><b><a href="/analysis/{{ c.aid }}/workspace">{{ c.name }}</a></b><span>{{ p.label if c.platform else 'Platform not set' }}</span></div></div>
+<li class="og-card"><div class="og-top">{{ pf_tile(c.platform, 44)|safe }}<div class="og-name"><b><a href="/analysis/{{ c.aid }}/workspace">{{ c.name }}</a></b><span>{{ p.label if c.platform else 'Platform not set' }}</span></div>
+<div class="wl-act og-act"><a class="ib wl-pen" href="/analysis/{{ c.aid }}/workspace?look=1" aria-label="Change the name, icon and colour of {{ c.name }}" title="Change the name, icon and colour of {{ c.name }}">{{ icon('pen') }}</a>
+<details class="wl-rm"><summary class="ib dng" aria-label="Remove {{ c.name }}" title="Remove {{ c.name }}">{{ icon('minus') }}</summary>
+<form method="post" action="/analysis/{{ c.aid }}/delete" class="wl-ask" role="alert"><p>Remove “{{ c.name }}” with its messages, results and earlier checks? This cannot be undone.</p><div class="wd-act"><button type="button" class="btn" data-fo-no>No, keep it</button><button class="btn danger">Yes, remove</button></div></form></details></div></div>
 <div class="og-mid">{{ ring(c.health, p.color if c.platform else 'var(--accent)') }}<div class="og-mid-r">{{ delta(c.change) }}{% if c.change is not none %}<small>since the previous check</small>{% elif c.checks == 1 %}<small>first check</small>{% endif %}</div></div>
 <p class="og-usual">{% if c.against_usual is not none %}{% set d = c.against_usual %}{% if d|abs < 0.5 %}<b>At its own usual level</b>{% else %}<b class="{{ 'good' if d > 0 else 'bad' }}">{{ (d|abs)|round|int }} point{{ '' if (d|abs)|round|int == 1 else 's' }} {{ 'above' if d > 0 else 'below' }} its own usual</b>{% endif %} <span>(usual {{ c.usual|round|int }})</span>
 {% elif c.health is not none %}<span>Its own usual level shows after {{ [min_history - c.earlier, 1]|max }} more check{{ '' if min_history - c.earlier == 1 else 's' }}.</span>{% else %}<span>No check yet.</span>{% endif %}</p>

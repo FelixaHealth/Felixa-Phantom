@@ -7,17 +7,17 @@ from test_app import AppCase, flash  # noqa: E402
 
 
 class WorkplacesList(AppCase):
-    def test_each_workplace_has_a_pencil_and_a_minus_and_the_list_has_a_plus(self):
+    def test_each_community_card_has_a_pencil_and_a_minus_and_the_page_has_a_plus(self):
         first = self.new_analysis(name='Night Owls')
         second = self.new_analysis(name='Day Shift')
-        page = self.client.get(f'/analysis/{first}/workspace').text
-        part = page[page.index('id="workplaces"'):page.index('id="folders"')]
-        self.assertIn('href="/communities/new"', part)
+        page = self.client.get('/organization').text
+        part = page[page.index('aria-label="Communities"'):page.index('og-addbar')]
+        self.assertIn('href="/communities/new"', page)
         for aid, name in ((first, 'Night Owls'), (second, 'Day Shift')):
             self.assertIn(f'href="/analysis/{aid}/workspace?look=1"', part)
             self.assertIn(f'action="/analysis/{aid}/delete"', part)
             self.assertIn(f'Remove {name}', part)
-        self.assertEqual(part.count('Open now'), 1)
+        self.assertNotIn('id="workplaces"', self.client.get(f'/analysis/{first}/workspace').text)     # the list lives on the organization page
 
     def test_the_pencil_opens_the_look_dialog_and_the_minus_removes(self):
         first = self.new_analysis(name='Night Owls')
