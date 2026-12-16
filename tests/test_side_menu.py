@@ -37,8 +37,8 @@ class SideMenu(AppCase):
         self.assertIn(':root[data-theme="dark"] .sidebar{--sx-panel:repeating-linear-gradient', css)
         self.assertIn('#242e22;--sx-ink', css)
         theme = (ROOT / 'static' / 'theme.js').read_text()
-        self.assertNotIn('innerWidth', theme)                                           # open on a phone too
-        self.assertIn("sessionStorage.getItem('phantom-side')==='folded'", theme)       # unless the person folded it during this visit
+        self.assertIn('innerWidth<=900', theme)                                         # closed on a phone until the person opens it
+        self.assertIn("sessionStorage.getItem('phantom-side')", theme)                # the choice made during this visit wins
         self.assertIn("sessionStorage.setItem('phantom-side'", (ROOT / 'static' / 'app.js').read_text())
 
     def test_the_menu_has_the_plain_logo_and_no_gap_before_its_footer(self):
