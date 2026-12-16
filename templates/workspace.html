@@ -3,7 +3,7 @@
 {% set busy = job and job.status in ['queued','running'] %}
 <div class="shell"><div class="stage">
 <section class="wp-head"><span class="wp-ic lk-big">{{ chip(a.icon, a.color) }}</span><div><div class="wp-title"><h1>{{ a.person_name or 'Workplace' }}</h1><button type="button" class="ib" data-dialog="wp-look" aria-label="Change the name, icon and colour" title="Change the name, icon and colour">{{ icon('pen') }}</button></div><p>{% if org_name() %}{{ org_name() }} · {% endif %}Manage your organization, teams and data.</p></div>
-<div class="head-actions">{% if has_results %}<a class="btn primary" href="/analysis/{{ a.id }}/results">{{ icon('chart') }} Open results</a>{% endif %}</div></section>
+</section>
 <nav class="tabs wp-tabs" role="tablist" aria-label="Parts of the workplace" data-tabs>
 <a class="tab on" role="tab" href="#tab-overview"><span>Overview</span></a><a class="tab" role="tab" href="#tab-teams"><span>Teams</span></a><a class="tab" role="tab" href="#tab-data"><span>Data</span></a></nav>
 
@@ -16,10 +16,7 @@
 <section class="hcard wp-org"><h2>{{ a.person_name or 'Untitled workplace' }}</h2><p class="wp-sub">{{ [a.subject_type, a.person_role, a.channel]|select|join(' · ') or 'No details yet' }}</p>
 <dl class="wp-rows">
 <div><dt>{{ icon('users') }}<span>People</span></dt><dd>{{ a.members or 'Not set' }}</dd></div>
-<div><dt>{{ icon('chat') }}<span>Communication</span></dt><dd>{{ a.channel or 'Not set' }}</dd></div>
-<div><dt>{{ icon('calendar') }}<span>Environment</span></dt><dd>{{ a.subject_type or 'Not set' }}</dd></div>
-<div><dt>{{ icon('gauge') }}<span>Area</span></dt><dd>{{ a.person_role or 'Not set' }}</dd></div>
-<div><dt>{{ icon('clock') }}<span>Time zone</span></dt><dd>{{ a.time_zone or 'Not set' }}</dd></div>
+{% if a.time_zone %}<div><dt>{{ icon('clock') }}<span>Time zone</span></dt><dd>{{ a.time_zone }}</dd></div>{% endif %}
 {% if a.user_name %}<div><dt>{{ icon('person') }}<span>Looked after by</span></dt><dd>{{ a.user_name }}{% if a.user_role %}, {{ a.user_role }}{% endif %}</dd></div>{% endif %}
 </dl><a class="wp-edit" href="#edit">{{ icon('target') }} Edit details</a></section>
 <div class="wp-side">
