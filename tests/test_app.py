@@ -5247,3 +5247,11 @@ class PrefixSafeScripts(unittest.TestCase):
         for name, needle in (('job.js', 'appPath('), ('run.js', 'appPath('), ('app.js', 'appPath('),
                              ('voice-browser.js', 'appPath('), ('vault.js', 'appPath')):
             self.assertIn(needle, (root / name).read_text(), name)
+
+
+class LinksStayInsideTheAppPath(unittest.TestCase):
+    def test_theme_script_moves_links_and_forms(self):
+        import pathlib
+        t = (pathlib.Path(__file__).resolve().parent.parent / 'static' / 'theme.js').read_text()
+        for needle in ("a[href]", "form[action]", "'click'", "'submit'", "DOMContentLoaded"):
+            self.assertIn(needle, t, needle)
