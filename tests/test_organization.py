@@ -147,7 +147,7 @@ class Pages(AppCase):
         a = self.store.create_community('Felixa server', 'discord')
         b = self.store.create_community('Felixa subreddit', 'reddit')
         page = self.client.get('/organization').text
-        for needle in ('Felixa server', 'Felixa subreddit', 'Discord', 'Reddit', 'Add community', 'Compare communities', 'Compare timeframes', 'Names are replaced by P1, P2'):
+        for needle in ('Felixa server', 'Felixa subreddit', 'Discord', 'Reddit', 'Add a community', 'Compare communities', 'Compare timeframes', 'Names are replaced by P1, P2'):
             self.assertIn(needle, page, needle)
         self.assertIn(f'/analysis/{a}/workspace', page)
         self.assertIn(f'/analysis/{b}/analytics', page)                                          # no check yet: the card asks for messages
@@ -219,3 +219,18 @@ class Pages(AppCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class CreateAsksThreeThings(AppCase):
+    def test_the_form_asks_name_then_place_then_live_or_upload_and_remembers_the_choice(self):
+        page = self.client.get('/communities/new').text
+        self.assertLess(page.index('What is it called?'), page.index('<b>2</b>Where do they talk?'))
+        self.assertLess(page.index('<b>2</b>Where do they talk?'), page.index('How do the messages arrive?'))
+        for needle in ('value="upload"', 'value="live"', 'Coming soon'):
+            self.assertIn(needle, page)
+        self.client.post('/communities/new', data={'platform': 'discord', 'name': 'Live one', 'connection': 'live'}, follow_redirects=False)
+        row = next(w for w in self.store.workplace_names() if w['name'] == 'Live one')
+        self.assertEqual(self.store.get_analysis(row['id'])['connection'], 'live')
+        self.client.post('/communities/new', data={'platform': 'reddit', 'name': 'Up one'}, follow_redirects=False)
+        row = next(w for w in self.store.workplace_names() if w['name'] == 'Up one')
+        self.assertEqual(self.store.get_analysis(row['id'])['connection'], 'upload')

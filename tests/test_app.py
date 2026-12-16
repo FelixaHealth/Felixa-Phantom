@@ -5069,8 +5069,8 @@ class WorkplaceManagement(AppCase):
         self.assertIn('Alpha Team has no results yet.', home)
         self.assertIn(f'href="/analysis/{one}/analytics"', home, 'no messages yet: New Analysis opens the Analytics page')
         top = home.split('</header>', 1)[0]
-        self.assertIn('aria-label="Add a community"', top)
-        self.assertNotIn('Create a community', top, 'once a community exists the top bar has only the + button')
+        self.assertNotIn('Add a community', top, 'once a community exists the + button is gone from the top bar; adding sits on the Organization page')
+        self.assertNotIn('Create a community', top)
         two = self.with_chat(name='Beta Crew')
         home = self.client.get('/').text
         self.assertIn('>Beta Crew</option>', home)

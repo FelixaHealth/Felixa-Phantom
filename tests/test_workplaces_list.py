@@ -11,7 +11,7 @@ class WorkplacesList(AppCase):
         first = self.new_analysis(name='Night Owls')
         second = self.new_analysis(name='Day Shift')
         page = self.client.get('/organization').text
-        part = page[page.index('aria-label="Communities"'):page.index('og-addbar')]
+        part = page[page.index('aria-label="Communities"'):page.index('Competitive analysis')]
         self.assertIn('href="/communities/new"', page)
         for aid, name in ((first, 'Night Owls'), (second, 'Day Shift')):
             self.assertIn(f'href="/analysis/{aid}/workspace?look=1"', part)

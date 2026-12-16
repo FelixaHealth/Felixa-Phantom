@@ -34,7 +34,7 @@
 {% if not cur %}<option value="" disabled selected>Choose a community…</option>{% endif %}
 <option value="compare"{% if request.url.path == '/dashboard' or (request.url.path == '/' and not request.query_params.get('w')) %} selected{% endif %}>All communities</option>
 {% for w in top_workplaces %}<option value="{{ w.id }}"{% if cur and cur.id == w.id and request.url.path != '/dashboard' and (request.url.path != '/' or request.query_params.get('w')) %} selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></label><noscript><button class="navlink" type="submit">Go</button></noscript></form>
-<a class="icon-pill add-wp" href="/communities/new" title="Add a community" aria-label="Add a community">{{ icon('plus') }}</a>{% else %}<a class="navlink add-wp text" href="/communities/new">{{ icon('plus') }}<span>Add a community</span></a>{% endif %}
+{% else %}<a class="navlink add-wp text" href="/communities/new">{{ icon('plus') }}<span>Add a community</span></a>{% endif %}
 <form class="search" method="get" action="/search" role="search"><label>{{ icon('search') }}<span class="sr-only">Search</span><input type="search" name="q" placeholder="Search analyses, messages or reports…" autocomplete="off" value="{{ search_q or '' }}"></label></form>
 <a class="icon-pill bell" href="{{ ('/analysis/%d/results/alerts'|format(cur.id)) if cur and cur.has_results else '/' }}" title="Badges and alerts" aria-label="Badges and alerts">{{ icon('bell') }}{% if alert_count %}<i class="dot" aria-hidden="true"></i>{% endif %}</a>
 {% if top_workplaces %}<a class="dash-link" href="/dashboard"{% if request.url.path == '/dashboard' %} aria-current="page"{% endif %}>{{ icon('chart') }}<span>Results dashboard</span></a>{% endif %}
