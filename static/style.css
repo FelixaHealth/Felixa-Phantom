@@ -1395,10 +1395,10 @@ html body .sidebar .side-wp>.side-link{flex:1;margin-right:0;padding-right:44px}
 .sidebar .side-wp .side-add .ic{width:18px;height:18px}
 .sidebar .side-nav>.side-link .ic,.sidebar .side-wp>.side-link .ic{width:19px;height:19px;flex:none;color:var(--c,var(--sx-gold));stroke-width:1.7}
 .sidebar .side-nav>.side-link:hover,.sidebar .side-wp>.side-link:hover{background:linear-gradient(100deg,color-mix(in srgb,var(--c,var(--sx-gold)) 22%,transparent),var(--sx-hover))}
-.sidebar .side-nav>.sx-analysis{--c:#c98cf0}.sidebar .side-nav>.sx-report{--c:#8ab4f8}
-html body .sidebar .side-nav>.side-link.sx-analysis,html body .sidebar .side-nav>.side-link.sx-report{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 14%,transparent),transparent);font-weight:700}
-html body .sidebar .side-nav>.side-link.sx-report{background:rgba(12,26,54,.62)}html body .sidebar .side-nav>.side-link.sx-analysis{background:rgba(38,20,58,.62)}
-html body .sidebar .side-nav>.side-link.sx-analysis.on,html body .sidebar .side-nav>.side-link.sx-report.on{background:var(--sx-active)!important;color:var(--sx-gold)!important}
+.sidebar .side-nav>.sx-workplace{--c:#e6b85c}.sidebar .side-nav>.sx-analysis{--c:#c98cf0}.sidebar .side-nav>.sx-report{--c:#8ab4f8}
+html body .sidebar .side-nav>.side-link.sx-workplace,html body .sidebar .side-nav>.side-link.sx-analysis,html body .sidebar .side-nav>.side-link.sx-report{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 14%,transparent),transparent);font-weight:700}
+html body .sidebar .side-nav>.side-link.sx-workplace{background:rgba(52,40,12,.62)}html body .sidebar .side-nav>.side-link.sx-report{background:rgba(12,26,54,.62)}html body .sidebar .side-nav>.side-link.sx-analysis{background:rgba(38,20,58,.62)}
+html body .sidebar .side-nav>.side-link.sx-workplace.on,html body .sidebar .side-nav>.side-link.sx-analysis.on,html body .sidebar .side-nav>.side-link.sx-report.on{background:var(--sx-active)!important;color:var(--sx-gold)!important}
 .sidebar .sx-frog{width:36px;height:28px;object-fit:contain;flex:none;margin:0 -2px 0 -6px;mix-blend-mode:lighten}
 .sidebar .sx-gear{width:19px;height:19px;flex:none}
 #g-res-row{background:rgba(0,0,0,.28)!important}#g-res-row::before{display:none!important}.sx-grow.on{background:var(--sx-active)!important}
