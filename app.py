@@ -1288,9 +1288,11 @@ async def community_create(request: Request):
     if key not in communities.BY_KEY:
         return redirect('/communities/new', 'Choose where this community talks.')
     name = ' '.join(str(form.get('name', '')).split())[:200] or communities.get(key)['label']
-    aid = store.create_community(name, key)
+    connection = 'live' if str(form.get('connection', '')) == 'live' else 'upload'
+    aid = store.create_community(name, key, connection=connection)
     share_workplace(aid)
-    return redirect(f'/analysis/{aid}/analytics', f'{name} is created. Add its messages below.')
+    note = f'{name} is created. Open Upload Data below to add its messages.' if connection == 'upload' else f'{name} is created. Live connections are not ready yet, so add its messages by upload for now.'
+    return redirect(f'/analysis/{aid}/analytics', note)
 
 
 COMPARE_MODES = ('communities', 'timeframes')

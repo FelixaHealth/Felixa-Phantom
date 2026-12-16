@@ -177,7 +177,7 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'),
-                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'")], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
                  'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
 
@@ -286,13 +286,13 @@ def create_analysis() -> int:
     return aid
 
 
-def create_community(name, platform, icon='', color='') -> int:
+def create_community(name, platform, icon='', color='', connection='upload') -> int:
     """A new community of the organization: a ready workplace of the chosen platform, named by the person, with the app-wide defaults and nothing else asked.
     Returns its id; messages are added afterwards."""
     key = platform if platform in communities.BY_KEY else 'other'
     aid = create_analysis()
     ic, col = look(icon, color, 'building')
-    update_analysis(aid, person_name=' '.join(str(name or '').split())[:200], platform=key, channel=communities.get(key)['label'], subject_type='Online community',
+    update_analysis(aid, person_name=' '.join(str(name or '').split())[:200], platform=key, connection='live' if connection == 'live' else 'upload', channel=communities.get(key)['label'], subject_type='Online community',
                     goals_json=json.dumps(['Is my community healthy?']), goal_text='', icon=ic, color=col, status='ready')
     return aid
 
