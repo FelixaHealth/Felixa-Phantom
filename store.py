@@ -303,9 +303,9 @@ def update_analysis(aid, **fields):
 
 
 def workplace_names(limit=50) -> list:
-    """The workplaces that have been set up, for the side tab: id and name only, in the order they were created."""
+    """The workplaces that have been set up, for the side tab and the Workplaces list: id, name, icon and colour, in the order they were created."""
     with db() as c:
-        return [dict(r) for r in c.execute("SELECT id, person_name AS name FROM analyses WHERE status != 'draft' AND person_name IS NOT NULL AND person_name != '' "
+        return [dict(r) for r in c.execute("SELECT id, person_name AS name, icon, color FROM analyses WHERE status != 'draft' AND person_name IS NOT NULL AND person_name != '' "
                                            "ORDER BY id LIMIT ?", (limit,)).fetchall()]
 
 
