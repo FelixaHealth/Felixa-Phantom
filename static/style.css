@@ -1533,3 +1533,59 @@ h1,h2,h3,h4{font-family:var(--sans);letter-spacing:-.012em;line-height:1.22}
 h1{font-weight:750}h2{font-weight:700}h3{font-weight:680}
 body{font-feature-settings:"cv11","ss03";text-rendering:optimizeLegibility}
 @media screen{:root[data-theme="dark"]{--link:#f0c26b}:root[data-theme="dark"] .ab-sub{color:var(--muted)}:root[data-theme="dark"] .ab-try summary{color:var(--link)}:root[data-theme="dark"] th,:root[data-theme="dark"] .ab-off td,:root[data-theme="dark"] .ab-off strong,:root[data-theme="dark"] .ab-table td::before,:root[data-theme="dark"] .ab-group th,:root[data-theme="dark"] .hr-kpis small,:root[data-theme="dark"] .hr-sw span,:root[data-theme="dark"] .hr-qs small,:root[data-theme="dark"] .hr-det,:root[data-theme="dark"] .views-crumb,:root[data-theme="dark"] .tf-slider label{color:var(--muted)}:root[data-theme="dark"] .tf-slider output{color:var(--ink)}:root[data-theme="dark"] .s-u{background:#f6c453;color:#3a2600}}
+
+/* Depth: raised cards, glossy bars, a lit donut, raised table heads */
+.hcard,.panel,.og-card,.cm-card{box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(60,42,8,.06),0 8px 16px -6px rgba(60,42,8,.14),0 24px 44px -22px rgba(60,42,8,.28);background-image:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0) 38%)}
+a.hcard,.og-card{transition:transform .18s ease,box-shadow .18s ease}
+a.hcard:hover,.og-card:hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(60,42,8,.07),0 14px 24px -8px rgba(60,42,8,.2),0 34px 54px -24px rgba(60,42,8,.34)}
+.bar,.sent{box-shadow:inset 0 2px 4px rgba(40,30,10,.2),inset 0 -1px 0 rgba(255,255,255,.7)}
+.bar i{background:linear-gradient(180deg,#5fd07f 0%,#27a853 45%,#12873a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 5px rgba(18,135,58,.45)}
+.s-g{background:linear-gradient(180deg,#63d283 0%,#2aa14d 48%,#177a35 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 5px rgba(0,0,0,.18)}
+.s-n{background:linear-gradient(180deg,#f4f8e6,#dfe9c6);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 5px rgba(0,0,0,.08)}
+.s-u{background:linear-gradient(180deg,#ffd877,#f0b22f 55%,#d89a12);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 5px rgba(0,0,0,.14)}
+.donut svg{filter:drop-shadow(0 6px 5px rgba(120,80,10,.3));overflow:visible}
+.d-track{stroke:#efe0b8;filter:drop-shadow(inset 0 0 2px rgba(0,0,0,.2))}
+.d-arc{stroke:#d9920c;filter:drop-shadow(0 2px 1px rgba(255,255,255,.7))}
+.spark{filter:drop-shadow(0 4px 3px rgba(40,60,50,.28))}.sp-line{stroke-width:2.8}
+.hc-ic,.bl-ic{filter:drop-shadow(0 2px 2px rgba(150,100,10,.25))}
+.chip-lvl,.bd-count.soft{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 2px rgba(60,42,8,.15)}
+.vc svg path[stroke],.vc svg polyline{filter:drop-shadow(0 3px 2px rgba(30,40,35,.25))}
+.vc svg rect[fill]:not([fill="none"]){filter:drop-shadow(0 3px 2px rgba(30,40,35,.22))}
+.table-wrap,.vc-table{border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 8px 18px -8px rgba(60,42,8,.22);border:1px solid #eadfc4;overflow:auto;background:#fffdf8}
+table th{background:linear-gradient(180deg,#fbf5e4,#f1e7cb);box-shadow:inset 0 -2px 0 rgba(160,120,30,.22),inset 0 1px 0 #fff}
+table tbody tr:nth-child(even) td{background:rgba(246,238,216,.38)}
+table tbody tr{transition:background .12s}table tbody tr:hover td{background:rgba(240,194,107,.2)}
+table td,table th{border-color:#efe5cb}
+/* phones: the shortcut cards keep whole words */
+@media(max-width:700px){
+.home-row.links .bar-light{flex-wrap:wrap}
+.home-row.links .bar-light strong{font-size:15px;overflow-wrap:break-word;word-break:normal;hyphens:auto;flex:1 1 90px}
+.home-row.links .bd-go{display:none}
+.home-row.links .bar-light{padding:14px 14px}
+}
+@media screen{
+:root[data-theme="dark"] .hcard,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .og-card,:root[data-theme="dark"] .cm-card{box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 8px 18px -6px rgba(0,0,0,.55),0 26px 44px -20px rgba(0,0,0,.65);background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 40%)}
+:root[data-theme="dark"] .bar,:root[data-theme="dark"] .sent{box-shadow:inset 0 2px 5px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.08)}
+:root[data-theme="dark"] .d-track{stroke:#3a3520}
+:root[data-theme="dark"] .donut svg{filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+:root[data-theme="dark"] .table-wrap,:root[data-theme="dark"] .vc-table{background:var(--panel);border-color:var(--line);box-shadow:0 8px 18px -8px rgba(0,0,0,.6)}
+:root[data-theme="dark"] table th{background:linear-gradient(180deg,#2a342d,#202a24);box-shadow:inset 0 -2px 0 rgba(240,194,107,.25),inset 0 1px 0 rgba(255,255,255,.06)}
+:root[data-theme="dark"] table tbody tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+:root[data-theme="dark"] table tbody tr:hover td{background:rgba(240,194,107,.1)}
+:root[data-theme="dark"] table td,:root[data-theme="dark"] table th{border-color:var(--line)}
+:root[data-theme="dark"] .vc svg path[stroke],:root[data-theme="dark"] .vc svg polyline{filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+}
+.home .home-row.r3>.hcard:first-child .hc-top h2,.results-hub .home-row.r3>.hcard:first-child .hc-top h2{font-size:14px;font-weight:600;color:var(--muted)}
+/* Vibe Check pages: raised tiles, bevelled bars and marks */
+.vc .vc-kpi{background:linear-gradient(180deg,#fbf8ef,#efe9d8);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(60,42,8,.1),0 10px 18px -10px rgba(60,42,8,.3)}
+.vc-svg rect.vc-mark,.vc-svg rect:not(.vc-hit):not([fill="none"]){stroke:rgba(255,255,255,.55);stroke-width:1.4;filter:drop-shadow(0 3px 2px rgba(30,40,35,.3))}
+.vc-svg circle{filter:drop-shadow(0 2px 2px rgba(30,40,35,.35))}
+.vc-svg path[stroke]:not([stroke="none"]){filter:drop-shadow(0 4px 3px rgba(30,40,35,.3))}
+.family-tile small{overflow-wrap:break-word;word-break:normal;font-size:13px}
+@media(max-width:700px){.family-tile small{font-size:13px;hyphens:auto}.family-tiles{gap:8px}}
+@media screen{:root[data-theme="dark"] .vc .vc-kpi{background:linear-gradient(180deg,#27322b,#1d2620);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 18px -10px rgba(0,0,0,.7)}
+:root[data-theme="dark"] .vc-svg rect.vc-mark,:root[data-theme="dark"] .vc-svg rect:not(.vc-hit):not([fill="none"]){stroke:rgba(255,255,255,.18);filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}}
+.vc-svg path.vc-mark{stroke:rgba(255,255,255,.5);stroke-width:1.2;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.16)) drop-shadow(0 5px 3px rgba(20,30,25,.28));transition:filter .15s,transform .15s}
+.vc-svg path.vc-mark:hover{filter:drop-shadow(2px 2px 0 rgba(0,0,0,.2)) drop-shadow(0 8px 5px rgba(20,30,25,.34)) brightness(1.06)}
+.vc-table th,.vc table th{position:sticky;top:0}
+@media screen{:root[data-theme="dark"] .vc-svg path.vc-mark{stroke:rgba(255,255,255,.2);filter:drop-shadow(2px 2px 0 rgba(0,0,0,.4)) drop-shadow(0 5px 4px rgba(0,0,0,.6))}}
