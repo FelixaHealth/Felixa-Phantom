@@ -13,6 +13,8 @@
 <p>Built from the latest check of each community, weighted by the messages it rated.</p>
 <a class="btn" href="/compare">{{ lu('git-compare', 18) }}<span>Compare communities</span></a></div>{% endif %}
 </section>
+{% set here = 'org' %}{% include "_orgnav.html" %}
+
 
 <section class="ovsec" aria-labelledby="og-h"><div class="ovx-h"><div><h2 id="og-h">Communities</h2><p>Each community has its own folders, checks and results.</p></div></div>
 <a class="og-addtop" href="/communities/new"><span class="og-addtop-ic">{{ lu('plus', 26) }}</span><span class="og-addtop-t"><b>Add a community</b><small>Any place where your people talk. Each one keeps its own folders and analytics.</small></span><span class="og-tiles">{% for k in ['reddit','youtube','discord','facebook','whatsapp'] %}{{ pf_tile(k, 32)|safe }}{% endfor %}</span><span class="og-addtop-go">{{ icon('chevron') }}</span></a>
@@ -25,7 +27,7 @@
 <p class="og-usual">{% if c.against_usual is not none %}{% set d = c.against_usual %}{% if d|abs < 0.5 %}<b>At its own usual level</b>{% else %}<b class="{{ 'good' if d > 0 else 'bad' }}">{{ (d|abs)|round|int }} point{{ '' if (d|abs)|round|int == 1 else 's' }} {{ 'above' if d > 0 else 'below' }} its own usual</b>{% endif %} <span>(usual {{ c.usual|round|int }})</span>
 {% elif c.health is not none %}<span>Its own usual level shows after {{ [min_history - c.earlier, 1]|max }} more check{{ '' if min_history - c.earlier == 1 else 's' }}.</span>{% else %}<span>No check yet.</span>{% endif %}</p>
 {% if c.spark|length > 1 %}<svg class="og-spark" viewBox="0 0 260 40" width="100%" height="40" role="img" aria-label="Health score over the last {{ c.spark|length }} checks" preserveAspectRatio="none"><polyline points="{{ spark(c.spark) }}" fill="none" stroke="{{ p.color if c.platform else 'var(--accent)' }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>{% else %}<div class="og-spark"></div>{% endif %}
-<div class="og-foot"><span>{{ '{:,}'.format(c.messages) }} messages · {{ c.folders }} folder{{ '' if c.folders == 1 else 's' }}</span>{% if c.checks %}<a class="btn" href="/analysis/{{ c.aid }}/results">{{ lu('chart-column', 18) }}<span>Open analytics</span></a>{% else %}<a class="btn" href="/analysis/{{ c.aid }}/analytics">{{ lu('file-up', 18) }}<span>Add messages</span></a>{% endif %}</div></li>{% endfor %}</ul>
+<div class="og-foot"><span class="og-links"><a href="/database?q={{ c.name|urlencode }}">{{ lu('database', 14) }}Database</a><a href="/compare?mode=timeframes&community={{ c.aid }}">{{ lu('git-compare', 14) }}Compare</a></span><span>{{ '{:,}'.format(c.messages) }} messages · {{ c.folders }} folder{{ '' if c.folders == 1 else 's' }}</span>{% if c.checks %}<a class="btn" href="/analysis/{{ c.aid }}/results">{{ lu('chart-column', 18) }}<span>Open analytics</span></a>{% else %}<a class="btn" href="/analysis/{{ c.aid }}/analytics">{{ lu('file-up', 18) }}<span>Add messages</span></a>{% endif %}</div></li>{% endfor %}</ul>
 {% else %}<p class="small-note">No communities yet. Add the first one to start.</p>{% endif %}
 </section>
 

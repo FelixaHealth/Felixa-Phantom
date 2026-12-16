@@ -1672,3 +1672,9 @@ table td,table th{border-color:#efe5cb}
 @media(max-width:700px){.og-hero{padding:16px;gap:14px;border-radius:18px}.og-facts{grid-template-columns:1fr 1fr}.og-facts li.ok{grid-column:1/-1}.og-gauge-n b{font-size:38px}}
 .og-hero .og-d{white-space:nowrap}.og-hero-top{align-items:flex-start}.og-hero .wp-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 @media(max-width:700px){.og-hero .lk-big{flex:0 0 auto;transform:scale(.62);transform-origin:top left;margin:0 -34px -34px 0}.og-hero-t h1{font-size:26px}}
+
+/* One strip joins Organization, Database and Competitive analysis */
+.og-tabs{display:flex;gap:6px;flex-wrap:wrap;background:#ece5d3;border:1px solid var(--line);border-radius:999px;padding:5px;width:fit-content;max-width:100%;margin:2px 0 4px}.og-tabs a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;color:var(--ink);font-weight:650;font-size:14px;text-decoration:none;min-height:40px}.og-tabs a.on{background:#242e22;color:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.45)}.og-tabs a:not(.on):hover{background:#fff}
+.og-links{display:flex;gap:12px;flex-wrap:wrap}.og-links a,.cm-db{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:650;color:var(--link,#8a5a08);text-decoration:none}.og-links a:hover,.cm-db:hover{text-decoration:underline}.cm-db{margin-top:4px}.db-acts{display:flex;gap:6px;flex-wrap:wrap}
+@media screen{:root[data-theme="dark"] .og-tabs{background:#1f271f;border-color:#34402f}:root[data-theme="dark"] .og-tabs a.on{background:#e9e2cf;color:#1a211a}:root[data-theme="dark"] .og-tabs a:not(.on):hover{background:#2a342a}}
+@media(max-width:700px){.og-tabs{width:100%;justify-content:space-between}.og-tabs a{padding:8px 10px;font-size:13px;flex:1 1 auto;justify-content:center}.og-tabs a span{white-space:nowrap}}
