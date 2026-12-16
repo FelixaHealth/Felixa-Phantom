@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_look.html" import chip, picker %}{% block title %}Felixa Phantom — {{ org.name or 'Organization' }}{% endblock %}
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_look.html" import chip, picker %}{% from "_t3d.html" import donut3d %}{% block title %}Felixa Phantom — {{ org.name or 'Organization' }}{% endblock %}
 {% macro ring(value, color) %}{% set v = value if value is not none else 0 %}<svg class="og-ring" viewBox="0 0 76 76" width="76" height="76" role="img" aria-label="{% if value is none %}No health score yet{% else %}Health score {{ value|round|int }} out of 100{% endif %}"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="{{ color }}" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ '%.1f'|format(188.5 * v / 100) }} 188.5" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">{% if value is none %}–{% else %}{{ value|round|int }}{% endif %}</text></svg>{% endmacro %}
 {% macro delta(value, good_up=True) %}{% if value is not none %}{% set up = value > 0 %}{% set flat = (value|abs) < 0.5 %}<span class="og-d {{ '' if flat else ('good' if up == good_up else 'bad') }}">{{ lu('trending-up' if up else 'trending-down', 14) if not flat else '' }}{% if flat %}no change{% else %}{{ '+' if up else '−' }}{{ (value|abs)|round|int }}{% endif %}</span>{% endif %}{% endmacro %}
 {% block content %}
@@ -7,7 +7,7 @@
 </section>
 <ul class="og-chips" aria-label="At a glance"><li>{{ lu('messages-square', 15) }}<span>{{ cards|length }} communit{{ 'y' if cards|length == 1 else 'ies' }}</span></li><li>{{ lu('folder', 15) }}<span>{{ '{:,}'.format(total_messages) }} messages</span></li><li class="ok">{{ lu('shield-check', 15) }}<span>Names are replaced by P1, P2…</span></li></ul>
 
-{% if score is not none %}<section class="hcard og-score"><div class="og-score-in">{{ ring(score, 'var(--accent)') }}<div><h2>Organization health score {{ delta(change) }}</h2><p>Built from the latest check of each community, each counted by the messages it rated. Every community stays visible below.</p></div>
+{% if score is not none %}<section class="hcard og-score"><div class="og-score-in">{{ donut3d(score, '#8a5a08', 'Organization health score ' ~ (score|round|int) ~ ' out of 100. Drag to tilt.', 120) }}<div><h2>Organization health score {{ delta(change) }}</h2><p>Built from the latest check of each community, each counted by the messages it rated. Every community stays visible below.</p></div>
 <a class="btn" href="/compare">{{ lu('git-compare', 18) }}<span>Compare communities</span></a></div></section>{% endif %}
 
 <section class="ovsec" aria-labelledby="og-h"><div class="ovx-h"><div><h2 id="og-h">Communities</h2><p>Each community has its own folders, checks and results.</p></div></div>
@@ -25,9 +25,7 @@
 {% else %}<p class="small-note">No communities yet. Add the first one to start.</p>{% endif %}
 </section>
 
-<section class="ovsec" aria-labelledby="oc-h"><div class="ovx-h"><div><h2 id="oc-h">Competitive analysis</h2><p>Put communities side by side, or one timeframe against another.</p></div></div>
-<div class="og-two"><a class="hcard og-cmp" href="/compare?mode=communities"><span class="og-cmp-ic">{{ lu('git-compare', 22) }}</span><div><h3>Compare communities</h3><p>The numbers of every community over the same timeframe, each also read against its own usual level.</p></div><span class="bd-go">{{ icon('chevron') }}</span></a>
-<a class="hcard og-cmp" href="/compare?mode=timeframes"><span class="og-cmp-ic">{{ lu('calendar-range', 22) }}</span><div><h3>Compare timeframes</h3><p>This month against last month, for the whole organization or one community.</p></div><span class="bd-go">{{ icon('chevron') }}</span></a></div></section>
+
 </div></div>
 <dialog class="wp-dialog" id="org-look" aria-labelledby="org-look-h"><form method="post" action="/organization/edit" class="set-form"><h2 id="org-look-h">Name, icon and colour</h2>
 <label class="field">Organization name<input name="org_name" value="{{ org.name }}" maxlength="80" placeholder="For example: Felixa"></label>{{ picker(org.icon, org.color) }}

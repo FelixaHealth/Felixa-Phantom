@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Competitive analysis{% endblock %}
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_t3d.html" import bars3d %}{% block title %}Felixa Phantom — Competitive analysis{% endblock %}
 {% macro dv(key, diff) %}{% if diff is not none %}{% set t = tone(key, diff) %}{% set dec = 1 if key != 'health' else 0 %}<span class="og-d {{ t }}">{% if t == '' %}no change{% else %}{{ lu('trending-up' if diff > 0 else 'trending-down', 14) }}{{ '+' if diff > 0 else '−' }}{{ (diff|abs)|round(dec) }}{% endif %}</span>{% endif %}{% endmacro %}
 {% macro num(key, v, dec, suf) %}{% if v is none %}<span class="cm-none">–</span>{% else %}<b>{{ v|round(dec) if dec else v|round|int }}</b><small>{{ suf }}</small>{% endif %}{% endmacro %}
 {% block content %}
@@ -13,6 +13,7 @@
 
 {% if not cards %}<section class="panel"><p>There are no communities to compare yet.</p><a class="btn primary" href="/communities/new">{{ icon('plus') }} Add a community</a></section>
 {% elif mode == 'communities' %}
+{% if t3d %}<section class="hcard cm-card"><h2>Health score, this period against the one before</h2><p class="small-note">One pair of bars for each community. Drag the chart to tilt it.</p>{{ bars3d(t3d, 'Health score of each community, now and in the period before', ['Period before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
 <section class="hcard cm-card"><div class="table-wrap"><table class="cm-table"><caption class="sr-only">The last {{ days }} days of each community, with the change against the period before</caption>
 <thead><tr><th scope="col">Last {{ days }} days<br><small>change against the {{ 'same dates a year earlier' if against == 'year' else 'period before' }}</small></th>{% for c in comp %}<th scope="col"><span class="cm-head">{{ pf_tile(c.platform, 28)|safe }}<a href="/analysis/{{ c.aid }}/results">{{ c.name }}</a></span></th>{% endfor %}</tr></thead>
 <tbody>{% for key, label, ic, up, dec, suf in measures %}<tr><th scope="row"><span class="cm-m">{{ lu(ic, 20) }}{{ label }}</span></th>{% for c in comp %}<td>{{ num(key, c.now[key], dec, suf) }}<div>{{ dv(key, c.diff[key]) }}</div></td>{% endfor %}</tr>{% endfor %}
@@ -20,6 +21,7 @@
 {% if not any_data %}<p class="small-note">No check fell inside the last {{ days }} days. Run a check, or choose a longer timeframe.</p>{% endif %}</section>
 <section class="hcard cm-card"><h2>Health score over time</h2><p class="small-note">One line for each community, one point for each check.</p>{{ chart|safe }}</section>
 {% else %}
+{% if t3d %}<section class="hcard cm-card"><h2>The two timeframes in 3D</h2><p class="small-note">Each bar is a share of its own scale: the health score out of 100, the Vibe Check out of 10.</p>{{ bars3d(t3d, 'Health score and Vibe Check in the two timeframes', ['Before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
 <section class="hcard cm-card"><form method="get" action="/compare" class="cm-pick"><input type="hidden" name="mode" value="timeframes"><input type="hidden" name="days" value="{{ days }}"><input type="hidden" name="against" value="{{ against }}">
 <label for="cm-who">Compare for</label><select id="cm-who" name="community" data-nav><option value="">The whole organization</option>{% for c in cards %}<option value="{{ c.aid }}"{% if which == c.aid %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select><noscript><button class="btn">Show</button></noscript></form>
 <div class="table-wrap"><table class="cm-table cm-two"><caption class="sr-only">Two timeframes side by side</caption>

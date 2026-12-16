@@ -1,0 +1,18 @@
+{# True 3D charts: bars (cuboids) and an extruded donut, tilted by dragging or with the buttons (static/tilt3d.js). #}
+{% macro bars3d(chart, title, legend=none) %}
+<figure class="t3d" data-t3d data-w="{{ chart.width }}" data-h="{{ chart.height }}" tabindex="0" aria-label="{{ title }}. Use the arrow keys or drag to tilt." style="--cw:{{ chart.width }}px;--ch:{{ chart.height }}px;--bw:{{ chart.bar }}px">
+<div class="t3d-view"><div class="t3d-fit"><div class="t3d-world">
+<div class="t3d-floor"></div>
+{% for g in chart.groups %}{% for b in g.bars %}<div class="t3d-bar{% if b.faded %} faded{% endif %}" style="--x:{{ b.x|round(1) }}px;--h:{{ b.h }}px;--c:{{ b.color }};--i:{{ loop.index0 + loop.parent_index0 if false else loop.index0 }}">
+<i class="f fr"></i><i class="f bk"></i><i class="f lf"></i><i class="f rt"></i><i class="f tp"></i>
+<span class="t3d-val" style="--h:{{ b.h }}px">{{ b.text }}</span></div>{% endfor %}
+<span class="t3d-name" style="--x:{{ g.cx|round(1) }}px">{{ g.name }}</span>{% endfor %}
+</div></div></div>
+<figcaption class="t3d-ctl"><span class="t3d-hint">Drag to tilt, or use the buttons</span><span class="t3d-btns" role="group" aria-label="Tilt the chart"><button type="button" data-tilt="up" aria-label="Tilt up">↑</button><button type="button" data-tilt="down" aria-label="Tilt down">↓</button><button type="button" data-tilt="left" aria-label="Turn left">←</button><button type="button" data-tilt="right" aria-label="Turn right">→</button><button type="button" data-tilt="reset">Reset</button></span>
+{% if legend %}<span class="t3d-key"><i class="faded"></i>{{ legend[0] }}<i></i>{{ legend[1] }}</span>{% endif %}</figcaption>
+</figure>{% endmacro %}
+{% macro donut3d(value, color, label, size=132) %}
+{% set v = value if value is not none else 0 %}{% set arc = (251.3 * v / 100)|round(1) %}
+<div class="t3d t3d-donut" data-t3d data-flat="1" tabindex="0" role="img" aria-label="{{ label }}" style="--ds:{{ size }}px;--c:{{ color }}"><div class="t3d-view"><div class="t3d-world">
+{% for z in range(0, 12) %}<svg class="t3d-layer" viewBox="0 0 100 100" aria-hidden="true" style="--z:{{ z }}"><circle cx="50" cy="50" r="40" fill="none" stroke="#e5dcc2" stroke-width="14"/><circle cx="50" cy="50" r="40" fill="none" stroke="{{ color }}" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{ arc }} 251.3" transform="rotate(-90 50 50)"/></svg>{% endfor %}
+<span class="t3d-dv">{{ v|round|int if value is not none else '–' }}</span></div></div></div>{% endmacro %}

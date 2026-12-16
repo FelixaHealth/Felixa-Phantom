@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Database{% endblock %}
+{% block content %}
+<div class="shell"><div class="stage og db">
+<section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ lu('database', 26) }}</span></span><div><div class="wp-title"><h1>Database</h1></div><p>Every community, folder and check in one place. Narrow it by name, platform, folder or a range on the calendar.</p></div></section>
+<form class="hcard db-filters" method="get" action="/database" role="search" aria-label="Filters">
+<input type="hidden" name="tab" value="{{ f.tab }}">
+<label class="field db-q"><span>Search</span><input type="search" name="q" value="{{ f.q }}" placeholder="Community name" autocomplete="off"></label>
+<label class="field"><span>Platform</span><select name="platform"><option value="">All platforms</option>{% for p in platforms %}<option value="{{ p.key }}"{% if f.platform == p.key %} selected{% endif %}>{{ p.label }}</option>{% endfor %}</select></label>
+<label class="field"><span>Folder</span><select name="folder"><option value="">All folders</option>{% for n in folder_names %}<option value="{{ n }}"{% if f.folder == n %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+<label class="field"><span>From</span><input type="date" name="from" value="{{ f.start or '' }}"></label>
+<label class="field"><span>To</span><input type="date" name="to" value="{{ f.end or '' }}"></label>
+<div class="db-act"><button class="btn primary">{{ lu('search', 18) }}<span>Apply</span></button><a class="btn" href="/database?tab={{ f.tab }}">Clear</a></div>
+<p class="db-presets" aria-label="Quick ranges">{% for d, label in presets %}<a class="db-chip{% if f.days == d %} on{% endif %}" href="{{ link(**{'from': '', 'to': '', 'days': d}) }}">{{ label }}</a>{% endfor %}</p>
+</form>
+<ul class="og-chips" aria-label="Totals"><li>{{ lu('messages-square', 15) }}<span>{{ data.totals.communities }} communit{{ 'y' if data.totals.communities == 1 else 'ies' }}</span></li><li>{{ lu('folder', 15) }}<span>{{ data.totals.folders }} folder{{ '' if data.totals.folders == 1 else 's' }}</span></li><li>{{ lu('chart-column', 15) }}<span>{{ data.totals.checks }} check{{ '' if data.totals.checks == 1 else 's' }}</span></li><li>{{ lu('file-text', 15) }}<span>{{ '{:,}'.format(data.totals.messages) }} messages</span></li></ul>
+<nav class="db-tabs" aria-label="Tables">{% for key, label in tabs %}<a href="{{ link(tab=key) }}"{% if f.tab == key %} class="on" aria-current="page"{% endif %}>{{ label }} <b>{{ data.totals[key] }}</b></a>{% endfor %}</nav>
+<div class="table-wrap db-table" tabindex="0" role="region" aria-label="{{ f.tab }} table">
+{% if f.tab == 'communities' %}<table><thead><tr><th scope="col">Community</th><th scope="col">Platform</th><th scope="col">Messages</th><th scope="col">Folders</th><th scope="col">Checks</th><th scope="col">Health</th><th scope="col">Vibe</th><th scope="col">Last check</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead><tbody>
+{% for c in data.communities %}<tr><th scope="row"><span class="db-name">{{ pf_tile(c.platform, 30)|safe }}<a href="/analysis/{{ c.aid }}/workspace">{{ c.name }}</a></span></th><td>{{ communities.get(c.platform).label if c.platform else '—' }}</td><td>{{ '{:,}'.format(c.messages) }}</td><td>{% if c.folders %}{% for n in c.folders[:4] %}<span class="db-chip sm">{{ n }}</span>{% endfor %}{% if c.folders|length > 4 %}<span class="db-chip sm">+{{ c.folders|length - 4 }}</span>{% endif %}{% else %}—{% endif %}</td><td>{{ c.checks }}</td><td>{{ c.health|round|int if c.health is not none else '—' }}</td><td>{{ '%.1f'|format(c.vibe) if c.vibe is not none else '—' }}</td><td>{{ c.last_when.strftime('%d %b %Y') if c.last_when else '—' }}</td><td><a class="btn" href="/analysis/{{ c.aid }}/{{ 'results' if c.checks else 'analytics' }}">{{ 'Analytics' if c.checks else 'Add messages' }}</a></td></tr>
+{% else %}<tr><td colspan="9" class="db-none">No community matches these filters.</td></tr>{% endfor %}</tbody></table>
+{% elif f.tab == 'folders' %}<table><thead><tr><th scope="col">Folder</th><th scope="col">Community</th><th scope="col">Platform</th><th scope="col">Messages</th></tr></thead><tbody>
+{% for r in data.folders %}<tr><th scope="row">{{ lu('folder', 16) }} <a href="/analysis/{{ r.aid }}/workspace">{{ r.path }}</a></th><td>{{ r.community }}</td><td>{{ communities.get(r.platform).label if r.platform else '—' }}</td><td>{{ '{:,}'.format(r.messages) }}</td></tr>
+{% else %}<tr><td colspan="4" class="db-none">No folder matches these filters.</td></tr>{% endfor %}</tbody></table>
+{% else %}<table><thead><tr><th scope="col">Date</th><th scope="col">Community</th><th scope="col">Messages</th><th scope="col">Health</th><th scope="col">Vibe</th><th scope="col">Heated per 100</th><th scope="col">Care per 100</th></tr></thead><tbody>
+{% for r in data.checks %}<tr><th scope="row">{{ r.when.strftime('%d %b %Y') }}</th><td><a href="/analysis/{{ r.aid }}/results">{{ r.community }}</a></td><td>{{ '{:,}'.format(r.n) if r.n else '—' }}</td><td>{{ r.health|round|int if r.health is not none else '—' }}</td><td>{{ '%.1f'|format(r.vibe) if r.vibe is not none else '—' }}</td><td>{{ '%.1f'|format(r.heated) if r.heated is not none else '—' }}</td><td>{{ '%.1f'|format(r.empathy) if r.empathy is not none else '—' }}</td></tr>
+{% else %}<tr><td colspan="7" class="db-none">No check matches these filters.</td></tr>{% endfor %}</tbody></table>{% endif %}
+</div>
+</div></div>
+{% endblock %}
