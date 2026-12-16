@@ -167,7 +167,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
 })();
 
 
-// Side menu: the menu button folds it away (the page then uses the whole window) and opens it again. It is open on every visit, on a phone too; the arrow folds it, and the choice is kept for the visit.
+// Side menu: the menu button folds it away (the page then uses the whole window) and opens it again. It is open on a computer and closed on a phone at the start of a visit; the button opens it, the arrow folds it, and the choice is kept for the visit.
 (() => {
   const btns = [...document.querySelectorAll('[data-menu]')]; if (!btns.length) return;
   const root = document.documentElement;
