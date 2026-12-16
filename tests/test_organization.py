@@ -147,7 +147,7 @@ class Pages(AppCase):
         a = self.store.create_community('Felixa server', 'discord')
         b = self.store.create_community('Felixa subreddit', 'reddit')
         page = self.client.get('/organization').text
-        for needle in ('Felixa server', 'Felixa subreddit', 'Discord', 'Reddit', 'Add a community', 'Compare communities', 'Compare timeframes', 'Names are replaced by P1, P2'):
+        for needle in ('Felixa server', 'Felixa subreddit', 'Discord', 'Reddit', 'Add a community', 'Names are replaced by P1, P2'):
             self.assertIn(needle, page, needle)
         self.assertIn(f'/analysis/{a}/workspace', page)
         self.assertIn(f'/analysis/{b}/analytics', page)                                          # no check yet: the card asks for messages
@@ -184,7 +184,7 @@ class Pages(AppCase):
         page = self.client.get('/compare').text
         for needle in ('Night Owls Community', 'Harbour Support Team', 'Health score', 'Vibe Check', 'Heated per 100', 'Care per 100', 'Against its own usual', 'Not enough history yet'):
             self.assertIn(needle, page, needle)
-        self.assertIn('class="side-link sx-compare on"', page)
+        self.assertIn('class="side-link sub on" href="/compare"', page)
 
     def test_compare_timeframes_for_the_organization_and_for_one_community(self):
         import demo_data
@@ -234,3 +234,36 @@ class CreateAsksThreeThings(AppCase):
         self.client.post('/communities/new', data={'platform': 'reddit', 'name': 'Up one'}, follow_redirects=False)
         row = next(w for w in self.store.workplace_names() if w['name'] == 'Up one')
         self.assertEqual(self.store.get_analysis(row['id'])['connection'], 'upload')
+
+
+class DatabaseAndDepth(AppCase):
+    def test_the_database_lists_communities_folders_and_checks_and_filters_them(self):
+        aid = self.with_chat(name='Beta Crew')
+        page = self.client.get('/database').text
+        for needle in ('Database', 'Beta Crew', 'type="date"', 'Last 30 days', 'Communities', 'Folders', 'Checks'):
+            self.assertIn(needle, page, needle)
+        self.assertIn('Beta Crew', self.client.get('/database?q=beta').text)
+        self.assertNotIn('Beta Crew</a>', self.client.get('/database?q=nothing-like-it').text)
+        self.assertIn('No community matches', self.client.get('/database?q=nothing-like-it').text)
+        self.assertIn('No check matches', self.client.get('/database?tab=checks&from=2001-01-01&to=2001-01-02').text)
+        self.assertEqual(self.client.get('/database?tab=folders&platform=nope&from=bad').status_code, 200)
+
+    def test_compare_now_lives_under_results_and_the_organization_page_has_no_such_section(self):
+        aid = self.with_chat(name='Gamma')
+        self.assertIn('Competitive analysis', self.client.get(f'/analysis/{aid}/results').text)
+        self.assertNotIn('Competitive analysis', self.client.get('/organization').text)
+        menu = self.client.get('/organization').text
+        self.assertIn('href="/database"', menu)
+        self.assertIn('<span>Compare</span>', menu)
+
+    def test_the_3d_layout_gives_every_bar_a_height_and_the_chart_a_width(self):
+        comp = [{'name': 'A', 'platform': 'discord', 'now': {'health': 80}, 'before': {'health': 40}},
+                {'name': 'B', 'platform': '', 'now': {'health': None}, 'before': {'health': None}}]
+        chart = organization.t3d_communities(comp)
+        self.assertEqual(len(chart['groups']), 1)
+        before, now = chart['groups'][0]['bars']
+        self.assertGreater(now['h'], before['h'])
+        self.assertGreater(chart['width'], 0)
+        self.assertIsNone(organization.t3d_communities([]))
+        tf = {'now': {'health': 60, 'vibe': 7.5}, 'before': {'health': None, 'vibe': None}}
+        self.assertEqual(len(organization.t3d_timeframes(tf)['groups']), 2)

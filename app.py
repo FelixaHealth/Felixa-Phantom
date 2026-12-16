@@ -1295,6 +1295,19 @@ async def community_create(request: Request):
     return redirect(f'/analysis/{aid}/analytics', note)
 
 
+@app.get('/database', response_class=HTMLResponse)
+def database_page(request: Request):
+    """The communities database: communities, folders and checks in tables, narrowed by name, platform, folder and a calendar range."""
+    import database
+    f = database.parse(dict(request.query_params))
+    data = database.build(f)
+
+    def link(**kw):
+        q = {'q': f['q'], 'platform': f['platform'], 'folder': f['folder'], 'from': f['start'] or '', 'to': f['end'] or '', 'tab': f['tab'], **kw}
+        return '/database?' + '&'.join(f'{k}={quote(str(v))}' for k, v in q.items() if v not in ('', None))
+    return render(request, 'database.html', f=f, data=data, tabs=database.TABS, presets=database.PRESETS, folder_names=database.folder_names(), platforms=communities.PLATFORMS, link=link)
+
+
 COMPARE_MODES = ('communities', 'timeframes')
 
 
@@ -1326,7 +1339,8 @@ def compare_page(request: Request, mode: str = 'communities', days: int = 30, ag
             chart = dashboard.figure(lambda w: dashboard.lines(series[:dashboard.MAX_LINES], title='Health score over time', desc='Health score at each check, out of 100, one line for each community.',
                                                                y_max=100, ticks=[0, 25, 50, 75, 100], width=w))
     return render(request, 'compare.html', mode=mode, days=days, against=against, which=which, cards=items, comp=comp, tf=tf, periods=organization.PERIODS, measures=organization.MEASURES,
-                  link=link, chart=chart, assets=vibe_check.assets_html(), any_data=any(c['now']['checks'] for c in comp), tone=organization.tone)
+                  link=link, chart=chart, assets=vibe_check.assets_html(), any_data=any(c['now']['checks'] for c in comp), tone=organization.tone,
+                  t3d=organization.t3d_communities(comp) if mode == 'communities' else (organization.t3d_timeframes(tf) if tf else None))
 
 
 @app.post('/demo/remove')
