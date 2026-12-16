@@ -90,7 +90,7 @@
     }
     say('Adding the text…', 1);
     const post = document.createElement('form');
-    post.method = 'post'; post.action = form.dataset.transcript;
+    post.method = 'post'; post.action = appPath(form.dataset.transcript);
     for (const [name, value] of [['items', JSON.stringify(items)], ['back', form.querySelector('input[name=back]').value]]) {
       const f = document.createElement('input'); f.type = 'hidden'; f.name = name; f.value = value; post.appendChild(f);
     }
