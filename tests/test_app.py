@@ -435,7 +435,7 @@ class Journey(AppCase):
         workspace = self.client.get(f'/analysis/{aid}/workspace').text
         workspace_folds = _Folds()
         workspace_folds.feed(workspace)
-        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'fo-src-fold', 'new-confirm'])      # the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
+        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'fo-src-fold', 'new-confirm', 'wl-rm'])      # the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
         self.assertEqual(workspace.count("addEventListener('beforeprint'"), 0, 'the workplace page holds no results to print')
 
     def test_the_csv_prints_only_the_vibe_check_blocks_there_is_something_to_say_in(self):
@@ -5091,8 +5091,9 @@ class WorkplaceManagement(AppCase):
         for needle in ('Delete evidence and results', 'Delete this workplace', f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
             self.assertIn(needle, zone_html, needle)
             self.assertEqual(main.count(needle) >= 1, True)
-        for needle in (f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
-            self.assertEqual(main.count(needle), 1, 'only in the danger zone')
+        self.assertEqual(main.count(f'action="/analysis/{aid}/clear-units"'), 1, 'only in the danger zone')
+        self.assertEqual(main.count(f'action="/analysis/{aid}/delete"'), 2, 'the danger zone, and the minus of the Workplaces list (which asks first)')
+        self.assertEqual(zone_html.count(f'action="/analysis/{aid}/delete"'), 1)
         self.assertNotIn('class="danger-panel"', main[:settings], 'not on the open page, only in the settings')
 
     def test_the_top_bar_picks_the_workplace_and_the_side_bar_is_only_new_analytics(self):

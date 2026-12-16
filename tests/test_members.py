@@ -207,14 +207,13 @@ class People(VaultCase):
         self.assertEqual(self.last('/api/license/member/accept')[2], {'product': 'phantom', 'token': 'INVITE', 'password': 'a long enough password'})
 
     # ---- the Members card, in Settings and on the Workplace page
-    def test_settings_show_the_members_card_only_with_a_licence(self):
+    def test_members_live_on_the_workplace_page_not_in_settings(self):
         page = self.signed_in().get('/settings').text
-        for key in ('id="members"', 'data-members', '/static/members.js', '/static/members.css'):
-            self.assertIn(key, page)
+        for key in ('id="members"', 'data-members', '/static/members.js'):
+            self.assertNotIn(key, page)                                                  # moved to the Workplace page
         with mock.patch.dict('os.environ', {'FELIXA_MASTER_URL': ''}):                  # a visit with no licence has nobody to manage
             client = self.browser()
             self.assertEqual(client.post('/vault/open', content=b'').status_code, 200)
-            self.assertNotIn('data-members', client.get('/settings').text)
             self.assertEqual(client.get('/settings/members.json').status_code, 404)
         js = self.browser().get('/static/members.js').text
         self.assertNotIn('innerHTML', js)                                                  # what a person typed is only ever text

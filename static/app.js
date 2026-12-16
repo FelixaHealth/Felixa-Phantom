@@ -116,6 +116,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
 (() => {
   const show = (d) => { if (!d || d.open) return; if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); };
   document.querySelectorAll('[data-dialog]').forEach((b) => b.addEventListener('click', () => show(document.getElementById(b.dataset.dialog))));
+  if (/[?&]look=1\b/.test(location.search)) show(document.getElementById('wp-look'));           // the pencil of the Workplaces list arrives here
   document.querySelectorAll('dialog.wp-dialog').forEach((d) => {
     d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => d.close()));
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });                      // a click on the dimmed page behind it closes it
