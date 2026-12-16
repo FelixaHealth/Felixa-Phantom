@@ -69,7 +69,7 @@ class DemoData(AppCase):
     def test_the_demo_can_be_taken_out_again_and_only_the_demo(self):
         mine = self.new_analysis(name='Mine')
         demo_data.load()
-        self.assertEqual(len(self.store.workplace_names()), 3)
+        self.assertEqual(len(self.store.workplace_names()), 1 + len(demo_data.NAMES))
         self.assertTrue(demo_data.loaded())
         self.assertIn('Demo data is loaded', self.client.get('/dashboard').text)
         r = self.client.post('/demo/remove')

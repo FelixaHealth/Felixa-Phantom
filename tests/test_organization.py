@@ -170,6 +170,8 @@ class Pages(AppCase):
         self.assertEqual(night['platform'], 'discord')
         self.assertGreaterEqual(night['checks'], 5)
         self.assertIsNotNone(night['usual'])                                                     # six checks: enough history
+        forum = next(c for c in items if c['name'].startswith('Open Forum'))
+        self.assertEqual(forum['platform'], 'reddit')
         team = next(c for c in items if c['name'].startswith('Harbour'))
         self.assertIsNone(team['usual'])                                                         # three checks: not yet
         page = self.client.get('/organization').text
