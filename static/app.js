@@ -124,7 +124,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
   const edit = document.getElementById('fo-edit');
   if (edit) document.querySelectorAll('[data-fo-edit]').forEach((b) => b.addEventListener('click', () => {
     const f = edit.querySelector('form'), name = f.elements.namedItem('name');
-    f.action = b.dataset.action; name.value = b.dataset.name;                                   // the one dialog is filled with the folder that was chosen
+    f.action = appPath(b.dataset.action); name.value = b.dataset.name;                                   // the one dialog is filled with the folder that was chosen
     f.querySelectorAll('input[name=icon]').forEach((r) => { r.checked = r.value === b.dataset.icon; });
     f.querySelectorAll('input[name=color]').forEach((r) => { r.checked = r.value === b.dataset.color; });
     show(edit); name.focus();
@@ -196,7 +196,7 @@ document.addEventListener('click', e => { document.querySelectorAll('.rn-more[op
 // High Risk, Over time: tapping a bar opens that day's exact messages.
 document.addEventListener('click', e => {
   const g = e.target.closest && e.target.closest('.hr-bar'); if (!g) return;
-  if (g.dataset.href) { window.location.href = g.dataset.href; return; }
+  if (g.dataset.href) { window.location.href = appPath(g.dataset.href); return; }
   const box = document.getElementById('hr-days'), day = document.getElementById('hr-day-' + g.dataset.day);
   if (box) box.open = true; if (day) { day.open = true; day.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 });

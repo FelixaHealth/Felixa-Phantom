@@ -21,7 +21,7 @@
   };
   const poll = async () => {
     let job = null;
-    try { const r = await fetch(dialog.dataset.jobUrl, { headers: { Accept: 'application/json' } }); if (r.ok && !r.redirected) job = await r.json(); } catch (e) { detail.textContent = 'Connection interrupted. Reconnecting…'; }
+    try { const r = await fetch(appPath(dialog.dataset.jobUrl), { headers: { Accept: 'application/json' } }); if (r.ok && !r.redirected) job = await r.json(); } catch (e) { detail.textContent = 'Connection interrupted. Reconnecting…'; }
     if (job && job.progress) {
       paint(job.progress);
       if (!['queued', 'running'].includes(job.status)) {
@@ -29,7 +29,7 @@
         title.textContent = job.status === 'complete' ? 'Done' : job.status === 'cancelled' ? 'Stopped' : 'This did not finish';
         dialog.classList.add(job.status === 'complete' ? 'ok' : 'bad');
         openBtn.hidden = false; openBtn.textContent = job.status === 'complete' ? 'Open the results' : 'Close';
-        const results = dialog.dataset.resultsUrl;
+        const results = appPath(dialog.dataset.resultsUrl);
         openBtn.onclick = () => { if (job.status === 'complete' && results) location.href = results; else location.reload(); };
         if (job.status === 'complete') setTimeout(() => { if (results) location.href = results; else location.reload(); }, 1200);
         return;

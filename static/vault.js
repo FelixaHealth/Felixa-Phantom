@@ -29,8 +29,9 @@
     });
   }
   function safeNext() {
-    var n = new URLSearchParams(location.search).get('next') || '/';
-    return n.charAt(0) === '/' && n.charAt(1) !== '/' ? n : '/';
+    var n = new URLSearchParams(location.search).get('next') || String.fromCharCode(47);
+    n = n.charCodeAt(0) === 47 && n.charCodeAt(1) !== 47 ? n : String.fromCharCode(47);
+    return window.appPath ? window.appPath(n) : n;      /* behind the website the way back into the app keeps its /phantom/app base */
   }
   /* A passkey locks this device's sign-in behind the fingerprint, face or PIN of the device. The passkey stays on the device; nothing about it is sent to a server. */
   var PK = 'phantom.passkey';

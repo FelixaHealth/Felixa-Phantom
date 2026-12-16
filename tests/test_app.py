@@ -5236,3 +5236,14 @@ class WelcomeScreen(AppCase):
         for needle in ('html.wl-on #welcome', '.wl-start', 'background:#242e22'):
             self.assertIn(needle, css)
         self.assertIn('data-show-welcome', self.client.get('/settings').text)
+
+
+class PrefixSafeScripts(unittest.TestCase):
+    """Behind the website the app lives under /phantom/app/; addresses read from data-* attributes must get that base."""
+    def test_scripts_use_app_path(self):
+        import pathlib
+        root = pathlib.Path(__file__).resolve().parent.parent / 'static'
+        self.assertIn('window.appPath=', (root / 'theme.js').read_text())
+        for name, needle in (('job.js', 'appPath('), ('run.js', 'appPath('), ('app.js', 'appPath('),
+                             ('voice-browser.js', 'appPath('), ('vault.js', 'appPath')):
+            self.assertIn(needle, (root / name).read_text(), name)
