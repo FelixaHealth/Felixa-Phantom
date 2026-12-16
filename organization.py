@@ -1,0 +1,154 @@
+"""The organization's numbers: one card for each community, the organization's own score, and the two comparisons (communities side by side, one timeframe
+against another).
+
+Everything is read from what the app keeps after each check (`dashboard.all_checks`): the health score, the Vibe Check score and the rates per 100 messages.
+No message and no name is read here. A score is judged against the community's *own usual level* (the average of its earlier checks), because a lively
+public forum and a calm moderators' group do not share one scale; that reading appears only once a community has at least MIN_HISTORY earlier checks."""
+import datetime as _dt
+
+import communities
+import dashboard
+import store
+
+MIN_HISTORY = 3                      # earlier checks a community needs before "its own usual" means anything
+SPARK_POINTS = 12
+PERIODS = ((7, '7 days'), (30, '30 days'), (90, '90 days'))
+# key, label, icon, higher is better, decimals, suffix
+MEASURES = (('health', 'Health score', 'heart-pulse', True, 0, ''),
+            ('vibe', 'Vibe Check', 'chart-column', True, 1, ' / 10'),
+            ('heated', 'Heated per 100', 'trending-up', False, 1, ''),
+            ('empathy', 'Care per 100', 'users', True, 1, ''))
+
+
+def _wavg(rows, key):
+    """The average of `key` over checks, each counted by the messages it rated. None when no check has the number."""
+    pairs = [(r[key], r['n']) for r in rows if r.get(key) is not None and r.get('n')]
+    total = sum(n for _v, n in pairs)
+    return sum(v * n for v, n in pairs) / total if total else None
+
+
+def _delta(now, before):
+    return None if now is None or before is None else now - before
+
+
+def usual_level(rows):
+    """A community's own usual health score from its checks before the latest one: (average, how many checks), or (None, n) while there are too few."""
+    earlier = [r for r in rows[:-1] if r['health'] is not None]
+    if len(earlier) < MIN_HISTORY:
+        return None, len(earlier)
+    return _wavg(earlier, 'health'), len(earlier)
+
+
+def cards(rows=None) -> list:
+    """One dict for each community, in the order they were made: its name, platform, messages, folders, latest scores and how they sit against its earlier checks."""
+    rows = dashboard.all_checks() if rows is None else rows
+    by = {}
+    for r in rows:
+        by.setdefault(r['aid'], []).append(r)
+    out = []
+    for w in store.workplace_names(limit=500):
+        a = store.get_analysis(w['id'])
+        mine = by.get(w['id'], [])
+        last = mine[-1] if mine else None
+        before = mine[-2] if len(mine) > 1 else None
+        usual, earlier = usual_level(mine)
+        health = last['health'] if last else None
+        out.append({'aid': w['id'], 'name': w['name'], 'platform': (a['platform'] or '') if a else '', 'color': w.get('color'), 'icon': w.get('icon'),
+                    'messages': store.count_units(w['id']), 'folders': len(store.folder_rows(w['id'])), 'checks': len(mine),
+                    'health': health, 'vibe': last['vibe'] if last else None, 'heated': last['heated'] if last else None, 'empathy': last['empathy'] if last else None,
+                    'change': _delta(health, before['health'] if before else None), 'usual': usual, 'against_usual': _delta(health, usual), 'earlier': earlier,
+                    'spark': [r['health'] for r in mine if r['health'] is not None][-SPARK_POINTS:], 'last_when': last['when'] if last else None, 'n': last['n'] if last else 0})
+    return out
+
+
+def organization_score(items):
+    """(score, change) of the whole organization: the latest health score of each community, each counted by the messages it rated; the change is
+    against the same figure one check earlier. (None, None) before any check."""
+    now = [(c['health'], c['n']) for c in items if c['health'] is not None and c['n']]
+    if not now:
+        return None, None
+    score = sum(h * n for h, n in now) / sum(n for _h, n in now)
+    prior = []
+    for c in items:
+        if c['health'] is not None and c['n']:
+            prior.append((c['health'] - (c['change'] or 0), c['n']))
+    before = sum(h * n for h, n in prior) / sum(n for _h, n in prior) if prior else None
+    return score, (score - before if any(c['change'] is not None for c in items) and before is not None else None)
+
+
+# ---- the two comparisons -------------------------------------------------------------------
+def _window(rows, start, end):
+    inside = [r for r in rows if start <= r['when'].date() <= end]
+    return {'checks': len(inside), 'messages': sum(r['n'] for r in inside), **{k: _wavg(inside, k) for k, *_ in MEASURES}}
+
+
+def period_bounds(days, against, today=None):
+    """((start, end) of the chosen period, (start, end) of what it is compared with). `against` is 'previous' (the period just before) or 'year' (the same dates a year earlier)."""
+    today = today or _dt.date.today()
+    end = today
+    start = today - _dt.timedelta(days=days - 1)
+    if against == 'year':
+        shift = lambda d: d.replace(year=d.year - 1) if not (d.month == 2 and d.day == 29) else d.replace(year=d.year - 1, day=28)      # noqa: E731
+        return (start, end), (shift(start), shift(end))
+    prev_end = start - _dt.timedelta(days=1)
+    return (start, end), (prev_end - _dt.timedelta(days=days - 1), prev_end)
+
+
+def communities_compare(days=30, today=None, rows=None) -> list:
+    """Each community's numbers in the last `days` days, plus the change against the period before, for the side-by-side table."""
+    rows = dashboard.all_checks() if rows is None else rows
+    (s1, e1), (s0, e0) = period_bounds(days, 'previous', today)
+    out = []
+    for c in cards(rows):
+        mine = [r for r in rows if r['aid'] == c['aid']]
+        now, before = _window(mine, s1, e1), _window(mine, s0, e0)
+        out.append({**c, 'now': now, 'before': before, 'diff': {k: _delta(now[k], before[k]) for k, *_ in MEASURES}})
+    return out
+
+
+def timeframes_compare(days=30, against='previous', aid=None, today=None, rows=None) -> dict:
+    """One period against another, for the whole organization or one community (`aid`): the numbers of both and the change."""
+    rows = dashboard.all_checks() if rows is None else rows
+    if aid:
+        rows = [r for r in rows if r['aid'] == aid]
+    (s1, e1), (s0, e0) = period_bounds(days, against, today)
+    now, before = _window(rows, s1, e1), _window(rows, s0, e0)
+    return {'now': now, 'before': before, 'diff': {k: _delta(now[k], before[k]) for k, *_ in MEASURES}, 'now_range': (s1, e1), 'before_range': (s0, e0)}
+
+
+def tone(measure_key, diff):
+    """'good', 'bad' or '' (no change or unknown) for a change of a measure: heated going up is bad, the others going up is good."""
+    if diff is None or abs(diff) < 1e-9:
+        return ''
+    up_good = next(m[3] for m in MEASURES if m[0] == measure_key)
+    return 'good' if (diff > 0) == up_good else 'bad'
+
+
+def spark_points(values, width=260, height=40) -> str:
+    """The points of a polyline for a trend line (`values` oldest first), or '' with fewer than two."""
+    if len(values) < 2:
+        return ''
+    lo, hi = min(values), max(values)
+    pts = []
+    for i, v in enumerate(values):
+        x = 2 + i * (width - 4) / (len(values) - 1)
+        y = height - 3 - (v - lo) / ((hi - lo) or 1) * (height - 8)
+        pts.append(f'{x:.1f},{y:.1f}')
+    return ' '.join(pts)
+
+
+def organization() -> dict:
+    """The organization as the pages show it: its name, icon and colour (Settings keeps them)."""
+    icon, color = store.look(store.setting('org_icon'), store.setting('org_color'), 'building')
+    return {'name': store.org_name(), 'icon': icon, 'color': color, 'icons_set': True}
+
+
+def set_organization(name, icon, color):
+    icon, color = store.look(icon, color, 'building')
+    store.set_setting('org_name', ' '.join(str(name or '').split())[:80])
+    store.set_setting('org_icon', icon)
+    store.set_setting('org_color', color)
+
+
+def platform_label(key) -> str:
+    return communities.get(key)['label'] if key else ''

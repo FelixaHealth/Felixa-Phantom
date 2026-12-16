@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Add a community{% endblock %}
+{% block content %}
+<div class="shell"><div class="stage og">
+<section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ icon('plus') }}</span></span><div><div class="wp-title"><h1>Add a community</h1></div><p>A community is any group of people who talk together. Pick where they talk, then bring in their conversations.</p></div></section>
+<ol class="np-steps" aria-label="Steps"><li class="on"><b>1</b><span>Where do they talk?</span></li><li class="on"><b>2</b><span>Name it</span></li><li><b>3</b><span>Add the messages</span></li></ol>
+<form method="post" action="/communities/new" class="np-form">
+{% for gkey, gtitle, gdesc, items in groups %}<fieldset class="np-group"><legend><b>{{ gtitle }}</b><small>{{ gdesc }}</small></legend><div class="np-grid">
+{% for p in items %}<label class="np-opt"><input type="radio" name="platform" value="{{ p.key }}"{% if chosen == p.key %} checked{% endif %}{% if loop.first and gkey == 'public' and not chosen %} required{% endif %}>
+<span class="np-box">{{ pf_tile(p.key, 40)|safe }}<span class="np-t"><b>{{ p.label }}</b><small>{{ p.note }}</small></span><span class="np-ck">{{ icon('check') }}</span></span></label>{% endfor %}</div></fieldset>{% endfor %}
+<section class="hcard np-name"><label class="field">Name of the community<input name="name" value="{{ typed or '' }}" maxlength="200" placeholder="For example: Felixa server (leave empty to use the platform's name)"></label>
+<p class="small-note">Next you add the messages: upload an export, paste a conversation, or add a voice recording. Phantom replaces names with P1, P2… before anything is stored.</p>
+<div class="actions np-act"><a class="btn" href="/organization">Cancel</a><button class="btn primary large">{{ icon('plus') }} Create community</button></div></section>
+</form>
+</div></div>
+{% endblock %}

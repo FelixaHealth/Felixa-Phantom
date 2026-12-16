@@ -27,7 +27,7 @@
 </div></div>
 <section class="ovsec" id="workplaces" aria-labelledby="wl-h">
 <div class="ovx-h"><div><h2 id="wl-h">Workplaces</h2><p>Add a workplace, change its name, icon and colour with the pencil, or remove it with the minus.</p></div>
-<a class="ib pri" href="/new" aria-label="Add a workplace" title="Add a workplace">{{ icon('plus') }}</a></div>
+<a class="ib pri" href="/communities/new" aria-label="Add a community" title="Add a community">{{ icon('plus') }}</a></div>
 <ul class="wl-grid" aria-label="Workplaces">{% for w in top_workplaces %}{% set wc = w.color if w.color in look_colors else look_colors[0] %}
 <li class="wl-card" style="--lc:{{ wc }}"><div class="wl-h">{{ chip(w.icon, wc) }}<div class="wl-t"><b><a href="/analysis/{{ w.id }}/workspace">{{ w.name }}</a></b>{% if w.id == a.id %}<span>Open now</span>{% endif %}</div></div>
 <div class="wl-act"><a class="ib wl-pen" href="/analysis/{{ w.id }}/workspace?look=1" aria-label="Change the name, icon and colour of {{ w.name }}" title="Change the name, icon and colour of {{ w.name }}">{{ icon('pen') }}</a>

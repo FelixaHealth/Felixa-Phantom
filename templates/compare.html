@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Competitive analysis{% endblock %}
+{% macro dv(key, diff) %}{% if diff is not none %}{% set t = tone(key, diff) %}{% set dec = 1 if key != 'health' else 0 %}<span class="og-d {{ t }}">{% if t == '' %}no change{% else %}{{ lu('trending-up' if diff > 0 else 'trending-down', 14) }}{{ '+' if diff > 0 else '−' }}{{ (diff|abs)|round(dec) }}{% endif %}</span>{% endif %}{% endmacro %}
+{% macro num(key, v, dec, suf) %}{% if v is none %}<span class="cm-none">–</span>{% else %}<b>{{ v|round(dec) if dec else v|round|int }}</b><small>{{ suf }}</small>{% endif %}{% endmacro %}
+{% block content %}
+{{ assets|safe }}
+<div class="shell"><div class="stage og vc">
+<section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ lu('git-compare', 26) }}</span></span><div><div class="wp-title"><h1>Competitive analysis</h1></div><p>Put communities side by side, or one timeframe against another. Each score is also read against that community's own usual level.</p></div></section>
+<nav class="cm-bar" aria-label="What to compare">
+<div class="cm-grp"><span>Compare</span><div class="cm-seg"><a href="{{ link(mode='communities') }}"{% if mode == 'communities' %} class="on" aria-current="page"{% endif %}>Communities</a><a href="{{ link(mode='timeframes') }}"{% if mode == 'timeframes' %} class="on" aria-current="page"{% endif %}>Timeframes</a></div></div>
+<div class="cm-grp"><span>Timeframe</span><div class="cm-seg">{% for d, lab in periods %}<a href="{{ link(days=d) }}"{% if days == d %} class="on" aria-current="true"{% endif %}>{{ lab }}</a>{% endfor %}</div></div>
+<div class="cm-grp"><span>Against</span><div class="cm-seg"><a href="{{ link(against='previous') }}"{% if against == 'previous' %} class="on" aria-current="true"{% endif %}>Previous period</a><a href="{{ link(against='year') }}"{% if against == 'year' %} class="on" aria-current="true"{% endif %}>Same period last year</a></div></div>
+</nav>
+
+{% if not cards %}<section class="panel"><p>There are no communities to compare yet.</p><a class="btn primary" href="/communities/new">{{ icon('plus') }} Add a community</a></section>
+{% elif mode == 'communities' %}
+<section class="hcard cm-card"><div class="table-wrap"><table class="cm-table"><caption class="sr-only">The last {{ days }} days of each community, with the change against the period before</caption>
+<thead><tr><th scope="col">Last {{ days }} days<br><small>change against the {{ 'same dates a year earlier' if against == 'year' else 'period before' }}</small></th>{% for c in comp %}<th scope="col"><span class="cm-head">{{ pf_tile(c.platform, 28)|safe }}<a href="/analysis/{{ c.aid }}/results">{{ c.name }}</a></span></th>{% endfor %}</tr></thead>
+<tbody>{% for key, label, ic, up, dec, suf in measures %}<tr><th scope="row"><span class="cm-m">{{ lu(ic, 20) }}{{ label }}</span></th>{% for c in comp %}<td>{{ num(key, c.now[key], dec, suf) }}<div>{{ dv(key, c.diff[key]) }}</div></td>{% endfor %}</tr>{% endfor %}
+<tr class="cm-usual"><th scope="row"><span class="cm-m">{{ lu('scale', 20) }}Against its own usual<br><small>Health score</small></span></th>{% for c in comp %}<td>{% if c.against_usual is not none %}{% if c.against_usual|abs < 0.5 %}<b>At its usual</b>{% else %}<b class="{{ 'good' if c.against_usual > 0 else 'bad' }}">{{ (c.against_usual|abs)|round|int }} point{{ '' if (c.against_usual|abs)|round|int == 1 else 's' }} {{ 'above' if c.against_usual > 0 else 'below' }}</b>{% endif %}<small> usual {{ c.usual|round|int }}</small>{% else %}<small>Not enough history yet</small>{% endif %}</td>{% endfor %}</tr></tbody></table></div>
+{% if not any_data %}<p class="small-note">No check fell inside the last {{ days }} days. Run a check, or choose a longer timeframe.</p>{% endif %}</section>
+<section class="hcard cm-card"><h2>Health score over time</h2><p class="small-note">One line for each community, one point for each check.</p>{{ chart|safe }}</section>
+{% else %}
+<section class="hcard cm-card"><form method="get" action="/compare" class="cm-pick"><input type="hidden" name="mode" value="timeframes"><input type="hidden" name="days" value="{{ days }}"><input type="hidden" name="against" value="{{ against }}">
+<label for="cm-who">Compare for</label><select id="cm-who" name="community" data-nav><option value="">The whole organization</option>{% for c in cards %}<option value="{{ c.aid }}"{% if which == c.aid %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select><noscript><button class="btn">Show</button></noscript></form>
+<div class="table-wrap"><table class="cm-table cm-two"><caption class="sr-only">Two timeframes side by side</caption>
+<thead><tr><th scope="col"></th><th scope="col">Last {{ days }} days<br><small>{{ tf.now_range[0]|long }} to {{ tf.now_range[1]|long }}</small></th><th scope="col">{{ 'Same dates a year earlier' if against == 'year' else 'Previous ' ~ days ~ ' days' }}<br><small>{{ tf.before_range[0]|long }} to {{ tf.before_range[1]|long }}</small></th><th scope="col">Change</th></tr></thead>
+<tbody>{% for key, label, ic, up, dec, suf in measures %}<tr><th scope="row"><span class="cm-m">{{ lu(ic, 20) }}{{ label }}</span></th><td>{{ num(key, tf.now[key], dec, suf) }}</td><td class="cm-old">{{ num(key, tf.before[key], dec, suf) }}</td><td>{{ dv(key, tf.diff[key]) }}</td></tr>{% endfor %}
+<tr><th scope="row"><span class="cm-m">{{ lu('file-up', 20) }}Checks and messages rated</span></th><td>{{ tf.now.checks }} · {{ '{:,}'.format(tf.now.messages) }}</td><td class="cm-old">{{ tf.before.checks }} · {{ '{:,}'.format(tf.before.messages) }}</td><td></td></tr></tbody></table></div>
+{% if not tf.now.checks or not tf.before.checks %}<p class="small-note">{% if not tf.now.checks %}No check fell inside the last {{ days }} days.{% else %}No check fell inside the period it is compared with.{% endif %} A comparison needs a check in both timeframes.</p>{% endif %}</section>
+{% endif %}
+</div></div>
+{% endblock %}

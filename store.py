@@ -24,6 +24,7 @@ import time
 import sqlite3
 import threading
 
+import communities
 import config
 from vibe_check.common import parse_ts
 from vibe_check.forecast import source_key
@@ -176,7 +177,7 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'),
-                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
                  'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
 
@@ -210,6 +211,8 @@ def init_db():
                     c.execute(f'ALTER TABLE {table} ADD COLUMN {name} {decl}')
         for r in c.execute('SELECT id FROM analyses WHERE wid IS NULL').fetchall():       # a workplace made before the id existed gets one, for good
             c.execute('UPDATE analyses SET wid=? WHERE id=?', (new_wid(), r['id']))
+        for r in c.execute("SELECT id, channel FROM analyses WHERE platform IS NULL OR platform = ''").fetchall():   # a workplace made before communities has its platform worked out from where its people talk
+            c.execute('UPDATE analyses SET platform=? WHERE id=?', (communities.from_channel(r['channel']), r['id']))
         c.execute('UPDATE analyses SET incognito=0 WHERE incognito')           # there is no Incognito switch any more: names are always replaced
         fingerprint_history(c)
     with contextlib.suppress(OSError):          # the file holds the messages: owner only. The -wal and -shm files beside it take its mode
@@ -283,6 +286,17 @@ def create_analysis() -> int:
     return aid
 
 
+def create_community(name, platform, icon='', color='') -> int:
+    """A new community of the organization: a ready workplace of the chosen platform, named by the person, with the app-wide defaults and nothing else asked.
+    Returns its id; messages are added afterwards."""
+    key = platform if platform in communities.BY_KEY else 'other'
+    aid = create_analysis()
+    ic, col = look(icon, color, 'building')
+    update_analysis(aid, person_name=' '.join(str(name or '').split())[:200], platform=key, channel=communities.get(key)['label'], subject_type='Online community',
+                    goals_json=json.dumps(['Is my community healthy?']), goal_text='', icon=ic, color=col, status='ready')
+    return aid
+
+
 def get_analysis(aid):
     with db() as c:
         return c.execute('SELECT * FROM analyses WHERE id=?', (aid,)).fetchone()
@@ -296,6 +310,8 @@ def update_analysis(aid, **fields):
     bad = set(fields) - allowed
     if bad:
         raise ValueError('Unknown analysis column: ' + ', '.join(sorted(bad)))
+    if 'channel' in fields and 'platform' not in fields and communities.from_channel(fields['channel']):       # where people talk decides the platform the pages draw
+        fields['platform'] = communities.from_channel(fields['channel'])
     fields['updated_at'] = now()
     keys = list(fields)
     with db() as c:
