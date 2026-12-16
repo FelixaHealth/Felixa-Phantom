@@ -18,7 +18,8 @@ from vibe_check.common import parse_ts
 DATA = Path(__file__).resolve().parent / 'sample_data'
 NAME = 'Night Owls Community (demo)'
 TEAM = 'Harbour Support Team (demo)'
-NAMES = (NAME, TEAM)
+FORUM = 'Open Forum (demo)'
+NAMES = (NAME, TEAM, FORUM)
 
 def newest() -> datetime.date:
     """The day of the newest check of every demo workplace: today, so the demo always looks current."""
@@ -30,6 +31,8 @@ WORKPLACES = [
          built=True),
     dict(name=TEAM, kind='Team', area='Customer service', channel='Slack', members=12, checks=3, goals=['How do people communicate?', 'Is my community healthy?'],
          files=['sample_guild_chat.csv', 'sample_team_retro.txt']),
+    dict(name=FORUM, kind='Online community', area='Media and creators', channel='Reddit', members=340, checks=4, goals=['Is my community healthy?', 'Are people engaged?'],
+         files=['demo_night_owls.csv']),
 ]
 
 

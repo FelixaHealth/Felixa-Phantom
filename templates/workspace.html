@@ -2,7 +2,7 @@
 {% block content %}
 {% set busy = job and job.status in ['queued','running'] %}
 <div class="shell"><div class="stage">
-<section class="wp-head"><span class="wp-ic lk-big">{{ chip(a.icon, a.color) }}</span><div><div class="wp-title"><h1>{{ a.person_name or 'Community' }}</h1><button type="button" class="ib" data-dialog="wp-look" aria-label="Change the name, icon and colour" title="Change the name, icon and colour">{{ icon('pen') }}</button></div><p>{% if org_name() %}{{ org_name() }} · {% endif %}Manage your organization, teams and data.</p></div>
+<section class="wp-head"><span class="wp-ic lk-big">{{ chip(a.icon, a.color) }}</span><div><div class="wp-title"><h1>{{ a.person_name or 'Community' }}</h1><button type="button" class="ib" data-dialog="wp-look" aria-label="Change the name, icon and colour" title="Change the name, icon and colour">{{ icon('pen') }}</button></div><p class="og-crumbs"><a href="/organization">{{ org_name() or 'Organization' }}</a><span aria-hidden="true"> › </span>{% if a.platform %}{{ pf_tile(a.platform, 20) }} {{ communities.get(a.platform).label }}{% else %}Community{% endif %}</p></div>
 </section>
 <nav class="tabs wp-tabs" role="tablist" aria-label="Parts of the community" data-tabs>
 <a class="tab on" role="tab" href="#tab-overview"><span>Overview</span></a><a class="tab" role="tab" href="#tab-data"><span>Data</span></a></nav>
