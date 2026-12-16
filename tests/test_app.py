@@ -5228,7 +5228,7 @@ class WelcomeScreen(AppCase):
         for needle in ('wl-intro', 'wl-frog', 'wl-stage', 'wl-sky', 'wl-matte', 'wl-copy', 'wl-ui'):
             self.assertIn(f'id="{needle}"', page)
         anim = self.client.get('/static/welcome-parallel.js').text
-        for needle in ('prefers-reduced-motion', "'#242e22'", 'currentTime < 3.5', 'window.__wlPlay'):
+        for needle in ('prefers-reduced-motion', "'#242e22'", 'currentTime < 3.5', 'window.__wlPlay', 'function decipher'):
             self.assertIn(needle, anim)
         for asset in ('welcome-intro.mp4', 'welcome-frog.mp4', 'welcome-matte.png', 'welcome-copy.png', 'welcome-ui.png', 'welcome-poster.webp'):
             self.assertIn('/static/' + asset, page)

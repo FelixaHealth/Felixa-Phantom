@@ -136,6 +136,25 @@ function setMode() {
   w.classList.toggle('wl-pt', p);
   if (p !== pt || !stage.dataset.m) { pt = p; stage.dataset.m = '1'; stage.width = pt ? 1080 : 2560; stage.height = pt ? 1812 : 1600; g.setTransform(2, 0, 0, 2, 0, 0); }
 }
+/* the words of the upright layout decipher, like the intro video does on a wide screen: gold code stands where each letter will be, and the letters turn real one after another, left to right.
+   welcome-copy.png holds the heading and the two lines; BAND gives the rows of each (in that picture), CUTS the columns of each letter, so a real letter is the picture itself and nothing is drawn twice. */
+var BAND = [[99, 157], [217, 249], [272, 305]], WHEN = [[.5, 1.1], [.9, 1.9], [1.2, 2.0]], CODE = '7402#9*6+8=5%31@4<>7?0&2/8:3{}5';
+var CUTS = [[[527,602],[606,645],[651,688],[690,740],[744,797],[803,865],[872,910]],[[484,499],[502,519],[523,526],[531,535],[538,555],[557,572],[587,603],[608,623],[628,643],[648,663],[666,675],[678,695],[699,723],[738,763],[768,785],[788,803],[808,811],[815,825],[827,844],[848,858],[860,875],[887,904],[906,923],[927,942],[947,956]],[[411,427],[430,447],[452,476],[482,506],[511,526],[531,546],[551,555],[558,567],[570,587],[598,608],[610,627],[641,656],[658,675],[678,694],[698,715],[729,745],[749,765],[769,786],[790,806],[810,813],[818,835],[848,862],[865,880],[882,894],[896,913],[926,943],[946,961],[967,970],[974,978],[983,998],[1002,1019],[1023,1027]]];
+function decipher(t) {
+  if (!copyImg.complete || !copyImg.naturalWidth) return;
+  var sc = copyImg.naturalWidth / 1440;
+  for (var b = 0; b < 3; b++) {
+    var cuts = CUTS[b], n = cuts.length, y0 = BAND[b][0] - 3, y1 = BAND[b][1] + 4, dy = 530 + y0 / 2, dh = (y1 - y0) / 2, st = WHEN[b][0], du = WHEN[b][1];
+    if (t < st) continue;
+    for (var i = 0; i < n; i++) {
+      var x0 = cuts[i][0] - 2, x1 = cuts[i][1] + 3, at = st + du * ((i / (n - 1 || 1)) * .8 + ((i * 37 + b * 11) % 10) / 10 * .2);
+      if (t >= at) { g.drawImage(copyImg, x0 * sc, y0 * sc, (x1 - x0) * sc, (y1 - y0) * sc, -90 + x0 / 2, dy, (x1 - x0) / 2, dh); continue; }
+      g.save(); g.globalAlpha = Math.min(1, (t - st) * 4); g.fillStyle = '#ffcf69'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = b ? '13px Arial' : '700 30px Arial';
+      g.fillText(CODE[(Math.floor(t * 14) * 7 + i * 13 + b * 5) % CODE.length], -90 + (x0 + x1) / 4, dy + dh / 2); g.restore();
+    }
+  }
+}
 function tick(now) {
   if (!running) return;
   if (frog.readyState >= 2 && matte.complete) {
@@ -144,7 +163,8 @@ function tick(now) {
     if (pt) {
       var t = reduce ? 12 : (now - epoch) / 1000, k = Math.min(1, Math.max(0, (t - 3.2) / 1));
       g.save(); paint(g, v, t, true, true); g.restore();
-      g.globalAlpha = k; g.drawImage(copyImg, -90, 530, 720, 300); g.drawImage(uiImg, 0, 158, 720, 142, -90, 688, 720, 142); g.globalAlpha = 1;
+      decipher(t);
+      g.globalAlpha = k; g.drawImage(uiImg, 0, 158, 720, 142, -90, 688, 720, 142); g.globalAlpha = 1;
       startBtn.hidden = t < 3.5;
     } else {
       g.save(); paint(g, v, 12 + (now - epoch) / 1000, false, true); g.restore();
