@@ -226,7 +226,7 @@ class People(VaultCase):
         page = client.get(f'/analysis/{aid}/workspace').text
         self.assertNotIn('tab-members', page)                                                # no tab of its own: Members sits on the Overview, like in Hermit
         self.assertEqual(page.count('data-members'), 1)                                      # one card
-        overview = page[page.index('id="tab-overview"'):page.index('id="tab-teams"')]
+        overview = page[page.index('id="tab-overview"'):page.index('id="tab-data"')]
         self.assertIn('data-members', overview)                                              # inside the Overview panel
         self.assertLess(overview.index('id="folders"'), overview.index('data-members'))      # below the folders
         self.assertLess(overview.index('data-members'), overview.index('id="edit"'))         # above the workplace settings
@@ -241,7 +241,7 @@ class People(VaultCase):
             self.assertEqual(plain.post('/vault/open', content=b'').status_code, 200)
             other = self.make_workplace(plain, 'Gamma')
             page = plain.get(f'/analysis/{other}/workspace').text
-        self.assertIn('href="#tab-teams"', page)
+        self.assertNotIn('tab-teams', page)                                                    # no Teams tab
         for key in ('tab-members', 'data-members', 'members.js', 'members.css'):
             self.assertNotIn(key, page)
 

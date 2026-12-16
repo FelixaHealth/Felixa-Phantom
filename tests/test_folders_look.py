@@ -76,7 +76,7 @@ class FoldersLook(AppCase):
         self.assertEqual((dialog.count('name="icon"'), dialog.count('name="color"')), (len(self.store.ICONS), len(self.store.COLORS)))
         self.assertNotIn('look-fold', page)                                                                # the fold at the bottom of the Overview is gone
         self.assertEqual(page.count('class="ib"'), 1)                                                      # no folders yet: only the pencil
-        self.assertEqual([t for t in ('Overview', 'Teams', 'Folders', 'Data', 'Members') if f'<span>{t}</span>' in page], ['Overview', 'Teams', 'Data'])
+        self.assertEqual([t for t in ('Overview', 'Teams', 'Folders', 'Data', 'Members') if f'<span>{t}</span>' in page], ['Overview', 'Data'])
 
     def test_the_folders_are_cards_with_a_plus_a_pencil_and_a_minus(self):
         aid = self.new_analysis()
