@@ -277,3 +277,11 @@ class CreateFormNeverGoesQuiet(AppCase):
         r = self.client.post('/communities/new', data={'name': 'x'}, follow_redirects=False)
         self.assertEqual(r.status_code, 303)
         self.assertEqual(r.headers['location'], '/communities/new')
+
+
+class ErrorPageWithoutWorkspace(AppCase):
+    def test_a_missing_page_still_answers_404_when_the_visit_has_no_tables(self):
+        from unittest import mock
+        with mock.patch.object(self.store, 'workplace_names', side_effect=RuntimeError('no such table: analyses')):
+            r = self.client.get('/vault/status-that-does-not-exist')
+        self.assertEqual(r.status_code, 404)

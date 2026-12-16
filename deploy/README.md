@@ -1,3 +1,5 @@
+> **The one address for the app is https://www.felixahealth.com/phantom/app/** (the website passes it on). This server-and-Caddy setup is an older route; `phantom.felixahealth.com` is no longer used. Do not share any other address.
+
 # Deploying Felixa Phantom next to Hermit
 
 ```

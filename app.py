@@ -1083,7 +1083,10 @@ def error_response(request, status, heading, message, back=None):
             focus = store.get_analysis(int(m.group(1)))
         except Exception:
             focus = None
-    names = store.workplace_names()
+    try:
+        names = store.workplace_names()
+    except Exception:       # a visit with no workspace yet (the hosted vault) has no tables: the error page still opens, with an empty menu
+        names = []
     return templates.TemplateResponse(request=request, name='error.html', status_code=status, context={
         'request': request, 'status': status, 'heading': heading, 'message': message, 'back': back,
         'top_workplaces': names, 'safety_on': safety_module.AVAILABLE, 'cur': current_workplace(focus, names), 'update_ready': updater.cached_newer(), 'rail': {'steps': [], 'foot': None, 'setup': False}})

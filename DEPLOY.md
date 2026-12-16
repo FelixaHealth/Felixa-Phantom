@@ -1,5 +1,7 @@
 # Felixa Phantom: online deployment
 
+**The one address for the app is https://www.felixahealth.com/phantom/app/** The website passes that address on to this Railway service. No other address is used: not `phantom.felixahealth.com`, not `phantomapp.felixahealth.com`, and not the Railway address itself. Share, bookmark and link only the one above.
+
 ## Railway, the way Phantom runs with the Felixa master (no shared password, nothing kept on the server)
 
 1. In Railway: New Project, Deploy from GitHub repo, `FelixaHealth/Felixa-Phantom`. It builds the `Dockerfile`.
@@ -9,12 +11,12 @@
    - `FELIXA_MASTER_URL` = `https://www.felixahealth.com/master`
    - `FELIXA_REQUEST_URL` = `https://www.felixahealth.com/phantom` (the link "I need a code: request access" opens it in a new tab, at the request form. The site address alone, or the page address with `#access`, ends up in the same place)
    - `FELIXA_ANTHROPIC_API_KEY` = the Claude API key (console.anthropic.com)
-   - `FELIXA_ALLOWED_HOSTS` = the domain from step 4 (for example `phantom.felixahealth.com`)
+   - `FELIXA_ALLOWED_HOSTS` = the hosts the app answers to (keep it as it is set now; the public address is the one at the top)
    - `FORWARDED_ALLOW_IPS` = `*`
    Leave `FELIXA_PASSWORD` empty. No volume is needed: each visit lives in memory and the person's device keeps the workspace.
-3. Settings, Networking: add the custom domain `phantom.felixahealth.com` and create the DNS record Railway shows (a CNAME at your domain registrar).
-4. Check `https://phantom.felixahealth.com/health`: `"ok": true`, `"claude_ready": true`.
-5. On the master: `HERMIT_CONTRIBUTE=1` and add `https://phantom.felixahealth.com` to `HERMIT_CONTRIB_ORIGINS`. Rebuild the website with `--phantom-app https://phantom.felixahealth.com`.
+3. No custom domain is needed: the website serves the app at `https://www.felixahealth.com/phantom/app/`.
+4. Check `https://www.felixahealth.com/phantom/app/health`: `"ok": true`, `"claude_ready": true`.
+5. On the master: `HERMIT_CONTRIBUTE=1` and add `https://www.felixahealth.com` to `HERMIT_CONTRIB_ORIGINS`. The website's Phantom button opens `https://www.felixahealth.com/phantom/app/`.
 6. Keep one replica.
 7. Members: a person opens Phantom with an access code, or with an e-mail, a password and the 6-digit passcode of their authenticator app once an admin of their organisation has invited them. Admins add and remove members in the Members card on the Overview of the Workplace page (below the folders), or in Settings, Members; an invited member opens the link at `/vault/join`. The master keeps the accounts and the invitations and this app keeps nothing about them, so the master has to run its new licence routes for people before this app is updated.
 
