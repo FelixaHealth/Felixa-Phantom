@@ -267,3 +267,13 @@ class DatabaseAndDepth(AppCase):
         self.assertIsNone(organization.t3d_communities([]))
         tf = {'now': {'health': 60, 'vibe': 7.5}, 'before': {'health': None, 'vibe': None}}
         self.assertEqual(len(organization.t3d_timeframes(tf)['groups']), 2)
+
+
+class CreateFormNeverGoesQuiet(AppCase):
+    def test_no_radio_is_required_so_the_button_always_answers(self):
+        page = self.client.get('/communities/new').text
+        self.assertNotIn(' required', page)
+        self.assertIn('id="np-err"', page)
+        r = self.client.post('/communities/new', data={'name': 'x'}, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        self.assertEqual(r.headers['location'], '/communities/new')

@@ -1643,3 +1643,20 @@ table td,table th{border-color:#efe5cb}
 .db-table tbody th{background:none;box-shadow:none;text-transform:none;letter-spacing:0;font-size:inherit;color:var(--ink);font-weight:600}.db-table td{white-space:nowrap}.db-table td:nth-child(4){white-space:normal}
 .db-filters{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.db-filters .db-q{grid-column:span 2}
 @media screen{:root[data-theme="dark"] .db-table tbody th{color:var(--ink)}}
+.np-err{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fbe3dc;color:#8a2a16;font-weight:600}.np-err[hidden]{display:none}
+@media screen{:root[data-theme="dark"] .np-err{background:#3a1d1b;color:#ffb69c}}
+/* Phones: community cards and the score card shrink so the whole list fits in a few screens */
+@media(max-width:700px){
+.og-grid{gap:10px}
+.og-card{padding:12px 14px;gap:8px;border-radius:16px}
+.og-top{gap:10px}.og-top .pf-tile{width:36px!important;height:36px!important}.og-name b{font-size:16px}.og-name span{font-size:13px}
+.og-act .ib,.og-act summary{width:34px;height:34px}
+.og-mid{gap:10px}.og-ring{width:46px;height:46px}.og-mid-r{align-items:flex-end}.og-mid-r small{display:none}
+.og-usual{font-size:13px;margin:0}.og-spark{display:none}
+.og-foot{padding-top:8px;gap:8px;flex-wrap:nowrap;font-size:13px}.og-foot .btn{padding:6px 12px;font-size:14px;min-height:36px;flex:none}.og-foot .btn svg{width:16px;height:16px}
+.og-score{padding:14px 16px}.og-score-in{gap:14px;flex-wrap:nowrap;align-items:center}.og-score-in>div{flex:1 1 0}.og-score-in p{display:none}.og-score-in h2{font-size:17px}.og-score .btn{display:none}
+.t3d-donut{--ds:84px!important}
+.og-addtop{padding:12px 14px;gap:10px}.og-addtop-ic{width:40px;height:40px;border-radius:12px}.og-addtop-t small{display:none}.og-addtop-t b{font-size:17px}.og-tiles{order:3;width:100%}.og-addtop-go{margin-left:auto}
+.og-chips{gap:6px}.wp-head{gap:10px}
+.ovx-h p{display:none}
+}
