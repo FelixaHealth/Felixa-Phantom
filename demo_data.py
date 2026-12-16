@@ -7,6 +7,7 @@ import datetime
 import json
 from pathlib import Path
 
+import communities
 import demo_community
 import pipeline
 import rules
@@ -65,7 +66,7 @@ def _stretches(units, n) -> list:
 
 def _build(spec, newest) -> int:
     aid = store.create_analysis()
-    store.update_analysis(aid, subject_type=spec['kind'], person_name=spec['name'], person_role=spec['area'], channel=spec['channel'], user_name='Demo owner',
+    store.update_analysis(aid, subject_type=spec['kind'], person_name=spec['name'], person_role=spec['area'], channel=spec['channel'], platform=communities.from_channel(spec['channel']), user_name='Demo owner',
                           user_role='Owner or founder', members=spec['members'], goals_json=json.dumps(spec['goals']), goal_text='', status='ready')
     if spec.get('built'):
         units = demo_community.build(newest)                                          # 100 invented people, six weeks, one story

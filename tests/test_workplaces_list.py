@@ -12,7 +12,7 @@ class WorkplacesList(AppCase):
         second = self.new_analysis(name='Day Shift')
         page = self.client.get(f'/analysis/{first}/workspace').text
         part = page[page.index('id="workplaces"'):page.index('id="folders"')]
-        self.assertIn('href="/new"', part)
+        self.assertIn('href="/communities/new"', part)
         for aid, name in ((first, 'Night Owls'), (second, 'Day Shift')):
             self.assertIn(f'href="/analysis/{aid}/workspace?look=1"', part)
             self.assertIn(f'action="/analysis/{aid}/delete"', part)

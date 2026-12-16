@@ -40,6 +40,8 @@ from starlette.formparsers import MultiPartException
 import actview
 import analysis
 import bei_charts
+import communities
+import organization
 import config
 import dashboard
 import deescalation
@@ -994,8 +996,11 @@ async def protect_online_workspace(request: Request, call_next):
 
 # ---- templates and helpers -----------------------------------------------------------
 app.mount('/static', StaticFiles(directory=BASE_DIR / 'static'), name='static')
+from vibe_check.common import long_date as _long_date  # noqa: E402
 templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
+templates.env.filters['long'] = lambda d: _long_date(d.isoformat())
 templates.env.globals.update(
+    communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
     org_name=store.org_name, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
     asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js'))).hexdigest()[:8])
@@ -1242,12 +1247,84 @@ async def ask_answer(request: Request, aid: AnalysisId):
 @app.get('/', response_class=HTMLResponse)
 def index(request: Request, w: int = 0):
     names = store.workplace_names()
-    if not w and names:                                # Home is the overview of all workplaces; a workplace is chosen from the top bar
-        return dashboard_response(request)
+    if not w and names:                                # Home is the organization: its communities, its score and the comparisons
+        return organization_response(request)
     focus = store.get_analysis(w) if w else None
     cur = current_workplace(focus, names)
     home = home_view(cur['id']) if cur else None
     return render(request, 'index.html', home=home, focus=focus, alert_count=home['alerts'] if home else 0, scope=store.scope(cur['id']) if cur else None)
+
+
+def organization_response(request):
+    items = organization.cards()
+    score, change = organization.organization_score(items)
+    return render(request, 'organization.html', org=organization.organization(), cards=items, score=score, change=change, total_messages=sum(c['messages'] for c in items),
+                  min_history=organization.MIN_HISTORY)
+
+
+@app.get('/organization', response_class=HTMLResponse)
+def organization_page(request: Request):
+    return organization_response(request)
+
+
+@app.post('/organization/edit')
+async def organization_edit(request: Request):
+    """The organization's name, icon and colour, changed on their own."""
+    form = await request.form()
+    organization.set_organization(form.get('org_name', ''), str(form.get('icon', '')), str(form.get('color', '')))
+    return redirect('/organization', 'Name, icon and colour saved.')
+
+
+@app.get('/communities/new', response_class=HTMLResponse)
+def community_new(request: Request, platform: str = ''):
+    return render(request, 'community_new.html', groups=communities.groups(), chosen=platform if platform in communities.BY_KEY else '', typed='')
+
+
+@app.post('/communities/new')
+async def community_create(request: Request):
+    """Makes a community of the chosen platform and opens the page where its messages are added."""
+    form = await request.form()
+    key = str(form.get('platform', ''))
+    if key not in communities.BY_KEY:
+        return redirect('/communities/new', 'Choose where this community talks.')
+    name = ' '.join(str(form.get('name', '')).split())[:200] or communities.get(key)['label']
+    aid = store.create_community(name, key)
+    share_workplace(aid)
+    return redirect(f'/analysis/{aid}/analytics', f'{name} is created. Add its messages below.')
+
+
+COMPARE_MODES = ('communities', 'timeframes')
+
+
+@app.get('/compare', response_class=HTMLResponse)
+def compare_page(request: Request, mode: str = 'communities', days: int = 30, against: str = 'previous', community: str = ''):
+    """Competitive analysis: communities side by side, or one timeframe against another (the organization, or one community)."""
+    mode = mode if mode in COMPARE_MODES else 'communities'
+    days = days if days in dict(organization.PERIODS) else 30
+    against = against if against in ('previous', 'year') else 'previous'
+    rows = dashboard.all_checks()
+    items = organization.cards(rows)
+    which = int(community) if community.isdigit() and int(community) in {c['aid'] for c in items} else None
+
+    def link(**kw):
+        q = {'mode': mode, 'days': days, 'against': against, **({'community': which} if which else {}), **kw}
+        return '/compare?' + '&'.join(f'{k}={quote(str(v))}' for k, v in q.items())
+    comp = organization.communities_compare(days, rows=rows) if mode == 'communities' else []
+    tf = organization.timeframes_compare(days, against, which, rows=rows) if mode == 'timeframes' else None
+    chart = ''
+    if mode == 'communities':
+        names = {c['aid']: c['name'] for c in items}
+        roles = dashboard._roles(list(names.values()))
+        series = []
+        for aid in names:
+            pts = [(r['when'], r['health']) for r in rows if r['aid'] == aid and r['health'] is not None]
+            if pts:
+                series.append({'name': names[aid], 'role': roles.get(names[aid], 'cat1'), 'points': pts})
+        if series:
+            chart = dashboard.figure(lambda w: dashboard.lines(series[:dashboard.MAX_LINES], title='Health score over time', desc='Health score at each check, out of 100, one line for each community.',
+                                                               y_max=100, ticks=[0, 25, 50, 75, 100], width=w))
+    return render(request, 'compare.html', mode=mode, days=days, against=against, which=which, cards=items, comp=comp, tf=tf, periods=organization.PERIODS, measures=organization.MEASURES,
+                  link=link, chart=chart, assets=vibe_check.assets_html(), any_data=any(c['now']['checks'] for c in comp), tone=organization.tone)
 
 
 @app.post('/demo/remove')
@@ -1259,6 +1336,7 @@ def remove_demo():
 
 @app.get('/new')
 def new_workplace():
+    """The long setup (six steps). The pages link to /communities/new, which asks only where people talk and what to call it."""
     return redirect(f'/analysis/{store.create_analysis()}/step/1')
 
 
@@ -1528,7 +1606,7 @@ def go(to: str = ''):
     """The workplace picker of the top bar without JavaScript: a workplace id opens its page, anything else opens the comparison of all of them."""
     if to.isdigit() and any(str(w['id']) == to for w in store.workplace_names()):
         return RedirectResponse(f'/?w={int(to)}', status_code=303)
-    return RedirectResponse('/', status_code=303)
+    return RedirectResponse('/organization', status_code=303)
 
 
 def engine_choices():

@@ -2148,7 +2148,7 @@ class Layout(AppCase):
         page = self.client.get('/').text
         self.assertEqual(page.split('<h1>', 1)[1].split('</h1>', 1)[0], 'Welcome to Felixa')
         self.assertIn('See how people really communicate.', page)
-        self.assertIn('Create a workplace', page)
+        self.assertIn('Add a community', page)
         draft = int(self.client.get('/new').headers['location'].split('/')[2])               # started, never given a name: not a workplace yet
         aid = self.with_chat(name='Night <b>Owls</b> & Co')
         listing = self.client.get('/').text
@@ -5059,7 +5059,7 @@ class WorkplaceManagement(AppCase):
         with mock.patch.object(self.store, 'workplaces', return_value=[]), mock.patch.object(self.store, 'workplace_names', return_value=[]):
             home = self.client.get('/').text
         self.assertIn('Create your first workplace', home)
-        self.assertIn('Create a workplace', home.split('</header>', 1)[0], 'the top bar offers it only while there is none')
+        self.assertIn('Add a community', home.split('</header>', 1)[0], 'the top bar offers it only while there is none')
         one = self.new_analysis(name='Alpha Team')
         row = next(w for w in self.store.workplaces() if w['id'] == one)
         name_row = next(w for w in self.store.workplace_names() if w['id'] == one)
@@ -5069,7 +5069,7 @@ class WorkplaceManagement(AppCase):
         self.assertIn('Alpha Team has no results yet.', home)
         self.assertIn(f'href="/analysis/{one}/analytics"', home, 'no messages yet: New Analysis opens the Analytics page')
         top = home.split('</header>', 1)[0]
-        self.assertIn('aria-label="Add a workplace"', top)
+        self.assertIn('aria-label="Add a community"', top)
         self.assertNotIn('Create a workplace', top, 'once a workplace exists the top bar has only the + button')
         two = self.with_chat(name='Beta Crew')
         home = self.client.get('/').text
@@ -5106,7 +5106,7 @@ class WorkplaceManagement(AppCase):
             top = page.split('</header>', 1)[0]
             self.assertIn('href="/dashboard"', top, path)
             self.assertIn('Results dashboard', top, path)
-            self.assertIn('>All workplaces</option>', top, path)
+            self.assertIn('>All communities</option>', top, path)
             self.assertIn(f'<option value="{second}">Side Tab Two</option>', top, path)
             self.assertNotIn('Never Finished', top, 'a workplace that was never set up is not listed')
             self.assertNotIn('rail-wps', page, path)
@@ -5128,7 +5128,7 @@ class WorkplaceManagement(AppCase):
         aid = self.new_analysis(name='Go There')
         self.assertEqual(self.client.get(f'/go?to={aid}').headers['location'], f'/?w={aid}')
         for to in ('compare', '999999', 'x', ''):
-            self.assertEqual(self.client.get(f'/go?to={to}').headers['location'], '/', to)
+            self.assertEqual(self.client.get(f'/go?to={to}').headers['location'], '/organization', to)
 
     def test_members_are_set_while_checking_and_each_check_keeps_its_own_number(self):
         aid = self.with_chat()
