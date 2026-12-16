@@ -436,7 +436,7 @@ class Journey(AppCase):
         workspace_folds = _Folds()
         workspace_folds.feed(workspace)
         self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'fo-src-fold', 'new-confirm', 'wl-rm'])      # the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
-        self.assertEqual(workspace.count("addEventListener('beforeprint'"), 0, 'the workplace page holds no results to print')
+        self.assertEqual(workspace.count("addEventListener('beforeprint'"), 0, 'the community page holds no results to print')
 
     def test_the_csv_prints_only_the_vibe_check_blocks_there_is_something_to_say_in(self):
         import report
@@ -4035,7 +4035,7 @@ class Workplaces(AppCase):
             self.assertEqual(r.headers['location'], f'/analysis/{aid}/step/{step + 1}', step)
         r = self.client.post(f'/analysis/{aid}/step/6', data={'goals': ['Is my community healthy?', 'Are people engaged?']})
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/workspace')
-        self.assertEqual(flash(r), '', 'no banner: the workplace page is its own welcome')
+        self.assertEqual(flash(r), '', 'no banner: the community page is its own welcome')
         a = self.store.get_analysis(aid)
         self.assertEqual((a['subject_type'], a['person_name'], a['person_role'], a['channel'], a['user_name'], a['user_role'], a['status']),
                          ('Online community', 'Night Owls', 'Gaming', 'Discord', 'Sam Rivera', 'Admin', 'ready'))
@@ -4045,7 +4045,7 @@ class Workplaces(AppCase):
             self.assertIn(needle, page)
         for needle in ('Goals', 'Is my community healthy?', 'Are people engaged?', 'href="#edit"'):
             self.assertIn(needle, page)                                                             # the details of the workplace sit on its own page
-        self.assertNotIn('Your workplace', self.client.get(f'/analysis/{aid}/step/6').text, 'and no longer beside the setup steps')
+        self.assertNotIn('Your community', self.client.get(f'/analysis/{aid}/step/6').text, 'and no longer beside the setup steps')
 
     def test_every_choice_must_be_on_the_list_and_other_needs_text(self):
         aid = self.new_analysis()
@@ -4676,7 +4676,7 @@ class Workplaces(AppCase):
         page = self.client.get(f'/analysis/{aid}/analytics').text
         self.assertIn('Ollama is not running on this computer', page)
         self.assertIn('choose a Claude engine', page)
-        self.assertNotIn('Model needed', self.client.get(f'/analysis/{aid}/workspace').text, 'the engine card is not in the workplace space')
+        self.assertNotIn('Model needed', self.client.get(f'/analysis/{aid}/workspace').text, 'the engine card is not in the community space')
 
     def test_an_app_without_a_local_model_offers_claude_only_and_says_so(self):
         aid = self.with_chat()
@@ -4981,12 +4981,12 @@ class WorkplaceManagement(AppCase):
         self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace#edit'), 'the old address opens the form in place')
         r = self.client.post(f'/analysis/{aid}/edit', data=self.FORM)
         self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace'))
-        self.assertEqual(flash(r), 'Workplace saved.')
+        self.assertEqual(flash(r), 'Community saved.')
         row = self.store.get_analysis(aid)
         self.assertEqual((row['subject_type'], row['person_name'], row['members'], row['time_zone'], row['person_role'], row['channel'], row['user_name'], row['user_role']),
                          ('Team', 'Robotics Club', 1200, 'Europe/London', 'Education', 'Slack', 'Alex Kim', 'Manager'))
         self.assertEqual(json.loads(row['goals_json']), ['Are people engaged?'])
-        self.assertEqual(row['status'], 'ready', 'editing never sends a workplace back to setup')
+        self.assertEqual(row['status'], 'ready', 'editing never sends a community back to setup')
         page = self.client.get(f'/analysis/{aid}/workspace').text
         self.assertIn('value="Robotics Club"', page)
         self.assertIn('value="1200"', page)
@@ -5001,7 +5001,7 @@ class WorkplaceManagement(AppCase):
         before = dict(self.store.get_analysis(aid))
         r = self.client.post(f'/analysis/{aid}/edit', data={**self.FORM, 'members': 'lots', 'time_zone': 'Nowhere/Land', 'workplace_name': ''})
         self.assertEqual(r.status_code, 200)
-        for said in ('Give the workplace a name.', 'whole number', 'Choose a time zone from the list'):
+        for said in ('Give the community a name.', 'whole number', 'Choose a time zone from the list'):
             self.assertIn(said, r.text)
         self.assertIn('value="lots"', r.text)                                                       # nothing typed has to be typed again
         self.assertIn('value="Alex Kim"', r.text)
@@ -5023,7 +5023,7 @@ class WorkplaceManagement(AppCase):
         self.assertIsNone(self.store.get_analysis(aid)['members'])
         r = self.post(aid, 'delete')
         self.assertIn('Wait for the current task', flash(r))
-        self.assertIsNotNone(self.store.get_analysis(aid), 'a workplace with a running task is not deleted')
+        self.assertIsNotNone(self.store.get_analysis(aid), 'a community with a running task is not deleted')
 
     def test_deleting_a_workplace_removes_everything_of_it_and_only_it(self):
         keep = self.with_chat(name='Keep Me')
@@ -5041,7 +5041,7 @@ class WorkplaceManagement(AppCase):
             self.assertEqual(c.execute('SELECT COUNT(*) FROM unit_ratings WHERE unit_id NOT IN (SELECT id FROM communication_units)').fetchone()[0], 0)
         self.assertEqual(self.client.get(f'/analysis/{gone}/workspace').status_code, 404)
         self.assertEqual(self.post(gone, 'delete').status_code, 404, 'twice is a not found, not a crash')
-        self.assertGreater(self.store.count_units(keep), 0, 'the other workplace is untouched')
+        self.assertGreater(self.store.count_units(keep), 0, 'the other community is untouched')
         home = self.client.get('/').text
         self.assertNotIn('>Delete Me</option>', home)
         self.assertIn('>Keep Me</option>', home)
@@ -5049,7 +5049,7 @@ class WorkplaceManagement(AppCase):
     def test_the_edit_page_explains_what_deleting_does_before_it_does_it(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertIn('Delete this workplace…', page)
+        self.assertIn('Delete this community…', page)
         self.assertIn('every result and the numbers of all its earlier checks', page)
         self.assertIn('It cannot be undone.', page)
         self.assertIn(f'action="/analysis/{aid}/delete"', page)
@@ -5058,24 +5058,24 @@ class WorkplaceManagement(AppCase):
         real, names = self.store.workplaces(), self.store.workplace_names()
         with mock.patch.object(self.store, 'workplaces', return_value=[]), mock.patch.object(self.store, 'workplace_names', return_value=[]):
             home = self.client.get('/').text
-        self.assertIn('Create your first workplace', home)
+        self.assertIn('Create your first community', home)
         self.assertIn('Add a community', home.split('</header>', 1)[0], 'the top bar offers it only while there is none')
         one = self.new_analysis(name='Alpha Team')
         row = next(w for w in self.store.workplaces() if w['id'] == one)
         name_row = next(w for w in self.store.workplace_names() if w['id'] == one)
         with mock.patch.object(self.store, 'workplaces', return_value=[row]), mock.patch.object(self.store, 'workplace_names', return_value=[name_row]):
             home = self.client.get(f'/?w={one}').text
-        self.assertNotIn('Create your first workplace', home)
+        self.assertNotIn('Create your first community', home)
         self.assertIn('Alpha Team has no results yet.', home)
         self.assertIn(f'href="/analysis/{one}/analytics"', home, 'no messages yet: New Analysis opens the Analytics page')
         top = home.split('</header>', 1)[0]
         self.assertIn('aria-label="Add a community"', top)
-        self.assertNotIn('Create a workplace', top, 'once a workplace exists the top bar has only the + button')
+        self.assertNotIn('Create a community', top, 'once a community exists the top bar has only the + button')
         two = self.with_chat(name='Beta Crew')
         home = self.client.get('/').text
         self.assertIn('>Beta Crew</option>', home)
         self.assertIn('>Alpha Team</option>', home)
-        self.assertRegex(home, r'href="/analysis/\d+/analytics"', 'New Analysis leads to the current workplace')
+        self.assertRegex(home, r'href="/analysis/\d+/analytics"', 'New Analysis leads to the current community')
 
     def test_both_deletions_sit_together_in_a_small_danger_zone_inside_the_workplace_settings(self):
         aid = self.with_chat()
@@ -5084,15 +5084,15 @@ class WorkplaceManagement(AppCase):
         settings = main.index('id="edit-details"')
         zone = main.index('class="danger-panel"')
         self.assertGreater(zone, settings, 'the danger zone is inside the settings panel')
-        self.assertIn('Workplace settings', main)
+        self.assertIn('Community settings', main)
         self.assertEqual(main.count('class="danger-panel"'), 1)
         zone_html = main[zone:]
         self.assertIn('Danger zone', zone_html)
-        for needle in ('Delete evidence and results', 'Delete this workplace', f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
+        for needle in ('Delete evidence and results', 'Delete this community', f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
             self.assertIn(needle, zone_html, needle)
             self.assertEqual(main.count(needle) >= 1, True)
         self.assertEqual(main.count(f'action="/analysis/{aid}/clear-units"'), 1, 'only in the danger zone')
-        self.assertEqual(main.count(f'action="/analysis/{aid}/delete"'), 2, 'the danger zone, and the minus of the Workplaces list (which asks first)')
+        self.assertEqual(main.count(f'action="/analysis/{aid}/delete"'), 2, 'the danger zone, and the minus of the Communities list (which asks first)')
         self.assertEqual(zone_html.count(f'action="/analysis/{aid}/delete"'), 1)
         self.assertNotIn('class="danger-panel"', main[:settings], 'not on the open page, only in the settings')
 
@@ -5108,7 +5108,7 @@ class WorkplaceManagement(AppCase):
             self.assertIn('Results dashboard', top, path)
             self.assertIn('>All communities</option>', top, path)
             self.assertIn(f'<option value="{second}">Side Tab Two</option>', top, path)
-            self.assertNotIn('Never Finished', top, 'a workplace that was never set up is not listed')
+            self.assertNotIn('Never Finished', top, 'a community that was never set up is not listed')
             self.assertNotIn('rail-wps', page, path)
         self.assertIn(f'<option value="{first}" selected>Side Tab One</option>', self.client.get(f'/analysis/{first}/workspace').text)
         page = self.client.get(f'/analysis/{first}/workspace').text
@@ -5122,7 +5122,7 @@ class WorkplaceManagement(AppCase):
             self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         self.assertNotIn(f'href="/analysis/{first}/step/1"', page)
         for step in range(1, 7):                                                                    # setting up keeps its own steps
-            self.assertIn('Set up your workplace', self.client.get(f'/analysis/{draft}/step/{step}').text, step)
+            self.assertIn('Set up your community', self.client.get(f'/analysis/{draft}/step/{step}').text, step)
 
     def test_the_picker_without_javascript_goes_to_the_workplace_or_the_comparison(self):
         aid = self.new_analysis(name='Go There')

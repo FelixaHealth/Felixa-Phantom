@@ -25,7 +25,7 @@ MAX_TURN_CHARS = 700
 SCHEMA = {'type': 'object', 'properties': {'answer': {'type': 'string'}}, 'required': ['answer'], 'additionalProperties': False}
 
 INSTRUCTIONS = (
-    "You are Felixa, a calm guide who explains the results of one workplace chat in plain words to someone who is not a data person. "
+    "You are Felixa, a calm guide who explains the results of one community chat in plain words to someone who is not a data person. "
     "Answer only from the numbered FACTS. If the facts do not hold the answer, say you do not have that and point to the page that could. "
     "Never invent a number, a name or a quote. You do not know who anyone is and you never guess. Never suggest a ban, a warning or a punishment for a person; "
     "suggest a conversation, a reminder of the group's rules or a moment of support instead. These results describe the wording of one chat, never a person. "
@@ -34,7 +34,7 @@ INSTRUCTIONS = (
 
 SUGGESTIONS = ['What should I do first?', 'How healthy is this community?', 'What does heated language mean here?', 'Is it getting better since the last check?', 'What are the serious flags?']
 
-NO_RESULTS = 'There are no results yet for this workplace. Run the first analysis and I can explain them.'
+NO_RESULTS = 'There are no results yet for this community. Run the first analysis and I can explain them.'
 
 
 def _num(x, nd=0):
@@ -63,7 +63,7 @@ def facts(aid) -> dict | None:
             links.setdefault(key, (label or key, f'/analysis/{aid}{page}'))
 
     kind = (a['subject_type'] or 'community').lower()
-    add('place', f"This workplace is {a['person_name'] or 'unnamed'}, {'an' if kind[:1] in 'aeiou' else 'a'} {kind}; {ctx['units_n']} messages are in this check and {ctx['rated_n']} were rated.")
+    add('place', f"This community is {a['person_name'] or 'unnamed'}, {'an' if kind[:1] in 'aeiou' else 'a'} {kind}; {ctx['units_n']} messages are in this check and {ctx['rated_n']} were rated.")
     v = ctx.get('vibe') if ctx.get('vibe') and ctx['vibe'].get('status') == 'ok' else None
     if v:
         pct = (v.get('sentiment') or {}).get('pct') or {}
@@ -90,12 +90,12 @@ def facts(aid) -> dict | None:
         elif s.get('why'):
             add('since', f"The last check cannot be compared with this one: {s['why']}", '/results', 'All results')
         if len(ms.get('trail') or []) > 1:
-            add('checks', f"This workplace has {len(ms['trail'])} checks on record, so the progress lines have history.", '/results', 'All results')
+            add('checks', f"This community has {len(ms['trail'])} checks on record, so the progress lines have history.", '/results', 'All results')
     hv = app.home_view(aid) or {}
     sf = hv.get('safety')
     if sf:
         add('risk', f"High Risk: {sf.get('held', 0)} items are held for review, {sf.get('questions', 0)} need a question, {sf.get('protective', 0)} are protective moments.", '/safety', 'High Risk')
-    return {'lines': out, 'links': links, 'name': a['person_name'] or 'this workplace'}
+    return {'lines': out, 'links': links, 'name': a['person_name'] or 'this community'}
 
 
 def _clean(text, limit) -> str:
@@ -130,7 +130,7 @@ def by_keywords(f: dict, question: str) -> dict:
             parts.append(d[k])
             used.append(k)
         elif k == 'risk' and 'risk' not in d:
-            parts.append('There is no High Risk summary for this workplace.')
+            parts.append('There is no High Risk summary for this community.')
     if not parts:
         parts = [d.get('health', ''), d.get('vibe', '')] + [d[k] for k in d if k.startswith('alert')][:1]
         used = ['health', 'vibe']

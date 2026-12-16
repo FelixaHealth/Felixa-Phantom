@@ -23,7 +23,7 @@ def expire(now=None) -> list:
                 store.clear_evidence(aid)
                 cleared.append(aid)
             except Exception:
-                log.exception('could not expire the messages of workplace %s', aid)
+                log.exception('could not expire the messages of community %s', aid)
         if cleared:
             store.compact()                             # a smaller workspace file to keep on the device
     except Exception:

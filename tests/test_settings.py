@@ -28,7 +28,7 @@ class Settings(AppCase):
         for gone in ('Your Claude login', 'Claude and OpenAI switches', 'action="/settings/switches"', 'name="switch_', 'name="default_engine"', 'Engine on this computer',
                      'name="retention_days"', 'Keep messages for'):
             self.assertNotIn(gone, page, gone)
-        for kept in ('Version', 'Workplaces', 'Your data is kept in'):                      # the rest of the About card stays
+        for kept in ('Version', 'Communities', 'Your data is kept in'):                      # the rest of the About card stays
             self.assertIn(f'<dt>{kept}</dt>', page)
 
     def test_saved_defaults_come_back_and_are_used_by_new_workplaces_and_new_checks(self):
@@ -84,11 +84,11 @@ class Settings(AppCase):
         a = self.new_analysis(name='Keep Me')
         b = self.new_analysis(name='Drop Me')
         page = self.client.get('/settings').text
-        self.assertIn('Delete the workplaces I choose', page)
+        self.assertIn('Delete the communities I choose', page)
         self.assertIn(f'value="{b}"', page)
         self.assertIn('Nothing was deleted', flash(self.client.post('/settings/delete-selected', data={'ids': [str(b)], 'confirm': 'no'})))
         self.assertIn('Nothing was deleted', flash(self.client.post('/settings/delete-selected', data={'confirm': 'delete'})))
-        self.assertIn('Deleted 1 workplace', flash(self.client.post('/settings/delete-selected', data={'ids': [str(b), '99999'], 'confirm': ' Delete '})))
+        self.assertIn('Deleted 1 community', flash(self.client.post('/settings/delete-selected', data={'ids': [str(b), '99999'], 'confirm': ' Delete '})))
         names = [w['person_name'] for w in self.store.workplaces()]
         self.assertIn('Keep Me', names)
         self.assertNotIn('Drop Me', names)

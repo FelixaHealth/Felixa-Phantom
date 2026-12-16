@@ -2958,7 +2958,7 @@ class PageStructure(MeasuresCase):
         aid = self.flare()
         html = self.page(aid, 'workspace')
         self.assertNotIn('<div class="eyebrow">Plan</div>', html, 'the pathway panel is gone')
-        self.assertNotIn('id="results"', html, 'the results are not in the workplace space')
+        self.assertNotIn('id="results"', html, 'the results are not in the community space')
         self.assertIn(f'href="/analysis/{aid}/results"', html)
         for sid in SECTIONS:
             self.assertNotIn(f'id="{sid}"', html, 'the parts of the results are on the results screens')

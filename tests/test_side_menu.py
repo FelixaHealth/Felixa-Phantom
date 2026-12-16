@@ -103,7 +103,7 @@ class SideMenu(AppCase):
                 links = anchors(r.text)
                 examined += len(links)
                 queue.extend(a for a in links if a not in seen)
-        self.assertEqual([d for d in dead if d[0] not in (404, 409)], [], 'links of a workplace with no results that lead to a failure')
+        self.assertEqual([d for d in dead if d[0] not in (404, 409)], [], 'links of a community with no results that lead to a failure')
         self.assertGreater(examined, 60)                              # the crawl really looked at the menus and cards of every page
 
     def test_a_workplace_with_results_keeps_every_page_in_the_menu(self):
