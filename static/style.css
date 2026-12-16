@@ -1478,3 +1478,7 @@ dialog.wp-dialog{margin:auto}/* the dialogs sit inside .stage, whose ".stage>*+*
 .wl-act{display:flex;align-items:flex-start;justify-content:flex-end;gap:8px}.wl-rm{margin:0}.wl-rm>summary,.wl-rm[open]>summary{display:grid;margin:0}.wl-rm .wl-ask{margin:0}
 .wl-rm[open] .wl-ask{position:absolute;inset:0;z-index:2;display:grid;align-content:center;gap:10px;padding:14px 16px;border-radius:13px;background:var(--panel);overflow:auto}.wl-ask p{margin:0;font-size:14px;line-height:1.45}
 .wl-ask .wd-act{margin:0;flex-wrap:nowrap}.wl-ask .btn{min-height:36px;padding:6px 14px;font-size:15px;white-space:nowrap}
+/* The menu logo: the plain Felixa Phantom picture, top left, with no glow behind it. */
+.sidebar .sx-head{padding:12px 56px 8px 16px}.sidebar .sx-brand{justify-content:flex-start;margin:0}
+.sidebar .sx-logo{width:150px;height:auto;margin:0;object-fit:contain;background:none;cursor:default;filter:none;box-shadow:none}
+.sidebar .sx-all{text-align:left;padding:0 2px}

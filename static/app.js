@@ -306,7 +306,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   all.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
   setOpen(res.getAttribute('aria-expanded') === 'true');
   const v = document.getElementById('sx-logo');
-  if (v) {
+  if (v && v.tagName === 'VIDEO') {
     const label = () => v.setAttribute('aria-label', v.paused ? 'Play Felixa Infinity' : 'Pause Felixa Infinity');
     const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
     v.addEventListener('click', toggle); v.tabIndex = 0; v.setAttribute('role', 'button');
