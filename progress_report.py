@@ -131,8 +131,8 @@ def render(aid, name='') -> str:
             body.append('<h2>What to try next</h2><ul>' + ''.join(f'<li>{_fmt(x["text"])}</li>' for x in prog['recommendations']) + '</ul>')
         body.append(f'<h2>The checks</h2><table><thead><tr><th>Check</th><th>Score (of 10)</th><th>Friendly</th><th>Unfriendly</th><th>Flagged</th><th>Messages</th></tr></thead><tbody>{rows}</tbody></table>')
     else:
-        body.append('<p>No Vibe Check has been saved for this workplace yet, so there is nothing to show. Run a check, then download the report again.</p>')
-    title = html.escape(name or 'Workplace')
+        body.append('<p>No Vibe Check has been saved for this community yet, so there is nothing to show. Run a check, then download the report again.</p>')
+    title = html.escape(name or 'Community')
     stamp = long_date(data['exported']) if data['exported'] else ''
     payload = json.dumps(data, sort_keys=True, separators=(',', ':'), ensure_ascii=True).replace('</', '<\\/')
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Progress report | Felixa Phantom</title>'
@@ -141,7 +141,7 @@ def render(aid, name='') -> str:
             '.note,.meta{color:#6a5b4b;font-size:14px}@media print{body{background:#fff}}</style></head><body><main>'
             f'<p class="meta">Felixa Phantom</p><h1>Progress report: {title}</h1><p class="meta">Made {html.escape(stamp)}. Keep this file: adding it back to Felixa Phantom restores this history, '
             'on this device or another.</p>' + ''.join(body) +
-            '<p class="note">This file holds scores, counts and dates. It holds no messages and no names of people. Anyone you share it with can read the workplace name above and these numbers.</p>'
+            '<p class="note">This file holds scores, counts and dates. It holds no messages and no names of people. Anyone you share it with can read the community name above and these numbers.</p>'
             f'<script type="application/json" id="phantom-numbers">{payload}</script></main></body></html>')
 
 

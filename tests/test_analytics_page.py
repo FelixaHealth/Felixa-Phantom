@@ -105,7 +105,7 @@ class Analytics(AppCase):
         self.assertEqual(done.status_code, 200)
         self.assertNotIn('has no results yet', done.text)
         self.assertIn('Download', done.text)
-        self.assertIn(f'href="/analysis/{aid}/results"', done.text.split('</aside>', 1)[0], 'the menu leads to the results, not the workplace')
+        self.assertIn(f'href="/analysis/{aid}/results"', done.text.split('</aside>', 1)[0], 'the menu leads to the results, not the community')
 
     def test_a_running_analysis_is_followed_to_the_results_when_it_completes(self):
         aid = self.with_chat()
