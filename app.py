@@ -1876,6 +1876,15 @@ def folder_delete(aid: AnalysisId, fid: int):
     return redirect(f'/database?open={aid}', 'Folder removed. What was inside moved up one level.' if ok else 'That folder is gone.')
 
 
+@app.post('/analysis/{aid}/analytic/delete')
+async def analytic_delete(request: Request, aid: AnalysisId):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    ok = store.delete_check(aid, form.get('at', ''))
+    return redirect(f'/database?open={aid}', 'Analytic removed. Messages are untouched.' if ok else 'That analytic is gone.')
+
+
 @app.post('/analysis/{aid}/sources/move')
 async def source_move(request: Request, aid: AnalysisId):
     if not store.get_analysis(aid):
