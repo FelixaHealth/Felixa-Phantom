@@ -5,7 +5,7 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function setup(el) {
     var flat = el.hasAttribute('data-flat');
-    var rx = flat ? 16 : 40, ry = flat ? -22 : -14, home = { x: rx, y: ry };
+    var rx = flat ? 16 : 0, ry = flat ? -22 : -30, home = { x: rx, y: ry };
     var fit = el.querySelector('.t3d-fit'), view = el.querySelector('.t3d-view'), world = el.querySelector('.t3d-world');
     var w = parseFloat(el.getAttribute('data-w')) || 0;
     function paint() {

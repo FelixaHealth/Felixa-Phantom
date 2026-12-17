@@ -37,7 +37,7 @@ class SideMenu(AppCase):
         self.assertIn(':root[data-theme="dark"] .sidebar{--sx-panel:repeating-linear-gradient', css)
         self.assertIn('#242e22;--sx-ink', css)
         theme = (ROOT / 'static' / 'theme.js').read_text()
-        self.assertIn('innerWidth<=900', theme)                                         # closed on a phone until the person opens it
+        self.assertIn('innerWidth>900', theme)                                          # always open on a wide screen (no menu button there); a phone starts closed
         self.assertIn("sessionStorage.getItem('phantom-side')", theme)                # the choice made during this visit wins
         self.assertIn("sessionStorage.setItem('phantom-side'", (ROOT / 'static' / 'app.js').read_text())
 

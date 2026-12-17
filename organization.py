@@ -184,7 +184,7 @@ def platform_label(key) -> str:
 
 
 # ---- true 3D charts (CSS 3D, see static/tilt3d.js) ----
-T3D_BAR, T3D_GAP, T3D_GROUP, T3D_MAX = 36, 6, 34, 190
+T3D_BAR, T3D_GAP, T3D_GROUP, T3D_MAX = 36, 6, 56, 190
 
 
 def _layout(groups):
@@ -208,6 +208,24 @@ def _layout(groups):
     return {'groups': groups, 'width': round(width), 'bar': T3D_BAR, 'height': T3D_MAX}
 
 
+PALETTE = ['#1f7a3a', '#d9a441', '#0e7490', '#7c4dbd', '#e0603a', '#4a6b45']       # one colour for each group: deep for the latest period, its pale tint for the one before
+
+
+def _tint(hexcolor, k):
+    """The colour mixed with white: k = 0 is the colour, 1 is white."""
+    h = hexcolor.lstrip('#')
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return '#%02x%02x%02x' % tuple(round(v + (255 - v) * k) for v in (r, g, b))
+
+
+def _colour_groups(groups):
+    for i, g in enumerate(groups):
+        base = PALETTE[i % len(PALETTE)]
+        for b in g['bars']:
+            b['color'] = _tint(base, .55) if b.get('faded') else base
+    return groups
+
+
 def t3d_communities(comp):
     """Health score now and in the period before, one pair of bars for each community. None when no community has a score."""
     groups = []
@@ -220,7 +238,7 @@ def t3d_communities(comp):
         if now is not None:
             bars.append({'frac': now / 100, 'text': str(round(now)), 'tag': 'now', 'color': color, 'faded': False})
         groups.append({'name': c['name'], 'bars': bars})
-    lay = _layout(groups) if groups else None
+    lay = _layout(_colour_groups(groups)) if groups else None
     return lay if lay and lay['groups'] else None
 
 
@@ -236,5 +254,5 @@ def t3d_timeframes(tf):
         if now is not None:
             bars.append({'frac': now / scale, 'text': fmt(now), 'tag': 'now', 'color': '#8a5a08', 'faded': False})
         groups.append({'name': name, 'bars': bars})
-    lay = _layout(groups) if groups else None
+    lay = _layout(_colour_groups(groups)) if groups else None
     return lay if lay and lay['groups'] else None
