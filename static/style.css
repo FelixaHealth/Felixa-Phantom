@@ -1988,3 +1988,14 @@ table td,table th{border-color:#efe5cb}
 .an-method form .btn{justify-self:start;min-height:46px;padding:10px 24px;border-radius:999px;background:#0f4a2e;border-color:#0f4a2e;color:#fff}
 .an-method form .btn:hover{background:#17603c;border-color:#17603c}
 @media screen{[data-theme="dark"] .an-method form .btn{background:#dc9114;border-color:#dc9114;color:#1b1206}[data-theme="dark"] .an-method form .btn:hover{background:#f6c453;border-color:#f6c453}}
+
+/* A community row opens (the arrow) to the details, goals and latest analysis */
+.cm-d{display:block}.cm-d>summary{list-style:none;cursor:pointer}.cm-d>summary::-webkit-details-marker{display:none}
+.cm-d[open]>summary .cm-go{transform:rotate(90deg)}.cm-go{transition:transform .15s}
+.cm-d[open]>summary.cm-row{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.cm-panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;padding:10px;border:1px solid #eadfc3;border-top:0;border-radius:0 0 18px 18px;background:#fffdf8}
+.cm-panel .wp-side{display:grid;gap:10px;align-content:start}.cm-panel .hcard{margin:0;padding:12px 14px}
+.cm-panel h2{font-size:17px}.cm-panel .wp-sub{font-size:13px;margin:2px 0 6px}.cm-panel .wp-rows{font-size:14px}.cm-panel .wp-latest{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}.cm-panel .wp-latest h2{font-size:16px}
+.cm-panel .hc-top{display:flex;align-items:center;gap:10px}.cm-panel .wp-goals ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+@media(max-width:700px){.cm-panel{grid-template-columns:1fr;border-radius:0 0 16px 16px}}
+@media screen{:root[data-theme="dark"] .cm-panel{background:#1b231c;border-color:#34402f}}
