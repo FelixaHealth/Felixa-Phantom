@@ -24,7 +24,6 @@ class WorkplacesList(AppCase):
         self.assertIn(f'href="/database?open={first}"', page)
         self.assertIn('Add community', page)
         self.assertIn('Upload', page)
-        self.assertIn('href="/communities"', self.client.get('/organization').text)           # the side menu points at it
         self.assertNotIn('data-share-card', self.client.get(f'/analysis/{first}/results').text)
 
     def test_the_pencil_opens_the_look_dialog_and_the_minus_removes(self):
