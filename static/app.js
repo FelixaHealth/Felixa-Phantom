@@ -425,7 +425,9 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const r = cur.target.getBoundingClientRect(), w = Math.min(350, window.innerWidth - 24);
     bubble.style.width = w + 'px';
     const h = bubble.offsetHeight;
-    const below = r.bottom + 16 + h <= window.innerHeight || r.top - 16 - h < 0;
+    const fitsBelow = r.bottom + 16 + h <= window.innerHeight, fitsAbove = r.top - 16 - h >= 0;
+    const onInput = !!cur.steps[cur.i].a;                         // the box to fill in stays clear: the bubble sits above a step that only talks
+    const below = onInput ? (fitsBelow || !fitsAbove) : !fitsAbove;
     const left = Math.max(12, Math.min(r.left + 20, window.innerWidth - w - 12));
     bubble.style.top = (window.scrollY + (below ? r.bottom + 16 : r.top - 16 - h)) + 'px';
     bubble.style.left = (window.scrollX + left) + 'px';

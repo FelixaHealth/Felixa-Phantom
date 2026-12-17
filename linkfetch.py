@@ -6,8 +6,11 @@ would otherwise let a visitor use the app to read things only the server can rea
 actually made to (so a name that changes its answer between the check and the connection cannot slip through), on every redirect,
 and the page is cut at a size limit.
 """
+import html
 import http.client
 import ipaddress
+import json
+import re
 import socket
 import ssl
 import urllib.parse
@@ -61,15 +64,16 @@ def check_url(url):
     return parts, port
 
 
-def fetch_html(url, opener=None):
-    """The page at `url` as text, following up to MAX_REDIRECTS redirects. `opener(scheme, host, port)` returns a connection; tests replace it."""
+def fetch_html(url, opener=None, data=False):
+    """The page at `url` as text, following up to MAX_REDIRECTS redirects. `opener(scheme, host, port)` returns a connection; tests replace it.
+    `data=True` asks for the JSON that a site publishes for its own public pages instead of the page."""
     for _ in range(MAX_REDIRECTS + 1):
         parts, port = check_url(url)
         make = opener or (lambda scheme, host, p: (_Secure if scheme == 'https' else _Plain)(host, p, timeout=TIMEOUT, **({'context': ssl.create_default_context()} if scheme == 'https' else {})))
         conn = make(parts.scheme, parts.hostname, port)
         try:
             path = urllib.parse.urlunsplit(('', '', parts.path or '/', parts.query, ''))
-            conn.request('GET', path, headers={'Host': parts.netloc, 'User-Agent': USER_AGENT, 'Accept': 'text/html,text/plain;q=0.9',
+            conn.request('GET', path, headers={'Host': parts.netloc, 'User-Agent': USER_AGENT, 'Accept': 'application/json,text/javascript;q=0.9' if data else 'text/html,text/plain;q=0.9',
                                                'Accept-Encoding': 'identity', 'Connection': 'close'})
             response = conn.getresponse()
             if response.status in (301, 302, 303, 307, 308) and response.getheader('Location'):
@@ -78,7 +82,7 @@ def fetch_html(url, opener=None):
             if response.status != 200:
                 raise LinkError(f'the page answered with an error ({response.status})')
             kind = (response.getheader('Content-Type') or '').split(';')[0].strip().lower()
-            if not (kind.startswith('text/') or kind in ('application/xhtml+xml', '')):
+            if not (kind.startswith('text/') or kind in ('application/xhtml+xml', '') or (data and kind.endswith('json'))):
                 raise LinkError('that link is not a web page or a text file')
             body = response.read(MAX_BYTES + 1)
             charset = 'utf-8'
@@ -102,8 +106,108 @@ def page_text(markup, plain=False):
     return html_lines(markup, plain)
 
 
+def _json(url, opener):
+    text, _ = fetch_html(url, opener, data=True)
+    try:
+        return json.loads(text)
+    except ValueError:
+        raise LinkError('that page answered in a form that could not be read (it may be too large)') from None
+
+
+def _clean(markup):
+    """The words of a post's HTML. The page reader drops short lines, which is right for a page but would lose replies such as "thanks!"."""
+    text = re.sub(r'(?is)<(script|style)\b.*?</\1>', ' ', markup or '')
+    text = re.sub(r'(?i)</?(p|br|li|div|blockquote)\b[^>]*>', ' ', text)
+    return ' '.join(html.unescape(re.sub(r'<[^>]+>', '', text)).split())
+
+
+def _stars(n):
+    return f'{n}/5 stars. ' if n else ''
+
+
+def _app_store(parts, opener):
+    m = re.search(r'/id(\d{5,12})', parts.path)
+    if parts.hostname != 'apps.apple.com' or not m:
+        return None
+    country = (re.match(r'/([a-z]{2})/', parts.path) or [None, 'us'])[1]
+    data = _json(f'https://itunes.apple.com/{country}/rss/customerreviews/page=1/id={m.group(1)}/sortby=mostrecent/json', opener)
+    out = []
+    for e in (data.get('feed') or {}).get('entry') or []:
+        if 'im:rating' not in e:                                   # the first entry describes the app, not a review
+            continue
+        body = ((e.get('content') or {}).get('label') or '').strip()
+        title = ((e.get('title') or {}).get('label') or '').strip()
+        rating = int(((e.get('im:rating') or {}).get('label') or 0) or 0)
+        text = ' '.join(x for x in (title + '.' if title else '', body) if x)
+        if text:
+            out.append(_stars(rating) + text)
+    return parts.hostname, out
+
+
+def _bluesky(parts, opener):
+    m = re.match(r'/profile/([^/]+)/post/([A-Za-z0-9]+)', parts.path)
+    if parts.hostname not in ('bsky.app', 'www.bsky.app') or not m:
+        return None
+    uri = urllib.parse.quote(f'at://{m.group(1)}/app.bsky.feed.post/{m.group(2)}', safe='')
+    data = _json(f'https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri={uri}&depth=3&parentHeight=0', opener)
+    out = []
+
+    def walk(node):
+        if not isinstance(node, dict):
+            return
+        text = ((node.get('post') or {}).get('record') or {}).get('text')
+        if text and text.strip():
+            out.append(' '.join(text.split()))
+        for r in node.get('replies') or []:
+            walk(r)
+    walk(data.get('thread'))
+    return parts.hostname, out
+
+
+def _mastodon(parts, opener):
+    m = re.match(r'/@[^/]+/(\d{6,25})$', parts.path) or re.match(r'/users/[^/]+/statuses/(\d{6,25})$', parts.path)
+    if not m:
+        return None
+    base = f'https://{parts.netloc}/api/v1/statuses/{m.group(1)}'
+    first = _json(base, opener)
+    if not isinstance(first, dict) or 'content' not in first:
+        return None
+    out = [_clean(first.get('content'))]
+    ctx = _json(base + '/context', opener)
+    out += [_clean(x.get('content')) for x in (ctx.get('descendants') or []) if isinstance(x, dict)]
+    return parts.hostname, out
+
+
+def _discourse(parts, opener):
+    m = re.match(r'/t/(?:[^/]+/)?(\d+)(?:/\d+)?/?$', parts.path)
+    if not m:
+        return None
+    try:
+        data = _json(f'https://{parts.netloc}/t/{m.group(1)}.json', opener)
+    except LinkError:
+        return None                                                # not a Discourse forum: read the page as usual
+    posts = ((data.get('post_stream') or {}).get('posts')) if isinstance(data, dict) else None
+    if not posts:
+        return None
+    return parts.hostname, [_clean(p.get('cooked')) for p in posts if isinstance(p, dict)]
+
+
+ADAPTERS = (_app_store, _bluesky, _mastodon, _discourse)
+
+
 def fetch_lines(url, opener=None):
-    """(host, lines) for a public page. Raises LinkError."""
+    """(host, lines) for a public page. Raises LinkError. Sites that publish their comments or reviews as open data (App Store, Bluesky,
+    Mastodon, Discourse) are read from that data, because their pages build the comments with scripts. Every address still goes
+    through the same public-address checks."""
+    parts, _ = check_url(url)
+    for adapter in ADAPTERS:
+        found = adapter(parts, opener)
+        if found:
+            host, lines = found
+            lines = [x for x in lines if x]
+            if not lines:
+                raise LinkError('no messages were found there')
+            return host, lines
     markup, plain = fetch_html(url, opener)
     host = urllib.parse.urlsplit(url).hostname or 'link'
     lines = page_text(markup, plain)
