@@ -2023,3 +2023,5 @@ table td,table th{border-color:#efe5cb}
 .cm-panel .hc-top{display:flex;align-items:center;gap:10px}.cm-panel .wp-goals ul{margin:6px 0 0;padding-left:18px;font-size:14px}
 @media(max-width:700px){.cm-panel{grid-template-columns:1fr;border-radius:0 0 16px 16px}}
 @media screen{:root[data-theme="dark"] .cm-panel{background:#1b231c;border-color:#34402f}}
+
+.wp-folder{margin-left:18px}
