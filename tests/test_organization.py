@@ -151,7 +151,7 @@ class Pages(AppCase):
             self.assertIn(needle, page, needle)
         self.assertIn(f'/analysis/{a}/workspace', page)
         self.assertIn(f'/analysis/{b}/workspace', page)
-        self.assertEqual(page.count('<a class="orx-tile'), 2)                                       # one tile per community, nothing else
+        self.assertEqual(page.count('<a class="orx-tile'), len(self.store.workplace_names()))   # one tile per community, nothing else
         for gone in ('og-card', 'og-row', 'Overview', 'Competitive analysis'):
             self.assertNotIn(gone, page, gone)
 
