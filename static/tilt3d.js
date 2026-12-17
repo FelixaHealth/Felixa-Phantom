@@ -50,6 +50,20 @@
       el.classList.add('t3d-in');
     }
   }
-  function boot() { document.querySelectorAll('[data-t3d]').forEach(setup); }
+  /* Every graph sits on a slab: it leans toward the pointer, or turns with a sideways drag on a touch screen. */
+  function slab(el) {
+    var held = null;
+    function lean(x, y, r) { el.style.setProperty('--sy', clamp(-5 + (x / r.width - .5) * -16, -14, 8).toFixed(1) + 'deg'); el.style.setProperty('--sx', clamp(5 + (y / r.height - .5) * -8, 0, 12).toFixed(1) + 'deg'); }
+    el.addEventListener('pointermove', function (e) {
+      if (still) return;
+      var r = el.getBoundingClientRect();
+      if (e.pointerType === 'mouse') lean(e.clientX - r.left, e.clientY - r.top, r);
+      else if (held) { var k = clamp((e.clientX - held) * .12, -14, 14); el.style.setProperty('--sy', (-5 + k).toFixed(1) + 'deg'); }
+    });
+    el.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') { held = e.clientX; el.classList.add('held'); } });
+    function rest() { held = null; el.classList.remove('held'); el.style.removeProperty('--sy'); el.style.removeProperty('--sx'); }
+    el.addEventListener('pointerup', rest); el.addEventListener('pointercancel', rest); el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') rest(); });
+  }
+  function boot() { document.querySelectorAll('[data-t3d]').forEach(setup); document.querySelectorAll('.vc-chart').forEach(slab); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
