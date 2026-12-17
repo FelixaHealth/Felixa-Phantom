@@ -1300,15 +1300,9 @@ async def community_create(request: Request):
 
 @app.get('/database', response_class=HTMLResponse)
 def database_page(request: Request):
-    """The communities database: communities, folders and checks in tables, narrowed by name, platform, folder and a calendar range."""
+    """The communities database: a month calendar and one folder for each community, each listing its analytics."""
     import database
-    f = database.parse(dict(request.query_params))
-    data = database.build(f)
-
-    def link(**kw):
-        q = {'q': f['q'], 'platform': f['platform'], 'folder': f['folder'], 'from': f['start'] or '', 'to': f['end'] or '', 'tab': f['tab'], **kw}
-        return '/database?' + '&'.join(f'{k}={quote(str(v))}' for k, v in q.items() if v not in ('', None))
-    return render(request, 'database.html', f=f, data=data, tabs=database.TABS, presets=database.PRESETS, folder_names=database.folder_names(), platforms=communities.PLATFORMS, link=link)
+    return render(request, 'database.html', v=database.view(dict(request.query_params)))
 
 
 COMPARE_MODES = ('communities', 'timeframes')

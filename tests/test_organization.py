@@ -237,16 +237,16 @@ class CreateAsksThreeThings(AppCase):
 
 
 class DatabaseAndDepth(AppCase):
-    def test_the_database_lists_communities_folders_and_checks_and_filters_them(self):
-        aid = self.with_chat(name='Beta Crew')
+    def test_the_database_is_a_calendar_and_one_folder_for_each_community(self):
+        import demo_data
+        demo_data.load()
         page = self.client.get('/database').text
-        for needle in ('Database', 'Beta Crew', 'type="date"', 'Last 30 days', 'Communities', 'Folders', 'Checks'):
+        for needle in ('dbx-cal', 'dbx-folders', 'Mon', 'Sun', ' analytic', 'dbx-rows', 'messages'):
             self.assertIn(needle, page, needle)
-        self.assertIn('Beta Crew', self.client.get('/database?q=beta').text)
-        self.assertNotIn('Beta Crew</a>', self.client.get('/database?q=nothing-like-it').text)
-        self.assertIn('No community matches', self.client.get('/database?q=nothing-like-it').text)
-        self.assertIn('No check matches', self.client.get('/database?tab=checks&from=2001-01-01&to=2001-01-02').text)
-        self.assertEqual(self.client.get('/database?tab=folders&platform=nope&from=bad').status_code, 200)
+        for gone in ('Apply', 'Clear', 'Last 7 days', 'All platforms', 'db-tabs'):
+            self.assertNotIn(gone, page, gone)
+        self.assertEqual(self.client.get('/database?m=2001-02&d=2001-02-03&open=99').status_code, 200)
+        self.assertEqual(self.client.get('/database?m=bad&d=bad').status_code, 200)
 
     def test_compare_now_lives_under_results_and_the_organization_page_has_no_such_section(self):
         aid = self.with_chat(name='Gamma')
