@@ -1902,7 +1902,31 @@ table td,table th{border-color:#efe5cb}
 .orx-card .cm-list{gap:6px}.orx-card .cm-row{box-shadow:0 6px 14px -12px rgba(36,46,34,.5)}
 
 /* ---- Choose a source: a folded card in the Upload window ---- */
-.an-sources .src-box{padding:14px 16px 16px;display:grid;gap:12px}
+.an-open-src{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:16px 20px;border:1.5px solid #e3c98a;border-radius:18px;background:linear-gradient(135deg,#fff3d1,#fffdf7 65%);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 22px -14px rgba(184,117,10,.55);transition:border-color .15s,transform .15s,box-shadow .15s}
+.an-open-src:hover{border-color:#dc9114;transform:translateY(-1px);box-shadow:0 12px 26px -14px rgba(184,117,10,.7)}
+.an-open-src:focus-visible,.src-x:focus-visible{outline:3px solid var(--gold-hi,#f6c453);outline-offset:2px}
+.aos-ic{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#f6c453,#dc9114);color:#1b1206;box-shadow:0 6px 14px -8px rgba(122,72,22,.8)}
+.aos-ic .ic{width:25px;height:25px}
+.aos-t{flex:1;min-width:0;display:grid;gap:2px}.aos-t b{font-size:17px;font-weight:700}.aos-t small{font-size:13px;color:var(--muted);line-height:1.35}
+.aos-go{flex:none;padding:7px 16px;border-radius:999px;background:#0f4a2e;color:#fff;font-size:13px;font-weight:650}
+.src-dialog{width:min(840px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);box-shadow:0 28px 90px rgba(0,0,0,.32);overflow:hidden}
+.src-dialog[open]{display:flex;flex-direction:column}
+.src-dialog::backdrop{background:rgba(30,18,6,.5)}
+.src-dhead{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#fff3d1,var(--panel) 70%)}
+.src-dhead h3{flex:1;margin:0;font-size:20px;font-weight:700}
+.src-dhead .aos-ic{width:40px;height:40px;border-radius:13px}.src-dhead .aos-ic .ic{width:22px;height:22px}
+.src-x{flex:none;width:40px;height:40px;border:1px solid var(--line2);border-radius:50%;background:var(--field);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.src-x:hover{background:var(--tile)}
+.src-dialog .src-box{overflow:auto;padding:14px 20px 20px;display:grid;gap:12px;align-content:start}
+.src-req>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:8px 6px 8px 2px;border-bottom:1px solid var(--line2);border-radius:8px;font-size:14px;font-weight:650;color:#0f4a2e}
+.src-req>summary::-webkit-details-marker{display:none}
+.src-req>summary small{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
+.src-req>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.src-req[open]>summary::after{transform:rotate(45deg)}
+.src-req>summary:hover{background:var(--soft)}.src-req>summary:focus-visible{outline:3px solid var(--gold-hi,#f6c453);outline-offset:1px}
+@media screen{[data-theme="dark"] .an-open-src{background:linear-gradient(135deg,#33200f,#1f1812 65%);border-color:#6a4320}[data-theme="dark"] .src-dhead{background:linear-gradient(135deg,#33200f,var(--panel) 70%)}[data-theme="dark"] .src-req>summary{color:#9fd8b3}[data-theme="dark"] .aos-go{background:#dc9114;color:#1b1206}}
+@media(max-width:700px){.src-dialog{width:calc(100% - 12px);max-height:calc(100dvh - 12px);border-radius:18px}.src-dialog .src-box{padding:12px 12px 16px}.an-open-src{padding:14px}.aos-go{display:none}}
+@media print{.src-dialog{display:none!important}}
 .src-box [hidden]{display:none!important}
 .src-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .src-back{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px 6px 10px;border:1px solid var(--line2);border-radius:999px;background:var(--field);color:var(--ink);font-size:14px;font-weight:650;cursor:pointer}

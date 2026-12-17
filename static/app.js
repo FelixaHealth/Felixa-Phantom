@@ -332,15 +332,16 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   form.querySelectorAll('input[name=platform]').forEach((r) => r.addEventListener('change', () => { err.hidden = true; }));
 })();
 
-// Choose a source: a folded card in the Upload window. It always opens on the list, every view has a way back, and a guide bubble
-// walks through the chosen way to add messages one step at a time.
+// Choose a source: a window of its own, opened from a coloured tab in the Upload step. It always opens on the list, every view has a way back,
+// the Request list is folded, and a guide bubble walks through the chosen way to add messages one step at a time.
 (() => {
   const box = document.querySelector('[data-sources]');
   if (!box) return;
   const data = document.getElementById('src-guides');
   let GUIDES = {};
   try { GUIDES = JSON.parse(data ? data.textContent : '{}'); } catch (e) { GUIDES = {}; }
-  const card = box.closest('details'), list = box.querySelector('.src-list'), view = box.querySelector('.src-view');
+  const dlg = box.closest('dialog'), opener = document.querySelector('[data-src-open]'), list = box.querySelector('.src-list'), view = box.querySelector('.src-view');
+  if (dlg && dlg.parentNode !== document.body) document.body.appendChild(dlg);   // the window lives on the page itself, so it opens even from inside a folded step
   const rows = [...box.querySelectorAll('.src-row')], panels = [...box.querySelectorAll('.src-panel')];
   const q = box.querySelector('[data-src-q]'), none = box.querySelector('.src-none'), want = new Set();
   const METHODS = {
@@ -354,7 +355,12 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const filter = () => {
     const t = q.value.trim().toLowerCase();
     rows.forEach(r => { r.hidden = !((!t || r.dataset.q.includes(t)) && [...want].every(k => r.dataset.opts.includes(k))); });
-    box.querySelectorAll('.src-group').forEach(g => { g.hidden = !g.querySelector('.src-row:not([hidden])'); });
+    const active = !!t || want.size > 0;
+    box.querySelectorAll('.src-group').forEach(g => {
+      const hit = !!g.querySelector('.src-row:not([hidden])');
+      g.hidden = !hit;
+      if (g.tagName === 'DETAILS') g.open = active && hit;      // the Request list stays folded until a search or filter finds something in it
+    });
     none.hidden = rows.some(r => !r.hidden);
   };
   const showList = () => { view.hidden = true; panels.forEach(p => { p.hidden = true; }); list.hidden = false; };
@@ -371,8 +377,15 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const back = view.querySelector('.src-panel:not([hidden]) .src-back'); if (back) back.focus();
   }));
   box.querySelectorAll('[data-src-list]').forEach(b => b.addEventListener('click', () => { showList(); q.focus(); }));
-  box.querySelectorAll('[data-src-close]').forEach(b => b.addEventListener('click', () => { card.open = false; const s = card.querySelector('summary'); if (s) s.focus(); }));
-  card.addEventListener('toggle', () => { if (!card.open) showList(); });   // folded again: next time it opens on the list
+  box.querySelectorAll('[data-src-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
+  dlg.querySelectorAll('[data-src-close]').forEach(b => { if (!box.contains(b)) b.addEventListener('click', () => dlg.close()); });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });          // a click on the dark background closes the window
+  dlg.addEventListener('close', () => { showList(); if (opener) opener.focus({ preventScroll: true }); });   // next time it opens on the list
+  if (opener) opener.addEventListener('click', () => {
+    showList(); q.value = ''; want.clear(); box.querySelectorAll('.src-f').forEach(b => b.setAttribute('aria-pressed', 'false')); filter();
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    q.focus({ preventScroll: true });
+  });
 
   // "Guide me step by step" is remembered and shared by every source.
   const KEY = 'phantom-source-guide';
@@ -497,7 +510,8 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const panel = b.closest('.src-panel'), cardEl = document.getElementById(b.dataset.open);
     if (!cardEl) return;
     const key = panel.dataset.key, way = b.dataset.way;
-    cardEl.open = true;                                           // the Choose a source card folds: the cards share one name
+    dlg.close();                                                  // the window closes and the chosen way opens on the page behind it
+    cardEl.open = true;
     tag(cardEl, key, way);
     setTimeout(() => {                                            // wait for the folded card to leave the page
       if (guideOn) start(key, way, cardEl);
