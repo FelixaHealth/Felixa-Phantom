@@ -331,3 +331,176 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   });
   form.querySelectorAll('input[name=platform]').forEach((r) => r.addEventListener('change', () => { err.hidden = true; }));
 })();
+
+// Choose a source: a folded card in the Upload window. It always opens on the list, every view has a way back, and a guide bubble
+// walks through the chosen way to add messages one step at a time.
+(() => {
+  const box = document.querySelector('[data-sources]');
+  if (!box) return;
+  const data = document.getElementById('src-guides');
+  let GUIDES = {};
+  try { GUIDES = JSON.parse(data ? data.textContent : '{}'); } catch (e) { GUIDES = {}; }
+  const card = box.closest('details'), list = box.querySelector('.src-list'), view = box.querySelector('.src-view');
+  const rows = [...box.querySelectorAll('.src-row')], panels = [...box.querySelectorAll('.src-panel')];
+  const q = box.querySelector('[data-src-q]'), none = box.querySelector('.src-none'), want = new Set();
+  const METHODS = {
+    u: { name: 'Upload', input: '.dropzone' },
+    p: { name: 'Paste', input: 'textarea[name=raw_text]' },
+    t: { name: 'Transcribe', input: '.an-voicebox .an-btn' },
+    s: { name: 'Scrape', input: 'textarea[name=links]' },
+  };
+  const AUDIO_FROM_EXPORT = ['zoom', 'meet', 'voice'];      // for these, the steps that fetch the file are also the steps for the recording
+
+  const filter = () => {
+    const t = q.value.trim().toLowerCase();
+    rows.forEach(r => { r.hidden = !((!t || r.dataset.q.includes(t)) && [...want].every(k => r.dataset.opts.includes(k))); });
+    box.querySelectorAll('.src-group').forEach(g => { g.hidden = !g.querySelector('.src-row:not([hidden])'); });
+    none.hidden = rows.some(r => !r.hidden);
+  };
+  const showList = () => { view.hidden = true; panels.forEach(p => { p.hidden = true; }); list.hidden = false; };
+  q.addEventListener('input', filter);
+  box.querySelectorAll('.src-f').forEach(b => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    on ? want.add(b.dataset.f) : want.delete(b.dataset.f);
+    filter();
+  }));
+  rows.forEach(r => r.addEventListener('click', () => {
+    list.hidden = true; view.hidden = false;
+    panels.forEach(p => { p.hidden = p.id !== r.dataset.view; });
+    const back = view.querySelector('.src-panel:not([hidden]) .src-back'); if (back) back.focus();
+  }));
+  box.querySelectorAll('[data-src-list]').forEach(b => b.addEventListener('click', () => { showList(); q.focus(); }));
+  box.querySelectorAll('[data-src-close]').forEach(b => b.addEventListener('click', () => { card.open = false; const s = card.querySelector('summary'); if (s) s.focus(); }));
+  card.addEventListener('toggle', () => { if (!card.open) showList(); });   // folded again: next time it opens on the list
+
+  // "Guide me step by step" is remembered and shared by every source.
+  const KEY = 'phantom-source-guide';
+  const guideBoxes = [...box.querySelectorAll('[data-src-guide]')];
+  let guideOn = true;
+  try { guideOn = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+  guideBoxes.forEach(c => {
+    c.checked = guideOn;
+    c.addEventListener('change', () => {
+      guideOn = c.checked;
+      guideBoxes.forEach(o => { o.checked = guideOn; });
+      try { localStorage.setItem(KEY, guideOn ? '1' : '0'); } catch (e) {}
+    });
+  });
+
+  // What to do, one step at a time, for a source and a way of adding it.
+  const stepsFor = (key, way) => {
+    const g = GUIDES[key]; if (!g) return [];
+    const n = g.n, out = [], go = g.go || [];
+    if (way === 'u' || (way === 't' && AUDIO_FROM_EXPORT.includes(key) && (g.u || []).length)) {
+      (g.u && g.u.length ? g.u : ['Get the export file from ' + n + '.']).forEach(x => out.push({ x }));
+      if (way === 'u') out.push({ t: 'Drop the file here', x: 'Drop it in the box, or click the box to choose it. It is read on this computer.', a: 'input' });
+      else out.push({ t: 'Choose the recording', x: 'Press Choose a recording. It is turned into text on this computer. Nothing is uploaded.', a: 'input' });
+    } else if (way === 'p') {
+      out.push({ x: 'Open ' + n + ' and select the messages you want read.' }, { x: 'Copy them. On a Mac press Cmd+C, on Windows press Ctrl+C.' },
+        { t: 'Paste them here', x: 'One message per line. Then press Add text.', a: 'input' });
+    } else if (way === 's') {
+      out.push({ x: 'Open the public page on ' + n + '.' }, { x: 'Copy its address from the top of your browser.' },
+        { t: 'Paste the address here', x: 'One address per line, up to 5. Then press the button under the box.' + (g.js ? ' ' + n + ' loads many comments after the page opens, so a link may read only the post itself. For every comment, paste them or upload an export.' : ''), a: 'input' });
+    } else {
+      out.push({ x: 'Find the audio or video file you want read.' },
+        { t: 'Choose the recording', x: 'Press Choose a recording. It is turned into text on this computer. Nothing is uploaded.', a: 'input' });
+    }
+    if (go.length && (way === 'u' || way === 't')) out[0].go = go;
+    return out;
+  };
+
+  // The bubble.
+  let bubble = null, cur = null;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const clearHl = () => document.querySelectorAll('.gb-hl').forEach(e => e.classList.remove('gb-hl'));
+  const end = done => {
+    if (!bubble || bubble.hidden) return;
+    const input = done && cur ? cur.card.querySelector(METHODS[cur.way].input) : null;
+    bubble.hidden = true; clearHl(); cur = null;
+    if (input && input.matches('textarea')) input.focus();
+  };
+  const place = () => {
+    if (!cur || bubble.hidden) return;
+    const r = cur.target.getBoundingClientRect(), w = Math.min(350, window.innerWidth - 24);
+    bubble.style.width = w + 'px';
+    const h = bubble.offsetHeight;
+    const below = r.bottom + 16 + h <= window.innerHeight || r.top - 16 - h < 0;
+    const left = Math.max(12, Math.min(r.left + 20, window.innerWidth - w - 12));
+    bubble.style.top = (window.scrollY + (below ? r.bottom + 16 : r.top - 16 - h)) + 'px';
+    bubble.style.left = (window.scrollX + left) + 'px';
+    bubble.dataset.side = below ? 'below' : 'above';
+    bubble.querySelector('.gb-arrow').style.left = Math.max(16, Math.min(r.left + 44 - left, w - 32)) + 'px';
+  };
+  const build = () => {
+    bubble = el('div', 'gb'); bubble.setAttribute('role', 'dialog'); bubble.setAttribute('aria-label', 'Step by step guide'); bubble.hidden = true;
+    bubble.append(el('span', 'gb-arrow'), el('p', 'gb-kicker'), el('h5', 'gb-title'), el('p', 'gb-text'), el('div', 'gb-links'));
+    const x = el('button', 'gb-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close the guide');
+    const dots = el('span', 'gb-dots'), btns = el('span', 'gb-btns'), foot = el('div', 'gb-foot');
+    const back = el('button', 'gb-back', 'Back'), next = el('button', 'gb-next', 'Next');
+    back.type = 'button'; next.type = 'button';
+    btns.append(back, next); foot.append(dots, btns); bubble.append(x, foot);
+    document.body.appendChild(bubble);
+    x.addEventListener('click', () => end(false));
+    back.addEventListener('click', () => cur && step(cur.i - 1));
+    next.addEventListener('click', () => { if (!cur) return; cur.i === cur.steps.length - 1 ? end(true) : step(cur.i + 1); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bubble.hidden) end(false); });
+    window.addEventListener('resize', place);
+  };
+  const step = i => {
+    cur.i = i;
+    const s = cur.steps[i], last = i === cur.steps.length - 1, g = GUIDES[cur.key];
+    cur.target = (s.a === 'input' && cur.card.querySelector(METHODS[cur.way].input)) || cur.card.querySelector('.an-from') || cur.card.querySelector('summary');
+    clearHl(); cur.target.classList.add('gb-hl');
+    bubble.querySelector('.gb-kicker').textContent = g.n + ' · ' + METHODS[cur.way].name + ' · step ' + (i + 1) + ' of ' + cur.steps.length;
+    const title = bubble.querySelector('.gb-title'); title.textContent = s.t || ''; title.hidden = !s.t;
+    bubble.querySelector('.gb-text').textContent = s.x;
+    const links = bubble.querySelector('.gb-links'); links.textContent = '';
+    (s.go || []).forEach(([label, url]) => {
+      if (!/^https:\/\//.test(url)) return;
+      const a = el('a', '', label + ' ↗'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.appendChild(a);
+    });
+    const dots = bubble.querySelector('.gb-dots'); dots.textContent = '';
+    cur.steps.forEach((_, k) => { const d = el('i'); if (k === i) d.className = 'on'; dots.appendChild(d); });
+    bubble.querySelector('.gb-back').hidden = i === 0;
+    bubble.querySelector('.gb-next').textContent = last ? 'Done' : 'Next';
+    bubble.hidden = false;
+    cur.target.scrollIntoView({ block: 'center' });
+    place();
+    bubble.querySelector('.gb-next').focus({ preventScroll: true });
+  };
+  const start = (key, way, cardEl) => {
+    if (!bubble) build();
+    const steps = stepsFor(key, way);
+    if (!steps.length) return;
+    cur = { key, way, card: cardEl, steps, i: 0, target: null };
+    step(0);
+  };
+
+  // A small strip at the top of the chosen card says where the messages come from and can bring the guide back.
+  const tag = (cardEl, key, way) => {
+    document.querySelectorAll('.an-from').forEach(e => e.remove());
+    const g = GUIDES[key], strip = el('div', 'an-from'), t = el('span', 'an-from-t', 'Adding from '), b = el('b', '', g.n);
+    t.appendChild(b);
+    const how = el('button', 'an-from-how', 'Show me how'), x = el('button', 'an-from-x', '×');
+    how.type = 'button'; x.type = 'button'; x.setAttribute('aria-label', 'Clear the source');
+    how.addEventListener('click', () => start(key, way, cardEl));
+    x.addEventListener('click', () => { strip.remove(); end(false); });
+    strip.append(t, how, x);
+    cardEl.querySelector('summary').after(strip);
+    const ta = cardEl.querySelector('textarea[name=links]');
+    if (ta) { if (!ta.dataset.ph0) ta.dataset.ph0 = ta.placeholder; ta.placeholder = (way === 's' && g.ph) || ta.dataset.ph0; }
+  };
+  box.querySelectorAll('.src-way').forEach(b => b.addEventListener('click', () => {
+    const panel = b.closest('.src-panel'), cardEl = document.getElementById(b.dataset.open);
+    if (!cardEl) return;
+    const key = panel.dataset.key, way = b.dataset.way;
+    cardEl.open = true;                                           // the Choose a source card folds: the cards share one name
+    tag(cardEl, key, way);
+    setTimeout(() => {                                            // wait for the folded card to leave the page
+      if (guideOn) start(key, way, cardEl);
+      else { cardEl.scrollIntoView({ block: 'nearest' }); const f = cardEl.querySelector(METHODS[way].input); if (f && f.matches('textarea')) f.focus({ preventScroll: true }); }
+    }, 80);
+  }));
+  document.querySelectorAll('details[name=upmethod]').forEach(d => d.addEventListener('toggle', () => { if (cur && !cur.card.open) end(false); }));
+})();
