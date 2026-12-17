@@ -30,6 +30,18 @@
 </span></div></li>{% endfor %}</ul>
 {% else %}<p class="small-note">No communities yet. Add the first one to start.</p>{% endif %}
 {% endif %}
+{% if members_on() %}<section class="om" data-orgmem aria-label="Members">
+<div class="om-head"><span class="om-t">{{ lu('users', 34) }}<b>Members</b></span><button type="button" class="om-inv" data-om-invite hidden>{{ lu('link', 22) }}<span>Invite</span></button></div>
+<ul class="om-list" data-om-list><li class="om-load">Loading.</li></ul>
+<template data-om-icons><i data-ic="crown">{{ lu('crown', 26) }}</i><i data-ic="shield">{{ lu('shield', 26) }}</i><i data-ic="users">{{ lu('users', 26) }}</i><i data-ic="pencil">{{ lu('pencil', 26) }}</i><i data-ic="trash">{{ lu('trash-2', 26) }}</i><i data-ic="clock">{{ lu('clock', 26) }}</i></template>
+</section>
+<dialog class="wp-dialog om-dlg" id="om-dlg" aria-labelledby="om-dlg-h"><form method="dialog" class="set-form" data-om-form><h2 id="om-dlg-h">Invite</h2>
+<label class="field" data-om-f-name>Name<input name="name" maxlength="80" autocomplete="off"></label>
+<label class="field" data-om-f-mail>E-mail<input name="email" type="email" autocomplete="off"></label>
+<label class="field">Role<select name="role" data-om-role></select></label>
+<div class="om-note" data-om-note hidden></div><p class="mem-err" data-om-err hidden></p>
+<div class="wd-act"><button type="button" class="btn" data-om-cancel>Close</button><button class="btn primary" data-om-go>Save</button></div></form></dialog>
+<link rel="stylesheet" href="/static/org-members.css"><script src="/static/org-members.js" defer></script>{% endif %}
 </div></div>
 <dialog class="wp-dialog" id="org-look" aria-labelledby="org-look-h"><form method="post" action="/organization/edit" class="set-form"><h2 id="org-look-h">Name, icon and colour</h2>
 <label class="field">Organization name<input name="org_name" value="{{ org.name }}" maxlength="80" placeholder="For example: Felixa"></label>{{ picker(org.icon, org.color) }}

@@ -1,0 +1,28 @@
+/* The Members card of the Organization page */
+.om{display:grid;gap:12px;margin-top:6px}
+.om-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 24px;border-radius:999px;background:linear-gradient(100deg,#0f4a24 0%,#1c6b34 55%,#d9e6c9 100%);box-shadow:0 12px 24px -14px rgba(15,74,36,.6),inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 #e7d7a0}
+.om-t{display:inline-flex;align-items:center;gap:14px;color:#f3d77a}.om-t b{font-size:clamp(24px,3.4vw,32px);color:#fff;letter-spacing:.2px}
+.om-inv{display:inline-flex;align-items:center;gap:10px;padding:10px 22px;min-height:48px;border-radius:999px;border:2px solid #e2b93b;background:linear-gradient(180deg,#14572b,#0c3b1c);color:#fff;font:700 clamp(17px,2.4vw,20px) var(--sans);cursor:pointer;box-shadow:0 0 0 2px rgba(226,185,59,.25),inset 0 1px 0 rgba(255,255,255,.2)}.om-inv svg{color:#f3d77a}.om-inv[hidden]{display:none}
+.om-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.om-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:14px;padding:12px 18px 12px 12px;border-radius:999px;background:linear-gradient(180deg,#fffdf8,#f7f1e2);border:1px solid #eadfc3;box-shadow:0 12px 22px -14px rgba(36,46,34,.45),inset 0 2px 0 #fff}
+.om-av{width:56px;height:56px;border-radius:50%;object-fit:cover;box-shadow:0 3px 8px rgba(0,0,0,.3),0 0 0 2px #fff}
+.om-name{font-size:clamp(19px,2.8vw,26px);color:#16251d;overflow-wrap:anywhere;line-height:1.1}
+.om-role{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:138px;padding:9px 18px;border-radius:999px;font-weight:700;font-size:17px;white-space:nowrap}
+.om-role.admin,.om-role.mod{background:linear-gradient(180deg,#14572b,#0c3b1c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px #d8b64a}.om-role.admin svg,.om-role.mod svg{color:#f3d77a}
+.om-role.member{background:linear-gradient(180deg,#fffaf0,#f1e8d1);color:#16251d;border:1px solid #d9ccaa;box-shadow:inset 0 1px 0 #fff}.om-role.member svg{color:#a8741a}
+.om-ic{display:inline-flex}.om-ic i{display:inline-flex;font-style:normal}.om-role .om-ic svg{width:22px;height:22px}
+.om-st{display:inline-grid;place-items:center;width:30px;height:30px;padding:0 6px;border-left:1px solid #d9ccaa;margin-left:2px;box-sizing:content-box}
+.om-st.on::before{content:"";width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8cf07a,#2fa63a);box-shadow:0 2px 4px rgba(0,80,0,.4)}
+.om-st.wait svg{color:#e8742a;width:28px;height:28px}
+.om-acts{display:inline-flex;gap:6px;border-left:1px solid #d9ccaa;padding-left:12px;min-width:12px}
+.om-b{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:none;cursor:pointer;padding:0}.om-b svg{width:30px;height:30px}.om-b.edit{color:#b88a2a}.om-b.del{color:#c9372c}.om-b:hover{background:rgba(0,0,0,.05)}
+.om-load{padding:14px 18px;color:var(--muted);list-style:none}
+.om-note{display:grid;gap:8px}.om-note input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--field);color:var(--ink);font:inherit}
+@media screen{:root[data-theme="dark"] .om-row{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f}:root[data-theme="dark"] .om-name{color:#f1ede2}:root[data-theme="dark"] .om-role.member{background:#2a342a;color:#f1ede2;border-color:#3d4a3a}:root[data-theme="dark"] .om-st,:root[data-theme="dark"] .om-acts{border-color:#3d4a3a}}
+@media(max-width:700px){
+.om-head{padding:8px 8px 8px 16px}.om-t svg{width:28px;height:28px}.om-inv{padding:8px 16px;min-height:44px}
+.om-row{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"a n s c" "a r r r";gap:6px 10px;padding:12px;border-radius:26px}
+.om-av{grid-area:a;width:52px;height:52px}.om-name{grid-area:n}.om-st{grid-area:s}.om-acts{grid-area:c}.om-role{grid-area:r;justify-self:start;min-width:0;font-size:15px;padding:6px 14px}
+.om-b{width:40px;height:40px}.om-b svg{width:26px;height:26px}
+}
+@media(max-width:700px){.om-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

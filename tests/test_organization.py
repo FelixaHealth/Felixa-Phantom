@@ -285,3 +285,29 @@ class ErrorPageWithoutWorkspace(AppCase):
         with mock.patch.object(self.store, 'workplace_names', side_effect=RuntimeError('no such table: analyses')):
             r = self.client.get('/vault/status-that-does-not-exist')
         self.assertEqual(r.status_code, 404)
+
+
+class MembersCardOnTheOrganizationPage(AppCase):
+    """The Members card (header with Invite, one row for each person) shows where people can sign in, and only there."""
+    def setUp(self):
+        self.g = self.app.templates.env.globals
+        self.saved = self.g['members_on']
+
+    def tearDown(self):
+        self.g['members_on'] = self.saved
+
+    def test_card_is_there_when_the_organization_has_people(self):
+        self.g['members_on'] = lambda: True
+        page = self.client.get('/organization').text
+        for needle in ('data-orgmem', 'Members', 'data-om-invite', '/static/org-members.js', '/static/org-members.css'):
+            self.assertIn(needle, page, needle)
+
+    def test_no_card_without_a_licence(self):
+        self.g['members_on'] = lambda: False
+        self.assertNotIn('data-orgmem', self.client.get('/organization').text)
+
+    def test_files_exist(self):
+        import pathlib
+        root = pathlib.Path(__file__).resolve().parent.parent / 'static'
+        for name in ('org-members.js', 'org-members.css', 'avatar-1.webp', 'avatar-2.webp', 'avatar-3.webp', 'avatar-4.webp'):
+            self.assertTrue((root / name).exists(), name)
