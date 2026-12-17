@@ -4,11 +4,60 @@
 <section class="an-head"><span class="an-ic">{{ icon('chart') }}</span><div><h1>Analytics</h1><p>Set up a new analysis.</p></div></section>
 {% include "_file_check.html" %}
 <script src="/static/voice-browser.js?v={{ asset_v }}" defer></script>
-<div class="an-card">
-<details class="an-upbox" id="upload-box"><summary class="an-row an-upload">
-<span class="an-i">{{ icon('upload') }}</span><div class="an-t"><h2>1. Upload Data</h2><p>Drop files, record or paste. Chats, spreadsheets, Word, PDF, text, subtitles, zip archives and voice recordings.{% if units_n %} <strong>{{ '{:,}'.format(units_n) }}</strong> message{{ '' if units_n == 1 else 's' }} added from {{ evidence|length }} source{{ '' if evidence|length == 1 else 's' }}.{% endif %}</p></div>
-<div class="an-c"><span class="an-btn">{{ icon('folder') }}<span>Upload</span><span class="an-caret">{{ icon('chevron') }}</span></span></div></summary>
-<div class="an-drawer">
+{% macro win(id, c, ic, title, lead) %}<dialog class="an-win" id="{{ id }}" data-c="{{ c }}" data-key="{{ c }}" aria-labelledby="{{ id }}-t">
+<header class="an-wh"><button type="button" class="an-wb" data-win-close aria-label="Back to the Analytics page">{{ icon('back') }}<span>Back</span></button><span class="an-wi">{{ icon(ic) }}</span><div class="an-wt"><h2 id="{{ id }}-t">{{ title }}</h2><p>{{ lead }}</p></div></header>
+<div class="an-wbody{{ ' an-drawer' if c == 'source' }}">{{ caller() }}</div>
+<footer class="an-wf"><button type="button" class="an-wdone" data-win-done>Done</button></footer></dialog>{% endmacro %}
+{% macro tab(c, ic, title, win_id, sum) %}<button type="button" class="an-tab" data-c="{{ c }}" data-win-open="{{ win_id }}"><span class="an-ti">{{ icon(ic) }}</span><span class="an-tt"><b>{{ title }}</b><small data-sum="{{ c }}">{{ sum }}</small></span><i class="an-light" data-light="{{ c }}" data-on="0" aria-hidden="true"></i><span class="an-go">{{ icon('chevron') }}</span></button>{% endmacro %}
+{% set period_label = (period_options | selectattr(0, 'equalto', period_now) | map(attribute=1) | first) or 'All time' %}
+{% set volume_label = (volume_options | selectattr(0, 'equalto', volume_now) | map(attribute=1) | first) or 'All messages' %}
+{% set sens_label = (sens_options | selectattr(0, 'equalto', sensitivity) | map(attribute=1) | first) or '' %}
+{% set engine_label_ = (engines | selectattr('name', 'equalto', engine) | map(attribute='label') | first) or '' %}
+{% set source_sum = (('{:,}'.format(units_n) ~ ' message' ~ ('' if units_n == 1 else 's') ~ ' from ' ~ evidence|length ~ ' source' ~ ('' if evidence|length == 1 else 's')) if units_n else 'No messages yet') %}
+<div class="an-board" data-an-board data-aid="{{ a.id }}" data-has-source="{{ 1 if units_n else 0 }}" data-ran="{{ 1 if ran_before else 0 }}">
+<form class="an-main" id="an-form" method="post" action="/analysis/{{ a.id }}/analytics">
+<div class="an-tabs" role="group" aria-label="Set up the analysis">
+{{ tab('source', 'upload', 'Source', 'win-source', source_sum) }}
+{{ tab('time', 'calendar', 'Timeframe', 'win-time', period_label) }}
+{{ tab('volume', 'chat', 'Volume', 'win-volume', volume_label) }}
+{{ tab('sens', 'gauge', 'Sensitivity', 'win-sens', sens_label) }}
+{{ tab('health', 'pulse', 'Health Metrics', 'win-health', evaluate|length ~ ' of ' ~ evaluate|length ~ ' chosen') }}
+{{ tab('engine', 'cpu', 'Engine', 'win-engine', engine_label_) }}
+</div>
+{% call win('win-time', 'time', 'calendar', 'Timeframe', 'Select the period to analyze.' ~ (' Your messages run from ' ~ dates[0] ~ ' to ' ~ dates[1] ~ '.' if dates else '')) %}
+<div class="an-c"><label class="an-sel"><select name="period" aria-label="Timeframe">{% for v, l in period_options %}<option value="{{ v }}"{% if v == period_now %} selected{% endif %}{% if v not in ('all', 'custom') and not dates %} disabled{% endif %}>{{ l }}</option>{% endfor %}</select></label></div>
+<div class="an-sub"><span>Or choose dates</span><label>From<input type="date" name="period_start" value="{{ period_form.start[0] }}"></label><label>To<input type="date" name="period_end" value="{{ period_form.end[0] }}"></label></div>
+{% endcall %}
+{% call win('win-volume', 'volume', 'chat', 'Volume', 'Choose how much data to analyze.') %}
+<div class="an-c"><label class="an-sel"><select name="volume" aria-label="Volume">{% for v, l in volume_options %}<option value="{{ v }}"{% if v == volume_now %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label></div>
+<div class="an-sub"><span>Or type a number</span><label><input type="number" name="volume_custom" min="{{ volume_min }}" max="{{ volume_max }}" inputmode="numeric" placeholder="e.g. 250"></label></div>
+{% endcall %}
+{% call win('win-sens', 'sens', 'gauge', 'Sensitivity', 'Set how strict the check is.') %}
+<div class="an-c"><div class="an-seg">{% for key, label, help in sens_options %}<label title="{{ help }}"><input type="radio" name="vibe_sensitivity" value="{{ key }}"{% if key == sensitivity %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></div>
+{% endcall %}
+{% call win('win-health', 'health', 'pulse', 'Health Metrics', 'Tick one or more. Each thing you leave out saves time and cost.') %}
+<div class="an-evals" role="group" aria-label="Health Metrics"><input type="hidden" name="evaluate_sent" value="1">{% for key, label, help in evaluate %}<label class="an-ev"><input type="checkbox" name="evaluate" value="{{ key }}" checked><span><strong>{{ label }}</strong><small>{{ help }}</small></span></label>{% endfor %}</div>
+{% endcall %}
+{% call win('win-engine', 'engine', 'cpu', 'Engine', 'Choose the analysis engine. Time and price are for ' ~ '{:,}'.format(estimate_n) ~ ' messages.') %}
+<div class="an-c"><label class="an-sel wide"><select name="engine" aria-label="Engine">{% for e in engines %}<option value="{{ e.name }}"{% if e.name == engine %} selected{% endif %}{% if not e.installed %} disabled{% endif %}>{{ e.label }}{% if e.default %} (Recommended){% endif %} — {{ e.estimate.text }}{% if e.cost %} · {{ e.cost }}{% endif %}</option>{% endfor %}</select></label></div>
+<div class="an-foot"><label class="an-consent"><input type="checkbox" name="cloud_ok" value="1"{% if cloud_ok %} checked{% endif %}><span>Cloud engines (Claude, OpenAI) send the messages to that provider to be read. Tick to allow it for this analysis.</span></label>
+{% if local_enabled and not model_server_up %}<p class="an-warn">Ollama is not running on this computer. Open it, or choose a Claude engine.</p>{% endif %}
+<p class="an-note">{{ price_note }}</p></div>
+{% endcall %}
+<div class="an-actions">{% if busy %}<button class="an-run" disabled>{{ icon('play') }} A check is running…</button>{% else %}<button class="an-run" {% if not units_n %}disabled{% endif %}>{{ icon('play') }} Run Analysis</button>{% endif %}{% if not units_n %}<span class="an-hint">Add messages first.</span>{% endif %}</div>
+</form>
+<aside class="an-prog" aria-label="Progress">
+<h3>Progress</h3>
+<p class="an-pc"><b data-pc>0</b> of 6 set up</p><div class="an-bar" aria-hidden="true"><i data-bar></i></div>
+<ol>
+{% for c, ic, title, win_id in (('source', 'upload', 'Source', 'win-source'), ('time', 'calendar', 'Timeframe', 'win-time'), ('volume', 'chat', 'Volume', 'win-volume'), ('sens', 'gauge', 'Sensitivity', 'win-sens'), ('health', 'pulse', 'Health Metrics', 'win-health'), ('engine', 'cpu', 'Engine', 'win-engine')) %}
+<li><button type="button" class="an-pl" data-c="{{ c }}" data-win-open="{{ win_id }}"><i class="an-light" data-light="{{ c }}" data-on="0" aria-hidden="true"></i><span class="an-pn">{{ title }}</span><small data-state="{{ c }}">Not set up yet</small></button></li>
+{% endfor %}
+</ol>
+<p class="an-pk"><i class="an-light" data-on="1" aria-hidden="true"></i> Set up <i class="an-light" data-on="0" aria-hidden="true"></i> Not set up yet</p>
+</aside>
+</div>
+{% call win('win-source', 'source', 'upload', 'Source', 'Drop files, record or paste. Chats, spreadsheets, Word, PDF, text, subtitles, zip archives and voice recordings.') %}
 {% if evidence %}<div class="an-added"><h3>Added so far</h3><ul>{% for e in evidence %}<li><span><strong>{{ e.source_label }}</strong><small>{{ '{:,}'.format(e.n) }} message{{ '' if e.n == 1 else 's' }}{% if e.first_ts %} · <span class="nb">{{ e.first_ts[:10] }}{% if e.last_ts and e.last_ts[:10] != e.first_ts[:10] %} to {{ e.last_ts[:10] }}{% endif %}</span>{% endif %}</small></span>
 <details class="an-rm"><summary class="rm-x" title="Remove" aria-label="Remove">{{ icon('close') }}</summary><form method="post" action="/analysis/{{ a.id }}/source/remove"><input type="hidden" name="label" value="{{ e.source_label }}"><input type="hidden" name="kind" value="{{ e.source_type }}"><p>Removes these messages and clears the results made from them.</p><button class="btn danger-outline">Yes, remove</button></form></details></li>{% endfor %}</ul></div>{% endif %}
 {% for name, tip in channel_tips %}<div class="notice channel-tip"><strong>Adding {{ name }} messages.</strong> {{ tip }}</div>{% endfor %}
@@ -33,25 +82,5 @@
 <p class="small-note">Felixa Phantom fetches each public page from the internet and reads the text the page contains. That is the only time it connects outside this computer. Comments that a page loads with scripts after it opens (YouTube, Reddit, Instagram, Facebook, X) are not in that text, so they are not read. Comments written into the page itself, as on most forums and blogs, are read, but as plain lines of text with no names or times. Pages behind a login, such as Discord or WhatsApp, cannot be read from a link: export those and add the file.</p><button class="btn primary">Read these pages</button></form></details>
 <form class="members-box" method="post" action="/analysis/{{ a.id }}/members"><label class="field">Members right now <small>(optional)</small><input name="members" inputmode="numeric" value="{{ a.members or '' }}" maxlength="12" placeholder="For example: 250"></label>
 <button class="btn">Save</button><p class="small-note">Each check keeps the number of members it was made with, so the report can follow how the group grows or shrinks next to its health.</p></form>
-</div></details>
-<form class="an-main" method="post" action="/analysis/{{ a.id }}/analytics">
-<div class="an-row an-eval"><span class="an-i">{{ icon('chart') }}</span><div class="an-t"><h2>2. What to evaluate</h2><p>Tick one or more. Each thing you leave out saves time and cost.</p></div></div>
-<div class="an-evals" role="group" aria-label="What to evaluate"><input type="hidden" name="evaluate_sent" value="1">{% for key, label, help in evaluate %}<label class="an-ev"><input type="checkbox" name="evaluate" value="{{ key }}" checked><span><strong>{{ label }}</strong><small>{{ help }}</small></span></label>{% endfor %}</div>
-<div class="an-row"><span class="an-i">{{ icon('lock') }}</span><div class="an-t"><h2>3. Privacy</h2><p>Names are always replaced when messages are added: people become P1, P2 …, names written in a message follow, contact details are hidden and message IDs are renumbered.</p></div>
-<div class="an-c"><span class="an-fixed">Always on</span></div></div>
-<div class="an-row"><span class="an-i">{{ icon('calendar') }}</span><div class="an-t"><h2>4. Timeframe</h2><p>Select the period to analyze.{% if dates %} Your messages run from {{ dates[0] }} to {{ dates[1] }}.{% endif %}</p></div>
-<div class="an-c"><label class="an-sel"><select name="period" aria-label="Timeframe">{% for v, l in period_options %}<option value="{{ v }}"{% if v == period_now %} selected{% endif %}{% if v not in ('all', 'custom') and not dates %} disabled{% endif %}>{{ l }}</option>{% endfor %}</select></label></div></div>
-<div class="an-sub"><span>Or choose dates</span><label>From<input type="date" name="period_start" value="{{ period_form.start[0] }}"></label><label>To<input type="date" name="period_end" value="{{ period_form.end[0] }}"></label></div>
-<div class="an-row"><span class="an-i">{{ icon('chat') }}</span><div class="an-t"><h2>5. Number of Messages</h2><p>Choose how much data to analyze.</p></div>
-<div class="an-c"><label class="an-sel"><select name="volume" aria-label="Number of messages">{% for v, l in volume_options %}<option value="{{ v }}"{% if v == volume_now %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label></div></div>
-<div class="an-sub"><span>Or type a number</span><label><input type="number" name="volume_custom" min="{{ volume_min }}" max="{{ volume_max }}" inputmode="numeric" placeholder="e.g. 250"></label></div>
-<div class="an-row"><span class="an-i">{{ icon('gauge') }}</span><div class="an-t"><h2>6. Sensitivity</h2><p>Set how strict the check is.</p></div>
-<div class="an-c"><div class="an-seg">{% for key, label, help in sens_options %}<label title="{{ help }}"><input type="radio" name="vibe_sensitivity" value="{{ key }}"{% if key == sensitivity %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></div></div>
-<div class="an-row"><span class="an-i">{{ icon('cpu') }}</span><div class="an-t"><h2>7. Engine</h2><p>Choose the analysis engine. Time and price are for {{ '{:,}'.format(estimate_n) }} messages.</p></div>
-<div class="an-c"><label class="an-sel wide"><select name="engine" aria-label="Engine">{% for e in engines %}<option value="{{ e.name }}"{% if e.name == engine %} selected{% endif %}{% if not e.installed %} disabled{% endif %}>{{ e.label }}{% if e.default %} (Recommended){% endif %} — {{ e.estimate.text }}{% if e.cost %} · {{ e.cost }}{% endif %}</option>{% endfor %}</select></label></div></div>
-<div class="an-foot"><label class="an-consent"><input type="checkbox" name="cloud_ok" value="1"{% if cloud_ok %} checked{% endif %}><span>Cloud engines (Claude, OpenAI) send the messages to that provider to be read. Tick to allow it for this analysis.</span></label>
-{% if local_enabled and not model_server_up %}<p class="an-warn">Ollama is not running on this computer. Open it, or choose a Claude engine.</p>{% endif %}
-<p class="an-note">{{ price_note }}</p></div>
-<div class="an-actions">{% if busy %}<button class="an-run" disabled>{{ icon('play') }} A check is running…</button>{% else %}<button class="an-run" {% if not units_n %}disabled{% endif %}>{{ icon('play') }} Run Analysis</button>{% endif %}{% if not units_n %}<span class="an-hint">Add messages first.</span>{% endif %}</div>
-</form></div>
+{% endcall %}
 </div>{% endblock %}

@@ -4849,7 +4849,7 @@ class Workplaces(AppCase):
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/analytics')
         page = self.client.get(f'/analysis/{aid}/analytics').text
         self.assertNotIn('Add messages first.', page)
-        self.assertIn('2</strong> messages added', page)
+        self.assertIn('2 messages from 1 source', page, 'the Source tab says how many messages were added')
 
     def test_a_link_is_read_into_messages_and_a_repeat_is_skipped(self):
         aid = self.new_analysis()

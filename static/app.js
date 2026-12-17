@@ -520,3 +520,92 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   }));
   document.querySelectorAll('details[name=upmethod]').forEach(d => d.addEventListener('toggle', () => { if (cur && !cur.card.open) end(false); }));
 })();
+
+// Analytics: six coloured tabs, each opens a window with a Back button; the list on the side shows what is set up (green) and what is not yet (yellow).
+(() => {
+  const board = document.querySelector('[data-an-board]');
+  if (!board) return;
+  const aid = board.dataset.aid, KEY = 'phantom-an-ok-' + aid, REOPEN = 'phantom-an-reopen';
+  const keys = ['source', 'time', 'volume', 'sens', 'health', 'engine'];
+  let ok = new Set();
+  try { ok = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { ok = new Set(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...ok])); } catch (e) {} };
+  const form = document.getElementById('an-form');
+  const val = n => form.querySelector('[name=' + n + ']');
+
+  // What each tab says about its current choice.
+  const sums = {
+    time: () => { const s = val('period'), a = val('period_start'), b = val('period_end'); return (a && a.value) || (b && b.value) ? 'Custom dates' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
+    volume: () => { const c = val('volume_custom'), s = val('volume'); const n = c && c.value.trim(); return n && /^\d+$/.test(n) ? Number(n).toLocaleString() + ' messages' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
+    sens: () => { const r = form.querySelector('input[name=vibe_sensitivity]:checked'); return r && r.nextElementSibling ? r.nextElementSibling.textContent : ''; },
+    health: () => { const all = form.querySelectorAll('input[name=evaluate]'), on = form.querySelectorAll('input[name=evaluate]:checked'); return on.length + ' of ' + all.length + ' chosen'; },
+    engine: () => { const s = val('engine'); return s && s.selectedOptions[0] ? s.selectedOptions[0].text.split(' — ')[0] : ''; },
+  };
+  const isOn = k => k === 'source' ? board.dataset.hasSource === '1' : (board.dataset.ran === '1' || ok.has(k));
+  const refresh = () => {
+    let n = 0;
+    keys.forEach(k => {
+      const on = isOn(k); if (on) n++;
+      board.querySelectorAll('[data-light="' + k + '"]').forEach(l => { l.dataset.on = on ? '1' : '0'; });
+      board.querySelectorAll('[data-state="' + k + '"]').forEach(s => { s.textContent = on ? 'Set up' : 'Not set up yet'; });
+      if (sums[k]) board.querySelectorAll('[data-sum="' + k + '"]').forEach(s => { const t = sums[k](); if (t) s.textContent = t; });
+    });
+    const pc = board.querySelector('[data-pc]'), bar = board.querySelector('[data-bar]');
+    if (pc) pc.textContent = n;
+    if (bar) bar.style.width = Math.round(n / keys.length * 100) + '%';
+  };
+  const touch = el => { const w = el.closest('.an-win'); if (w && w.dataset.key && w.dataset.key !== 'source') { ok.add(w.dataset.key); save(); } refresh(); };
+  form.addEventListener('change', e => touch(e.target));
+  form.addEventListener('input', e => { if (e.target.matches('input[type=number],input[type=date]')) touch(e.target); });
+
+  // Windows: a scrim behind, Back and Done inside, Esc and a click outside close the top one.
+  const scrim = document.createElement('div'); scrim.className = 'an-scrim'; scrim.hidden = true; document.body.appendChild(scrim);
+  let stack = [];
+  const open = (id, opener) => {
+    const w = document.getElementById(id); if (!w || w.open) return;
+    w.show(); w._opener = opener || null; stack.push(w);
+    scrim.hidden = false; document.body.classList.add('an-lock');
+    const body = w.querySelector('.an-wbody'); if (body) body.scrollTop = 0;
+    const b = w.querySelector('[data-win-close]'); if (b) b.focus({ preventScroll: true });
+  };
+  const close = (w, done) => {
+    if (!w || !w.open) return;
+    w.close(); stack = stack.filter(x => x !== w);
+    if (done && w.dataset.key && w.dataset.key !== 'source') { ok.add(w.dataset.key); save(); }
+    if (!stack.length) { scrim.hidden = true; document.body.classList.remove('an-lock'); }
+    refresh();
+    if (w._opener && w._opener.isConnected) w._opener.focus({ preventScroll: true });
+  };
+  const top = () => stack[stack.length - 1];
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-win-open]');
+    if (o && board.contains(o)) { e.preventDefault(); open(o.dataset.winOpen, o); return; }
+    const c = e.target.closest('[data-win-close]'); if (c) { close(c.closest('.an-win'), false); return; }
+    const d = e.target.closest('[data-win-done]'); if (d) { close(d.closest('.an-win'), true); }
+  });
+  scrim.addEventListener('click', () => close(top(), false));
+  document.addEventListener('keydown', e => {
+    const w = top(); if (!w) return;
+    const src = document.getElementById('src-dialog'), bubble = document.querySelector('.gb');
+    if (e.key === 'Escape') {
+      if ((src && src.open) || (bubble && !bubble.hidden)) return;       // those close themselves first
+      e.preventDefault(); close(w, false); return;
+    }
+    if (e.key === 'Tab' && !(src && src.open)) {                          // keep Tab inside the window
+      const f = [...w.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (!w.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  // Adding messages reloads the page: the Source window opens again where the person was.
+  const sw = document.getElementById('win-source');
+  if (sw) sw.addEventListener('submit', () => { try { sessionStorage.setItem(REOPEN, 'win-source'); } catch (e) {} });
+  refresh();
+  let again = null;
+  try { again = sessionStorage.getItem(REOPEN); sessionStorage.removeItem(REOPEN); } catch (e) {}
+  if (again) open(again, board.querySelector('[data-win-open="' + again + '"]'));
+})();

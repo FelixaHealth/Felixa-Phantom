@@ -13,12 +13,17 @@ from test_app import AppCase  # noqa: E402
 
 
 class Analytics(AppCase):
-    def test_the_page_lists_the_six_choices_and_a_run_button(self):
+    def test_the_page_has_a_coloured_tab_for_each_choice_a_progress_list_and_a_run_button(self):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics')
         self.assertEqual(page.status_code, 200)
-        for needle in ('1. Upload Data', '2. What to evaluate', '3. Privacy', '4. Timeframe', '5. Number of Messages', '6. Sensitivity', '7. Engine', 'Run Analysis', 'name="engine"', 'name="vibe_sensitivity"'):
+        for needle in ('<b>Source</b>', '<b>Timeframe</b>', '<b>Volume</b>', '<b>Sensitivity</b>', '<b>Health Metrics</b>', '<b>Engine</b>', 'aria-label="Progress"',
+                       'id="win-source"', 'id="win-time"', 'id="win-volume"', 'id="win-sens"', 'id="win-health"', 'id="win-engine"', 'data-win-close',
+                       'Run Analysis', 'name="engine"', 'name="vibe_sensitivity"'):
             self.assertIn(needle, page.text, needle)
+        for gone in ('Privacy', 'Upload Data', 'What to evaluate', 'Number of Messages'):
+            self.assertNotIn(gone, page.text, gone)
+        self.assertIn('data-has-source="1"', page.text, 'the Source light is green once messages are added')
         self.assertIn('Word rules', page.text, 'every engine shows with its time and price')
         self.assertEqual(self.client.get('/analysis/9999/analytics').status_code, 404)
 
