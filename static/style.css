@@ -1825,3 +1825,6 @@ table td,table th{border-color:#efe5cb}
 .cm-n:nth-of-type(1){grid-area:m}.cm-n:nth-of-type(2){grid-area:g}.cm-go{grid-area:c}.cm-go svg{width:20px;height:20px}
 }
 @media(max-width:700px){.orx-tile b{font-size:12.5px;-webkit-line-clamp:3}.orx-tile span{font-size:15px}}
+
+.orx-av .orx-ic{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:#fff}.orx-av .orx-ic svg{width:52%;height:52%}
+.lg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lg-prev{width:56px;height:56px;border-radius:50%;background:#eee6d0;overflow:hidden;display:inline-grid;place-items:center}.lg-prev img{width:100%;height:100%;object-fit:cover}

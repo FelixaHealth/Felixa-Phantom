@@ -309,3 +309,12 @@ class MembersCardOnTheOrganizationPage(AppCase):
         root = pathlib.Path(__file__).resolve().parent.parent / 'static'
         for name in ('org-members.js', 'org-members.css', 'avatar-1.webp', 'avatar-2.webp', 'avatar-3.webp', 'avatar-4.webp'):
             self.assertTrue((root / name).exists(), name)
+
+
+class OrganizationLogo(unittest.TestCase):
+    def test_only_a_small_real_picture_is_kept_as_the_logo(self):
+        import base64
+        png = 'data:image/png;base64,' + base64.b64encode(b'\x89PNG' + b'0' * 50).decode()
+        self.assertEqual(organization.clean_logo(png), png)
+        for bad in ('', 'javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:image/png;base64,' + base64.b64encode(b'GIF89a').decode(), 'data:image/png;base64,!!!'):
+            self.assertEqual(organization.clean_logo(bad), '', bad)
