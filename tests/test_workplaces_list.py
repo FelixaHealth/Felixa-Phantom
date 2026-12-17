@@ -38,3 +38,12 @@ class WorkplacesList(AppCase):
         left = [w['id'] for w in self.app.store.workplace_names()]
         self.assertIn(first, left)
         self.assertNotIn(second, left)
+
+
+class DatabaseAddsFolders(AppCase):
+    def test_a_folder_added_from_the_database_page_comes_back_to_that_community(self):
+        aid = self.new_analysis(name='Night Owls')
+        r = self.client.post(f'/analysis/{aid}/folders/add', data={'name': 'Support channels'}, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        self.assertIn(f'/database?open={aid}', r.headers['location'])
+        self.assertIn('Support channels', [f['name'] for f in self.app.store.folder_rows(aid)])

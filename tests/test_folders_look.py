@@ -56,14 +56,14 @@ class FoldersLook(AppCase):
         self.client.post(f'/analysis/{aid}/folders/{fid}/delete')
         self.assertEqual(self.store.folder_tree(aid), [])
 
-    def test_the_folder_routes_land_on_the_folders_of_the_overview(self):
+    def test_the_folder_routes_land_on_the_folders_of_the_database(self):
         aid = self.new_analysis()
         r = self.client.post(f'/analysis/{aid}/folders/add', data={'name': 'Team A', 'icon': 'users', 'color': '#0e7490'})
-        self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace#folders'))
+        self.assertEqual((r.status_code, r.headers['location']), (303, f'/database?open={aid}'))
         fid = self.store.folder_tree(aid)[0]['id']
         for path, data in ((f'/folders/{fid}/edit', {'name': 'Team B'}), ('/sources/move', {'label': 'none', 'folder_id': ''}), (f'/folders/{fid}/delete', {})):
             r = self.client.post(f'/analysis/{aid}{path}', data=data)
-            self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace#folders'), path)
+            self.assertEqual((r.status_code, r.headers['location']), (303, f'/database?open={aid}'), path)
 
     def test_the_workplace_page_has_a_pencil_beside_the_name_and_a_dialog_for_the_look(self):
         aid = self.new_analysis('Raid Night')

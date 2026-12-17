@@ -9,8 +9,8 @@
 {{ pf_tile(c.platform, 60) }}
 <b class="cm-name">{{ c.name }}</b>
 {% if c.connection == 'live' %}<span class="cm-pill live">{{ lu('radio', 22) }}Live (API)</span>{% else %}<span class="cm-pill">{{ lu('cloud-upload', 22) }}Upload</span>{% endif %}
-<span class="cm-n">{{ lu('users', 26) }}<b>{{ c.members if c.members is not none else '–' }}</b><i>Members</i></span>
-<span class="cm-n">{{ lu('message-circle', 26) }}<b>{{ '{:,}'.format(c.messages) }}</b><i>Messages</i></span>
+<span class="cm-n m1" title="Members">{{ lu('users', 26) }}<b>{{ c.members if c.members is not none else '–' }}</b><i>Members</i></span>
+<span class="cm-n m2" title="Messages">{{ lu('message-circle', 26) }}<b>{{ '{:,}'.format(c.messages) }}</b><i>Messages</i></span>
 <span class="cm-go">{{ lu('chevron-right', 26) }}</span>
 </a></li>
 {% endfor %}
