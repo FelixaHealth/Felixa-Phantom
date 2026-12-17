@@ -5,7 +5,7 @@
 {{ assets|safe }}
 <div class="shell"><div class="stage og vc">
 <section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ lu('git-compare', 26) }}</span></span><div><div class="wp-title"><h1>Competitive analysis</h1></div><p>Put communities side by side, or one timeframe against another. Each score is also read against that community's own usual level.</p></div></section>
-{% set here = 'cmp' %}{% include "_orgnav.html" %}
+
 
 <nav class="cm-bar" aria-label="What to compare">
 <div class="cm-grp"><span>Compare</span><div class="cm-seg"><a href="{{ link(mode='communities') }}"{% if mode == 'communities' %} class="on" aria-current="page"{% endif %}>Communities</a><a href="{{ link(mode='timeframes') }}"{% if mode == 'timeframes' %} class="on" aria-current="page"{% endif %}>Timeframes</a></div></div>
