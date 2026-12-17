@@ -73,17 +73,19 @@
  'ingame': {'u': ['Find the game log files. Many games keep them in a Logs or Chat folder inside the game folder.']}
 } %}
 {% set GUIDES = {} %}{% for s in QUICK + REQUEST %}{% set g = G.get(s[0], {}) %}{% set _ = GUIDES.update({s[0]: {'n': s[1], 'o': s[5], 'u': g.get('u', []), 'go': g.get('go', []), 'ph': g.get('ph', ''), 'js': g.get('js', 0)}}) %}{% endfor %}
-<details class="an-method an-sources" id="m-sources" name="upmethod"><summary>{{ icon('layers') }}<span>Choose a source</span><small>{{ QUICK|length + REQUEST|length }} sources, with how to add each</small></summary>
+<button type="button" class="an-open-src" id="m-sources" data-src-open aria-haspopup="dialog"><span class="aos-ic">{{ icon('layers') }}</span><span class="aos-t"><b>Choose a source</b><small>{{ QUICK|length + REQUEST|length }} sources, with how to add each</small></span><span class="aos-go">Open</span></button>
+<dialog class="src-dialog" id="src-dialog" aria-labelledby="src-dt">
+<div class="src-dhead"><span class="aos-ic">{{ icon('layers') }}</span><h3 id="src-dt">Choose a source</h3><button type="button" class="src-x" data-src-close aria-label="Close this window">&times;</button></div>
 <div class="src-box" data-sources>
 <div class="src-list">
 <div class="src-top"><button type="button" class="src-back" data-src-close aria-label="Back to the other ways to add messages">{{ icon('back') }}<span>Back</span></button>
 <label class="src-search">{{ icon('search') }}<input type="search" placeholder="Search sources" aria-label="Search sources" data-src-q autocomplete="off"></label></div>
 <div class="src-filters" role="group" aria-label="Show sources with">Show sources with{% for k, ic, name, target in OPTS %}<button type="button" class="src-f" data-f="{{ k }}" aria-pressed="false">{{ icon(ic) }}<span>{{ name }}</span></button>{% endfor %}</div>
 {% for title, rows, hard in (('Quick choice', QUICK, false), ('Request', REQUEST, true)) %}
-<div class="src-group"><h4>{{ title }}</h4>
+{% if hard %}<details class="src-group src-req"><summary><span>{{ title }}</span><small>{{ rows|length }} sources</small></summary>{% else %}<div class="src-group"><h4>{{ title }}</h4>{% endif %}
 {% for s in rows %}<button type="button" class="src-row{{ ' hard' if hard }}" data-view="sv-{{ s[0] }}" data-opts="{{ s[5] }}" data-q="{{ s[1]|lower }}"><span class="src-nm">{{ lg(s) }}<span class="src-t"><span class="src-n">{{ s[1] }}<em class="src-kind">{{ s[4] }}</em></span><small>{{ s[7] }}</small></span></span>
 {% for k, ic, name, target in OPTS %}{% if k in s[5] %}<span class="src-opt{{ ' now' if k in s[6] }}">{{ icon(ic) }}<span>{{ name }}</span></span>{% else %}<span class="src-gap" aria-hidden="true"></span>{% endif %}{% endfor %}</button>
-{% endfor %}</div>
+{% endfor %}{% if hard %}</details>{% else %}</div>{% endif %}
 {% endfor %}
 <p class="src-none" hidden>No source matches. Try another name, or use one of the other ways to add messages.</p>
 </div>
@@ -100,4 +102,4 @@
 {% endfor %}{% endfor %}
 </div>
 <script type="application/json" id="src-guides">{{ GUIDES|tojson }}</script>
-</div></details>
+</div></dialog>
