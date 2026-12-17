@@ -224,18 +224,9 @@ class People(VaultCase):
         client = self.signed_in()
         aid = self.make_workplace(client, 'Acme')
         page = client.get(f'/analysis/{aid}/workspace').text
-        self.assertNotIn('tab-members', page)                                                # no tab of its own: Members sits on the Overview, like in Hermit
-        self.assertEqual(page.count('data-members'), 1)                                      # one card
-        overview = page[page.index('id="tab-overview"'):page.index('id="tab-data"')]
-        self.assertIn('data-members', overview)                                              # inside the Overview panel
-        self.assertLess(overview.index('id="folders"'), overview.index('data-members'))      # below the folders
-        self.assertLess(overview.index('data-members'), overview.index('id="edit"'))         # above the workplace settings
-        for key in ('/static/members.js', '/static/members.css'):
-            self.assertIn(key, page)
-        self.assertEqual(page.count('>Members</h2>'), 1)
-        self.assertFalse([c for c in self.master.calls if c[1].startswith('/api/license/members')])      # the page itself asks the master nothing: the card does, in the browser
+        self.assertNotIn('data-members', page)                                               # the workplace page holds no Members card: the organization page does
         device = self.signed_in(token='T' * 30)                                           # a device opened with a code sees the card too, in a workspace of its own
-        self.assertIn('data-members', device.get(f'/analysis/{self.make_workplace(device, "Beta")}/workspace').text)
+        self.assertNotIn('data-members', device.get(f'/analysis/{self.make_workplace(device, "Beta")}/workspace').text)
         with mock.patch.dict('os.environ', {'FELIXA_MASTER_URL': ''}):                  # a visit with no licence has nobody to manage
             plain = self.browser()
             self.assertEqual(plain.post('/vault/open', content=b'').status_code, 200)

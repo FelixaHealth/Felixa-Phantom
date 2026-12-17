@@ -1828,3 +1828,8 @@ table td,table th{border-color:#efe5cb}
 
 .orx-av .orx-ic{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:#fff}.orx-av .orx-ic svg{width:52%;height:52%}
 .lg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lg-prev{width:56px;height:56px;border-radius:50%;background:#eee6d0;overflow:hidden;display:inline-grid;place-items:center}.lg-prev img{width:100%;height:100%;object-fit:cover}
+
+/* Charts keep their depth (thickness, shadows, blocks) at one fixed angle: nothing leans, turns or tilts */
+.vc-chart,.vc-chart.held{--sx:0deg!important;--sy:0deg!important;transform:none!important}
+[data-tilt]{display:none!important}.t3d-view{cursor:default!important;touch-action:auto!important}
+.org-logo{border-radius:50%;object-fit:cover;width:22px;height:22px;flex:none}.sidebar .side-link.sx-workplace span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

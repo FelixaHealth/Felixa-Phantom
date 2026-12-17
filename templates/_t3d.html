@@ -8,8 +8,7 @@
 <span class="t3d-val" style="--h:{{ b.h }}px">{{ b.text }}</span></div>{% endfor %}
 <span class="t3d-name" style="--x:{{ g.cx|round(1) }}px">{{ g.name }}</span>{% endfor %}
 </div></div></div>
-<figcaption class="t3d-ctl"><span class="t3d-hint">Drag to tilt, or use the buttons</span><span class="t3d-btns" role="group" aria-label="Tilt the chart"><button type="button" data-tilt="up" aria-label="Tilt up">↑</button><button type="button" data-tilt="down" aria-label="Tilt down">↓</button><button type="button" data-tilt="left" aria-label="Turn left">←</button><button type="button" data-tilt="right" aria-label="Turn right">→</button><button type="button" data-tilt="reset">Reset</button></span>
-{% if legend %}<span class="t3d-key"><i class="faded"></i>{{ legend[0] }}<i></i>{{ legend[1] }}</span>{% endif %}</figcaption>
+<figcaption class="t3d-ctl">{% if legend %}<span class="t3d-key"><i class="faded"></i>{{ legend[0] }}<i></i>{{ legend[1] }}</span>{% endif %}</figcaption>
 </figure>{% endmacro %}
 {% macro donut3d(value, color, label, size=132) %}
 {% set v = value if value is not none else 0 %}{% set arc = (251.3 * v / 100)|round(1) %}

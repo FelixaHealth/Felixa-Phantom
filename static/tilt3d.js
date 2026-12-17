@@ -20,32 +20,7 @@
     function nudge(dx, dy) { ry = clamp(ry + dx, -80, 80); rx = clamp(rx + dy, 0, 80); paint(); }
     paint(); size();
     if (window.ResizeObserver) new ResizeObserver(size).observe(el); else addEventListener('resize', size);
-    var drag = null;
-    view.addEventListener('pointerdown', function (e) {
-      drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
-      if (!drag.touch) view.setPointerCapture(e.pointerId);
-      el.classList.add('held');
-    });
-    view.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      drag.x = e.clientX; drag.y = e.clientY;
-      nudge(dx * 0.45, drag.touch ? 0 : -dy * 0.35);
-    });
-    function up() { drag = null; el.classList.remove('held'); }
-    view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
-    el.addEventListener('keydown', function (e) {
-      var m = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key];
-      if (m) { e.preventDefault(); nudge(m[0], m[1]); }
-      if (e.key === 'Home') { rx = home.x; ry = home.y; paint(); }
-    });
-    el.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-tilt]');
-      if (!b) return;
-      var d = b.getAttribute('data-tilt');
-      if (d === 'reset') { rx = home.x; ry = home.y; paint(); return; }
-      nudge(d === 'left' ? -12 : d === 'right' ? 12 : 0, d === 'up' ? 8 : d === 'down' ? -8 : 0);
-    });
+    /* The chart keeps its depth but stays at its fixed angle: no dragging, no arrow-key turning, no tilt buttons. */
     if (!still && !flat) {
       el.classList.add('t3d-in');
     }
@@ -64,6 +39,6 @@
     function rest() { held = null; el.classList.remove('held'); el.style.removeProperty('--sy'); el.style.removeProperty('--sx'); }
     el.addEventListener('pointerup', rest); el.addEventListener('pointercancel', rest); el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') rest(); });
   }
-  function boot() { document.querySelectorAll('[data-t3d]').forEach(setup); document.querySelectorAll('.vc-chart').forEach(slab); }
+  function boot() { document.querySelectorAll('[data-t3d]').forEach(setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
