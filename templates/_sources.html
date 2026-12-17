@@ -1,0 +1,103 @@
+{# "Choose a source" card for the Upload window. Always folded. The logos are files in static/sources, so nothing is loaded from the internet.
+   Each source: key, name, logo (a file name, or i:icon), brand colour, kind, options (u upload, p paste, t transcribe, s scrape), options that work at once, one line, detail. #}
+{% from "_icons.html" import icon %}
+{% macro lg(s) %}<span class="src-lg">{% if s[2].startswith('i:') %}{{ icon(s[2][2:]) }}{% else %}<span class="src-logo" style="--logo:url(/static/sources/{{ s[2] }}.svg);--brand:{{ s[3] }}"></span>{% endif %}</span>{% endmacro %}
+{% set OPTS = [('u', 'upload', 'Upload', 'm-upload'), ('p', 'file', 'Paste', 'm-paste'), ('t', 'mic', 'Transcribe', 'm-voice'), ('s', 'link', 'Scrape', 'm-link')] %}
+{% set QUICK = [
+ ('voice', 'Voice recording', 'i:mic', 'var(--ink)', 'Voice', 'ut', 't', 'Record or drop a file', 'Record on this computer or drop an audio file. Nothing leaves this computer.'),
+ ('other', 'Other', 'i:plussq', 'var(--ink)', 'Both', 'upts', 'pts', 'Drop, paste, record or add a link', 'Drop any file, paste text, record audio or add a link.'),
+ ('reddit', 'Reddit', 'reddit', '#FF4500', 'Text', 'ups', 'ps', 'Paste a thread link', 'Paste comments or a thread link right away. Or upload your data export.'),
+ ('youtube', 'YouTube', 'youtube', '#FF0000', 'Both', 'upts', 'ps', 'Paste the video link', 'Paste comments or the video link right away. Or upload a comments export, or transcribe the video audio once you have the file.'),
+ ('twitch', 'Twitch', 'twitch', '#9146FF', 'Both', 'upts', 'ps', 'Scrape the stream chat', 'Paste chat lines or scrape the stream chat right away. Or upload a chat log, or transcribe a stream recording.'),
+ ('forum', 'Forum or website', 'i:link', 'var(--ink)', 'Text', 'ups', 'ps', 'Paste up to 5 links', 'Paste the text, or up to 5 public page links, right away. Or upload a saved page.'),
+ ('steam', 'Steam', 'steam', 'var(--ink)', 'Text', 'ps', 'ps', 'Paste a review link', 'Steam has no export. Paste the text or a public review page link.'),
+ ('appstore', 'App Store', 'appstore', '#0D96F6', 'Text', 'ups', 'ps', 'Paste a review link', 'Paste reviews or a public review page link right away. Or upload a review export.'),
+ ('whatsapp', 'WhatsApp', 'whatsapp', '#25D366', 'Both', 'upt', 'up', 'Export chat, drop the file', 'In the group, tap Export chat and drop the file. Or paste messages. Voice notes in the export can be transcribed.'),
+ ('messages', 'Messages (SMS or iMessage)', 'i:chat', 'var(--ink)', 'Both', 'upt', 'up', 'Upload or paste, via Decipher', 'Decipher reads the thread, so SMS and iMessage are easy. Upload the export or paste text. Audio messages can be transcribed.'),
+ ('survey', 'Survey answers', 'i:chart', 'var(--ink)', 'Text', 'up', 'p', 'Export CSV, upload', 'Paste answers right away, or export responses as CSV and upload.'),
+ ('email', 'Email', 'i:file', 'var(--ink)', 'Text', 'up', 'p', 'Export .mbox, upload', 'Paste an email thread right away, or export as .mbox or .eml and upload.'),
+ ('zoom', 'Zoom', 'zoom', '#0B5CFF', 'Voice', 'upt', 'p', 'Upload recording or transcript', 'Paste a transcript right away. Or upload the recording or transcript, or transcribe the audio once you have the file.'),
+ ('meet', 'Google Meet', 'googlemeet', '#00897B', 'Voice', 'upt', 'p', 'Upload recording or transcript', 'Paste a transcript right away. Or upload the recording or transcript, or transcribe the audio once you have the file.'),
+ ('telegram', 'Telegram', 'telegram', '#26A5E4', 'Both', 'upts', 'ps', 'Export history, upload', 'Paste messages right away, or a public channel link. For a private group, export history in Telegram Desktop and upload it. Voice messages can be transcribed.')
+] %}
+{% set REQUEST = [
+ ('facebook', 'Facebook', 'facebook', '#1877F2', 'Both', 'upts', 'ps', 'Needs a data request and a wait', 'Paste comments or a public page link right away. A full data download needs a request and a wait.'),
+ ('instagram', 'Instagram', 'instagram', '#E4405F', 'Both', 'upts', 'ps', 'Needs a data request and a wait', 'Paste comments or a public post link right away. A full data download needs a request and a wait.'),
+ ('tiktok', 'TikTok', 'tiktok', 'var(--ink)', 'Both', 'upts', 'ps', 'Needs a data request and a wait', 'Paste comments or a public video link right away. A full data download needs a request and a wait.'),
+ ('x', 'X', 'x', 'var(--ink)', 'Both', 'upts', 'ps', 'Needs a data request and a wait', 'Paste replies or a public post link right away. A full archive needs a request and a wait.'),
+ ('bluesky', 'Bluesky', 'bluesky', '#0085FF', 'Text', 'ups', 'ps', 'Needs an account export', 'Paste replies or post links right away. A full upload needs your repo export.'),
+ ('mastodon', 'Mastodon', 'mastodon', '#6364FF', 'Text', 'ups', 'ps', 'Needs an archive request', 'Paste replies or post links right away. A full upload needs an archive request.'),
+ ('discourse', 'Discourse', 'discourse', 'var(--ink)', 'Text', 'ups', 'ps', 'Needs an admin export', 'Paste posts or thread links right away. A full upload needs an admin export.'),
+ ('zendesk', 'Zendesk', 'zendesk', 'var(--ink)', 'Text', 'up', 'p', 'Needs a CSV export', 'Paste a conversation right away. A full upload needs a CSV export of tickets.'),
+ ('intercom', 'Intercom', 'intercom', '#286EFA', 'Text', 'up', 'p', 'Needs a CSV export', 'Paste a conversation right away. A full upload needs a CSV export of conversations.'),
+ ('discord', 'Discord', 'discord', '#5865F2', 'Both', 'upt', 'p', 'Needs a third-party export tool', 'Paste messages right away. A full channel export needs a third-party tool. Servers are private, so there is nothing to scrape.'),
+ ('googlechat', 'Google Chat', 'googlechat', '#00AC47', 'Text', 'up', 'p', 'Needs a Takeout export', 'Paste messages right away. A full export needs a Google Takeout request.'),
+ ('slack', 'Slack', 'slack', '#E01E5A', 'Text', 'up', 'p', 'Needs a workspace admin', 'Paste messages right away. A full export needs a workspace admin.'),
+ ('teams', 'Microsoft Teams', 'i:users', 'var(--ink)', 'Both', 'upt', 'p', 'Needs admin export access', 'Paste messages right away. A full export needs admin access. Meeting recordings can be transcribed.'),
+ ('signal', 'Signal', 'signal', '#3A76F0', 'Both', 'upt', 'p', 'Manual, limited export', 'Paste the text right away. The chat export is manual and limited. Voice messages can be transcribed.'),
+ ('ingame', 'In-game chat', 'i:play', 'var(--ink)', 'Text', 'up', 'p', 'Log files are hard to find', 'Paste chat lines right away, or drop the game log files once you find them.')
+] %}
+{% set HINT = {'u': 'Drop the file you exported', 'p': 'Copy and paste the messages', 't': 'Audio becomes text on this computer', 's': 'Paste the address of a public page'} %}
+{% set NEED = {'u': 'Needs an export first', 't': 'Needs the audio first'} %}
+{# Guide data per source. u: steps to get the export file; go: one-click links; ph: example address; js: the site loads its comments after the page opens. #}
+{% set G = {
+ 'voice': {'u': ['Find the recording on this computer.']},
+ 'other': {'u': ['Find the file you want to add. Chats, spreadsheets, Word, PDF, text, subtitles and zip files all work.'], 'ph': 'https://example.com/community/thread'},
+ 'reddit': {'u': ['Open the Reddit data request page and sign in.', 'Ask for a copy of your data, then wait for the e-mail from Reddit.', 'Download the zip from that e-mail.'], 'go': [('Open Reddit data request', 'https://www.reddit.com/settings/data-request')], 'ph': 'https://www.reddit.com/r/yourcommunity/comments/...', 'js': 1},
+ 'youtube': {'u': ['Export the comments of the video to a CSV file with a comments tool.'], 'ph': 'https://www.youtube.com/watch?v=...', 'js': 1},
+ 'twitch': {'u': ['Save the chat of the stream as a text or CSV file with a chat log tool.'], 'ph': 'https://www.twitch.tv/videos/...', 'js': 1},
+ 'forum': {'u': ['Open the page and save it (File, then Save Page As), or print it to PDF.'], 'ph': 'https://example.com/community/thread'},
+ 'steam': {'ph': 'https://steamcommunity.com/app/.../reviews/'},
+ 'appstore': {'u': ['Open App Store Connect and go to Ratings and Reviews.', 'Download the reviews as a CSV file.'], 'go': [('Open App Store Connect', 'https://appstoreconnect.apple.com')], 'ph': 'https://apps.apple.com/app/...'},
+ 'whatsapp': {'u': ['Open the chat or group in WhatsApp.', 'Tap its name, then Export chat. On Android: the three dots, More, Export chat.', 'Choose Without media.', 'Send the file to this computer, for example by e-mail to yourself, and save it.']},
+ 'messages': {'u': ['Open Decipher on your Mac. It is a separate app that reads your Messages on this Mac.', 'Choose one chat. Hide names and numbers if you want.', 'Save the chat as a file.'], 'go': [('Get Decipher', 'https://www.felixahealth.com/hermit/deciphier/')]},
+ 'survey': {'u': ['In your survey tool, export the responses as a CSV file.']},
+ 'email': {'u': ['Export the mailbox or the thread as .mbox or .eml. In Gmail: Google Takeout, then choose Mail.'], 'go': [('Open Google Takeout', 'https://takeout.google.com')]},
+ 'zoom': {'u': ['Open your Zoom recordings and sign in.', 'Download the recording or the transcript (.vtt).'], 'go': [('Open Zoom recordings', 'https://zoom.us/recording')]},
+ 'meet': {'u': ['Open Google Drive, then the Meet Recordings folder.', 'Download the recording or the transcript.'], 'go': [('Open Google Drive', 'https://drive.google.com')]},
+ 'telegram': {'u': ['Get Telegram Desktop and open the chat.', 'Click the three dots, then Export chat history.', 'Choose Machine-readable JSON and press Export.'], 'go': [('Get Telegram Desktop', 'https://desktop.telegram.org')], 'ph': 'https://t.me/s/yourchannel'},
+ 'facebook': {'u': ['Open Download your information and sign in.', 'Choose what to include (comments, messages) and request the download.', 'Wait for Facebook to prepare it, then download the file.'], 'go': [('Open Download your information', 'https://www.facebook.com/dyi')], 'ph': 'https://www.facebook.com/yourpage', 'js': 1},
+ 'instagram': {'u': ['Open the Instagram data download page and sign in.', 'Request the download and wait for Instagram to prepare it.', 'Download the file.'], 'go': [('Open Instagram data download', 'https://www.instagram.com/download/request/')], 'ph': 'https://www.instagram.com/p/...', 'js': 1},
+ 'tiktok': {'u': ['In TikTok open Settings and privacy, then Account, then Download your data.', 'Request the file and wait for it.', 'Download it when it is ready.'], 'ph': 'https://www.tiktok.com/@name/video/...', 'js': 1},
+ 'x': {'u': ['Open the X data download page and sign in.', 'Request your archive and wait for X to prepare it.', 'Download the file.'], 'go': [('Open X data download', 'https://x.com/settings/download_your_data')], 'ph': 'https://x.com/name/status/...', 'js': 1},
+ 'bluesky': {'u': ['Open Bluesky settings and sign in.', 'Choose Export my data and save the file.'], 'go': [('Open Bluesky settings', 'https://bsky.app/settings')], 'ph': 'https://bsky.app/profile/name/post/...'},
+ 'mastodon': {'u': ['Open your server, then Preferences, then Import and export.', 'Request an archive and wait for it.', 'Download it when it is ready.'], 'ph': 'https://mastodon.social/@name/...'},
+ 'discourse': {'u': ['Ask a site admin to export the posts as a CSV file.'], 'ph': 'https://forum.example.com/t/topic/123'},
+ 'zendesk': {'u': ['Ask an admin to export the tickets as a CSV file.']},
+ 'intercom': {'u': ['Ask an admin to export the conversations as a CSV file.']},
+ 'discord': {'u': ['Export the channel with a third-party export tool and save the file.']},
+ 'googlechat': {'u': ['Open Google Takeout and choose Google Chat.', 'Create the export and download it.'], 'go': [('Open Google Takeout', 'https://takeout.google.com')]},
+ 'slack': {'u': ['A workspace admin opens Settings, then Import and export data.', 'Start an export and download the zip.'], 'go': [('How to export Slack data', 'https://slack.com/help/articles/201658943-Export-your-workspace-data')]},
+ 'teams': {'u': ['Ask your admin to export the chats and save the file.']},
+ 'signal': {'u': ['Export or copy the chat from Signal on your computer and save it as a file.']},
+ 'ingame': {'u': ['Find the game log files. Many games keep them in a Logs or Chat folder inside the game folder.']}
+} %}
+{% set GUIDES = {} %}{% for s in QUICK + REQUEST %}{% set g = G.get(s[0], {}) %}{% set _ = GUIDES.update({s[0]: {'n': s[1], 'o': s[5], 'u': g.get('u', []), 'go': g.get('go', []), 'ph': g.get('ph', ''), 'js': g.get('js', 0)}}) %}{% endfor %}
+<details class="an-method an-sources" id="m-sources" name="upmethod"><summary>{{ icon('layers') }}<span>Choose a source</span><small>{{ QUICK|length + REQUEST|length }} sources, with how to add each</small></summary>
+<div class="src-box" data-sources>
+<div class="src-list">
+<div class="src-top"><button type="button" class="src-back" data-src-close aria-label="Back to the other ways to add messages">{{ icon('back') }}<span>Back</span></button>
+<label class="src-search">{{ icon('search') }}<input type="search" placeholder="Search sources" aria-label="Search sources" data-src-q autocomplete="off"></label></div>
+<div class="src-filters" role="group" aria-label="Show sources with">Show sources with{% for k, ic, name, target in OPTS %}<button type="button" class="src-f" data-f="{{ k }}" aria-pressed="false">{{ icon(ic) }}<span>{{ name }}</span></button>{% endfor %}</div>
+{% for title, rows, hard in (('Quick choice', QUICK, false), ('Request', REQUEST, true)) %}
+<div class="src-group"><h4>{{ title }}</h4>
+{% for s in rows %}<button type="button" class="src-row{{ ' hard' if hard }}" data-view="sv-{{ s[0] }}" data-opts="{{ s[5] }}" data-q="{{ s[1]|lower }}"><span class="src-nm">{{ lg(s) }}<span class="src-t"><span class="src-n">{{ s[1] }}<em class="src-kind">{{ s[4] }}</em></span><small>{{ s[7] }}</small></span></span>
+{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<span class="src-opt{{ ' now' if k in s[6] }}">{{ icon(ic) }}<span>{{ name }}</span></span>{% else %}<span class="src-gap" aria-hidden="true"></span>{% endif %}{% endfor %}</button>
+{% endfor %}</div>
+{% endfor %}
+<p class="src-none" hidden>No source matches. Try another name, or use one of the other ways to add messages.</p>
+</div>
+<div class="src-view" hidden>
+{% for rows, hard in ((QUICK, false), (REQUEST, true)) %}{% for s in rows %}{% set g = G.get(s[0], {}) %}<section class="src-panel{{ ' hard' if hard }}" id="sv-{{ s[0] }}" data-key="{{ s[0] }}" hidden>
+<div class="src-top"><button type="button" class="src-back" data-src-list aria-label="Back to all sources">{{ icon('back') }}<span>All sources</span></button>
+<label class="src-guide-opt"><input type="checkbox" data-src-guide checked><span>Guide me step by step</span></label></div>
+<div class="src-head">{{ lg(s) }}<div><strong>{{ s[1] }}</strong><em class="src-kind">{{ s[4] }}</em></div></div>
+<p>{{ s[8] }}</p>
+{% if g.get('go') %}<div class="src-links">{% for label, url in g['go'] %}<a class="src-link" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ icon('arrowup') }}<span>{{ label }}</span></a>{% endfor %}</div>{% endif %}
+<h5 class="src-h">Choose how to add it</h5>
+<div class="src-ways">{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<button type="button" class="src-way{{ ' now' if k in s[6] }}" data-way="{{ k }}" data-open="{{ target }}"><span class="src-wi">{{ icon(ic) }}</span><span class="src-wt"><b>{{ name }}</b><small>{{ HINT[k] }}</small></span><em>{{ 'Works now' if k in s[6] else NEED.get(k, 'Needs a step first') }}</em></button>{% endif %}{% endfor %}</div>
+</section>
+{% endfor %}{% endfor %}
+</div>
+<script type="application/json" id="src-guides">{{ GUIDES|tojson }}</script>
+</div></details>
