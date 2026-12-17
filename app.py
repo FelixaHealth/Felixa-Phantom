@@ -1258,16 +1258,16 @@ def index(request: Request, w: int = 0):
     return render(request, 'index.html', home=home, focus=focus, alert_count=home['alerts'] if home else 0, scope=store.scope(cur['id']) if cur else None)
 
 
-def organization_response(request):
+def organization_response(request, view='community'):
     items = organization.cards()
     score, change = organization.organization_score(items)
     return render(request, 'organization.html', org=organization.organization(), cards=items, score=score, change=change, total_messages=sum(c['messages'] for c in items),
-                  min_history=organization.MIN_HISTORY)
+                  total_folders=sum(c['folders'] for c in items), view='overview' if view == 'overview' else 'community', min_history=organization.MIN_HISTORY)
 
 
 @app.get('/organization', response_class=HTMLResponse)
-def organization_page(request: Request):
-    return organization_response(request)
+def organization_page(request: Request, view: str = 'community'):
+    return organization_response(request, view)
 
 
 @app.post('/organization/edit')
