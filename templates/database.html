@@ -14,9 +14,13 @@
 {% if count %}<details class="dbx-f"{% if f.aid == v.open %} open{% endif %}><summary>{% include "_dbx_folder.html" %}<span class="dbx-chev">{{ lu('chevron-down', 28) }}</span></summary>
 <ul class="dbx-rows">{% for a in f.analytics %}<li class="dbx-r{% if a.chosen %} on{% endif %}"><span class="dbx-bars g">{% include "_dbx_bars.html" %}</span><span class="dbx-rt"><b>{{ a.when.strftime('%b') }} {{ a.when.day }}, {{ a.when.year }}</b><small>{{ '{:,}'.format(a.n) if a.n else 0 }} messages</small></span>
 <a class="dbx-i eye" href="/analysis/{{ f.aid }}/results" aria-label="View {{ f.name }}, {{ a.when.strftime('%b') }} {{ a.when.day }}">{{ lu('eye', 30) }}</a><a class="dbx-i bars" href="/analysis/{{ f.aid }}/analytics" aria-label="Analytics of {{ f.name }}">{% include "_dbx_bars.html" %}</a>
-<details class="dbx-more"><summary aria-label="More about this analytic">{{ lu('ellipsis', 30) }}</summary><div><a href="/analysis/{{ f.aid }}/report">Report</a><a href="/compare?mode=timeframes&community={{ f.aid }}">Compare</a></div></details></li>{% endfor %}</ul></details>
+<details class="dbx-more"><summary aria-label="More about this analytic">{{ lu('ellipsis', 30) }}</summary><div><a href="/analysis/{{ f.aid }}/report">Report</a><a href="/compare?mode=timeframes&community={{ f.aid }}">Compare</a></div></details></li>{% endfor %}</ul>
+<p class="dbx-sub">{% for n in f.subfolders %}<span>{{ lu('folder', 18) }}{{ n }}</span>{% endfor %}<button type="button" class="dbx-add" data-fo-add data-action="/analysis/{{ f.aid }}/folders/add">{{ lu('plus', 18) }}Add folder</button></p></details>
 {% else %}<a class="dbx-f dbx-empty" href="/analysis/{{ f.aid }}/analytics">{% include "_dbx_folder.html" %}<span class="dbx-chev go">{{ lu('chevron-right', 28) }}</span></a>{% endif %}
 {% endfor %}
 </section>
+<dialog class="wp-dialog" id="fo-add" aria-labelledby="fo-add-h"><form method="post" action="/database" class="set-form"><h2 id="fo-add-h">New folder</h2>
+<label class="field">Name<input name="name" required maxlength="80" placeholder="For example: Support channels"></label>
+<div class="wd-act"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">{{ lu('plus', 18) }} Add folder</button></div></form></dialog>
 </div></div>
 {% endblock %}

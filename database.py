@@ -50,7 +50,7 @@ def view(args, today=None) -> dict:
     for w in store.workplace_names(limit=500):
         a = store.get_analysis(w['id'])
         mine = sorted(by_aid.get(w['id'], []), key=lambda r: r['when'], reverse=True)
-        folders.append({'aid': w['id'], 'name': w['name'], 'platform': (a['platform'] or '') if a else '',
+        folders.append({'subfolders': [fo['name'] for fo in store.folder_rows(w['id'])], 'aid': w['id'], 'name': w['name'], 'platform': (a['platform'] or '') if a else '',
                         'analytics': [{'when': r['when'], 'iso': r['when'].date().isoformat(), 'n': r['n'], 'chosen': r['when'].date() == chosen} for r in mine]})
     want = args.get('open', '')
     opened = next((f['aid'] for f in folders if str(f['aid']) == want), None)
