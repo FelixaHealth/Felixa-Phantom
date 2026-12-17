@@ -62,7 +62,7 @@ def cards(rows=None) -> list:
             members = scope_members(w['id'])
         except Exception:
             members = None
-        out.append({'aid': w['id'], 'members': members, 'name': w['name'], 'platform': (a['platform'] or '') if a else '', 'connection': (a['connection'] or 'upload') if a else 'upload', 'color': w.get('color'), 'icon': w.get('icon'),
+        out.append({'aid': w['id'], 'members': members, 'name': w['name'], 'info': _info(a, w['id'], len(mine)) if a else None, 'platform': (a['platform'] or '') if a else '', 'connection': (a['connection'] or 'upload') if a else 'upload', 'color': w.get('color'), 'icon': w.get('icon'),
                     'messages': store.count_units(w['id']), 'folders': len(store.folder_rows(w['id'])), 'checks': len(mine),
                     'health': health, 'vibe': last['vibe'] if last else None, 'heated': last['heated'] if last else None, 'empathy': last['empathy'] if last else None,
                     'change': _delta(health, before['health'] if before else None), 'usual': usual, 'against_usual': _delta(health, usual), 'earlier': earlier,
@@ -206,6 +206,19 @@ def _layout(groups):
         for b in g['bars']:
             b['x'] -= width / 2
     return {'groups': groups, 'width': round(width), 'bar': T3D_BAR, 'height': T3D_MAX}
+
+
+def _info(a, aid, checks):
+    """What the open row of a community shows: its details, its goals and when it was last analysed."""
+    import json
+    goals = [g for g in json.loads(a['goals_json'] or '[]') if g] + ([a['goal_text']] if a['goal_text'] else [])
+    job = store.latest_job(aid)
+    try:
+        when = _dt.datetime.fromisoformat(str(job['created_at'])[:19]).strftime('%b %-d, %Y') if job and job['created_at'] else ''
+    except ValueError:
+        when = ''
+    return {'sub': ' · '.join(x for x in (a['subject_type'], a['person_role'], a['channel']) if x), 'people': a['members'], 'tz': a['time_zone'], 'owner': ', '.join(x for x in (a['user_name'], a['user_role']) if x),
+            'goals': goals, 'when': when, 'done': bool(checks)}
 
 
 PALETTE = ['#1f7a3a', '#d9a441', '#0e7490', '#7c4dbd', '#e0603a', '#4a6b45']       # one colour for each group: deep for the latest period, its pale tint for the one before

@@ -149,9 +149,10 @@ class Pages(AppCase):
         page = self.client.get('/organization').text
         for needle in ('Felixa server', 'Felixa subreddit', 'Communities', 'Add community', 'Messages', 'Folders'):
             self.assertIn(needle, page, needle)
-        self.assertIn(f'/database?open={a}', page)
-        self.assertIn(f'/database?open={b}', page)
-        self.assertEqual(page.count('<a class="cm-row'), len(self.store.workplace_names()))   # one row per community, nothing else
+        self.assertIn(f'/analysis/{a}/workspace#edit', page)      # each row opens into its details (the arrow)
+        self.assertIn(f'/analysis/{b}/workspace#edit', page)
+        self.assertIn('Latest Analysis', page)
+        self.assertEqual(page.count('<summary class="cm-row'), len(self.store.workplace_names()))   # one row per community, nothing else
         for gone in ('og-card', 'og-row', 'Overview', 'Competitive analysis'):
             self.assertNotIn(gone, page, gone)
 
