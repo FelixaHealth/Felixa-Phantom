@@ -64,7 +64,6 @@ class Dashboard(DashboardCase):
         self.assertNotIn('<h2>Latest check of each community</h2>', page)
         self.assertIn('<details class="vc-table"><summary>All checks (', page)
         self.assertNotIn('<details class="vc-table" open', page)
-        self.assertIn('<h2>Results dashboard</h2>' if False else 'Results dashboard', page)
         ctx = dashboard.build({}, TODAY)
         self.assertEqual(ctx['checks_n'] >= 5, True)
         tiles = {k['label']: k for k in ctx['kpis']}
@@ -150,10 +149,7 @@ class SideBar(DashboardCase):
     def test_the_dashboard_is_in_the_top_bar_of_every_page_with_the_current_one_marked(self):
         aid = self.new_analysis(name='Nav Test')
         for path in (f'/analysis/{aid}/workspace', f'/analysis/{aid}/analytics', '/dashboard'):
-            self.assertIn('href="/dashboard"', self.client.get(path).text.split('</header>', 1)[0], path)
-        top = self.client.get('/dashboard').text.split('</header>', 1)[0]
-        self.assertIn('aria-current="page"', top.split('href="/dashboard"', 1)[1].split('>', 1)[0])
-        self.assertNotIn('aria-current="page"', self.client.get(f'/analysis/{aid}/workspace').text.split('</header>', 1)[0])
+            self.assertNotIn('href="/dashboard"', self.client.get(path).text.split('</header>', 1)[0], path)      # the top bar no longer carries the link
 
 
 class ProgressData(unittest.TestCase):

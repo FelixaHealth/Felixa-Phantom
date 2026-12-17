@@ -435,7 +435,7 @@ class Journey(AppCase):
         workspace = self.client.get(f'/analysis/{aid}/workspace').text
         workspace_folds = _Folds()
         workspace_folds.feed(workspace)
-        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'fo-src-fold', 'new-confirm'])      # the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
+        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'new-confirm'])      # the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
         self.assertEqual(workspace.count("addEventListener('beforeprint'"), 0, 'the community page holds no results to print')
 
     def test_the_csv_prints_only_the_vibe_check_blocks_there_is_something_to_say_in(self):
@@ -5104,8 +5104,7 @@ class WorkplaceManagement(AppCase):
         for path in (f'/analysis/{first}/workspace', f'/analysis/{first}/analytics', f'/analysis/{first}/check/3', '/dashboard'):
             page = self.client.get(path).text
             top = page.split('</header>', 1)[0]
-            self.assertIn('href="/dashboard"', top, path)
-            self.assertIn('Results dashboard', top, path)
+            self.assertNotIn('Results dashboard', top, path)                              # the top bar keeps only the menu and the community picker
             self.assertIn('>All communities</option>', top, path)
             self.assertIn(f'<option value="{second}">Side Tab Two</option>', top, path)
             self.assertNotIn('Never Finished', top, 'a community that was never set up is not listed')

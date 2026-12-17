@@ -78,57 +78,6 @@ class FoldersLook(AppCase):
         self.assertEqual(page.count('class="ib"'), 1)                                                      # no folders yet: only the pencil
         self.assertEqual([t for t in ('Overview', 'Teams', 'Folders', 'Data', 'Members') if f'<span>{t}</span>' in page], ['Overview', 'Data'])
 
-    def test_the_folders_are_cards_with_a_plus_a_pencil_and_a_minus(self):
-        aid = self.new_analysis()
-        s = self.store
-        page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertIn('data-dialog="fo-add"', page)                                                        # the gold plus is there before any folder
-        self.assertIn('No folders yet.', page)
-        for key in ('class="fo-grid"', 'id="fo-edit"'):
-            self.assertNotIn(key, page)
-        top = s.add_folder(aid, 'Support', None, 'chat', '#2d6cdf')
-        sub = s.add_folder(aid, 'Night shift', top, 'spark', '#b91c1c')
-        page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertEqual(page.count('class="fo-card"'), 2)
-        self.assertNotIn('No folders yet.', page)
-        self.assertIn(f'data-action="/analysis/{aid}/folders/{top}/edit" data-name="Support" data-icon="chat" data-color="#2d6cdf"', page)   # what the one edit dialog is filled with
-        self.assertIn(f'data-action="/analysis/{aid}/folders/{sub}/edit" data-name="Night shift" data-icon="spark" data-color="#b91c1c"', page)
-        self.assertIn(f'<form method="post" action="/analysis/{aid}/folders/{sub}/delete" class="fo-ask"', page)   # the minus asks first, then posts here
-        self.assertEqual(page.count('· Inside Support'), 1)                                                # the nested folder says where it sits, the top one does not
-        self.assertIn('id="fo-edit"', page)
-        self.assertLess(page.index('id="folders"'), page.index('id="edit"'))                               # the folders come before the workplace settings
-        self.assertNotIn('tab-folders', page)
-        self.assertEqual(self.client.get('/static/app.js').status_code, 200)
-
-    def test_a_folder_name_or_look_from_outside_is_never_markup(self):
-        aid = self.new_analysis()
-        s = self.store
-        fid = s.add_folder(aid, '<i onmouseover=x>y</i> "q"', None, 'chat', '#2d6cdf')
-        with s.db() as c:                                                                                   # a look that is not on offer, as an older copy of the data may hold
-            c.execute('UPDATE folders SET icon=?, color=? WHERE id=?', ('<x>', 'javascript:x', fid))
-        page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertNotIn('<i onmouseover', page)
-        self.assertIn('&lt;i onmouseover=x&gt;y&lt;/i&gt;', page)
-        card = page[page.index('<li class="fo-card"'):]
-        card = card[:card.index('</li>')]
-        self.assertIn(f'style="--lc:{s.COLORS[0]}"', card)                                                 # the first colour on offer stands in
-        self.assertIn('data-icon="folder"', card)
-        self.assertNotIn('javascript:x', card)
-
-    def test_where_each_source_sits_is_a_fold_under_the_folders_and_only_with_messages(self):
-        aid = self.new_analysis()
-        page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertNotIn('Where each source sits', page)
-        self.upload(aid, ('night.txt', b'Sam: hello there\nAlex: hi Sam, how are you\n', 'text/plain'))
-        top = self.store.add_folder(aid, 'Support')
-        page = self.client.get(f'/analysis/{aid}/workspace').text
-        fold = page[page.index('<details class="fo-src-fold">'):]
-        fold = fold[:fold.index('</details>')]
-        self.assertIn('Where each source sits', fold)
-        self.assertIn(f'action="/analysis/{aid}/sources/move"', fold)
-        self.assertIn(f'<option value="{top}">Support</option>', fold)
-        self.assertLess(page.index('id="folders"'), page.index('class="fo-src-fold"'))
-
     def test_the_page_script_opens_the_dialogs_and_knows_the_old_tab_names(self):
         js = self.client.get('/static/app.js').text
         for key in ('[data-dialog]', 'showModal', '[data-fo-edit]', '[data-fo-no]', "'tab-folders': 'folders'", "'tab-members': 'members'"):

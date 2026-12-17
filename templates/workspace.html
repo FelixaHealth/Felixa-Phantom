@@ -25,19 +25,6 @@
 <a class="hcard wp-latest" href="{{ '/analysis/%d/results'|format(a.id) if has_results else '#new' }}"><span class="hc-ic big">{{ icon('chart') }}</span><div><h2>Latest Analysis</h2><small>{{ last_when or ('Messages loaded, not analysed yet' if units_n else 'Nothing analysed yet') }}</small></div>
 <span class="chip-lvl {{ 'tone-good' if has_results else ('tone-warn' if busy else 'tone-warn') }}">{% if busy %}Running{% elif has_results %}{{ icon('check') }} Completed{% else %}Not run{% endif %}</span><span class="bd-go">{{ icon('chevron') }}</span></a>
 </div></div>
-<section class="ovsec" id="folders" aria-labelledby="fo-h">
-<div class="ovx-h"><div><h2 id="fo-h">Folders</h2><p>Group the chats and files of this community. A folder can hold other folders, up to four levels deep.</p></div>
-<button type="button" class="ib pri" data-dialog="fo-add" aria-label="Add a folder" title="Add a folder">{{ icon('plus') }}</button></div>
-{% if folders %}{% set ns = namespace(path=[]) %}<ul class="fo-grid" aria-label="Folders">{% for f in folders %}{% set ns.path = ns.path[:f.depth] + [f.name] %}{% set fc = f.color if f.color in look_colors else look_colors[0] %}{% set fi = f.icon if f.icon in look_icons else 'folder' %}
-<li class="fo-card" style="--lc:{{ fc }}"><div class="fo-h">{{ chip(fi, fc, 'folder') }}<div class="fo-t"><b>{{ f.name }}</b><span>{{ f.sources }} source{{ '' if f.sources == 1 else 's' }}{% if f.depth %} · Inside {{ ns.path[:-1]|join(' › ') }}{% endif %}</span></div></div>
-<div class="fo-act"><button type="button" class="ib" data-fo-edit data-action="/analysis/{{ a.id }}/folders/{{ f.id }}/edit" data-name="{{ f.name }}" data-icon="{{ fi }}" data-color="{{ fc }}" aria-label="Edit {{ f.name }}" title="Edit {{ f.name }}">{{ icon('pen') }}</button>
-<details class="fo-rm"><summary class="ib dng" aria-label="Remove {{ f.name }}" title="Remove {{ f.name }}">{{ icon('minus') }}</summary>
-<form method="post" action="/analysis/{{ a.id }}/folders/{{ f.id }}/delete" class="fo-ask" role="alert"><p>Remove “{{ f.name }}”? What is inside moves up one level. No message is deleted.</p><div class="wd-act"><button type="button" class="btn" data-fo-no>No, keep it</button><button class="btn danger">Yes, remove</button></div></form></details></div></li>{% endfor %}</ul>
-{% else %}<p class="small-note">No folders yet. Press + to add the first one.</p>{% endif %}
-{% if evidence %}<details class="fo-src-fold"><summary class="btn quiet">Where each source sits</summary><ul class="fo-src">{% for e in evidence %}<li><span>{{ e.source_label or 'Unnamed source' }} <small>{{ '{:,}'.format(e.n) }} messages</small></span>
-<form method="post" action="/analysis/{{ a.id }}/sources/move" class="fo-move"><input type="hidden" name="label" value="{{ e.source_label or '' }}"><label class="sr-only" for="mv{{ loop.index }}">Folder of {{ e.source_label }}</label><select id="mv{{ loop.index }}" name="folder_id"><option value="">Top level</option>{% for f in folders %}<option value="{{ f.id }}"{% if e.folder_id == f.id %} selected{% endif %}>{{ '— ' * f.depth }}{{ f.name }}</option>{% endfor %}</select><button class="btn quiet">Move</button></form></li>{% endfor %}</ul></details>{% endif %}
-</section>
-{% if members_on() %}{% include "_members.html" %}{% endif %}
 <section class="panel inline-edit-panel" id="edit"><details class="edit-fold" id="edit-details"{% if edit_open %} open{% endif %}><summary class="btn">{{ icon('target') }} Community settings</summary>{% include "_edit_form.html" %}</details></section>
 
 </div>

@@ -2,7 +2,6 @@
 {% block content %}
 <div class="shell"><div class="stage og">
 <section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ icon('plus') }}</span></span><div><div class="wp-title"><h1>Add a community</h1></div><p>A community is any group of people who talk together. Three quick answers, then you bring in their conversations.</p></div></section>
-<ol class="np-steps" aria-label="Steps"><li class="on"><b>1</b><span>Name it</span></li><li class="on"><b>2</b><span>Where do they talk?</span></li><li class="on"><b>3</b><span>Live or upload</span></li><li><b>4</b><span>Add the messages</span></li></ol>
 <form method="post" action="/communities/new" class="np-form">
 <section class="hcard np-name"><h2 class="np-h"><b>1</b>What is it called?</h2><label class="field"><span class="sr-only">Name of the community</span><input name="name" value="{{ typed or '' }}" maxlength="200" placeholder="For example: Felixa server (leave empty to use the platform's name)" autocomplete="off"></label></section>
 <section class="hcard np-type"><h2 class="np-h" id="np-where"><b>2</b>Where do they talk?</h2><p class="np-err" id="np-err" role="alert" hidden>Pick where this community talks, then press Create community.</p>
