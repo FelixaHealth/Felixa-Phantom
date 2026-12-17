@@ -520,3 +520,6 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   }));
   document.querySelectorAll('details[name=upmethod]').forEach(d => d.addEventListener('toggle', () => { if (cur && !cur.card.open) end(false); }));
 })();
+
+// A form with data-confirm asks before it goes.
+document.addEventListener('submit', (e) => { const m = e.target.getAttribute && e.target.getAttribute('data-confirm'); if (m && !window.confirm(m)) e.preventDefault(); });

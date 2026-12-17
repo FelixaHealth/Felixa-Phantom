@@ -1052,6 +1052,27 @@ def delete_folder(aid, fid) -> bool:
     return True
 
 
+def delete_check(aid, created) -> bool:
+    """Removes one saved check (one analytic) of a community: its numbers, its mood snapshot and its facts. Messages stay."""
+    created = str(created or '')
+    if not created:
+        return False
+    gone = 0
+    with db() as c:
+        for table, col in (('measure_history', 'snapshot_json'), ('vibe_history', 'snapshot_json'), ('check_facts', 'facts_json')):
+            for r in c.execute(f'SELECT id, created_at, {col} AS j FROM {table} WHERE analysis_id=?', (aid,)).fetchall():
+                at = r['created_at']
+                if at is None:
+                    try:
+                        at = json.loads(r['j']).get('created_at')
+                    except (ValueError, AttributeError):
+                        at = None
+                if str(at or '') == created:
+                    c.execute(f'DELETE FROM {table} WHERE id=?', (r['id'],))
+                    gone += 1
+    return gone > 0
+
+
 def move_source(aid, label, folder_id) -> bool:
     """Puts one source (an uploaded file or chat, by its label) in a folder of the workplace, or back at the top when `folder_id` is None."""
     if folder_id is not None and folder_id not in {r['id'] for r in folder_rows(aid)}:
