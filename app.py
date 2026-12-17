@@ -1282,7 +1282,7 @@ async def organization_edit(request: Request):
 @app.get('/communities', response_class=HTMLResponse)
 def communities_page(request: Request):
     """The Community tab: one row for each community; a row opens that community's folder in the database."""
-    return render(request, 'communities.html', cards=organization.cards())
+    return redirect('/organization')
 
 
 @app.get('/communities/new', response_class=HTMLResponse)
