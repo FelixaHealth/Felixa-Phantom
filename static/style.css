@@ -1678,3 +1678,28 @@ table td,table th{border-color:#efe5cb}
 .og-links{display:flex;gap:12px;flex-wrap:wrap}.og-links a,.cm-db{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:650;color:var(--link,#8a5a08);text-decoration:none}.og-links a:hover,.cm-db:hover{text-decoration:underline}.cm-db{margin-top:4px}.db-acts{display:flex;gap:6px;flex-wrap:wrap}
 @media screen{:root[data-theme="dark"] .og-tabs{background:#1f271f;border-color:#34402f}:root[data-theme="dark"] .og-tabs a.on{background:#e9e2cf;color:#1a211a}:root[data-theme="dark"] .og-tabs a:not(.on):hover{background:#2a342a}}
 @media(max-width:700px){.og-tabs{width:100%;justify-content:space-between}.og-tabs a{padding:8px 10px;font-size:13px;flex:1 1 auto;justify-content:center}.og-tabs a span{white-space:nowrap}}
+
+/* Depth for every graph: the chart sits on a thick slab that turns a little when dragged; bars and lines are extruded; no spare space around it */
+.vc-fig{perspective:1100px;margin:8px 0 0!important}
+.vc-chart{--sx:5deg;--sy:-5deg;position:relative;padding:8px 10px 6px;border-radius:16px;background:linear-gradient(160deg,#fffdf6,#f3ead2);border:1px solid #e1d6b8;transform-style:preserve-3d;transform:rotateX(var(--sx)) rotateY(var(--sy));transition:transform .12s linear;touch-action:pan-y;
+ box-shadow:1px 1px 0 #d9ccaa,2px 2px 0 #d2c49f,3px 3px 0 #cbbc95,4px 4px 0 #c4b48c,5px 5px 0 #bdac83,6px 6px 0 #b6a47a,0 18px 26px -12px rgba(60,42,8,.45)}
+.vc-chart.held{transition:none}
+.vc-chart .vc-svg{overflow:visible}
+.vc-svg rect:not(.vc-hit):not([fill="none"]){filter:drop-shadow(1px 1px 0 rgba(20,25,20,.34)) drop-shadow(2px 2px 0 rgba(20,25,20,.3)) drop-shadow(3px 3px 0 rgba(20,25,20,.26)) drop-shadow(4px 4px 0 rgba(20,25,20,.22)) drop-shadow(0 7px 5px rgba(20,30,25,.3))}
+.vc-svg path[stroke]:not([stroke="none"]):not(.vc-mark){stroke-linecap:round;filter:drop-shadow(0 1px 0 rgba(20,25,20,.35)) drop-shadow(0 2px 0 rgba(20,25,20,.3)) drop-shadow(0 3px 0 rgba(20,25,20,.26)) drop-shadow(0 4px 0 rgba(20,25,20,.22)) drop-shadow(0 9px 5px rgba(20,30,25,.28))}
+.vc-svg circle{filter:drop-shadow(1px 2px 0 rgba(20,25,20,.4)) drop-shadow(2px 4px 2px rgba(20,25,20,.35))}
+@media screen{:root[data-theme="dark"] .vc-chart{background:linear-gradient(160deg,#243026,#18201a);border-color:#34402f;box-shadow:1px 1px 0 #101610,2px 2px 0 #0e130e,3px 3px 0 #0c110c,4px 4px 0 #0a0f0a,5px 5px 0 #080c08,6px 6px 0 #060906,0 18px 26px -12px rgba(0,0,0,.8)}}
+@media(prefers-reduced-motion:reduce){.vc-chart{transition:none}}
+/* The cuboid chart: less empty room, a name for every group that never gets cut */
+.t3d-view{height:clamp(250px,32vw,330px)}.t3d-fit{top:44px}
+.t3d-name{white-space:normal;width:132px;max-width:none;overflow:visible;text-overflow:clip;line-height:1.15;font-size:14px;transform:translateX(-50%) translateZ(96px) rotateY(calc(-1 * var(--ry))) rotateX(var(--rx))}
+@media(max-width:700px){
+.t3d-view{height:262px}.t3d-fit{top:22px}.t3d-name{font-size:14px;width:96px}.t3d-val{font-size:17px}
+.t3d-ctl{margin-top:6px}.t3d-hint{display:none}.t3d-btns button{min-width:44px;height:40px;font-size:16px}
+.vc-chart{padding:6px 8px 4px;border-radius:14px}
+}
+@media(max-width:700px){
+.tf-ticks span{white-space:nowrap;font-size:14px}.tf-ticks span:nth-child(even){display:none}
+.hcard,.panel{padding:14px 14px}.hcard h2,.panel h2{margin:0 0 6px}.shell{padding-left:10px;padding-right:10px}.stage{gap:12px}
+.vc .vc-fig{margin-top:6px!important}.vc-kpis,.vc .vc-kpis{gap:8px}
+}

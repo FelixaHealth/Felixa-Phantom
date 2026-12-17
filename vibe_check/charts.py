@@ -24,7 +24,7 @@ import math
 from .common import fmt_int, fmt_score, pct, run_labels, shares, score_label, score_tier, truncate, type_label
 
 W = 720
-NARROW_W = 360   # second layout for phones: same data, geometry re-flowed so text stays readable
+NARROW_W = 290   # second layout for phones: same data, geometry re-flowed so text stays readable
 K = 0.5522847498  # quarter-circle Bézier constant
 
 # Light values are the documented palette; the neutral and red differ in dark mode so the pair

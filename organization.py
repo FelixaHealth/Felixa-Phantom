@@ -155,20 +155,22 @@ def platform_label(key) -> str:
 
 
 # ---- true 3D charts (CSS 3D, see static/tilt3d.js) ----
-T3D_BAR, T3D_GAP, T3D_GROUP, T3D_MAX = 46, 8, 38, 210
+T3D_BAR, T3D_GAP, T3D_GROUP, T3D_MAX = 36, 6, 34, 190
 
 
 def _layout(groups):
-    """Gives every bar its x (centre, px, relative to the middle of the chart) and its height in px, and the whole chart its width."""
+    """Gives every bar its x (centre, px, relative to the middle of the chart) and its height in px, and the whole chart its width. A group is at least two bars wide, so its name has room."""
+    groups = [g for g in groups if g['bars']]
     x = 0.0
+    slot = T3D_BAR + T3D_GAP
     for g in groups:
-        g['x0'] = x
-        for b in g['bars']:
-            b['x'] = x + T3D_BAR / 2
+        span = max(len(g['bars']), 2) * slot - T3D_GAP
+        g['x0'], g['x1'] = x, x + span
+        pad = (span - (len(g['bars']) * slot - T3D_GAP)) / 2
+        for k, b in enumerate(g['bars']):
+            b['x'] = x + pad + k * slot + T3D_BAR / 2
             b['h'] = max(4, round(T3D_MAX * min(max(b['frac'], 0), 1)))
-            x += T3D_BAR + T3D_GAP
-        x += T3D_GROUP - T3D_GAP
-        g['x1'] = x - T3D_GROUP
+        x += span + T3D_GROUP
     width = max(x - T3D_GROUP, T3D_BAR)
     for g in groups:
         g['cx'] = (g['x0'] + g['x1']) / 2 - width / 2
@@ -185,10 +187,12 @@ def t3d_communities(comp):
         if now is None and before is None:
             continue
         color = (communities.get(c['platform'])['color'] if c['platform'] else '#8a5a08')
-        bars = [{'frac': (before or 0) / 100, 'text': '–' if before is None else str(round(before)), 'tag': 'before', 'color': color, 'faded': True},
-                {'frac': (now or 0) / 100, 'text': '–' if now is None else str(round(now)), 'tag': 'now', 'color': color, 'faded': False}]
+        bars = [{'frac': before / 100, 'text': str(round(before)), 'tag': 'before', 'color': color, 'faded': True}] if before is not None else []     # a period with no check draws no bar
+        if now is not None:
+            bars.append({'frac': now / 100, 'text': str(round(now)), 'tag': 'now', 'color': color, 'faded': False})
         groups.append({'name': c['name'], 'bars': bars})
-    return _layout(groups) if groups else None
+    lay = _layout(groups) if groups else None
+    return lay if lay and lay['groups'] else None
 
 
 def t3d_timeframes(tf):
@@ -199,6 +203,9 @@ def t3d_timeframes(tf):
         if now is None and before is None:
             continue
         fmt = (lambda v: '–' if v is None else (str(round(v)) if dec == 0 else f'{v:.1f}'))
-        groups.append({'name': name, 'bars': [{'frac': (before or 0) / scale, 'text': fmt(before), 'tag': 'before', 'color': '#8a5a08', 'faded': True},
-                                               {'frac': (now or 0) / scale, 'text': fmt(now), 'tag': 'now', 'color': '#8a5a08', 'faded': False}]})
-    return _layout(groups) if groups else None
+        bars = [{'frac': before / scale, 'text': fmt(before), 'tag': 'before', 'color': '#8a5a08', 'faded': True}] if before is not None else []
+        if now is not None:
+            bars.append({'frac': now / scale, 'text': fmt(now), 'tag': 'now', 'color': '#8a5a08', 'faded': False})
+        groups.append({'name': name, 'bars': bars})
+    lay = _layout(groups) if groups else None
+    return lay if lay and lay['groups'] else None
