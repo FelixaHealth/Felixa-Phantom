@@ -27,6 +27,22 @@ class Analytics(AppCase):
         self.assertIn('Word rules', page.text, 'every engine shows with its time and price')
         self.assertEqual(self.client.get('/analysis/9999/analytics').status_code, 404)
 
+    def test_the_source_window_has_filters_a_card_per_source_and_one_panel_for_every_way_to_add(self):
+        aid = self.with_chat()
+        page = self.client.get(f'/analysis/{aid}/analytics').text
+        win = page[page.index('id="win-source"'):]
+        for needle in ('data-sp-panel', 'data-kind="Text"', 'data-kind="Voice"', 'data-method="s"', 'All methods', 'Quick choice', 'class="sp-req"'):
+            self.assertIn(needle, win, needle)
+        self.assertEqual(win.count('class="sp-card'), 30, 'quick choice has 15 sources and Request has 15')
+        self.assertEqual(win.count('class="sp-req"'), 1)
+        self.assertNotIn('<details class="sp-req" open', win, 'the Request list is folded')
+        for way in ('u', 'p', 't', 's'):
+            self.assertIn(f'class="sp-form', win)
+            self.assertIn(f'data-way="{way}"', win)
+        for name in ('Reddit', 'WhatsApp', 'Messages (SMS or iMessage)', 'Microsoft Teams', 'In-game chat'):
+            self.assertIn(f'data-name="{name}"', win, name)
+        self.assertIn('https://www.felixahealth.com/hermit/deciphier/', win, 'the one-click link for Messages is in the guide data')
+
     def test_run_analysis_saves_every_choice_and_starts_the_check(self):
         aid = self.with_chat()
         r = self.run_job(aid, path='analytics', period='all', volume='all', vibe_sensitivity='high', engine=rules.ENGINE)
