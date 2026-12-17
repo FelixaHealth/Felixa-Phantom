@@ -26,3 +26,7 @@
 .om-b{width:40px;height:40px}.om-b svg{width:26px;height:26px}
 }
 @media(max-width:700px){.om-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+@media(max-width:700px){.orx-card.om .om-row{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"a n s c" "a r r r";padding:8px 2px}.orx-card.om .om-av{width:52px;height:52px}}
+
+@media(max-width:700px){.orx-card.om .om-st{border-left:0;width:26px;padding:0 2px}.orx-card.om .om-b{width:36px;height:36px;padding:0}.orx-card.om .om-acts{gap:2px}.orx-card.om .om-name{font-size:18px}.orx-card.om .om-row{gap:4px 8px}}

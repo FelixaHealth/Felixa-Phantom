@@ -1,37 +1,18 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_look.html" import chip, picker %}{% block title %}Felixa Phantom — {{ org.name or 'Organization' }}{% endblock %}
-{% macro ring(value, color) %}{% set v = value if value is not none else 0 %}<svg class="og-ring" viewBox="0 0 76 76" width="76" height="76" role="img" aria-label="{% if value is none %}No health score yet{% else %}Health score {{ value|round|int }} out of 100{% endif %}"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="{{ color }}" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ '%.1f'|format(188.5 * v / 100) }} 188.5" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">{% if value is none %}–{% else %}{{ value|round|int }}{% endif %}</text></svg>{% endmacro %}
-{% macro delta(value, good_up=True) %}{% if value is not none %}{% set up = value > 0 %}{% set flat = (value|abs) < 0.5 %}<span class="og-d {{ '' if flat else ('good' if up == good_up else 'bad') }}">{{ lu('trending-up' if up else 'trending-down', 14) if not flat else '' }}{% if flat %}no change{% else %}{{ '+' if up else '−' }}{{ (value|abs)|round|int }}{% endif %}</span>{% endif %}{% endmacro %}
+{% extends "base.html" %}{% from "_look.html" import picker %}{% block title %}Felixa Phantom — {{ org.name or 'Organization' }}{% endblock %}
 {% block content %}
-<div class="shell"><div class="stage og">
-{% set here = 'org' %}{% include "_orgnav.html" %}
-<section class="og-top2" aria-labelledby="og-title">
-<div class="og-top2-h"><span class="wp-ic lk-big">{{ chip(org.icon, org.color) }}</span><h1 id="og-title">{{ org.name or 'Your organization' }}</h1><button type="button" class="ib" data-dialog="org-look" aria-label="Change the organization's name, icon and colour" title="Change the organization's name, icon and colour">{{ icon('pen') }}</button></div>
-<ul class="og-st" aria-label="At a glance"><li>{{ lu('messages-square', 26) }}<b>{{ cards|length }}</b><span>Communities</span></li><li>{{ lu('message-circle', 26) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>Messages</span></li><li>{{ lu('folder', 26) }}<b>{{ total_folders }}</b><span>Folders</span></li></ul>
-<p class="og-pseudo">{{ lu('shield-check', 16) }}<span>Names are replaced by P1, P2…</span></p>
+<div class="shell"><div class="stage orx">
+<section class="orx-top" aria-label="{{ org.name or 'Organization' }}">
+<button type="button" class="orx-av" data-dialog="org-look" aria-label="Change the organization's name, icon and colour"><img src="/static/org-avatar.webp" alt="" width="96" height="96"></button>
+<div class="orx-th"><h1>{{ org.name or 'Your organization' }}</h1>
+<ul class="orx-st"><li>{{ lu('users', 38) }}<b>{{ cards|length }}</b><span>Communities</span></li><li>{{ lu('message-circle', 38) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>Messages</span></li><li>{{ lu('folder', 38) }}<b>{{ total_folders }}</b><span>Folders</span></li></ul></div>
 </section>
-<nav class="og-sub" aria-label="Organization sections"><a href="/organization"{% if view == 'community' %} class="on" aria-current="page"{% endif %}>{{ lu('messages-square', 16) }}<span>Community</span></a><a href="/organization?view=overview"{% if view == 'overview' %} class="on" aria-current="page"{% endif %}>{{ lu('heart-pulse', 16) }}<span>Overview</span></a></nav>
-{% if view == 'overview' %}
-<section class="og-over">{% if score is not none %}<div class="og-gauge"><div class="og-gauge-h"><span>Organization health score</span>{{ delta(change) }}</div>
-<div class="og-gauge-n"><b>{{ score|round|int }}</b><small>out of 100</small></div>
-<div class="og-bar" role="img" aria-label="Organization health score {{ score|round|int }} out of 100"><i style="width:{{ [[score,0]|max,100]|min }}%"></i></div>
-<p>Built from the latest check of each community, weighted by the messages it rated.</p>
-<a class="btn" href="/compare">{{ lu('git-compare', 18) }}<span>Compare communities</span></a></div>{% else %}<p class="small-note">The organization score appears after the first check of a community.</p>{% endif %}
+<section class="orx-card" aria-labelledby="orx-c">
+<div class="orx-h"><h2 id="orx-c">{{ lu('users', 40) }}<span>Communities</span></h2><a class="orx-btn" href="/communities/new">{{ lu('plus', 26) }}<span>Add community</span></a></div>
+{% if cards %}<ul class="orx-tiles">{% for c in cards %}{% set p = communities.get(c.platform) %}
+<li><a class="orx-tile{% if cur and cur.id == c.aid %} on{% endif %}" href="/analysis/{{ c.aid }}/workspace" style="--pc:{{ p.color if c.platform else '#8a5a08' }}"{% if cur and cur.id == c.aid %} aria-current="true"{% endif %}>{{ pf_tile(c.platform, 56)|safe }}<b>{{ c.name }}</b><span>{{ lu('user', 22) }}{{ '{:,}'.format(c.members) if c.members else '–' }}</span></a></li>{% endfor %}</ul>{% endif %}
 </section>
-{% else %}
-<a class="og-addtop" href="/communities/new"><span class="og-addtop-ic">{{ lu('plus', 26) }}</span><span class="og-addtop-t"><b>Add a community</b></span><span class="og-addtop-go">{{ icon('chevron') }}</span></a>
-{% if cards %}<ul class="og-rows" aria-label="Communities">{% for c in cards %}{% set p = communities.get(c.platform) %}
-<li class="og-row"><a class="og-row-m" href="/analysis/{{ c.aid }}/workspace">{{ pf_tile(c.platform, 56)|safe }}<span class="og-row-n"><b>{{ c.name }}</b><small>{{ p.label if c.platform else 'Platform not set' }}</small></span>
-<span class="og-row-s"><i>{{ lu('users', 22) }}<b>{{ '{:,}'.format(c.members) if c.members else '–' }}</b><small>Members</small></i><i>{{ lu('message-circle', 22) }}<b>{{ '{:,}'.format(c.messages) }}</b><small>Messages</small></i><i>{{ lu('folder', 22) }}<b>{{ c.folders }}</b><small>Folders</small></i></span>
-<span class="og-row-h {{ '' if c.change is none or (c.change|abs) < 0.5 else ('up' if c.change > 0 else 'down') }}"><span class="sr-only">Health score. {% if c.against_usual is not none %}{% set d = c.against_usual %}{% if d|abs < 0.5 %}At its own usual level{% else %}{{ (d|abs)|round|int }} point{{ '' if (d|abs)|round|int == 1 else 's' }} {{ 'above' if d > 0 else 'below' }} its own usual{% endif %} (usual {{ c.usual|round|int }}){% elif c.health is not none %}Its own usual level shows after {{ [min_history - c.earlier, 1]|max }} more check{{ '' if min_history - c.earlier == 1 else 's' }}.{% else %}No check yet.{% endif %}</span><b>{{ c.health|round|int if c.health is not none else '–' }}</b>{% if c.change is not none and (c.change|abs) >= 0.5 %}<small>{{ lu('trending-up' if c.change > 0 else 'trending-down', 14) }}{{ '+' if c.change > 0 else '−' }}{{ (c.change|abs)|round|int }}</small>{% else %}<small>{{ 'no change' if c.change is not none else 'no check' }}</small>{% endif %}</span></a>
-<div class="og-row-a"><a href="/analysis/{{ c.aid }}/{{ 'results' if c.checks else 'analytics' }}">{{ lu('chart-column', 15) }}{{ 'Analytics' if c.checks else 'Add messages' }}</a><a href="/database?open={{ c.aid }}">{{ lu('database', 15) }}Database</a><a href="/compare?mode=timeframes&community={{ c.aid }}">{{ lu('git-compare', 15) }}Compare</a>
-<span class="wl-act og-act"><a class="ib wl-pen" href="/analysis/{{ c.aid }}/workspace?look=1" aria-label="Change the name, icon and colour of {{ c.name }}" title="Change the name, icon and colour of {{ c.name }}">{{ icon('pen') }}</a>
-<details class="wl-rm"><summary class="ib dng" aria-label="Remove {{ c.name }}" title="Remove {{ c.name }}">{{ icon('minus') }}</summary>
-<form method="post" action="/analysis/{{ c.aid }}/delete" class="wl-ask" role="alert"><p>Remove “{{ c.name }}” with its messages, results and earlier checks? This cannot be undone.</p><div class="wd-act"><button type="button" class="btn" data-fo-no>No, keep it</button><button class="btn danger">Yes, remove</button></div></form></details>
-</span></div></li>{% endfor %}</ul>
-{% else %}<p class="small-note">No communities yet. Add the first one to start.</p>{% endif %}
-{% endif %}
-{% if members_on() %}<section class="om" data-orgmem aria-label="Members">
-<div class="om-head"><span class="om-t">{{ lu('users', 34) }}<b>Members</b></span><button type="button" class="om-inv" data-om-invite hidden>{{ lu('link', 22) }}<span>Invite</span></button></div>
+{% if members_on() %}<section class="orx-card om" data-orgmem aria-labelledby="orx-m">
+<div class="orx-h"><h2 id="orx-m">{{ lu('user', 40) }}<span>Members</span></h2><button type="button" class="orx-btn" data-om-invite hidden>{{ lu('link', 26) }}<span>Add members</span></button></div>
 <ul class="om-list" data-om-list><li class="om-load">Loading.</li></ul>
 <template data-om-icons><i data-ic="crown">{{ lu('crown', 26) }}</i><i data-ic="shield">{{ lu('shield', 26) }}</i><i data-ic="users">{{ lu('users', 26) }}</i><i data-ic="pencil">{{ lu('pencil', 26) }}</i><i data-ic="trash">{{ lu('trash-2', 26) }}</i><i data-ic="clock">{{ lu('clock', 26) }}</i></template>
 </section>

@@ -147,12 +147,13 @@ class Pages(AppCase):
         a = self.store.create_community('Felixa server', 'discord')
         b = self.store.create_community('Felixa subreddit', 'reddit')
         page = self.client.get('/organization').text
-        for needle in ('Felixa server', 'Felixa subreddit', 'Discord', 'Reddit', 'Add a community', 'Names are replaced by P1, P2'):
+        for needle in ('Felixa server', 'Felixa subreddit', 'Communities', 'Add community', 'Messages', 'Folders'):
             self.assertIn(needle, page, needle)
         self.assertIn(f'/analysis/{a}/workspace', page)
-        self.assertIn(f'/analysis/{b}/analytics', page)                                          # no check yet: the card asks for messages
-        self.assertIn('No check yet.', page)
-        self.assertEqual(self.client.get('/').text.count('og-card'), page.count('og-card'))      # home is the organization
+        self.assertIn(f'/analysis/{b}/workspace', page)
+        self.assertEqual(page.count('<a class="orx-tile'), 2)                                       # one tile per community, nothing else
+        for gone in ('og-card', 'og-row', 'Overview', 'Competitive analysis'):
+            self.assertNotIn(gone, page, gone)
 
     def test_the_organization_keeps_a_name_icon_and_colour(self):
         r = self.client.post('/organization/edit', data={'org_name': ' Felixa  Gaming ', 'icon': 'users', 'color': '#bogus'})
@@ -174,9 +175,6 @@ class Pages(AppCase):
         self.assertEqual(forum['platform'], 'reddit')
         team = next(c for c in items if c['name'].startswith('Harbour'))
         self.assertIsNone(team['usual'])                                                         # three checks: not yet
-        page = self.client.get('/organization').text
-        self.assertIn('its own usual', page)
-        self.assertIn('Its own usual level shows after', page)
 
     def test_compare_communities_has_every_community_and_a_row_for_the_own_usual(self):
         import demo_data

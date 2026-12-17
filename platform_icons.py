@@ -43,6 +43,7 @@ LUCIDE = {
     'chevron-left': '<path d="m15 18-6-6 6-6" />',
     'chevron-right': '<path d="m9 18 6-6-6-6" />',
     'chevron-down': '<path d="m6 9 6 6 6-6" />',
+    'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" />',
     'plus': '<path d="M5 12h14" /> <path d="M12 5v14" />',
     'video': '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" />',
     'globe': '<circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" />',
