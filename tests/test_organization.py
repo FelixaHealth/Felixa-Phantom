@@ -149,9 +149,9 @@ class Pages(AppCase):
         page = self.client.get('/organization').text
         for needle in ('Felixa server', 'Felixa subreddit', 'Communities', 'Add community', 'Messages', 'Folders'):
             self.assertIn(needle, page, needle)
-        self.assertIn(f'/analysis/{a}/workspace', page)
-        self.assertIn(f'/analysis/{b}/workspace', page)
-        self.assertEqual(page.count('<a class="orx-tile'), len(self.store.workplace_names()))   # one tile per community, nothing else
+        self.assertIn(f'/database?open={a}', page)
+        self.assertIn(f'/database?open={b}', page)
+        self.assertEqual(page.count('<a class="cm-row'), len(self.store.workplace_names()))   # one row per community, nothing else
         for gone in ('og-card', 'og-row', 'Overview', 'Competitive analysis'):
             self.assertNotIn(gone, page, gone)
 

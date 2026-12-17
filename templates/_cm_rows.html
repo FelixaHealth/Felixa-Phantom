@@ -1,8 +1,3 @@
-{% extends "base.html" %}
-{% block title %}Felixa Phantom — Communities{% endblock %}
-{% block content %}
-<div class="shell"><div class="stage cm">
-<div class="cm-top"><a class="orx-btn orx-plus" href="/communities/new" aria-label="Add community" title="Add community">{{ lu('plus', 26) }}</a></div>
 <ul class="cm-list">
 {% for c in cards %}{% set p = communities.get(c.platform) if c.platform else none %}
 <li><a class="cm-row{% if cur and cur.id == c.aid %} on{% endif %}" href="/database?open={{ c.aid }}">
@@ -15,5 +10,3 @@
 </a></li>
 {% endfor %}
 </ul>
-</div></div>
-{% endblock %}

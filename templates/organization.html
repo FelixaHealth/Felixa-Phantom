@@ -8,8 +8,7 @@
 </section>
 <section class="orx-card" aria-labelledby="orx-c">
 <div class="orx-h"><h2 id="orx-c">{{ lu('users', 40) }}<span>Communities</span></h2><a class="orx-btn orx-plus" href="/communities/new" aria-label="Add community" title="Add community">{{ lu('plus', 26) }}</a></div>
-{% if cards %}<ul class="orx-tiles">{% for c in cards %}{% set p = communities.get(c.platform) %}
-<li><a class="orx-tile{% if cur and cur.id == c.aid %} on{% endif %}" href="/analysis/{{ c.aid }}/workspace" aria-label="{{ c.name }}" title="{{ c.name }}" style="--pc:{{ p.color if c.platform else '#8a5a08' }}"{% if cur and cur.id == c.aid %} aria-current="true"{% endif %}>{{ pf_tile(c.platform, 44)|safe }}<span class="orx-n" title="Members">{{ lu('user', 18) }}{{ '{:,}'.format(c.members) if c.members else '–' }}</span><span class="orx-n" title="Messages">{{ lu('message-circle', 18) }}{{ '{:,}'.format(c.messages) }}</span></a></li>{% endfor %}</ul>{% endif %}
+{% if cards %}{% include "_cm_rows.html" %}{% endif %}
 </section>
 {% if members_on() %}<section class="orx-card om" data-orgmem aria-labelledby="orx-m">
 <div class="orx-h"><h2 id="orx-m">{{ lu('user', 40) }}<span>Members</span></h2><button type="button" class="orx-btn orx-plus" data-om-invite aria-label="Add members" title="Add members" hidden>{{ lu('plus', 26) }}</button></div>
