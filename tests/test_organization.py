@@ -211,8 +211,9 @@ class Pages(AppCase):
         self.new_analysis(name='Menu test')
         page = self.client.get('/organization').text
         top = page.split('</nav>', 1)[0]
-        for needle in ('href="/organization"', '<span>Community</span>', 'href="/compare"', '<span>Compare</span>'):
+        for needle in ('href="/organization"', 'href="/compare"', '<span>Compare</span>'):
             self.assertIn(needle, top, needle)
+        self.assertNotIn('<span>Community</span>', top)
 
 
 if __name__ == '__main__':

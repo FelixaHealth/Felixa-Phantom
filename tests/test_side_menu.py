@@ -113,12 +113,12 @@ class SideMenu(AppCase):
         for here in ('/results/vibe', '/results/sentiment', '/results/alerts', '/track/escalation', '/track/empathy', '/report', f'/analysis/{aid}/results"'):
             self.assertIn(here, menu)
         self.assertNotIn('appear here after the first analysis', menu)
-        for label in ('Organization', 'Community', 'Database', 'Analysis', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', 'Compare', 'Report', 'Settings'):
+        for label in ('Organization', 'Database', 'Analysis', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', 'Compare', 'Report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
         self.assertNotIn('<span>All results</span>', menu)
         self.assertEqual(menu.count('class="sx-g sx-grow'), 1)
-        order = [menu.index(x) for x in ('Organization', 'Community', 'Database', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', 'Settings', 'Help')]
+        order = [menu.index(x) for x in ('Organization', 'Database', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', 'Settings', 'Help')]
         self.assertEqual(order, sorted(order))                 # the order of the design
         self.assertEqual(menu.count('/report"'), 1)                      # one Report link, no Full report, no second link
         for gone in ('Full report', 'Reports', 'Overview', 'Track', 'Trends', 'Conflict', 'De-escalation'):
