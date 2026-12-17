@@ -17,6 +17,15 @@ class WorkplacesList(AppCase):
             self.assertIn(name, page)
         self.assertNotIn('id="workplaces"', self.client.get(f'/analysis/{first}/workspace').text)
 
+    def test_the_community_tab_is_one_row_per_community_that_opens_its_folder(self):
+        first = self.new_analysis(name='Night Owls')
+        page = self.client.get('/communities').text
+        self.assertIn(f'href="/database?open={first}"', page)
+        self.assertIn('Add community', page)
+        self.assertIn('Upload', page)
+        self.assertIn('href="/communities"', self.client.get('/organization').text)           # the side menu points at it
+        self.assertNotIn('data-share-card', self.client.get(f'/analysis/{first}/results').text)
+
     def test_the_pencil_opens_the_look_dialog_and_the_minus_removes(self):
         first = self.new_analysis(name='Night Owls')
         second = self.new_analysis(name='Day Shift')

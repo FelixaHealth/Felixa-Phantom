@@ -1278,6 +1278,12 @@ async def organization_edit(request: Request):
     return redirect('/organization', 'Name, icon and colour saved.')
 
 
+@app.get('/communities', response_class=HTMLResponse)
+def communities_page(request: Request):
+    """The Community tab: one row for each community; a row opens that community's folder in the database."""
+    return render(request, 'communities.html', cards=organization.cards())
+
+
 @app.get('/communities/new', response_class=HTMLResponse)
 def community_new(request: Request, platform: str = ''):
     return render(request, 'community_new.html', groups=communities.groups(), chosen=platform if platform in communities.BY_KEY else '', typed='')

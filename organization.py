@@ -62,7 +62,7 @@ def cards(rows=None) -> list:
             members = scope_members(w['id'])
         except Exception:
             members = None
-        out.append({'aid': w['id'], 'members': members, 'name': w['name'], 'platform': (a['platform'] or '') if a else '', 'color': w.get('color'), 'icon': w.get('icon'),
+        out.append({'aid': w['id'], 'members': members, 'name': w['name'], 'platform': (a['platform'] or '') if a else '', 'connection': (a['connection'] or 'upload') if a else 'upload', 'color': w.get('color'), 'icon': w.get('icon'),
                     'messages': store.count_units(w['id']), 'folders': len(store.folder_rows(w['id'])), 'checks': len(mine),
                     'health': health, 'vibe': last['vibe'] if last else None, 'heated': last['heated'] if last else None, 'empathy': last['empathy'] if last else None,
                     'change': _delta(health, before['health'] if before else None), 'usual': usual, 'against_usual': _delta(health, usual), 'earlier': earlier,

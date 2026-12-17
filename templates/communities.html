@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Felixa Phantom — Communities{% endblock %}
+{% block content %}
+<div class="shell"><div class="stage cm">
+<div class="cm-top"><a class="orx-btn" href="/communities/new">{{ lu('plus', 26) }}<span>Add community</span></a></div>
+<ul class="cm-list">
+{% for c in cards %}{% set p = communities.get(c.platform) if c.platform else none %}
+<li><a class="cm-row{% if cur and cur.id == c.aid %} on{% endif %}" href="/database?open={{ c.aid }}">
+{{ pf_tile(c.platform, 60) }}
+<b class="cm-name">{{ c.name }}</b>
+{% if c.connection == 'live' %}<span class="cm-pill live">{{ lu('radio', 22) }}Live (API)</span>{% else %}<span class="cm-pill">{{ lu('cloud-upload', 22) }}Upload</span>{% endif %}
+<span class="cm-n">{{ lu('users', 26) }}<b>{{ c.members if c.members is not none else '–' }}</b><i>Members</i></span>
+<span class="cm-n">{{ lu('message-circle', 26) }}<b>{{ '{:,}'.format(c.messages) }}</b><i>Messages</i></span>
+<span class="cm-go">{{ lu('chevron-right', 26) }}</span>
+</a></li>
+{% endfor %}
+</ul>
+</div></div>
+{% endblock %}
