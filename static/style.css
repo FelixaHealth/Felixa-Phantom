@@ -1899,6 +1899,7 @@ table td,table th{border-color:#efe5cb}
 .orx-tile .pf-tile{width:44px!important;height:44px!important}
 .orx-n{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;line-height:1}.orx-n svg{width:16px;height:16px;color:#b8791f}
 @media(max-width:700px){.orx-tile{padding:6px 10px;min-width:72px}.orx-tile .pf-tile{width:36px!important;height:36px!important}.orx-n{font-size:13px}}
+.orx-card .cm-list{gap:6px}.orx-card .cm-row{box-shadow:0 6px 14px -12px rgba(36,46,34,.5)}
 
 /* ---- Choose a source: a folded card in the Upload window ---- */
 .an-sources .src-box{padding:14px 16px 16px;display:grid;gap:12px}
