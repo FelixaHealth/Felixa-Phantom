@@ -3,35 +3,33 @@
 {% macro delta(value, good_up=True) %}{% if value is not none %}{% set up = value > 0 %}{% set flat = (value|abs) < 0.5 %}<span class="og-d {{ '' if flat else ('good' if up == good_up else 'bad') }}">{{ lu('trending-up' if up else 'trending-down', 14) if not flat else '' }}{% if flat %}no change{% else %}{{ '+' if up else '−' }}{{ (value|abs)|round|int }}{% endif %}</span>{% endif %}{% endmacro %}
 {% block content %}
 <div class="shell"><div class="stage og">
-<section class="og-hero" aria-labelledby="og-title">
-<div class="og-hero-top"><span class="wp-ic lk-big">{{ chip(org.icon, org.color) }}</span><div class="og-hero-t"><div class="wp-title"><h1 id="og-title">{{ org.name or 'Your organization' }}</h1><button type="button" class="ib" data-dialog="org-look" aria-label="Change the organization's name, icon and colour" title="Change the organization's name, icon and colour">{{ icon('pen') }}</button></div>
-<p>Everything your people say, in one place. Add a community for each place they talk, and Phantom shows how each one feels and how they compare.</p></div></div>
-<ul class="og-facts" aria-label="At a glance"><li>{{ lu('messages-square', 18) }}<b>{{ cards|length }}</b><span>communit{{ 'y' if cards|length == 1 else 'ies' }}</span></li><li>{{ lu('folder', 18) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>messages</span></li><li class="ok">{{ lu('shield-check', 18) }}<b>Pseudonymised</b><span>Names are replaced by P1, P2…</span></li></ul>
-{% if score is not none %}<div class="og-gauge"><div class="og-gauge-h"><span>Organization health score</span>{{ delta(change) }}</div>
+{% set here = 'org' %}{% include "_orgnav.html" %}
+<section class="og-top2" aria-labelledby="og-title">
+<div class="og-top2-h"><span class="wp-ic lk-big">{{ chip(org.icon, org.color) }}</span><h1 id="og-title">{{ org.name or 'Your organization' }}</h1><button type="button" class="ib" data-dialog="org-look" aria-label="Change the organization's name, icon and colour" title="Change the organization's name, icon and colour">{{ icon('pen') }}</button></div>
+<ul class="og-st" aria-label="At a glance"><li>{{ lu('messages-square', 26) }}<b>{{ cards|length }}</b><span>Communities</span></li><li>{{ lu('message-circle', 26) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>Messages</span></li><li>{{ lu('folder', 26) }}<b>{{ total_folders }}</b><span>Folders</span></li></ul>
+<p class="og-pseudo">{{ lu('shield-check', 16) }}<span>Names are replaced by P1, P2…</span></p>
+</section>
+<nav class="og-sub" aria-label="Organization sections"><a href="/organization"{% if view == 'community' %} class="on" aria-current="page"{% endif %}>{{ lu('messages-square', 16) }}<span>Community</span></a><a href="/organization?view=overview"{% if view == 'overview' %} class="on" aria-current="page"{% endif %}>{{ lu('heart-pulse', 16) }}<span>Overview</span></a></nav>
+{% if view == 'overview' %}
+<section class="og-over">{% if score is not none %}<div class="og-gauge"><div class="og-gauge-h"><span>Organization health score</span>{{ delta(change) }}</div>
 <div class="og-gauge-n"><b>{{ score|round|int }}</b><small>out of 100</small></div>
 <div class="og-bar" role="img" aria-label="Organization health score {{ score|round|int }} out of 100"><i style="width:{{ [[score,0]|max,100]|min }}%"></i></div>
 <p>Built from the latest check of each community, weighted by the messages it rated.</p>
-<a class="btn" href="/compare">{{ lu('git-compare', 18) }}<span>Compare communities</span></a></div>{% endif %}
+<a class="btn" href="/compare">{{ lu('git-compare', 18) }}<span>Compare communities</span></a></div>{% else %}<p class="small-note">The organization score appears after the first check of a community.</p>{% endif %}
 </section>
-{% set here = 'org' %}{% include "_orgnav.html" %}
-
-
-<section class="ovsec" aria-labelledby="og-h"><div class="ovx-h"><div><h2 id="og-h">Communities</h2><p>Each community has its own folders, checks and results.</p></div></div>
-<a class="og-addtop" href="/communities/new"><span class="og-addtop-ic">{{ lu('plus', 26) }}</span><span class="og-addtop-t"><b>Add a community</b><small>Any place where your people talk. Each one keeps its own folders and analytics.</small></span><span class="og-tiles">{% for k in ['reddit','youtube','discord','facebook','whatsapp'] %}{{ pf_tile(k, 32)|safe }}{% endfor %}</span><span class="og-addtop-go">{{ icon('chevron') }}</span></a>
-{% if cards %}<ul class="og-grid" aria-label="Communities">{% for c in cards %}{% set p = communities.get(c.platform) %}
-<li class="og-card"><div class="og-top">{{ pf_tile(c.platform, 44)|safe }}<div class="og-name"><b><a href="/analysis/{{ c.aid }}/workspace">{{ c.name }}</a></b><span>{{ p.label if c.platform else 'Platform not set' }}</span></div>
-<div class="wl-act og-act"><a class="ib wl-pen" href="/analysis/{{ c.aid }}/workspace?look=1" aria-label="Change the name, icon and colour of {{ c.name }}" title="Change the name, icon and colour of {{ c.name }}">{{ icon('pen') }}</a>
+{% else %}
+<a class="og-addtop" href="/communities/new"><span class="og-addtop-ic">{{ lu('plus', 26) }}</span><span class="og-addtop-t"><b>Add a community</b></span><span class="og-addtop-go">{{ icon('chevron') }}</span></a>
+{% if cards %}<ul class="og-rows" aria-label="Communities">{% for c in cards %}{% set p = communities.get(c.platform) %}
+<li class="og-row"><a class="og-row-m" href="/analysis/{{ c.aid }}/workspace">{{ pf_tile(c.platform, 56)|safe }}<span class="og-row-n"><b>{{ c.name }}</b><small>{{ p.label if c.platform else 'Platform not set' }}</small></span>
+<span class="og-row-s"><i>{{ lu('users', 22) }}<b>{{ '{:,}'.format(c.members) if c.members else '–' }}</b><small>Members</small></i><i>{{ lu('message-circle', 22) }}<b>{{ '{:,}'.format(c.messages) }}</b><small>Messages</small></i><i>{{ lu('folder', 22) }}<b>{{ c.folders }}</b><small>Folders</small></i></span>
+<span class="og-row-h {{ '' if c.change is none or (c.change|abs) < 0.5 else ('up' if c.change > 0 else 'down') }}"><span class="sr-only">Health score. {% if c.against_usual is not none %}{% set d = c.against_usual %}{% if d|abs < 0.5 %}At its own usual level{% else %}{{ (d|abs)|round|int }} point{{ '' if (d|abs)|round|int == 1 else 's' }} {{ 'above' if d > 0 else 'below' }} its own usual{% endif %} (usual {{ c.usual|round|int }}){% elif c.health is not none %}Its own usual level shows after {{ [min_history - c.earlier, 1]|max }} more check{{ '' if min_history - c.earlier == 1 else 's' }}.{% else %}No check yet.{% endif %}</span><b>{{ c.health|round|int if c.health is not none else '–' }}</b>{% if c.change is not none and (c.change|abs) >= 0.5 %}<small>{{ lu('trending-up' if c.change > 0 else 'trending-down', 14) }}{{ '+' if c.change > 0 else '−' }}{{ (c.change|abs)|round|int }}</small>{% else %}<small>{{ 'no change' if c.change is not none else 'no check' }}</small>{% endif %}</span></a>
+<div class="og-row-a"><a href="/analysis/{{ c.aid }}/{{ 'results' if c.checks else 'analytics' }}">{{ lu('chart-column', 15) }}{{ 'Analytics' if c.checks else 'Add messages' }}</a><a href="/database?q={{ c.name|urlencode }}">{{ lu('database', 15) }}Database</a><a href="/compare?mode=timeframes&community={{ c.aid }}">{{ lu('git-compare', 15) }}Compare</a>
+<span class="wl-act og-act"><a class="ib wl-pen" href="/analysis/{{ c.aid }}/workspace?look=1" aria-label="Change the name, icon and colour of {{ c.name }}" title="Change the name, icon and colour of {{ c.name }}">{{ icon('pen') }}</a>
 <details class="wl-rm"><summary class="ib dng" aria-label="Remove {{ c.name }}" title="Remove {{ c.name }}">{{ icon('minus') }}</summary>
-<form method="post" action="/analysis/{{ c.aid }}/delete" class="wl-ask" role="alert"><p>Remove “{{ c.name }}” with its messages, results and earlier checks? This cannot be undone.</p><div class="wd-act"><button type="button" class="btn" data-fo-no>No, keep it</button><button class="btn danger">Yes, remove</button></div></form></details></div></div>
-<div class="og-mid">{{ ring(c.health, p.color if c.platform else 'var(--accent)') }}<div class="og-mid-r">{{ delta(c.change) }}{% if c.change is not none %}<small>since the previous check</small>{% elif c.checks == 1 %}<small>first check</small>{% endif %}</div></div>
-<p class="og-usual">{% if c.against_usual is not none %}{% set d = c.against_usual %}{% if d|abs < 0.5 %}<b>At its own usual level</b>{% else %}<b class="{{ 'good' if d > 0 else 'bad' }}">{{ (d|abs)|round|int }} point{{ '' if (d|abs)|round|int == 1 else 's' }} {{ 'above' if d > 0 else 'below' }} its own usual</b>{% endif %} <span>(usual {{ c.usual|round|int }})</span>
-{% elif c.health is not none %}<span>Its own usual level shows after {{ [min_history - c.earlier, 1]|max }} more check{{ '' if min_history - c.earlier == 1 else 's' }}.</span>{% else %}<span>No check yet.</span>{% endif %}</p>
-{% if c.spark|length > 1 %}<svg class="og-spark" viewBox="0 0 260 40" width="100%" height="40" role="img" aria-label="Health score over the last {{ c.spark|length }} checks" preserveAspectRatio="none"><polyline points="{{ spark(c.spark) }}" fill="none" stroke="{{ p.color if c.platform else 'var(--accent)' }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>{% else %}<div class="og-spark"></div>{% endif %}
-<div class="og-foot"><span class="og-links"><a href="/database?q={{ c.name|urlencode }}">{{ lu('database', 14) }}Database</a><a href="/compare?mode=timeframes&community={{ c.aid }}">{{ lu('git-compare', 14) }}Compare</a></span><span>{{ '{:,}'.format(c.messages) }} messages · {{ c.folders }} folder{{ '' if c.folders == 1 else 's' }}</span>{% if c.checks %}<a class="btn" href="/analysis/{{ c.aid }}/results">{{ lu('chart-column', 18) }}<span>Open analytics</span></a>{% else %}<a class="btn" href="/analysis/{{ c.aid }}/analytics">{{ lu('file-up', 18) }}<span>Add messages</span></a>{% endif %}</div></li>{% endfor %}</ul>
+<form method="post" action="/analysis/{{ c.aid }}/delete" class="wl-ask" role="alert"><p>Remove “{{ c.name }}” with its messages, results and earlier checks? This cannot be undone.</p><div class="wd-act"><button type="button" class="btn" data-fo-no>No, keep it</button><button class="btn danger">Yes, remove</button></div></form></details>
+</span></div></li>{% endfor %}</ul>
 {% else %}<p class="small-note">No communities yet. Add the first one to start.</p>{% endif %}
-</section>
-
-
+{% endif %}
 </div></div>
 <dialog class="wp-dialog" id="org-look" aria-labelledby="org-look-h"><form method="post" action="/organization/edit" class="set-form"><h2 id="org-look-h">Name, icon and colour</h2>
 <label class="field">Organization name<input name="org_name" value="{{ org.name }}" maxlength="80" placeholder="For example: Felixa"></label>{{ picker(org.icon, org.color) }}

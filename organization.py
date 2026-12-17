@@ -39,6 +39,11 @@ def usual_level(rows):
     return _wavg(earlier, 'health'), len(earlier)
 
 
+def scope_members(aid):
+    """How many people write in a community: the distinct senders, else the number it was told."""
+    return (store.scope(aid) or {}).get('members')
+
+
 def cards(rows=None) -> list:
     """One dict for each community, in the order they were made: its name, platform, messages, folders, latest scores and how they sit against its earlier checks."""
     rows = dashboard.all_checks() if rows is None else rows
@@ -53,7 +58,11 @@ def cards(rows=None) -> list:
         before = mine[-2] if len(mine) > 1 else None
         usual, earlier = usual_level(mine)
         health = last['health'] if last else None
-        out.append({'aid': w['id'], 'name': w['name'], 'platform': (a['platform'] or '') if a else '', 'color': w.get('color'), 'icon': w.get('icon'),
+        try:
+            members = scope_members(w['id'])
+        except Exception:
+            members = None
+        out.append({'aid': w['id'], 'members': members, 'name': w['name'], 'platform': (a['platform'] or '') if a else '', 'color': w.get('color'), 'icon': w.get('icon'),
                     'messages': store.count_units(w['id']), 'folders': len(store.folder_rows(w['id'])), 'checks': len(mine),
                     'health': health, 'vibe': last['vibe'] if last else None, 'heated': last['heated'] if last else None, 'empathy': last['empathy'] if last else None,
                     'change': _delta(health, before['health'] if before else None), 'usual': usual, 'against_usual': _delta(health, usual), 'earlier': earlier,
