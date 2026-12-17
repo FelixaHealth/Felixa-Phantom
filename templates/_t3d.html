@@ -1,6 +1,6 @@
 {# True 3D charts: bars (cuboids) and an extruded donut, tilted by dragging or with the buttons (static/tilt3d.js). #}
 {% macro bars3d(chart, title, legend=none) %}
-<figure class="t3d" data-t3d data-w="{{ chart.width }}" data-h="{{ chart.height }}" tabindex="0" aria-label="{{ title }}. Use the arrow keys or drag to tilt." style="--cw:{{ chart.width }}px;--ch:{{ chart.height }}px;--bw:{{ chart.bar }}px">
+<figure class="t3d" data-t3d data-w="{{ chart.width }}" data-h="{{ chart.height }}" role="img" aria-label="{{ title }}" style="--cw:{{ chart.width }}px;--ch:{{ chart.height }}px;--bw:{{ chart.bar }}px">
 <div class="t3d-view"><div class="t3d-fit"><div class="t3d-world">
 <div class="t3d-floor"></div>
 {% for g in chart.groups %}{% for b in g.bars %}<div class="t3d-bar{% if b.faded %} faded{% endif %}" style="--x:{{ b.x|round(1) }}px;--h:{{ b.h }}px;--c:{{ b.color }};--i:{{ loop.index0 + loop.parent_index0 if false else loop.index0 }}">

@@ -7,12 +7,12 @@
 <ul class="orx-st"><li>{{ lu('users', 38) }}<b>{{ cards|length }}</b><span>Communities</span></li><li>{{ lu('message-circle', 38) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>Messages</span></li><li>{{ lu('folder', 38) }}<b>{{ total_folders }}</b><span>Folders</span></li></ul></div>
 </section>
 <section class="orx-card" aria-labelledby="orx-c">
-<div class="orx-h"><h2 id="orx-c">{{ lu('users', 40) }}<span>Communities</span></h2><a class="orx-btn" href="/communities/new">{{ lu('plus', 26) }}<span>Add community</span></a></div>
+<div class="orx-h"><h2 id="orx-c">{{ lu('users', 40) }}<span>Communities</span></h2><a class="orx-btn orx-plus" href="/communities/new" aria-label="Add community" title="Add community">{{ lu('plus', 26) }}</a></div>
 {% if cards %}<ul class="orx-tiles">{% for c in cards %}{% set p = communities.get(c.platform) %}
-<li><a class="orx-tile{% if cur and cur.id == c.aid %} on{% endif %}" href="/analysis/{{ c.aid }}/workspace" style="--pc:{{ p.color if c.platform else '#8a5a08' }}"{% if cur and cur.id == c.aid %} aria-current="true"{% endif %}>{{ pf_tile(c.platform, 56)|safe }}<b>{{ c.name }}</b><span>{{ lu('user', 22) }}{{ '{:,}'.format(c.members) if c.members else '–' }}</span></a></li>{% endfor %}</ul>{% endif %}
+<li><a class="orx-tile{% if cur and cur.id == c.aid %} on{% endif %}" href="/analysis/{{ c.aid }}/workspace" aria-label="{{ c.name }}" title="{{ c.name }}" style="--pc:{{ p.color if c.platform else '#8a5a08' }}"{% if cur and cur.id == c.aid %} aria-current="true"{% endif %}>{{ pf_tile(c.platform, 44)|safe }}<span class="orx-n" title="Members">{{ lu('user', 18) }}{{ '{:,}'.format(c.members) if c.members else '–' }}</span><span class="orx-n" title="Messages">{{ lu('message-circle', 18) }}{{ '{:,}'.format(c.messages) }}</span></a></li>{% endfor %}</ul>{% endif %}
 </section>
 {% if members_on() %}<section class="orx-card om" data-orgmem aria-labelledby="orx-m">
-<div class="orx-h"><h2 id="orx-m">{{ lu('user', 40) }}<span>Members</span></h2><button type="button" class="orx-btn" data-om-invite hidden>{{ lu('link', 26) }}<span>Add members</span></button></div>
+<div class="orx-h"><h2 id="orx-m">{{ lu('user', 40) }}<span>Members</span></h2><button type="button" class="orx-btn orx-plus" data-om-invite aria-label="Add members" title="Add members" hidden>{{ lu('plus', 26) }}</button></div>
 <ul class="om-list" data-om-list><li class="om-load">Loading.</li></ul>
 <template data-om-icons><i data-ic="crown">{{ lu('crown', 26) }}</i><i data-ic="shield">{{ lu('shield', 26) }}</i><i data-ic="users">{{ lu('users', 26) }}</i><i data-ic="pencil">{{ lu('pencil', 26) }}</i><i data-ic="trash">{{ lu('trash-2', 26) }}</i><i data-ic="clock">{{ lu('clock', 26) }}</i></template>
 </section>
