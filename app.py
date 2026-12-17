@@ -1274,7 +1274,8 @@ def organization_page(request: Request):
 async def organization_edit(request: Request):
     """The organization's name, icon and colour, changed on their own."""
     form = await request.form()
-    organization.set_organization(form.get('org_name', ''), str(form.get('icon', '')), str(form.get('color', '')))
+    logo = None if form.get('logo') is None else str(form.get('logo'))
+    organization.set_organization(form.get('org_name', ''), str(form.get('icon', '')), str(form.get('color', '')), logo)
     return redirect('/organization', 'Name, icon and colour saved.')
 
 

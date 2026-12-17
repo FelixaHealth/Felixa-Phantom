@@ -149,14 +149,34 @@ def spark_points(values, width=260, height=40) -> str:
 def organization() -> dict:
     """The organization as the pages show it: its name, icon and colour (Settings keeps them)."""
     icon, color = store.look(store.setting('org_icon'), store.setting('org_color'), 'building')
-    return {'name': store.org_name(), 'icon': icon, 'color': color, 'icons_set': True}
+    return {'name': store.org_name(), 'icon': icon, 'color': color, 'icons_set': True, 'logo': store.setting('org_logo') or ''}
 
 
-def set_organization(name, icon, color):
+LOGO_TYPES = {'data:image/png;base64,': b'\x89PNG', 'data:image/jpeg;base64,': b'\xff\xd8\xff', 'data:image/webp;base64,': b'RIFF'}
+LOGO_MAX = 300_000
+
+
+def clean_logo(text) -> str:
+    """A logo sent as a small picture (the page shrinks it first): only a real PNG, JPEG or WebP of a modest size is kept, else ''."""
+    import base64
+    text = str(text or '').strip()
+    for head, magic in LOGO_TYPES.items():
+        if text.startswith(head) and len(text) <= LOGO_MAX * 4 // 3 + 64:
+            try:
+                raw = base64.b64decode(text[len(head):], validate=True)
+            except Exception:
+                return ''
+            return text if raw.startswith(magic) and len(raw) <= LOGO_MAX else ''
+    return ''
+
+
+def set_organization(name, icon, color, logo=None):
     icon, color = store.look(icon, color, 'building')
     store.set_setting('org_name', ' '.join(str(name or '').split())[:80])
     store.set_setting('org_icon', icon)
     store.set_setting('org_color', color)
+    if logo is not None:                                                    # None keeps the logo, '' takes it away
+        store.set_setting('org_logo', clean_logo(logo))
 
 
 def platform_label(key) -> str:
