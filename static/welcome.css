@@ -1,8 +1,8 @@
 /* ===== welcome screen: the supplied "Phantom Parallel" animation (welcome-parallel.js) ===== */
-#welcome{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:5000;align-items:center;justify-content:center;padding:0;background:#242e22;color:#fff;overflow:hidden;transition:opacity .42s ease,transform .42s ease}
+#welcome{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:5000;align-items:center;justify-content:center;padding:0;background:#242e22;color:#fff;overflow:hidden;overflow:clip;contain:paint;touch-action:none;overscroll-behavior:none;transition:opacity .42s ease,transform .42s ease}
 html.wl-on #welcome{display:flex}
 #welcome.wl-out{opacity:0;transform:scale(1.04);pointer-events:none}
-html.wl-on,html.wl-on body{overflow:hidden}
+html.wl-on,html.wl-on body{overflow:hidden;overflow-x:clip;background:#242e22;overscroll-behavior:none;max-width:100%}
 #wl-sky{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 .wl-main{position:relative;z-index:1;flex:none;width:min(100vw,160vh);width:min(100vw,160dvh);aspect-ratio:1.6}
 .wl-main canvas,.wl-main video{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
