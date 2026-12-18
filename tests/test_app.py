@@ -4153,10 +4153,10 @@ class Workplaces(AppCase):
         from openpyxl import Workbook
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        file_box = page[page.index('Upload files'):page.index('Transcribe a voice recording')]
+        file_box = page[page.index('data-way="u" data-drop'):page.index('data-way="t" data-drop')]
         self.assertIn('<input type="file" name="files" multiple', file_box)                              # the file box takes anything: no list of allowed types
         self.assertNotIn('accept=', file_box)
-        self.assertIn('accept=', page[page.index('Transcribe a voice recording'):page.index('Paste text')])   # the voice box takes recordings only
+        self.assertIn('accept=', page[page.index('data-way="t" data-drop'):page.index('data-way="p" method')])   # the voice box takes recordings only
         for needle in ('Excel', 'Word', 'PDF', 'Zip', 'Audio', 'subtitles', 'zip archives', 'voice recordings'):
             self.assertIn(needle, page)
         book = Workbook()
@@ -4833,7 +4833,7 @@ class Workplaces(AppCase):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         for needle in (f'action="/analysis/{aid}/upload"', f'action="/analysis/{aid}/add-text"', f'action="/analysis/{aid}/add-voice"', f'action="/analysis/{aid}/add-link"',
-                       'Upload files', 'Paste text', 'Transcribe a voice recording', 'From a link', 'name="back" value="analytics"', 'Add messages first.'):
+                       'Quick choice', 'Request', 'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"', 'Add messages first.'):
             self.assertIn(needle, page)
         self.assertEqual(page.count('name="back" value="analytics"'), 4)
 
@@ -4849,7 +4849,7 @@ class Workplaces(AppCase):
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/analytics')
         page = self.client.get(f'/analysis/{aid}/analytics').text
         self.assertNotIn('Add messages first.', page)
-        self.assertIn('2</strong> messages added', page)
+        self.assertIn('2 messages from 1 source', page, 'the Source tab says how many messages were added')
 
     def test_a_link_is_read_into_messages_and_a_repeat_is_skipped(self):
         aid = self.new_analysis()

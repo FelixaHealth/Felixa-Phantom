@@ -1,6 +1,6 @@
-{# "Choose a source" card for the Upload window. Always folded. The logos are files in static/sources, so nothing is loaded from the internet.
+{# The Source window: a card for every source, one small button on it for each way to add messages, and a panel that takes the input. The logos are files in static/sources, so nothing is loaded from the internet.
    Each source: key, name, logo (a file name, or i:icon), brand colour, kind, options (u upload, p paste, t transcribe, s scrape), options that work at once, one line, detail. #}
-{% from "_icons.html" import icon %}
+{% from "_icons.html" import icon, dropzone %}
 {% macro lg(s) %}<span class="src-lg">{% if s[2].startswith('i:') %}{{ icon(s[2][2:]) }}{% else %}<span class="src-logo" style="--logo:url(/static/sources/{{ s[2] }}.svg);--brand:{{ s[3] }}"></span>{% endif %}</span>{% endmacro %}
 {% set OPTS = [('u', 'upload', 'Upload', 'm-upload'), ('p', 'file', 'Paste', 'm-paste'), ('t', 'mic', 'Transcribe', 'm-voice'), ('s', 'link', 'Scrape', 'm-link')] %}
 {% set QUICK = [
@@ -73,33 +73,35 @@
  'ingame': {'u': ['Find the game log files. Many games keep them in a Logs or Chat folder inside the game folder.']}
 } %}
 {% set GUIDES = {} %}{% for s in QUICK + REQUEST %}{% set g = G.get(s[0], {}) %}{% set _ = GUIDES.update({s[0]: {'n': s[1], 'o': s[5], 'u': g.get('u', []), 'go': g.get('go', []), 'ph': g.get('ph', ''), 'js': g.get('js', 0)}}) %}{% endfor %}
-<button type="button" class="an-open-src" id="m-sources" data-src-open aria-haspopup="dialog"><span class="aos-ic">{{ icon('layers') }}</span><span class="aos-t"><b>Choose a source</b><small>{{ QUICK|length + REQUEST|length }} sources, with how to add each</small></span><span class="aos-go">Open</span></button>
-<dialog class="src-dialog" id="src-dialog" aria-labelledby="src-dt">
-<div class="src-dhead"><span class="aos-ic">{{ icon('layers') }}</span><h3 id="src-dt">Choose a source</h3><button type="button" class="src-x" data-src-close aria-label="Close this window">&times;</button></div>
-<div class="src-box" data-sources>
-<div class="src-list">
-<div class="src-top"><button type="button" class="src-back" data-src-close aria-label="Back to the other ways to add messages">{{ icon('back') }}<span>Back</span></button>
-<label class="src-search">{{ icon('search') }}<input type="search" placeholder="Search sources" aria-label="Search sources" data-src-q autocomplete="off"></label></div>
-<div class="src-filters" role="group" aria-label="Show sources with">Show sources with{% for k, ic, name, target in OPTS %}<button type="button" class="src-f" data-f="{{ k }}" aria-pressed="false">{{ icon(ic) }}<span>{{ name }}</span></button>{% endfor %}</div>
-{% for title, rows, hard in (('Quick choice', QUICK, false), ('Request', REQUEST, true)) %}
-{% if hard %}<details class="src-group src-req"><summary><span>{{ title }}</span><small>{{ rows|length }} sources</small></summary>{% else %}<div class="src-group"><h4>{{ title }}</h4>{% endif %}
-{% for s in rows %}<button type="button" class="src-row{{ ' hard' if hard }}" data-view="sv-{{ s[0] }}" data-opts="{{ s[5] }}" data-q="{{ s[1]|lower }}"><span class="src-nm">{{ lg(s) }}<span class="src-t"><span class="src-n">{{ s[1] }}<em class="src-kind">{{ s[4] }}</em></span><small>{{ s[7] }}</small></span></span>
-{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<span class="src-opt{{ ' now' if k in s[6] }}">{{ icon(ic) }}<span>{{ name }}</span></span>{% else %}<span class="src-gap" aria-hidden="true"></span>{% endif %}{% endfor %}</button>
-{% endfor %}{% if hard %}</details>{% else %}</div>{% endif %}
-{% endfor %}
-<p class="src-none" hidden>No source matches. Try another name, or use one of the other ways to add messages.</p>
+{% set KINDS = [('All', 'All'), ('Text', 'Text'), ('Voice', 'Voice')] %}
+{% macro card(s, hard) %}<div class="sp-card{{ ' hard' if hard }}" data-key="{{ s[0] }}" data-name="{{ s[1] }}" data-kind="{{ s[4] }}" data-opts="{{ s[5] }}" data-now="{{ s[6] }}" data-line="{{ s[7] }}" data-more="{{ s[8] }}"><button type="button" class="sp-src" data-way="{{ s[5][0] }}" aria-label="Choose {{ s[1] }}">{{ lg(s) }}<span class="sp-nm">{{ s[1] }}</span></button><span class="sp-qa">{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<button type="button" class="sp-q" data-way="{{ k }}" title="{{ name }} · {{ s[1] }}" aria-label="{{ name }} · {{ s[1] }}" aria-pressed="false">{{ icon(ic) }}</button>{% endif %}{% endfor %}</span></div>{% endmacro %}
+<div class="sp" data-sp data-aid="{{ a.id }}">
+<div class="sp-bar">
+<div class="sp-fs" role="group" aria-label="Kind of messages">{% for k, name in KINDS %}<button type="button" class="sp-f" data-kind="{{ k }}" aria-pressed="{{ 'true' if k == 'All' else 'false' }}">{{ name }}</button>{% endfor %}</div>
+<div class="sp-fs sp-ms" role="group" aria-label="Way to add messages"><button type="button" class="sp-f" data-method="all" aria-pressed="true">All methods</button>{% for k, ic, name, target in OPTS %}<button type="button" class="sp-f" data-method="{{ k }}" aria-pressed="false">{{ icon(ic) }}<span>{{ name }}</span></button>{% endfor %}</div>
 </div>
-<div class="src-view" hidden>
-{% for rows, hard in ((QUICK, false), (REQUEST, true)) %}{% for s in rows %}{% set g = G.get(s[0], {}) %}<section class="src-panel{{ ' hard' if hard }}" id="sv-{{ s[0] }}" data-key="{{ s[0] }}" hidden>
-<div class="src-top"><button type="button" class="src-back" data-src-list aria-label="Back to all sources">{{ icon('back') }}<span>All sources</span></button>
-<label class="src-guide-opt"><input type="checkbox" data-src-guide checked><span>Guide me step by step</span></label></div>
-<div class="src-head">{{ lg(s) }}<div><strong>{{ s[1] }}</strong><em class="src-kind">{{ s[4] }}</em></div></div>
-<p>{{ s[8] }}</p>
-{% if g.get('go') %}<div class="src-links">{% for label, url in g['go'] %}<a class="src-link" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ icon('arrowup') }}<span>{{ label }}</span></a>{% endfor %}</div>{% endif %}
-<h5 class="src-h">Choose how to add it</h5>
-<div class="src-ways">{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<button type="button" class="src-way{{ ' now' if k in s[6] }}" data-way="{{ k }}" data-open="{{ target }}"><span class="src-wi">{{ icon(ic) }}</span><span class="src-wt"><b>{{ name }}</b><small>{{ HINT[k] }}</small></span><em>{{ 'Works now' if k in s[6] else NEED.get(k, 'Needs a step first') }}</em></button>{% endif %}{% endfor %}</div>
+<section class="sp-sec" data-sp-quick><h3>Quick choice</h3><div class="sp-grid">{% for s in QUICK %}{{ card(s, false) }}{% endfor %}</div></section>
+<details class="sp-req"><summary><span>Request</span><small data-sp-count>{{ REQUEST|length }} sources</small></summary><div class="sp-grid">{% for s in REQUEST %}{{ card(s, true) }}{% endfor %}</div></details>
+<p class="sp-none" data-sp-none hidden>No source matches these choices. Clear a filter to see more.</p>
+<section class="sp-panel" data-sp-panel hidden aria-live="polite">
+<div class="sp-ph"><div><h3 data-sp-title></h3><p data-sp-hint></p></div><button type="button" class="sp-x" data-sp-close aria-label="Close this panel">&times;</button></div>
+<details class="sp-how" data-sp-how open><summary>How to do it</summary><ol data-sp-steps></ol><div class="sp-links" data-sp-links></div></details>
+<div class="sp-forms">
+<form class="sp-form an-drop" data-way="u" data-drop method="post" action="/analysis/{{ a.id }}/upload" enctype="multipart/form-data" hidden><input type="hidden" name="back" value="analytics">
+{{ dropzone(title='Drop files here, or click to choose') }}</form>
+<form class="sp-form an-voicebox" data-way="t" data-drop method="post" action="/analysis/{{ a.id }}/add-voice" data-transcript="/analysis/{{ a.id }}/add-transcript" enctype="multipart/form-data" hidden><input type="hidden" name="back" value="analytics">
+<div class="sp-vrow"><label class="an-btn wide"><span>Choose a recording</span><input type="file" name="files" accept="{{ audio }}" multiple data-voice data-submit></label>{% if voice_ok %}<button type="button" class="an-btn sp-rec" data-sp-rec>{{ icon('mic') }}<span>Record audio</span></button>{% endif %}</div>
+<label class="vb-pick">Speech model <select class="vb-model"><option value="Xenova/whisper-tiny">Fast (about 40 MB, rougher)</option><option value="Xenova/whisper-base">Better (about 80 MB, slower)</option></select></label>
+<label class="vb-pick">Language spoken <select class="vb-lang"><option value="english">English</option><option value="spanish">Spanish</option><option value="french">French</option><option value="german">German</option><option value="portuguese">Portuguese</option><option value="italian">Italian</option><option value="dutch">Dutch</option><option value="polish">Polish</option><option value="turkish">Turkish</option><option value="russian">Russian</option><option value="arabic">Arabic</option><option value="hindi">Hindi</option><option value="chinese">Chinese</option><option value="japanese">Japanese</option><option value="korean">Korean</option></select></label>
+<p class="sp-msg" role="status" aria-live="polite" data-sp-msg hidden></p>
+<p class="vb-status" role="status" aria-live="polite" hidden></p><progress class="vb-bar" max="1" value="0" hidden></progress>
+<p class="small-note">The recording is turned into text inside your browser, so the audio stays on this device and only the sentences are added. The first time, the speech model downloads once (40–80 MB) and is kept for later. MP3, WAV, M4A, OGG, FLAC, MP4. Phones are slower than computers.</p></form>
+<form class="sp-form an-pastebox" data-way="p" method="post" action="/analysis/{{ a.id }}/add-text" hidden><input type="hidden" name="back" value="analytics">
+<textarea name="raw_text" rows="4" placeholder="Paste text, a transcript or a chat here, one message per line" aria-label="Paste messages" required></textarea><button class="btn">Add text</button></form>
+<form class="sp-form an-linkbox" data-way="s" method="post" action="/analysis/{{ a.id }}/add-link" hidden><input type="hidden" name="back" value="analytics">
+<textarea name="links" rows="3" placeholder="https://example.com/community/thread" aria-label="Web addresses, one per line, up to 5"></textarea>
+<details class="sp-about"><summary>What a link can and cannot read</summary><p class="small-note">Felixa Phantom fetches each public page from the internet and reads the text the page contains. That is the only time it connects outside this computer. Comments that a page loads with scripts after it opens (YouTube, Reddit, Instagram, Facebook, X) are not in that text, so they are not read. Comments written into the page itself, as on most forums and blogs, are read, but as plain lines of text with no names or times. Pages behind a login, such as Discord or WhatsApp, cannot be read from a link: export those and add the file.</p></details><button class="btn primary">Read these pages</button></form>
+</div>
 </section>
-{% endfor %}{% endfor %}
-</div>
 <script type="application/json" id="src-guides">{{ GUIDES|tojson }}</script>
-</div></dialog>
+</div>
