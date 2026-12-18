@@ -54,7 +54,7 @@ def all_checks() -> list:
                 continue
             snap = _vibe_near(when, snaps) or {}
             n = rec['n']
-            out.append({'aid': w['id'], 'workplace': w['name'], 'platform': a['channel'] or '', 'kind': a['subject_type'] or '', 'when': when, 'n': n,
+            out.append({'aid': w['id'], 'workplace': w['name'], 'platform': a['channel'] or '', 'kind': a['subject_type'] or '', 'when': when, 'created': rec.get('created_at'), 'n': n,
                         'members': rec.get('members'), 'health': rec.get('health'), 'vibe': snap.get('score'), 'friendly': snap.get('friendly'),
                         'neutral': snap.get('neutral'), 'unfriendly': snap.get('unfriendly'), 'flagged': snap.get('flagged_count'),
                         'conflict': _per_100(rec.get('hostile_n'), n), 'empathy': _per_100(rec.get('care_n'), n), 'passive': _per_100(rec.get('dig_n'), n),

@@ -546,3 +546,6 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   try { again = sessionStorage.getItem(REOPEN); sessionStorage.removeItem(REOPEN); } catch (e) {}
   if (again) open(again, board.querySelector('[data-win-open="' + again + '"]'));
 })();
+
+// A form with data-confirm asks before it goes.
+document.addEventListener('submit', (e) => { const m = e.target.getAttribute && e.target.getAttribute('data-confirm'); if (m && !window.confirm(m)) e.preventDefault(); });

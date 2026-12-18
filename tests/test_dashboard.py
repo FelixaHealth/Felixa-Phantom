@@ -216,3 +216,21 @@ class ProgressWindow(DashboardCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RemoveFromDatabase(DashboardCase):
+    def test_a_minus_removes_one_analytic_or_one_folder_and_asks_first(self):
+        when = datetime.datetime(2026, 11, 2, 10, 0)
+        aid = self.workplace('Night Owls', checks=[(when, 70, {}), (when + datetime.timedelta(days=1), 60, {})])
+        page = self.client.get(f'/database?open={aid}').text
+        self.assertEqual(page.count('data-confirm="Remove this analytic?'), 2)
+        self.assertEqual(len(self.store.measure_history(aid)), 2)
+        self.client.post(f'/analysis/{aid}/analytic/delete', data={'at': when.isoformat(timespec='seconds')})
+        self.assertEqual(len(self.store.measure_history(aid)), 1)
+        self.assertFalse(self.store.delete_check(aid, 'nope'))
+        self.client.post(f'/analysis/{aid}/folders/add', data={'name': 'Support channels'})
+        page = self.client.get(f'/database?open={aid}').text
+        self.assertIn('data-confirm="Remove the folder Support channels?', page)
+        fid = self.store.folder_rows(aid)[0]['id']
+        self.client.post(f'/analysis/{aid}/folders/{fid}/delete')
+        self.assertEqual(self.store.folder_rows(aid), [])
