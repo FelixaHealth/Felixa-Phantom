@@ -3,7 +3,8 @@
 import { pipeline, env } from './transformers.js';
 
 env.allowLocalModels = false;
-env.remoteHost = self.location.origin + '/whisper-models/';
+// Next to this file's own folder (<base>/static/whisper/), so it also works behind the website, where the app lives under /phantom/app and not at the site root.
+env.remoteHost = new URL('../../whisper-models/', import.meta.url).href;
 env.useBrowserCache = true;
 env.useWasmCache = false;       // the runtime is loaded from its own address, not from a blob: address the page rules do not allow
 env.backends.onnx.wasm.wasmPaths = {

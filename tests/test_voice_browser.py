@@ -67,6 +67,11 @@ class Page(AppCase):
         self.assertNotIn('unsafe-inline', script_src)
         self.assertNotIn('huggingface', policy)
 
+    def test_the_worker_asks_for_the_models_next_to_itself_so_it_works_behind_the_website_too(self):
+        worker = self.client.get('/static/whisper/worker.js').text
+        self.assertIn("new URL('../../whisper-models/', import.meta.url)", worker)
+        self.assertNotIn('location.origin', worker, 'the site root is not where the app lives behind the website (/phantom/app)')
+
     def test_the_voice_box_runs_in_the_browser_and_says_so(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text

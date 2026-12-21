@@ -1003,7 +1003,7 @@ templates.env.globals.update(
     communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
     org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
-    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js'))).hexdigest()[:8])
+    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'whisper/worker.js'))).hexdigest()[:8])
 
 if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
     vault.wipe_all()
