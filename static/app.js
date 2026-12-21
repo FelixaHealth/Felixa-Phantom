@@ -133,6 +133,8 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
   if (fadd) document.querySelectorAll('[data-fo-add]').forEach((b) => b.addEventListener('click', () => {
     const f = fadd.querySelector('form'); f.action = appPath(b.dataset.action); f.reset(); show(fadd); f.elements.namedItem('name').focus();
   }));
+  const fpick = fadd && fadd.querySelector('[data-fo-pick]');
+  if (fpick) fpick.addEventListener('change', () => { fadd.querySelector('form').action = appPath('/analysis/' + fpick.value + '/folders/add'); });
   document.querySelectorAll('[data-fo-no]').forEach((b) => b.addEventListener('click', () => { const d = b.closest('details'); if (d) { d.open = false; d.querySelector('summary').focus(); } }));
 })();
 

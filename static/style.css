@@ -2198,3 +2198,27 @@ body.an-lock{overflow:hidden}
 }
 
 .wp-rm{display:block;margin-top:6px}.wp-rm .wp-rm-b{padding:8px 0;font-size:15px}.wp-rm .wp-rm-b:hover{background:none;text-decoration:underline}
+/* ===== Database: every folder is one slim line, the folders you make look like the community folders ===== */
+.dbx{gap:10px}.dbx-folders{gap:6px}
+.dbx-f{border-radius:18px;box-shadow:0 6px 14px -12px rgba(36,46,34,.4),inset 0 1px 0 #fff}
+.dbx-f>summary,a.dbx-f,.dbx-uf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:5px 12px 5px 8px}
+.dbx-uf{padding-left:calc(8px + var(--depth,0) * 16px)}
+.dbx-fo{width:46px;height:37px}.dbx-fo svg{width:46px;height:37px;filter:drop-shadow(0 3px 3px rgba(120,80,10,.3))}
+.dbx-tile{left:13px;top:12px}.dbx-tile .pf-tile,.dbx-utile{width:20px!important;height:20px!important;border-radius:6px!important;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.dbx-utile{display:grid;place-items:center;color:#fff}.dbx-utile .ic{width:12px;height:12px}
+.dbx-ft{display:flex;align-items:baseline;gap:4px 10px;min-width:0}.dbx-ft b{flex:0 1 auto;min-width:0;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dbx-ft small{flex:0 1 auto;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbx-chev svg{width:20px;height:20px}
+.dbx-rows{margin:0 6px 6px;border-radius:14px}
+.dbx-r{grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:4px 8px;padding:4px 8px}
+.dbx-bars.g{width:34px;height:32px;border-radius:10px}.dbx-bars.g svg{width:20px;height:20px}
+.dbx-rt{display:flex;align-items:baseline;gap:2px 10px;min-width:0}.dbx-rt b{font-size:15px;white-space:nowrap}.dbx-rt small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbx-i,.dbx-more>summary{width:34px;height:34px}.dbx-i svg,.dbx-more>summary svg{width:20px;height:20px}.dbx-more>div{top:36px}.dbx-minus-row{padding:9px 14px;font-size:15px}
+.dbx-uf form{margin:0;display:grid}.dbx-uf .dbx-minus{width:22px;height:22px;line-height:21px;margin:0;font-size:16px}
+.dbx-newf{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:7px 12px;font:700 14.5px var(--sans);color:#16251d;border-style:dashed;cursor:pointer;background:transparent;box-shadow:none}.dbx-newf svg{width:18px;height:18px;color:#2c8a34}.dbx-newf:hover{background:linear-gradient(180deg,#fffdf8,#f7f1e2)}
+@media screen{:root[data-theme="dark"] .dbx-newf{color:var(--ink);background:transparent}:root[data-theme="dark"] .dbx-newf:hover{background:#232c24}}
+/* Calendar: slimmer */
+.dbx-cal{border-radius:20px}.dbx-cal-h{padding:8px 12px 0;grid-template-columns:40px 1fr 40px 44px}.dbx-cal-h h1{font-size:clamp(19px,3vw,24px)}.dbx-nav{width:38px;height:38px}.dbx-today{width:42px;height:38px}
+.dbx-wd{padding:0 12px 8px;font-size:15px}.dbx-grid{margin:0 8px 8px}.dbx-grid td{height:44px}.dbx-grid a,.dbx-grid span{height:34px;font-size:clamp(16px,2.4vw,20px);min-width:36px}.dbx-grid .on{min-width:54px}
+@media(max-width:700px){.dbx-grid td{height:40px}.dbx-grid a,.dbx-grid span{min-width:32px;height:32px;padding:0 4px}.dbx-grid .on{min-width:46px}.dbx-ft small .w{display:none}}
+.dbx-ft b{flex:1 1 auto}.dbx-ft small{flex:none;max-width:60%}
+@media(max-width:700px){.dbx-ft small .w,.dbx-rt small .w{display:none}.dbx-ft small:has(.w){}}
