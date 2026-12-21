@@ -27,6 +27,19 @@ class Analytics(AppCase):
         self.assertIn('Word rules', page.text, 'every engine shows with its time and price')
         self.assertEqual(self.client.get('/analysis/9999/analytics').status_code, 404)
 
+    def test_what_was_added_is_listed_last_as_folders_with_a_link_to_each_folder(self):
+        aid = self.with_chat()
+        page = self.client.get(f'/analysis/{aid}/analytics').text
+        start = page.index('id="win-source"')
+        win = page[start:page.index('</dialog>', start)]
+        self.assertNotIn('Added so far</h3>', win)
+        self.assertIn('class="an-added an-folders"', win)
+        self.assertGreater(win.index('class="an-added an-folders"'), win.index('class="members-box"'), 'the folders come at the end')
+        self.assertGreater(win.index('class="an-added an-folders"'), win.index('data-sp-panel'))
+        self.assertIn(f'href="/database?open={aid}"', win)
+        self.assertIn('Open folder', win)
+        self.assertIn('/source/remove', win, 'each folder can still be removed')
+
     def test_the_source_window_has_filters_a_card_per_source_and_one_panel_for_every_way_to_add(self):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics').text
