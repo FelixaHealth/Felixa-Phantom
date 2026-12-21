@@ -1,7 +1,10 @@
 /* Every icon button, on every page: a 30 px round face with a 16 px glyph, and a 44 px area to tap. */
-.ia:not(.dbx-newf):not(.dbx-minus-row):not(#_){width:30px!important;min-width:30px!important;max-width:30px!important;height:30px!important;min-height:0!important;padding:0!important;border-radius:50%!important;flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important;line-height:1!important;overflow:visible!important}
+.ia:not(.dbx-newf):not(.dbx-minus-row):not(#_){width:30px!important;min-width:30px!important;max-width:30px!important;height:30px!important;min-height:0!important;padding:0!important;border-radius:50%!important;flex:none!important;gap:0!important;line-height:1!important;overflow:visible!important}
 .ia:not(.dbx-newf):not(.dbx-minus-row) svg.ic:not(#_){width:16px!important;height:16px!important;margin:0!important;padding:0!important;background:none!important}
+/* no !important here: a page that hides a button (print, or the Hermit app's frame around these pages) must still win */
+.ia{display:inline-flex;align-items:center;justify-content:center}
 .ia[hidden]:not(#_):not(#__){display:none!important}
+@media print{.ia.no-print:not(#_),.help-fab.ia:not(#_){display:none!important}}
 .ia .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* the tap area: wider than the face. :where keeps it from moving the buttons that are already placed absolutely or fixed */
 :where(.ia,.side-fold,.menu-btn,.rec-x,.sx-gt,.orx-av){position:relative}

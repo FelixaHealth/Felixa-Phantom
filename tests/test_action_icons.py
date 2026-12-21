@@ -41,6 +41,7 @@ class ActionIcons(AppCase):
         css = (ROOT / 'static' / 'actions.css').read_text()
         self.assertIn('width:44px;height:44px', css)
         self.assertIn('.ia[hidden]', css)                                # a hidden button stays hidden
+        self.assertNotIn('display:inline-flex!important', css)           # so a page that hides a button (print, the Hermit frame) still can
         aid = self.new_analysis(name='Night Owls')
         page = self.client.get(f'/analysis/{aid}/results').text
         self.assertIn('/static/actions.css?v=', page)
