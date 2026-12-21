@@ -16,7 +16,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, json: j }; }); });
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text) { e.textContent = text; } return e; }
-  function button(text, cls, fn) { var b = el('button', cls || 'btn quiet', text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function button(text, cls, act, fn) { var b = el('button', cls || 'btn quiet', text); b.type = 'button'; b.setAttribute('data-act', act); b.addEventListener('click', fn); return b; }
   function clear(n) { while (n.firstChild) { n.removeChild(n.firstChild); } }
 
   /* The terms come from the master as plain text: a line wrapped in ** is a title, a line that starts with "- " is a bullet, and a blank line ends a paragraph.
@@ -45,14 +45,14 @@
       var tx = el('div', 'share-terms'); terms(tx, t.json.text); box.appendChild(tx);
       var msg = el('p', 'share-msg'); box.appendChild(msg);
       var row = el('div', 'share-row');
-      row.appendChild(button('Yes, I agree', 'btn-gold', function () {
+      row.appendChild(button('Yes, I agree', 'btn-gold', 'check', function () {
         msg.textContent = 'Saving your answer.';
         api('POST', '/api/contribute/register', { consent: true, terms_version: t.json.version, terms_hash: t.json.hash, product: 'phantom' }).then(function (r) {
           if (r.status === 201 || r.status === 200) { save({ answer: 'yes', install_id: r.json.install_id, token: r.json.token }); d.close(); d.remove(); done(); }
           else { msg.textContent = 'The Felixa team could not be reached. Try again.'; }
         }).catch(function () { msg.textContent = 'The Felixa team could not be reached. Try again.'; });
       }));
-      row.appendChild(button('No thanks', 'btn quiet', function () { save({ answer: 'no' }); d.close(); d.remove(); done(); }));
+      row.appendChild(button('No thanks', 'btn quiet', 'x', function () { save({ answer: 'no' }); d.close(); d.remove(); done(); }));
       box.appendChild(row); d.appendChild(box); document.body.appendChild(d);
       if (d.showModal) { d.showModal(); } else { d.setAttribute('open', ''); }
     }).catch(function () {});
@@ -68,7 +68,7 @@
     var lab = el('label', 'share-rights'), cb = document.createElement('input'); cb.type = 'checkbox';
     lab.appendChild(cb); lab.appendChild(document.createTextNode(' I have the right to share this chat')); host.appendChild(lab);
     var out = el('p', 'share-msg'); out.setAttribute('role', 'status');
-    var go = button('Share this chat', 'btn-gold', function () {
+    var go = button('Share this chat', 'btn-gold', 'send', function () {
       if (!cb.checked) { out.textContent = 'Tick the box first.'; return; }
       go.disabled = true; out.textContent = 'Sending.';
       fetch('/analysis/' + encodeURIComponent(aid) + '/share.json', { credentials: 'same-origin', cache: 'no-store' })
@@ -98,9 +98,9 @@
         api('GET', '/api/contribute/status', null, st.token).then(function (r) { if (r.status === 200) { shared.textContent = String(r.json.shared_chats); } else if (r.status === 401) { save({ answer: 'no' }); draw(); } }).catch(function () { shared.textContent = '?'; });
       }
       var row = el('p', 'share-row');
-      row.appendChild(button(agreed(st) ? 'Change my answer' : 'Agree to share', 'btn quiet', function () { ask(draw); }));
+      row.appendChild(button(agreed(st) ? 'Change my answer' : 'Agree to share', 'btn quiet', agreed(st) ? 'pencil' : 'check', function () { ask(draw); }));
       if (agreed(st)) {
-        row.appendChild(button('Stop sharing and delete what I shared', 'btn quiet', function () {
+        row.appendChild(button('Stop sharing and delete what I shared', 'btn quiet', 'minus', function () {
           if (!window.confirm('Stop sharing and delete the chats you shared? Models that were already trained cannot be un-trained.')) { return; }
           api('POST', '/api/contribute/revoke', {}, st.token).then(function () { save({ answer: 'no' }); draw(); }).catch(function () { window.alert('The Felixa team could not be reached. Try again.'); });
         }));

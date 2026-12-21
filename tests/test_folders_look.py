@@ -83,14 +83,14 @@ class FoldersLook(AppCase):
     def test_the_workplace_page_has_a_pencil_beside_the_name_and_a_dialog_for_the_look(self):
         aid = self.new_analysis('Raid Night')
         page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertIn('<h1>Raid Night</h1><button type="button" class="ib" data-dialog="wp-look"', page)       # the pencil, right after the name
+        self.assertIn('<h1>Raid Night</h1><button type="button" class="ib ia" data-dialog="wp-look"', page)       # the pencil, right after the name
         dialog = page[page.index('<dialog class="wp-dialog" id="wp-look"'):]
         dialog = dialog[:dialog.index('</dialog>')]
         self.assertIn(f'action="/analysis/{aid}/look"', dialog)                                            # the same route as ever
         self.assertIn('value="Raid Night"', dialog)
         self.assertEqual((dialog.count('name="icon"'), dialog.count('name="color"')), (len(self.store.ICONS), len(self.store.COLORS)))
         self.assertNotIn('look-fold', page)                                                                # the fold at the bottom of the Overview is gone
-        self.assertEqual(page.count('class="ib"'), 1)                                                      # no folders yet: only the pencil
+        self.assertEqual(page.count('class="ib ia"'), 1)                                                      # no folders yet: only the pencil
         self.assertEqual([t for t in ('Overview', 'Teams', 'Folders', 'Data', 'Members') if f'<span>{t}</span>' in page], ['Overview', 'Data'])
 
     def test_the_page_script_opens_the_dialogs_and_knows_the_old_tab_names(self):

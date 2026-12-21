@@ -10,6 +10,6 @@
 <div class="vc-kpi"><strong>{{ measures.badges_earned }}</strong><span>badge{{ '' if measures.badges_earned == 1 else 's' }} earned</span></div></div>
 {% elif vibe_ok %}<div class="vc-kpis vc-summary-kpis"><div class="vc-kpi"><strong>{{ '%g'|format(vibe.score) }}<small> / 10</small></strong><span>{{ 'Impact score' if vibe.multi_source else 'Friendliness score' }}</span></div></div>{% endif %}
 {% if families %}<div class="family-tiles">{% for f in families %}<a class="family-tile ft-{{ f.tone }}" href="/analysis/{{ a.id }}/category/{{ f.name }}"><strong>{{ '%.1f'|format(f.avg_fas) }}</strong><span>{{ f.name }} · average FAS</span><small>Strongest: {{ f.top }}</small><em>See the messages and graphs →</em></a>{% endfor %}</div>{% endif %}
-<p class="results-open"><a class="btn primary large" href="/analysis/{{ a.id }}/results">{{ icon('chart') }} Open the full results</a><span class="small-note">Every part of the results, each on its own tab.</span></p></section>
+<p class="results-open"><a data-act="chart" class="btn primary large" href="/analysis/{{ a.id }}/results">{{ icon('chart') }} Open the full results</a><span class="small-note">Every part of the results, each on its own tab.</span></p></section>
 {% else %}{% for title, reason in gaps %}<section class="panel"><div class="eyebrow">Not available</div><h2>{{ title }}</h2><p>{{ reason }}</p></section>
 {% endfor %}{% endif %}

@@ -619,9 +619,9 @@ class Journey(AppCase):
         """The server refuses evidence edits during a job, and the pages say so instead of offering a button that will be refused."""
         bare = self.new_analysis()
         self.assertIn('Add messages first.', self.client.get(f'/analysis/{bare}/analytics').text)
-        self.assertRegex(self.client.get(f'/analysis/{bare}/analytics').text, r'<button class="an-run" disabled>')
+        self.assertRegex(self.client.get(f'/analysis/{bare}/analytics').text, r'class="an-run" disabled>')
         aid = self.with_chat()
-        self.assertNotRegex(self.client.get(f'/analysis/{aid}/analytics').text, r'<button class="an-run" disabled>')
+        self.assertNotRegex(self.client.get(f'/analysis/{aid}/analytics').text, r'class="an-run" disabled>')
         job = self.store.create_job(aid, 'vibe')
         self.addCleanup(self.store.job_update, job, 'cancelled', 'test cleanup')
         self.assertIn('A check is running', self.client.get(f'/analysis/{aid}/analytics').text)
@@ -4081,7 +4081,7 @@ class Workplaces(AppCase):
         offer = offer[:offer.index('</details>')]
         self.assertNotIn(' hidden', offer[:60])                                                 # shown, since Discord is chosen
         url = 'https://discord.com/oauth2/authorize?client_id=1475337312303841401&amp;permissions=117760&amp;integration_type=0&amp;scope=bot+applications.commands'
-        self.assertIn(f'<a class="btn primary" href="{url}" target="_blank" rel="noopener noreferrer">', offer)    # a new tab: this page stays open
+        self.assertIn(f'class="btn primary" href="{url}" target="_blank" rel="noopener noreferrer">', offer)    # a new tab: this page stays open
         self.assertEqual(offer.count('href="http'), 1)                                          # the one link, and nothing else leaves the app
         for needle in ('Add the Vibe Check bot', 'five permissions', 'view channels', 'read message history', 'does not send messages to Felixa Phantom',
                        'export the channel and add the file', 'DiscordChatExporter'):

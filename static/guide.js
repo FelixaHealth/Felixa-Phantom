@@ -38,15 +38,15 @@
     var p = el('p'); p.textContent = s.p; card.appendChild(p);
     var dots = el('div', 'pg-dots'); steps.forEach(function (_, k) { dots.appendChild(el('i', k === i ? 'on' : '')); }); card.appendChild(dots);
     var row = el('div', 'pg-row');
-    if (i > 0) { var b = el('button'); b.type = 'button'; b.textContent = 'Back'; b.onclick = function () { i--; draw(); }; row.appendChild(b); }
+    if (i > 0) { var b = el('button'); b.type = 'button'; b.textContent = 'Back'; b.setAttribute('data-act', 'back'); b.onclick = function () { i--; draw(); }; row.appendChild(b); }
     if (!s.last) {
-      var n = el('button', 'pg-go'); n.type = 'button'; n.textContent = 'Next'; n.onclick = function () { i++; draw(); }; row.appendChild(n); card.appendChild(row);
-      var k = el('button', 'pg-skip'); k.type = 'button'; k.textContent = 'Skip the guide'; k.onclick = done; card.appendChild(k); n.focus();
+      var n = el('button', 'pg-go'); n.type = 'button'; n.textContent = 'Next'; n.setAttribute('data-act', 'next'); n.onclick = function () { i++; draw(); }; row.appendChild(n); card.appendChild(row);
+      var k = el('button', 'pg-skip'); k.type = 'button'; k.textContent = 'Skip the guide'; k.setAttribute('data-act', 'x'); k.onclick = done; card.appendChild(k); n.focus();
     } else {
-      var w = el('button', 'pg-go'); w.type = 'button'; w.textContent = 'Set up my workplace'; w.onclick = function () { done(); location.href = newUrl; }; row.appendChild(w);
-      if (demoForm) { var d = el('button'); d.type = 'button'; d.textContent = 'Try the demo'; d.onclick = function () { done(); demoForm.submit(); }; row.appendChild(d); }
+      var w = el('button', 'pg-go'); w.type = 'button'; w.textContent = 'Set up my workplace'; w.setAttribute('data-act', 'plus'); w.onclick = function () { done(); location.href = newUrl; }; row.appendChild(w);
+      if (demoForm) { var d = el('button'); d.type = 'button'; d.textContent = 'Try the demo'; d.setAttribute('data-act', 'spark'); d.onclick = function () { done(); demoForm.submit(); }; row.appendChild(d); }
       card.appendChild(row);
-      var l = el('button', 'pg-skip'); l.type = 'button'; l.textContent = 'Not now'; l.onclick = done; card.appendChild(l); w.focus();
+      var l = el('button', 'pg-skip'); l.type = 'button'; l.textContent = 'Not now'; l.setAttribute('data-act', 'x'); l.onclick = done; card.appendChild(l); w.focus();
     }
   }
   function open() {

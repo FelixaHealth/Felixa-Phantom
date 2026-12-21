@@ -6,12 +6,12 @@
 <section class="panel ask-box" data-ask data-aid="{{ aid }}">
 <div class="ask-log" id="ask-log" role="log" aria-live="polite" aria-label="Conversation with Felixa"></div>
 <div class="ask-chips" id="ask-chips">{% for s in suggestions %}<button type="button" class="ask-chip" data-q="{{ s }}">{{ s }}</button>{% endfor %}</div>
-<form class="ask-form" id="ask-form" autocomplete="off"><label class="sr-only" for="ask-input">Your question</label><input id="ask-input" name="q" maxlength="400" placeholder="Ask about your results…" required><button class="btn primary" type="submit">Ask</button></form>
+<form class="ask-form" id="ask-form" autocomplete="off"><label class="sr-only" for="ask-input">Your question</label><input id="ask-input" name="q" maxlength="400" placeholder="Ask about your results…" required><button data-act="send" class="btn primary" type="submit">Ask</button></form>
 <p class="small-note">Nothing you type here is kept. Felixa forgets the conversation when you leave this page.</p>
 </section>
 {% elif a %}
 <section class="panel"><h2>No results yet</h2><p>Run the first analysis of {{ a.person_name or 'this community' }} and Felixa can explain what it shows.</p>
-<p><a class="btn primary" href="/analysis/{{ aid }}/analytics">{{ icon('plussq') }} Start the analysis</a></p></section>
+<p><a data-act="run" class="btn primary" href="/analysis/{{ aid }}/analytics">{{ icon('plussq') }} Start the analysis</a></p></section>
 {% else %}
 <section class="panel"><h2>Create a community first</h2><p>Ask Felixa explains the results of a community, so it needs one.</p>
 <p><a class="btn primary" href="/communities/new" data-act="plus">Add a community</a></p></section>

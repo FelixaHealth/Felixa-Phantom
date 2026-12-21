@@ -5,9 +5,9 @@
 {% include "_file_check.html" %}
 <script src="/static/voice-browser.js?v={{ asset_v }}" defer></script>
 {% macro win(id, c, ic, title, lead) %}<dialog class="an-win" id="{{ id }}" data-c="{{ c }}" data-key="{{ c }}" aria-labelledby="{{ id }}-t">
-<header class="an-wh"><button type="button" class="an-wb" data-win-close aria-label="Back to the Analytics page">{{ icon('back') }}<span>Back</span></button><span class="an-wi">{{ icon(ic) }}</span><div class="an-wt"><h2 id="{{ id }}-t">{{ title }}</h2><p>{{ lead }}</p></div></header>
+<header class="an-wh"><button data-act="back" type="button" class="an-wb" data-win-close aria-label="Back to the Analytics page">{{ icon('back') }}<span>Back</span></button><span class="an-wi">{{ icon(ic) }}</span><div class="an-wt"><h2 id="{{ id }}-t">{{ title }}</h2><p>{{ lead }}</p></div></header>
 <div class="an-wbody{{ ' an-drawer' if c == 'source' }}">{{ caller() }}</div>
-<footer class="an-wf"><button type="button" class="an-wdone" data-win-done>Done</button></footer></dialog>{% endmacro %}
+<footer class="an-wf"><button data-act="check" type="button" class="an-wdone" data-win-done>Done</button></footer></dialog>{% endmacro %}
 {% macro tab(c, ic, title, win_id, sum) %}<button type="button" class="an-tab" data-c="{{ c }}" data-win-open="{{ win_id }}"><span class="an-ti">{{ icon(ic) }}</span><span class="an-tt"><b>{{ title }}</b><small data-sum="{{ c }}">{{ sum }}</small></span><i class="an-light" data-light="{{ c }}" data-on="0" aria-hidden="true"></i><span class="an-go">{{ icon('chevron') }}</span></button>{% endmacro %}
 {% set period_label = (period_options | selectattr(0, 'equalto', period_now) | map(attribute=1) | first) or 'All time' %}
 {% set volume_label = (volume_options | selectattr(0, 'equalto', volume_now) | map(attribute=1) | first) or 'All messages' %}
@@ -44,7 +44,7 @@
 {% if local_enabled and not model_server_up %}<p class="an-warn">Ollama is not running on this computer. Open it, or choose a Claude engine.</p>{% endif %}
 <p class="an-note">{{ price_note }}</p></div>
 {% endcall %}
-<div class="an-actions">{% if busy %}<button class="an-run" disabled>{{ icon('play') }} A check is running…</button>{% else %}<button class="an-run" {% if not units_n %}disabled{% endif %}>{{ icon('play') }} Run Analysis</button>{% endif %}{% if not units_n %}<span class="an-hint">Add messages first.</span>{% endif %}</div>
+<div class="an-actions">{% if busy %}<button data-act="clock" class="an-run" disabled>{{ icon('play') }} A check is running…</button>{% else %}<button data-act="run" class="an-run" {% if not units_n %}disabled{% endif %}>{{ icon('play') }} Run Analysis</button>{% endif %}{% if not units_n %}<span class="an-hint">Add messages first.</span>{% endif %}</div>
 </form>
 <aside class="an-prog" aria-label="Progress">
 <h3>Progress</h3>
@@ -61,10 +61,10 @@
 {% for name, tip in channel_tips %}<div class="notice channel-tip"><strong>Adding {{ name }} messages.</strong> {{ tip }}</div>{% endfor %}
 {% include "_sources.html" %}
 <form class="members-box" method="post" action="/analysis/{{ a.id }}/members"><label class="field">Members right now <small>(optional)</small><input name="members" inputmode="numeric" value="{{ a.members or '' }}" maxlength="12" placeholder="For example: 250"></label>
-<button class="btn">Save</button><p class="small-note">Each check keeps the number of members it was made with, so the report can follow how the group grows or shrinks next to its health.</p></form>
+<button data-act="save" class="btn">Save</button><p class="small-note">Each check keeps the number of members it was made with, so the report can follow how the group grows or shrinks next to its health.</p></form>
 {% if evidence %}<section class="an-added an-folders" aria-labelledby="an-fo-h"><div class="an-fo-head"><h3 id="an-fo-h"><span class="an-fo-ic">{{ icon('folder') }}</span>Folders<small>{{ evidence|length }} added so far</small></h3><a class="an-fo-all" href="/database?open={{ a.id }}" aria-label="Open in Database" data-act="folder">Open in Database</a></div>
 <ul>{% for e in evidence %}<li><span class="an-fo-i">{{ icon('folder') }}</span><span class="an-fo-t"><strong>{{ e.source_label }}</strong><small>{{ '{:,}'.format(e.n) }}<span class="w"> message{{ '' if e.n == 1 else 's' }}</span></small>{% if e.first_ts %}<small class="nb">{{ e.first_ts[:10] }}{% if e.last_ts and e.last_ts[:10] != e.first_ts[:10] %} to {{ e.last_ts[:10] }}{% endif %}</small>{% endif %}</span><a class="an-fo-go" href="/database?open={{ a.id }}" aria-label="Open the folder of {{ e.source_label }}" data-act="folder">Open folder</a>
-<details class="an-rm"><summary class="rm-x" title="Remove" aria-label="Remove {{ e.source_label }}" data-act="minus">Remove</summary><form method="post" action="/analysis/{{ a.id }}/source/remove"><input type="hidden" name="label" value="{{ e.source_label }}"><input type="hidden" name="kind" value="{{ e.source_type }}"><p>Removes these messages and clears the results made from them.</p><button class="btn danger-outline">Yes, remove</button></form></details></li>{% endfor %}</ul></section>{% endif %}
+<details class="an-rm"><summary class="rm-x" title="Remove" aria-label="Remove {{ e.source_label }}" data-act="minus">Remove</summary><form method="post" action="/analysis/{{ a.id }}/source/remove"><input type="hidden" name="label" value="{{ e.source_label }}"><input type="hidden" name="kind" value="{{ e.source_type }}"><p>Removes these messages and clears the results made from them.</p><button data-act="minus" class="btn danger-outline">Yes, remove</button></form></details></li>{% endfor %}</ul></section>{% endif %}
 {% endcall %}
 </div><dialog class="rec-win" id="rec-win" aria-labelledby="rec-t" hidden>
 <header class="rec-bar"><span class="rec-dot" aria-hidden="true"></span><b id="rec-t" class="rec-time" role="timer" aria-label="Recording time">00:00</b><canvas class="rec-wave" width="240" height="28" aria-hidden="true"></canvas><button type="button" class="rec-x" data-rec-x aria-label="Close" title="Close">{{ lu('x', 16) }}</button></header>
@@ -77,12 +77,12 @@
 <ol class="rec-tr" data-rec-tr aria-live="polite"></ol>
 <p class="rec-path" data-rec-path>{{ lu('folder', 16) }}<span data-rec-where>Not saved yet. Save keeps the recording and its text in a folder you choose.</span></p>
 <div class="rec-row">
-<button type="button" class="rec-ib stop" data-rec-stop aria-label="Stop recording" title="Stop recording">{{ lu('square', 22) }}</button>
-<button type="button" class="rec-ib pri" data-rec-save aria-label="Save" title="Save" disabled>{{ lu('save', 22) }}</button>
-<button type="button" class="rec-ib" data-rec-open aria-label="Open folder" title="Open folder" disabled>{{ lu('folder-open', 22) }}</button>
-<button type="button" class="rec-ib bad" data-rec-clear aria-label="Clear" title="Clear" disabled>{{ lu('minus', 22) }}</button>
+<button type="button" class="rec-ib stop ia" data-rec-stop aria-label="Stop recording" title="Stop recording">{{ lu('square', 22) }}</button>
+<button type="button" class="rec-ib pri ia" data-rec-save aria-label="Save" title="Save" disabled>{{ lu('save', 22) }}</button>
+<button type="button" class="rec-ib ia" data-rec-open aria-label="Open folder" title="Open folder" disabled>{{ lu('folder-open', 22) }}</button>
+<button type="button" class="rec-ib bad ia" data-rec-clear aria-label="Clear" title="Clear" disabled>{{ lu('minus', 22) }}</button>
 <span class="rec-sp"></span>
-<button type="button" class="rec-ib pri go" data-rec-go aria-label="Continue analytics setup" title="Continue analytics setup" disabled>{{ lu('chart-column', 22) }}{{ lu('arrow-right', 20) }}</button>
+<button type="button" class="rec-ib pri go ia" data-rec-go aria-label="Continue analytics setup" title="Continue analytics setup" disabled>{{ lu('chart-column', 22) }}{{ lu('arrow-right', 20) }}</button>
 </div>
 </div></dialog>
 <script src="/static/recorder.js?v={{ asset_v }}" defer></script>

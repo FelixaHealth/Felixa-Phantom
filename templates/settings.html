@@ -8,17 +8,17 @@
 <form method="post" action="/settings" class="set-form">
 <fieldset class="group"><legend class="field-legend">How strict the check is</legend><div class="option-grid one">{% for key, label, help in sens_options %}<label class="option"><input type="radio" name="default_sensitivity" value="{{ key }}"{% if default_sensitivity == key %} checked{% endif %}><span><b>{{ label }}</b><small>{{ help }}</small></span></label>{% endfor %}</div></fieldset>
 <p class="small-note"><strong>Names are always hidden.</strong> People become P1, P2 …, names inside messages follow, contact details are masked and message IDs are renumbered when messages are added.</p>
-<div class="actions"><span></span><button class="btn primary">Save settings</button></div></form></section>
+<div class="actions"><span></span><button data-act="save" class="btn primary">Save settings</button></div></form></section>
 
 <section class="panel set-card" aria-labelledby="set-look"><div class="set-head"><span class="set-ic c-violet">{{ icon('moon') }}</span><div><h2 id="set-look">Appearance</h2><p class="small-note">Light, dark, or the same as your computer. This is remembered in this browser.</p></div></div>
 <div class="option-grid three" role="radiogroup" aria-label="Theme"><label class="option"><input type="radio" name="theme-choice" value="system"><span>Same as my computer</span></label><label class="option"><input type="radio" name="theme-choice" value="light"><span>Light</span></label><label class="option"><input type="radio" name="theme-choice" value="dark"><span>Dark</span></label></div></section>
 
 <section class="panel set-card" id="organization" aria-labelledby="set-org"><div class="set-head"><span class="set-ic c-blue">{{ icon('building') }}</span><div><h2 id="set-org">Organization</h2><p class="small-note">The name of the organization all your communities belong to. It shows on each community page.</p></div></div>
-<form method="post" action="/settings/organization" class="set-form"><label class="field">Organization name<input name="org_name" value="{{ org_name() }}" maxlength="80" autocomplete="organization"></label><div class="actions"><span></span><button class="btn primary">Save</button></div></form></section>
+<form method="post" action="/settings/organization" class="set-form"><label class="field">Organization name<input name="org_name" value="{{ org_name() }}" maxlength="80" autocomplete="organization"></label><div class="actions"><span></span><button data-act="save" class="btn primary">Save</button></div></form></section>
 
 {% if vault_on() %}<section class="panel set-card" id="workspace" aria-labelledby="set-workspace"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-workspace">Your workspace</h2><p>Your work is kept on this device. The server keeps it only while you use the app, and deletes it when you leave.</p></div></div>
 <div class="set-body"><div data-passkey></div>
-<p><a class="btn quiet" href="/vault/export?download=1">Download a backup</a> <button class="btn quiet" type="button" data-vault-close>Close and delete the server copy</button></p>
+<p><a data-act="download" class="btn quiet" href="/vault/export?download=1">Download a backup</a> <button data-act="logout" class="btn quiet" type="button" data-vault-close>Close and delete the server copy</button></p>
 <p class="small-note">The copy on this device stays. Open the app again on this device and your work comes back. To use another device, download a backup and restore it there.</p></div></section>
 {% endif %}
 {% if contrib_master() %}<section class="panel set-card" id="sharing" aria-labelledby="set-sharing"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-sharing">Sharing for training</h2><p>Chats you choose can help the Felixa team improve the reading. Nothing is sent unless you tap Share on a chat.</p></div></div>
@@ -32,14 +32,14 @@
 <p class="small-note">A phone can only install it from a secure address (https) or from the computer that runs it. On your home Wi-Fi, Add to Home Screen still puts the icon on the home screen.</p></div></section>
 <section class="panel set-card" aria-labelledby="set-about"><div class="set-head"><span class="set-ic c-blue">{{ icon('layers') }}</span><div><h2 id="set-about">About this app</h2></div></div>
 <dl class="set-facts"><div><dt>Version</dt><dd>{{ version }}</dd></div><div><dt>Communities</dt><dd>{{ workplace_count }}</dd></div><div><dt>Your data is kept in</dt><dd><code>{{ data_folder }}</code></dd></div></dl>
-<p><button class="btn quiet" type="button" data-show-welcome>Show the welcome screen</button></p>
+<p><button data-act="spark" class="btn quiet" type="button" data-show-welcome>Show the welcome screen</button></p>
 </section>
 
 <section class="danger-panel" id="danger" aria-labelledby="danger-title"><div class="danger-head"><span class="danger-ic">{{ icon('warning') }}</span><div><h2 id="danger-title">Danger zone</h2><p>This is permanent. Download the PDFs or CSVs you need first.</p></div></div>
 {% if workplaces_list %}<div class="danger-row"><div class="dr-text"><h3>Delete the communities I choose</h3><p>Tick the ones to erase, with their messages, results and the numbers of earlier checks. The others stay.</p></div>
-<details class="delete-confirm"><summary class="btn danger-outline">{{ icon('minus') }} Choose and delete…</summary>
-<form method="post" action="/settings/delete-selected"><ul class="pick-list">{% for w in workplaces_list %}<li><label><input type="checkbox" name="ids" value="{{ w.id }}"> {{ w.person_name }}{% if w.channel %} <small>{{ w.channel }}</small>{% endif %}</label></li>{% endfor %}</ul><p>This cannot be undone. Type <strong>delete</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" autocomplete="off" aria-label="Type delete to confirm"><button class="btn danger">Delete the ticked communities</button></form></details></div>{% endif %}
+<details class="delete-confirm"><summary data-act="minus" class="btn danger-outline">{{ icon('minus') }} Choose and delete…</summary>
+<form method="post" action="/settings/delete-selected"><ul class="pick-list">{% for w in workplaces_list %}<li><label><input type="checkbox" name="ids" value="{{ w.id }}"> {{ w.person_name }}{% if w.channel %} <small>{{ w.channel }}</small>{% endif %}</label></li>{% endfor %}</ul><p>This cannot be undone. Type <strong>delete</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" autocomplete="off" aria-label="Type delete to confirm"><button data-act="minus" class="btn danger">Delete the ticked communities</button></form></details></div>{% endif %}
 <div class="danger-row"><div class="dr-text"><h3>Delete all communities</h3><p>Erases every community, its messages, results and the numbers of earlier checks. Your settings stay.</p></div>
-<details class="delete-confirm"><summary class="btn danger-outline">{{ icon('minus') }} Delete everything…</summary>
-<form method="post" action="/settings/delete-all"><p>This deletes {{ workplace_count }} community{{ '' if workplace_count == 1 else 's' }}. It cannot be undone. Type <strong>delete everything</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" id="confirm-all" autocomplete="off" aria-label="Type delete everything to confirm"><button class="btn danger">Yes, delete everything</button></form></details></div></section>
+<details class="delete-confirm"><summary data-act="minus" class="btn danger-outline">{{ icon('minus') }} Delete everything…</summary>
+<form method="post" action="/settings/delete-all"><p>This deletes {{ workplace_count }} community{{ '' if workplace_count == 1 else 's' }}. It cannot be undone. Type <strong>delete everything</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" id="confirm-all" autocomplete="off" aria-label="Type delete everything to confirm"><button data-act="minus" class="btn danger">Yes, delete everything</button></form></details></div></section>
 </div></div>{% endblock %}

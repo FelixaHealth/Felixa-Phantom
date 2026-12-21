@@ -29,7 +29,7 @@
 {% else %}
 {% if t3d %}<section class="hcard cm-card"><h2>The two timeframes in 3D</h2><p class="small-note">Each bar is a share of its own scale: the health score out of 100, the Vibe Check out of 10.</p>{{ bars3d(t3d, 'Health score and Vibe Check in the two timeframes', ['Before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
 <section class="hcard cm-card"><form method="get" action="/compare" class="cm-pick"><input type="hidden" name="mode" value="timeframes"><input type="hidden" name="days" value="{{ days }}"><input type="hidden" name="against" value="{{ against }}">
-<label for="cm-who">Compare for</label><select id="cm-who" name="community" data-nav><option value="">The whole organization</option>{% for c in cards %}<option value="{{ c.aid }}"{% if which == c.aid %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select><noscript><button class="btn">Show</button></noscript></form>
+<label for="cm-who">Compare for</label><select id="cm-who" name="community" data-nav><option value="">The whole organization</option>{% for c in cards %}<option value="{{ c.aid }}"{% if which == c.aid %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select><noscript><button data-act="eye" class="btn">Show</button></noscript></form>
 <div class="cmt" role="group" aria-label="Two timeframes side by side">
 <div class="cmt-head" aria-hidden="true"><span></span><div class="cmt-col now"><b>Last {{ days }} days</b><small>{{ tf.now_range[0]|long }} to {{ tf.now_range[1]|long }}</small></div><div class="cmt-col then"><b>{{ 'Same dates a year earlier' if against == 'year' else 'Previous ' ~ days ~ ' days' }}</b><small>{{ tf.before_range[0]|long }} to {{ tf.before_range[1]|long }}</small></div><span>Change</span></div>
 <ul class="cmt-list">

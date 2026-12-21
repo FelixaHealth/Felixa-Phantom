@@ -72,7 +72,7 @@
       p.textContent = !passkeyOk ? 'This browser cannot make a passkey.' : on ? 'Passkey lock is on: this device asks for your fingerprint, face or PIN before it opens your workspace.' : 'Passkey lock is off.';
       panel.appendChild(p);
       var slot = document.createElement('p'); panel.appendChild(slot);               /* the lock button, put here once the device is known to hold a passkey */
-      var f = document.createElement('button'); f.type = 'button'; f.className = 'btn quiet'; f.textContent = 'Sign out of this device';
+      var f = document.createElement('button'); f.type = 'button'; f.className = 'btn quiet'; f.textContent = 'Sign out of this device'; f.setAttribute('data-act', 'logout');
       f.addEventListener('click', function () {
         if (!window.confirm('Sign out of this device? Your workspace stays on it. You will need your access code to open it again.')) { return; }
         try { localStorage.removeItem('phantom.licence'); localStorage.removeItem(PK); } catch (e) {}
@@ -82,7 +82,7 @@
       if (passkeyOk) {
         platformKey.then(function (can) {
           if (!can && !on) { p.textContent = 'This device has no fingerprint, face or PIN lock that a passkey can use.'; return; }
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn quiet'; b.textContent = on ? 'Turn passkey lock off' : 'Lock this device with a passkey';
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn quiet'; b.textContent = on ? 'Turn passkey lock off' : 'Lock this device with a passkey'; b.setAttribute('data-act', on ? 'unlock' : 'lock');
           b.addEventListener('click', function () {
             if (on) { try { localStorage.removeItem(PK); } catch (e) {} drawPk(); return; }
             b.disabled = true;
@@ -372,7 +372,7 @@
           host.appendChild(p); host.appendChild(ol); steps.hidden = false;
         };
         if (isIos && navigator.share) {
-          var dls = dl.querySelector('span'); if (dls) { dls.textContent = 'Open the Share menu'; } else { dl.textContent = 'Open the Share menu'; }
+          dl.textContent = 'Open the Share menu';
           dl.addEventListener('click', function () { try { navigator.share({ title: 'Felixa Phantom', url: location.href.split('#')[0] }).catch(function () {}); } catch (e) { /* the steps stay */ } });
         } else {
           dl.addEventListener('click', function () {

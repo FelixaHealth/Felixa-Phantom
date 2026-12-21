@@ -307,7 +307,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
 (() => {
   const side = document.getElementById('side'), all = document.getElementById('sx-all'), res = document.getElementById('g-res'); if (!side || !all || !res) return;
   const body = document.getElementById(res.getAttribute('aria-controls'));
-  const setOpen = (open) => { res.setAttribute('aria-expanded', String(open)); if (body) body.hidden = !open; all.textContent = open ? 'Collapse all' : 'Expand all'; };
+  const setOpen = (open) => { res.setAttribute('aria-expanded', String(open)); if (body) body.hidden = !open; all.textContent = open ? 'Collapse all' : 'Expand all'; all.setAttribute('data-act', open ? 'collapse' : 'expand'); };
   res.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
   all.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
   setOpen(res.getAttribute('aria-expanded') === 'true');
