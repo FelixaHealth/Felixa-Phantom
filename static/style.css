@@ -2132,3 +2132,5 @@ body.an-lock{overflow:hidden}
 [data-theme="dark"] .cmc-card li{background:var(--panel);border-color:var(--line)}
 [data-theme="dark"] .cmc-usual b.good{color:#8fd6a5}[data-theme="dark"] .cmc-usual b.bad{color:#ffb69c}
 }
+
+.wp-rm{display:block;margin-top:6px}.wp-rm .wp-rm-b{padding:8px 0;font-size:15px}.wp-rm .wp-rm-b:hover{background:none;text-decoration:underline}
