@@ -152,6 +152,7 @@ class Pages(AppCase):
         self.assertIn(f'/analysis/{a}/workspace#edit', page)      # each row opens into its details (the arrow)
         self.assertIn(f'/analysis/{b}/workspace#edit', page)
         self.assertIn('Latest Analysis', page)
+        self.assertIn(f'action="/analysis/{a}/delete" data-confirm="Remove Felixa server?', page)      # a minus that asks first
         self.assertIn(f'/database?open={a}', page)      # and a link to its folder
         self.assertEqual(page.count('<summary class="cm-row'), len(self.store.workplace_names()))   # one row per community, nothing else
         for gone in ('og-card', 'og-row', 'Overview', 'Competitive analysis'):
