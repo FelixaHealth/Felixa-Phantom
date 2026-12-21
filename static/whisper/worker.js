@@ -1,6 +1,7 @@
 // Speech-to-text inside the page: Whisper (transformers.js) runs in this worker, on the person's own device. The recording is never sent anywhere.
 // The model files come from this app's own address (/whisper-models/), once per device; the browser keeps them afterwards.
 import { pipeline, env } from './transformers.js';
+import { labelSpeakers, splitSentences } from './speakers.js';
 
 env.allowLocalModels = false;
 // Next to this file's own folder (<base>/static/whisper/), so it also works behind the website, where the app lives under /phantom/app and not at the site root.
@@ -40,8 +41,18 @@ self.onmessage = async (event) => {
     const asr = await load(model);
     postMessage({ id, type: 'ready' });
     const out = await asr(audio, { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true, task: 'transcribe', language: language || 'english' });
-    const parts = (out.chunks && out.chunks.length ? out.chunks.map((c) => c.text) : [out.text]).map((t) => (t || '').trim()).filter(Boolean);
-    postMessage({ id, type: 'done', sentences: parts });
+    const seconds = audio.length / 16000;
+    const chunks = out.chunks && out.chunks.length ? out.chunks : [{ text: out.text, timestamp: [0, seconds] }];
+    const phrases = chunks.map((c) => {
+      const t = Array.isArray(c.timestamp) ? c.timestamp : [];
+      const start = Number.isFinite(t[0]) ? t[0] : 0;
+      return { text: (c.text || '').trim(), start, end: Number.isFinite(t[1]) ? t[1] : seconds };
+    }).filter((p) => p.text);
+    const parts = splitSentences(phrases);
+    let who = null;
+    try { who = labelSpeakers(audio, parts); } catch (e) { who = null; }      // a best guess from the sound; the phrases are kept either way
+    const round = (n) => Math.round(n * 10) / 10;
+    postMessage({ id, type: 'done', seconds: round(seconds), sentences: parts.map((p, i) => ({ text: p.text, start: round(p.start), end: round(p.end), speaker: who ? who[i] + 1 : null })) });
   } catch (error) {
     postMessage({ id, type: 'error', message: String((error && error.message) || error) });
   }

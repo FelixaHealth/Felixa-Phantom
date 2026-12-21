@@ -40,6 +40,10 @@
     } finally { if (ctx.close) ctx.close(); }
   }
 
+  const two = (n) => String(n).padStart(2, '0');
+  // When the recording ended, by this device's clock (a recorded file is saved when it stops). The server works out the start from the length.
+  const localStamp = (ms) => { const d = new Date(ms || Date.now()); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
+
   let worker = null, nextId = 1;
   function run(audio, model, language, onProgress) {
     if (!worker) worker = new Worker('/static/whisper/worker.js' + (stamp ? '?v=' + stamp : ''), { type: 'module' });
@@ -50,7 +54,7 @@
         if (m.type === 'download') onProgress('download', m);
         else if (m.id !== id) return;
         else if (m.type === 'ready') onProgress('ready', m);
-        else if (m.type === 'done') resolve(m.sentences);
+        else if (m.type === 'done') resolve(m);
         else if (m.type === 'error') reject(new Error(m.message));
       };
       worker.onerror = (e) => reject(new Error(e.message || 'The speech model could not start in this browser.'));
@@ -73,11 +77,11 @@
         try { audio = await samples(bytes); } catch (e) { problems.push(file.name); continue; }
         const minutes = Math.max(1, Math.round(audio.length / 16000 / 60));
         say(`Loading the speech model${of}…`, 0);
-        const sentences = await run(audio, pick.value, lang.value, (kind, m) => {
+        const done = await run(audio, pick.value, lang.value, (kind, m) => {
           if (kind === 'download') say(`Downloading the speech model once: ${MB(m.loaded)} of ${MB(m.total)}`, m.total ? m.loaded / m.total : 0);
           else say(`Turning ${file.name} (about ${minutes} min) into text on this device${of}. Keep this page open.`);
         });
-        items.push({ name: file.name, digest, sentences });
+        items.push({ name: file.name, digest, sentences: done.sentences, seconds: done.seconds, recorded: localStamp(file.lastModified) });
       }
     } catch (error) {
       say('The speech model could not run here: ' + error.message + ' Try the smaller model, or another browser.');

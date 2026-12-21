@@ -216,7 +216,7 @@ class Voice(unittest.TestCase):
             def __init__(self, size, **kw):
                 self.size = size
 
-            def transcribe(self, path):
+            def transcribe(self, path, **kw):
                 return [Segment(' Thanks for coming. '), Segment('  '), Segment('See you next week.')], None
         with mock.patch.dict(sys.modules, {'faster_whisper': types.SimpleNamespace(WhisperModel=Model)}):
             self.assertEqual(voice.transcribe('x.wav'), ['Thanks for coming.', 'See you next week.'])

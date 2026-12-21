@@ -4906,7 +4906,7 @@ class Workplaces(AppCase):
             def __init__(self, *a, **kw):
                 pass
 
-            def transcribe(self, path):
+            def transcribe(self, path, **kw):
                 return [Segment('Thanks for coming everyone.'), Segment('Please be kind to the new players.')], None
         with mock.patch.dict(sys.modules, {'faster_whisper': types.SimpleNamespace(WhisperModel=Model)}):
             r = self.client.post(f'/analysis/{aid}/add-voice', data={'back': 'check'}, files=[('files', ('talk.wav', b'RIFFxxxx', 'audio/wav'))])
