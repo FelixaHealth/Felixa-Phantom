@@ -62,6 +62,8 @@
     });
   }
 
+  window.PhantomVoice = { run, pick, lang, toHex, localStamp, form };      // the recording window uses the same speech worker and settings
+
   input.addEventListener('change', async () => {
     const files = [...input.files];
     if (!files.length) return;

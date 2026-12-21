@@ -66,4 +66,24 @@
 <ul>{% for e in evidence %}<li><span class="an-fo-i">{{ icon('folder') }}</span><span class="an-fo-t"><strong>{{ e.source_label }}</strong><small>{{ '{:,}'.format(e.n) }}<span class="w"> message{{ '' if e.n == 1 else 's' }}</span></small>{% if e.first_ts %}<small class="nb">{{ e.first_ts[:10] }}{% if e.last_ts and e.last_ts[:10] != e.first_ts[:10] %} to {{ e.last_ts[:10] }}{% endif %}</small>{% endif %}</span><a class="an-fo-go" href="/database?open={{ a.id }}" aria-label="Open the folder of {{ e.source_label }}">{{ icon('folder') }}<span>Open folder</span></a>
 <details class="an-rm"><summary class="rm-x" title="Remove" aria-label="Remove {{ e.source_label }}">{{ icon('close') }}</summary><form method="post" action="/analysis/{{ a.id }}/source/remove"><input type="hidden" name="label" value="{{ e.source_label }}"><input type="hidden" name="kind" value="{{ e.source_type }}"><p>Removes these messages and clears the results made from them.</p><button class="btn danger-outline">Yes, remove</button></form></details></li>{% endfor %}</ul></section>{% endif %}
 {% endcall %}
-</div>{% endblock %}
+</div><dialog class="rec-win" id="rec-win" aria-labelledby="rec-t" hidden>
+<header class="rec-bar"><span class="rec-dot" aria-hidden="true"></span><b id="rec-t" class="rec-time" role="timer" aria-label="Recording time">00:00</b><canvas class="rec-wave" width="240" height="28" aria-hidden="true"></canvas><button type="button" class="rec-x" data-rec-x aria-label="Close" title="Close">{{ lu('x', 16) }}</button></header>
+<div class="rec-body">
+<div class="rec-flt">
+<details class="rec-dd rec-spk"><summary title="Speakers" aria-label="Speakers">{{ lu('users', 17) }}<span class="rec-avs" data-rec-avs></span>{{ lu('chevron-down', 12) }}</summary><div class="rec-menu" data-rec-menu></div></details>
+<label class="rec-dd" title="Language spoken">{{ lu('globe', 17) }}<select data-rec-lang aria-label="Language spoken"></select></label>
+<label class="rec-dd" title="Speech model">{{ lu('chart-column', 17) }}<select data-rec-model aria-label="Speech model"><option value="Xenova/whisper-tiny">Fast</option><option value="Xenova/whisper-base">Better</option></select></label>
+</div>
+<ol class="rec-tr" data-rec-tr aria-live="polite"></ol>
+<p class="rec-path" data-rec-path>{{ lu('folder', 16) }}<span data-rec-where>Not saved yet. Save keeps the recording and its text in a folder you choose.</span></p>
+<div class="rec-row">
+<button type="button" class="rec-ib stop" data-rec-stop aria-label="Stop recording" title="Stop recording">{{ lu('square', 22) }}</button>
+<button type="button" class="rec-ib pri" data-rec-save aria-label="Save" title="Save" disabled>{{ lu('save', 22) }}</button>
+<button type="button" class="rec-ib" data-rec-open aria-label="Open folder" title="Open folder" disabled>{{ lu('folder-open', 22) }}</button>
+<button type="button" class="rec-ib bad" data-rec-clear aria-label="Clear" title="Clear" disabled>{{ lu('minus', 22) }}</button>
+<span class="rec-sp"></span>
+<button type="button" class="rec-ib pri go" data-rec-go aria-label="Continue analytics setup" title="Continue analytics setup" disabled>{{ lu('chart-column', 22) }}{{ lu('arrow-right', 20) }}</button>
+</div>
+</div></dialog>
+<script src="/static/recorder.js?v={{ asset_v }}" defer></script>
+{% endblock %}

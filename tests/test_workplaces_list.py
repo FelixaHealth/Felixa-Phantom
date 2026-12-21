@@ -47,3 +47,18 @@ class DatabaseAddsFolders(AppCase):
         self.assertEqual(r.status_code, 303)
         self.assertIn(f'/database?open={aid}', r.headers['location'])
         self.assertIn('Support channels', [f['name'] for f in self.app.store.folder_rows(aid)])
+
+
+class RecordingWindow(AppCase):
+    def test_the_source_window_has_icon_buttons_and_a_recording_window_with_one_row_of_icons(self):
+        aid = self.new_analysis(name='Night Owls')
+        page = self.client.get(f'/analysis/{aid}/analytics').text
+        self.assertEqual(page.count('class="an-btn an-ibtn'), 2)             # choose a recording / record audio: icons, not big buttons
+        self.assertIn('id="rec-win"', page)
+        for hook in ('data-rec-stop', 'data-rec-save', 'data-rec-open', 'data-rec-clear', 'data-rec-go'):
+            self.assertIn(hook, page, hook)
+        self.assertIn('/static/recorder.js?v=', page)
+        script = self.client.get('/static/recorder.js').text
+        self.assertIn('window.PhantomRec', script)
+        self.assertIn('window.confirm', script)                               # clearing and closing ask first
+        self.assertNotIn('"/', script.replace("'/", '"'))                     # no string literal starting with a slash (the website rewrites those)
