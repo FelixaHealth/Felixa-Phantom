@@ -72,6 +72,19 @@ CREATE TABLE IF NOT EXISTS sources(
   value TEXT,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS recordings(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  analysis_id INTEGER NOT NULL,
+  folder_id INTEGER,
+  name TEXT NOT NULL,
+  recorded TEXT,
+  seconds REAL,
+  mime TEXT,
+  audio BLOB,
+  digest TEXT,
+  lines TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS communication_units(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   analysis_id INTEGER NOT NULL,
@@ -506,6 +519,7 @@ def add_units(aid, units, source_type: str) -> int:
     import timestamps
     room = max(0, config.max_units() - count_units(aid))
     units = timestamps.normalize(units[:room])['units']        # dates such as 25/03/2026 10:15 become ISO, so the time views can read them
+    before = timestamp_span(aid)
     with db() as c:
         senders = [r['sender'] for r in c.execute('SELECT DISTINCT sender FROM communication_units WHERE analysis_id=?', (aid,))]
         ids = [r['external_id'] for r in c.execute('SELECT external_id FROM communication_units WHERE analysis_id=?', (aid,))]
@@ -519,7 +533,26 @@ def add_units(aid, units, source_type: str) -> int:
         with db() as c:
             c.executemany('INSERT INTO communication_units(analysis_id,external_id,actor_role,source_type,source_label,timestamp,text,sender,reply_to) '
                           'VALUES(?,?,?,?,?,?,?,?,?)', rows)
+        follow_newest(aid, before)
     return len(rows)
+
+
+def follow_newest(aid, before) -> None:
+    """A review period such as "Last 30 days" is kept as two moments that end at the newest message. When newer messages arrive it moves with them,
+    or they would be left out of the next check without a word. Dates a person typed do not end on that exact minute and stay as they are."""
+    a, after = get_analysis(aid), timestamp_span(aid)
+    if not (a and before and after) or after[1] <= before[1]:
+        return
+    stamp = '%Y-%m-%dT%H:%M'
+    start, end = a['period_start'] or '', a['period_end'] or ''
+    if end != before[1].strftime(stamp):
+        return
+    try:
+        begin = datetime.datetime.strptime(start, stamp)
+    except ValueError:
+        return
+    moved = after[1].replace(second=0, microsecond=0) - before[1].replace(second=0, microsecond=0)
+    update_analysis(aid, period_start=(begin + moved).strftime(stamp), period_end=after[1].strftime(stamp))
 
 
 def has_upload(aid, digest: str) -> bool:
@@ -571,7 +604,7 @@ def evidence_by_source(aid) -> list:
             "FROM communication_units WHERE analysis_id=? GROUP BY source_label, source_type ORDER BY MIN(id)", (aid,))]
 
 
-def clear_evidence(aid):
+def clear_evidence(aid, recordings=True):
     """Removes the messages and every result that quotes them, including full Vibe Check runs, and overwrites them in the database file.
     The analysis itself (name, role, goals) and the numbers of earlier checks (scores and counts, never messages, names or file names) stay, so trends
     survive a re-upload: `vibe_history` (every source only as a fingerprint, see vibe_check.forecast.source_key) and `measure_history` (which also names
@@ -586,6 +619,8 @@ def clear_evidence(aid):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute("DELETE FROM sources WHERE analysis_id=? AND source_type IN ('raw_csv','upload_units')", (aid,))
         c.execute("DELETE FROM jobs WHERE analysis_id=? AND status NOT IN ('queued','running')", (aid,))
+        if recordings:
+            c.execute('DELETE FROM recordings WHERE analysis_id=?', (aid,))
     update_analysis(aid, ai_summary=None, ai_recommendations=None, rated_units_total=None, status='ready')
     empty_log()
 
@@ -636,7 +671,7 @@ def delete_analysis(aid) -> bool:
             return False
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
-        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders'):
+        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders', 'recordings'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute('DELETE FROM analyses WHERE id=?', (aid,))
     empty_log()
@@ -646,7 +681,7 @@ def delete_analysis(aid) -> bool:
 def new_check(aid):
     """Starts a check from nothing: the messages and results of the last one go, its settings reset. The workplace and the numbers of earlier checks
     (scores and counts, never messages, names or file names; see `clear_evidence`) stay."""
-    clear_evidence(aid)
+    clear_evidence(aid, recordings=False)                            # the recordings stay in their folders until a person deletes them
     update_analysis(aid, check_volume=None, engine=None, cloud_ok=0, period_start='', period_end='', period_tz=None)
 
 
@@ -923,12 +958,12 @@ def expirable(days, now=None) -> list:
             if c.execute("SELECT 1 FROM jobs WHERE analysis_id=? AND status IN ('queued','running')", (aid,)).fetchone():
                 continue
             holds = c.execute('SELECT (SELECT COUNT(*) FROM communication_units WHERE analysis_id=?) + (SELECT COUNT(*) FROM findings WHERE analysis_id=?) '
-                              '+ (SELECT COUNT(*) FROM vibe_runs WHERE analysis_id=?) n', (aid, aid, aid)).fetchone()['n']
+                              '+ (SELECT COUNT(*) FROM vibe_runs WHERE analysis_id=?) + (SELECT COUNT(*) FROM recordings WHERE analysis_id=?) n', (aid, aid, aid, aid)).fetchone()['n']
             if not holds:
                 continue
             last = c.execute('SELECT MAX(t) m FROM (SELECT MAX(created_at) t FROM communication_units WHERE analysis_id=? UNION ALL '
                              'SELECT MAX(created_at) FROM jobs WHERE analysis_id=? UNION ALL SELECT MAX(created_at) FROM vibe_runs WHERE analysis_id=? UNION ALL '
-                             'SELECT MAX(created_at) FROM findings WHERE analysis_id=?)', (aid, aid, aid, aid)).fetchone()['m']
+                             'SELECT MAX(created_at) FROM findings WHERE analysis_id=? UNION ALL SELECT MAX(created_at) FROM recordings WHERE analysis_id=?)', (aid, aid, aid, aid, aid)).fetchone()['m']
             moment = _stamp(last) if last else None
             if moment is None or moment < cutoff:
                 out.append(aid)
@@ -1048,6 +1083,7 @@ def delete_folder(aid, fid) -> bool:
     with db() as c:
         c.execute('UPDATE folders SET parent_id=? WHERE parent_id=? AND analysis_id=?', (up, fid, aid))
         c.execute('UPDATE communication_units SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
+        c.execute('UPDATE recordings SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
         c.execute('DELETE FROM folders WHERE id=? AND analysis_id=?', (fid, aid))
     return True
 
@@ -1079,4 +1115,5 @@ def move_source(aid, label, folder_id) -> bool:
         return False
     with db() as c:
         c.execute('UPDATE communication_units SET folder_id=? WHERE analysis_id=? AND source_label IS ?', (folder_id, aid, label))
+        c.execute('UPDATE recordings SET folder_id=? WHERE analysis_id=? AND name IS ?', (folder_id, aid, label))
     return True
