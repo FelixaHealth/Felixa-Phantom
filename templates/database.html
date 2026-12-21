@@ -11,19 +11,19 @@
 </section>
 <section class="dbx-folders" aria-label="Communities">
 {% for f in v.folders %}{% set p = communities.get(f.platform) %}{% set count = f.analytics|length %}
-{% set gid = f.aid %}{% set uf = none %}{% if count %}<details class="dbx-f"{% if f.aid == v.open %} open{% endif %}><summary>{% include "_dbx_folder.html" %}<span class="dbx-chev">{{ lu('chevron-down', 28) }}</span></summary>
+{% set gid = f.aid %}{% set uf = none %}{% if count %}<details class="dbx-f"{% if f.aid == v.open %} open{% endif %}><summary>{% include "_dbx_folder.html" %}<span class="dbx-chev" title="Open folder">{{ lu('folder', 28) }}<span class="dbx-xi" title="Close folder">{{ lu('x', 28) }}</span></span></summary>
 <ul class="dbx-rows">{% for a in f.analytics %}<li class="dbx-r{% if a.chosen %} on{% endif %}"><span class="dbx-bars g">{% include "_dbx_bars.html" %}</span><span class="dbx-rt"><b>{{ a.when.strftime('%b') }} {{ a.when.day }}, {{ a.when.year }}</b><small>{{ '{:,}'.format(a.n) if a.n else 0 }}<span class="w"> messages</span></small></span>
 <a class="dbx-i eye" href="/analysis/{{ f.aid }}/results" aria-label="View {{ f.name }}, {{ a.when.strftime('%b') }} {{ a.when.day }}">{{ lu('eye', 30) }}</a><a class="dbx-i bars" href="/analysis/{{ f.aid }}/analytics" aria-label="Analytics of {{ f.name }}">{% include "_dbx_bars.html" %}</a>
-<details class="dbx-more"><summary aria-label="More about this analytic">{{ lu('ellipsis', 30) }}</summary><div><a href="/analysis/{{ f.aid }}/report">Report</a><a href="/compare?mode=timeframes&community={{ f.aid }}">Compare</a>{% if a.created %}<form method="post" action="/analysis/{{ f.aid }}/analytic/delete" data-confirm="Remove this analytic? Its numbers and report are deleted. Messages stay."><input type="hidden" name="at" value="{{ a.created }}"><button class="dbx-minus dbx-minus-row">&minus; Remove</button></form>{% endif %}</div></details></li>{% endfor %}</ul>
+<details class="dbx-more"><summary aria-label="More about this analytic">{{ lu('ellipsis', 30) }}</summary><div><a href="/analysis/{{ f.aid }}/report">Report</a><a href="/compare?mode=timeframes&community={{ f.aid }}">Compare</a>{% if a.created %}<form method="post" action="/analysis/{{ f.aid }}/analytic/delete" data-confirm="Remove this analytic? Its numbers and report are deleted. Messages stay."><input type="hidden" name="at" value="{{ a.created }}"><button class="dbx-minus dbx-minus-row" aria-label="Remove this analytic" data-act="minus">Remove</button></form>{% endif %}</div></details></li>{% endfor %}</ul>
 </details>
 {% else %}<a class="dbx-f dbx-empty" href="/analysis/{{ f.aid }}/analytics">{% include "_dbx_folder.html" %}<span class="dbx-chev go">{{ lu('chevron-right', 28) }}</span></a>{% endif %}
-{% for n in f.subfolders %}<div class="dbx-f dbx-uf" style="--depth:{{ n.depth }}">{% set gid = 'u' ~ n.id %}{% set uf = n %}{% include "_dbx_folder.html" %}<form method="post" action="/analysis/{{ f.aid }}/folders/{{ n.id }}/delete" data-confirm="Remove the folder {{ n.name }}? What is inside moves up one level."><button class="dbx-minus" aria-label="Remove folder {{ n.name }}" title="Remove folder">&minus;</button></form></div>{% set uf = none %}{% endfor %}
+{% for n in f.subfolders %}<div class="dbx-f dbx-uf" style="--depth:{{ n.depth }}">{% set gid = 'u' ~ n.id %}{% set uf = n %}{% include "_dbx_folder.html" %}<form method="post" action="/analysis/{{ f.aid }}/folders/{{ n.id }}/delete" data-confirm="Remove the folder {{ n.name }}? What is inside moves up one level."><button class="dbx-minus" aria-label="Remove folder {{ n.name }}" title="Remove folder" data-act="minus">Remove</button></form></div>{% set uf = none %}{% endfor %}
 {% endfor %}
-{% if v.folders %}<button type="button" class="dbx-f dbx-newf" data-fo-add data-action="/analysis/{{ v.folders[0].aid }}/folders/add" data-pick>{{ lu('plus', 20) }}<span>New folder</span></button>{% endif %}
+{% if v.folders %}<button type="button" class="dbx-f dbx-newf" data-fo-add data-action="/analysis/{{ v.folders[0].aid }}/folders/add" data-pick data-act="plus">New folder</button>{% endif %}
 </section>
 <dialog class="wp-dialog" id="fo-add" aria-labelledby="fo-add-h"><form method="post" action="/database" class="set-form"><h2 id="fo-add-h">New folder</h2>
 <label class="field">In<select data-fo-pick aria-label="Community">{% for f in v.folders %}<option value="{{ f.aid }}">{{ f.name }}</option>{% endfor %}</select></label>
 <label class="field">Name<input name="name" required maxlength="80" placeholder="For example: Support channels"></label>
-<div class="wd-act"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">{{ lu('plus', 18) }} Add folder</button></div></form></dialog>
+<div class="wd-act"><button type="button" class="btn" data-close data-act="x">Cancel</button><button class="btn primary" data-act="plus">Add folder</button></div></form></dialog>
 </div></div>
 {% endblock %}
