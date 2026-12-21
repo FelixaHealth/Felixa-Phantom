@@ -1,6 +1,7 @@
 // Voice recordings are turned into text in the browser (Whisper, in a worker): the recording stays on the device and only the sentences are sent.
 // A browser that cannot do this sends the recording to the server instead, as before.
 (() => {
+  const stamp = (() => { try { return new URL(document.currentScript.src).searchParams.get('v') || ''; } catch (e) { return ''; } })();      // changes with every release, so a device never keeps an old worker
   const form = document.querySelector('form.an-voicebox');
   const input = form && form.querySelector('input[type=file][data-voice]');
   if (!input) return;
@@ -41,7 +42,7 @@
 
   let worker = null, nextId = 1;
   function run(audio, model, language, onProgress) {
-    if (!worker) worker = new Worker('/static/whisper/worker.js', { type: 'module' });
+    if (!worker) worker = new Worker('/static/whisper/worker.js' + (stamp ? '?v=' + stamp : ''), { type: 'module' });
     const id = nextId++;
     return new Promise((resolve, reject) => {
       worker.onmessage = (e) => {
