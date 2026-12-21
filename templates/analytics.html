@@ -75,7 +75,8 @@
 <label class="rec-dd" title="Speech model">{{ lu('chart-column', 17) }}<select data-rec-model aria-label="Speech model"><option value="Xenova/whisper-tiny">Fast</option><option value="Xenova/whisper-base">Better</option></select></label>
 </div>
 <ol class="rec-tr" data-rec-tr aria-live="polite"></ol>
-<p class="rec-path" data-rec-path>{{ lu('folder', 16) }}<span data-rec-where>Not saved yet. Save keeps the recording and its text in a folder you choose.</span></p>
+<div class="rec-keep"><label>Name<input type="text" data-rec-name maxlength="80" autocomplete="off"></label><label>Folder<select data-rec-folder><option value="">{{ a.person_name or 'Community' }}</option>{% for f in rec_folders %}<option value="{{ f.id }}">{{ '— ' * (f.depth + 1) }}{{ f.name }}</option>{% endfor %}</select></label></div>
+<p class="rec-path" data-rec-path>{{ lu('folder', 16) }}<span data-rec-where>Not saved yet. Save keeps the recording and its text in this app, in the folder above.</span></p>
 <div class="rec-row">
 <button type="button" class="rec-ib stop" data-rec-stop aria-label="Stop recording" title="Stop recording">{{ lu('square', 22) }}</button>
 <button type="button" class="rec-ib pri" data-rec-save aria-label="Save" title="Save" disabled>{{ lu('save', 22) }}</button>

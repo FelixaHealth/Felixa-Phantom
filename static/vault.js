@@ -428,6 +428,7 @@
       })
       .catch(function () {}).then(function () { busy = false; });
   }
+  window.PhantomSync = sync;
   setTimeout(sync, 800);
   setInterval(sync, 15000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { sync(); } });

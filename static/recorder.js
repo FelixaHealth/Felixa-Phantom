@@ -1,6 +1,6 @@
 // The recording window: records the microphone, writes the words as they are spoken (timestamp and speaker on every line) and keeps the recording
-// on this device. Speech to text and the speaker guess both run in the browser (the same worker as a chosen file); nothing is uploaded until
-// "Continue analytics setup", and then only the sentences are sent.
+// inside the app, under a name, in a folder. Speech to text and the speaker guess both run in the browser (the same worker as a chosen file);
+// nothing is sent until Save, and nothing is written to the computer as a file.
 (() => {
   const win = document.getElementById('rec-win');
   if (!win) return;
@@ -11,16 +11,17 @@
   const two = (n) => String(n).padStart(2, '0');
   const clock = (sec) => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600); return (h ? h + ':' : '') + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60); };
   const el = { tr: $('[data-rec-tr]'), time: $('.rec-time'), wave: $('.rec-wave'), where: $('[data-rec-where]'), menu: $('[data-rec-menu]'), avs: $('[data-rec-avs]'),
-    lang: $('[data-rec-lang]'), model: $('[data-rec-model]'), stop: $('[data-rec-stop]'), save: $('[data-rec-save]'), open: $('[data-rec-open]'), clear: $('[data-rec-clear]'), go: $('[data-rec-go]'), dot: $('.rec-dot') };
+    name: $('[data-rec-name]'), folder: $('[data-rec-folder]'), lang: $('[data-rec-lang]'), model: $('[data-rec-model]'), stop: $('[data-rec-stop]'), save: $('[data-rec-save]'), open: $('[data-rec-open]'), clear: $('[data-rec-clear]'), go: $('[data-rec-go]'), dot: $('.rec-dot') };
   const open = (d) => { d.hidden = false; if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } };
   const shut = (d) => { if (d.close) { try { d.close(); } catch (e) {} } d.removeAttribute('open'); d.hidden = true; };
 
+  const UNSAVED = 'Not saved yet. Save keeps the recording and its text in this app, in the folder above.';
   let S = null;      // the take in progress: { pcm: Int16Array[], total, cursor, parts, labels, busy, stream, ctx, proc, mr, blobs, mime, t0, ended, tick, names, hidden, dir, saved }
   let labeler = null;
 
   const say = (t) => { el.where.textContent = t; };
   const fresh = () => ({ pcm: [], total: 0, cursor: 0, parts: [], labels: [], busy: false, stream: null, ctx: null, proc: null, mr: null, blobs: [], mime: '', t0: 0, ended: false, tick: null,
-    names: {}, hidden: new Set(), dir: S && S.dir || null, saved: false, stopping: false, lastLabel: 0, err: '' });
+    names: {}, hidden: new Set(), saved: false, kept: null, stopping: false, lastLabel: 0, err: '' });
 
   const seconds = () => S ? S.total / SR : 0;
   const nameOf = (i) => (S.names[i] || 'Speaker ' + (i + 1));
@@ -89,7 +90,7 @@
       S.cursor = upto;
       const off = from / SR;
       (done.sentences || []).forEach((s) => { if (s.text && /[\p{L}\p{N}]/u.test(s.text)) S.parts.push({ text: s.text, start: off + (s.start || 0), end: off + (s.end || 0) }); S.labels.length = S.parts.length; });
-      if (S.dir) say('Folder: ' + S.dir.name); else if (!S.saved) say('Not saved yet. Save keeps the recording and its text in a folder you choose.');
+      if (!S.saved) say(UNSAVED);
     } catch (e) { S.err = 'The speech model could not run here: ' + e.message; say(S.err); S.cursor = upto; }
     S.busy = false;
     if (S.parts.length && (final || Date.now() - S.lastLabel > 60000)) await relabel();
@@ -125,7 +126,7 @@
       const a = Int16Array.from(out); S.pcm.push(a); S.total += a.length;
     };
     src.connect(proc); proc.connect(ctx.destination);
-    try { const mr = new MediaRecorder(stream); S.mr = mr; S.mime = mr.mimeType || 'audio/webm'; mr.ondataavailable = (e) => { if (e.data && e.data.size) S.blobs.push(e.data); }; mr.start(1000); } catch (e) { S.mr = null; }
+    try { const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); S.mr = mr; S.mime = mr.mimeType || 'audio/webm'; mr.ondataavailable = (e) => { if (e.data && e.data.size) S.blobs.push(e.data); }; mr.start(1000); } catch (e) { S.mr = null; }
     S.tick = setInterval(() => {
       if (!S || S.stopping) return;
       el.time.textContent = clock(seconds()); paintWave(an);
@@ -136,6 +137,7 @@
     [el.save, el.open, el.clear, el.go].forEach((b) => { b.disabled = true; });
     el.clear.disabled = false;
     el.tr.textContent = ''; el.time.textContent = '00:00'; say('Recording. Keep this window open.'); draw();
+    el.name.value = defaultName(S.t0); el.name.readOnly = false; el.folder.disabled = false;
   }
 
   async function stop() {
@@ -147,42 +149,44 @@
     say('Writing out the last words…');
     while (S.busy) await new Promise((r) => setTimeout(r, 200));
     await transcribe(true); await relabel(); draw();
-    if (!S.parts.length && !S.err) say('No speech was heard.'); else if (!S.err) say(S.dir ? 'Folder: ' + S.dir.name : 'Not saved yet. Save keeps the recording and its text in a folder you choose.');
-    [el.save, el.open, el.clear].forEach((b) => { b.disabled = false; }); el.go.disabled = !S.parts.length;
+    if (!S.parts.length && !S.err) say('No speech was heard.'); else if (!S.err) say(UNSAVED);
+    [el.save, el.clear].forEach((b) => { b.disabled = false; }); el.go.disabled = !S.parts.length; el.open.disabled = true;
     el.stop.hidden = false;
   }
 
-  const stamp = () => { const d = new Date(S.t0); return d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()) + '-' + two(d.getHours()) + two(d.getMinutes()); };
+  const defaultName = (ms) => { const d = new Date(ms); return 'Recording ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + two(d.getHours()) + ':' + two(d.getMinutes()); };
   const audioBlob = () => new Blob(S.blobs, { type: S.mime || 'audio/webm' });
   const extOf = () => (/mp4/.test(S.mime) ? 'm4a' : /ogg/.test(S.mime) ? 'ogg' : 'webm');
-  const textOf = () => S.parts.map((p, i) => '[' + clock(p.start) + '] ' + (S.labels[i] == null ? 'Speaker' : nameOf(S.labels[i])) + ': ' + p.text).join('\n') + '\n';
+  const sentences = () => S.parts.map((p, i) => ({ text: p.text, start: Math.round(p.start * 10) / 10, end: Math.round(p.end * 10) / 10, speaker: S.labels[i] == null ? null : S.labels[i] + 1 }));
 
+  // Keeps the recording in the app. True once it is there.
   async function save() {
-    if (!S || !S.ended) return;
-    const base = 'recording-' + stamp(), audio = audioBlob(), text = new Blob([textOf()], { type: 'text/plain' });
+    const take = S, V = window.PhantomVoice;
+    if (!take || !take.ended || !V) return false;
+    if (take.saved) return true;
+    if (take.saving) return false;
+    take.saving = true; el.save.disabled = true; say('Saving in the app\u2026');
     try {
-      if (window.showDirectoryPicker) {
-        if (!S.dir) S.dir = await window.showDirectoryPicker({ mode: 'readwrite' });
-        for (const [name, blob] of [[base + '.' + extOf(), audio], [base + '.txt', text]]) { const f = await S.dir.getFileHandle(name, { create: true }); const w = await f.createWritable(); await w.write(blob); await w.close(); }
-        S.saved = true; say('Saved to the folder ' + S.dir.name + ': ' + base + '.' + extOf() + ' and ' + base + '.txt');
-      } else {
-        for (const [name, blob] of [[base + '.' + extOf(), audio], [base + '.txt', text]]) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-        S.saved = true; say('Saved to your Downloads folder: ' + base + '.' + extOf() + ' and ' + base + '.txt');
-      }
-    } catch (e) { if (e && e.name !== 'AbortError') say('Could not save: ' + (e.message || e)); }
+      const audio = audioBlob(), bytes = await audio.arrayBuffer();
+      const digest = V.toHex(await crypto.subtle.digest('SHA-256', bytes.byteLength ? bytes : new TextEncoder().encode(JSON.stringify(sentences()) + take.t0)));
+      take.kept = await V.keep({ name: el.name.value.trim() || defaultName(take.t0), folder_id: el.folder.value, sentences: JSON.stringify(sentences()),
+        recorded: V.localStamp(take.endedAt || Date.now()), seconds: String(Math.round(seconds() * 10) / 10), digest }, audio, 'recording.' + extOf());
+      take.saved = true; el.open.disabled = false; el.name.value = take.kept.name; el.name.readOnly = true; el.folder.disabled = true; say(take.kept.note);
+    } catch (e) { el.save.disabled = false; say('Could not save: ' + (e.message || e)); }
+    take.saving = false;
+    return take.saved;
   }
 
-  async function openFolder() {
-    if (window.showDirectoryPicker) {
-      try { S.dir = await window.showDirectoryPicker({ mode: 'readwrite', startIn: S.dir || 'downloads' }); say('Folder: ' + S.dir.name); } catch (e) { /* closed */ }
-    } else say(S && S.saved ? 'Your files are in the Downloads folder of this device (the Files app on a phone).' : 'Nothing is saved yet. Press Save first.');
+  // the saved recording with its transcript, in its folder
+  function openFolder() {
+    if (S && S.kept) location.href = appPath(S.kept.url);
   }
 
   function clearIt() {
     if (!S) return;
-    if ((S.parts.length || S.total > SR) && !window.confirm('Clear this recording and start a new one? Its audio and text are deleted from this window.' + (S.saved ? ' Files already saved stay where they are.' : ''))) return;
+    if ((S.parts.length || S.total > SR) && !S.saved && !window.confirm('Clear this recording and start a new one? It is not saved, so its audio and text are lost.')) return;
     if (S.stream) { S.stopping = true; clearInterval(S.tick); try { S.mr && S.mr.state !== 'inactive' && S.mr.stop(); } catch (e) {} S.stream.getTracks().forEach((t) => t.stop()); try { S.ctx.close(); } catch (e) {} }
-    const dir = S.dir; S = fresh(); S.dir = dir; S.ended = false;
+    S = fresh(); S.ended = false;
     el.tr.textContent = ''; el.time.textContent = '00:00'; el.dot.classList.remove('on'); el.stop.disabled = true;
     [el.save, el.open, el.clear, el.go].forEach((b) => { b.disabled = true; }); say('Cleared. Press the record button to start again.'); draw();
     start();
@@ -191,18 +195,11 @@
   async function goOn() {
     if (!S) return;
     if (S.stream) await stop();
-    if (!S.parts.length) return;
-    const V = window.PhantomVoice, bytes = await audioBlob().arrayBuffer();
-    const digest = V.toHex(await crypto.subtle.digest('SHA-256', bytes.byteLength ? bytes : new TextEncoder().encode(textOf() + S.t0)));
-    const items = [{ name: 'Recording ' + stamp(), digest, seconds: Math.round(seconds() * 10) / 10, recorded: V.localStamp(S.endedAt || Date.now()),
-      sentences: S.parts.map((p, i) => ({ text: p.text, start: Math.round(p.start * 10) / 10, end: Math.round(p.end * 10) / 10, speaker: S.labels[i] == null ? null : S.labels[i] + 1 })) }];
-    const post = document.createElement('form'); post.method = 'post'; post.action = appPath(V.form.dataset.transcript);
-    for (const [n, v] of [['items', JSON.stringify(items)], ['back', V.form.querySelector('input[name=back]').value]]) { const f = document.createElement('input'); f.type = 'hidden'; f.name = n; f.value = v; post.appendChild(f); }
-    document.body.appendChild(post); post.submit();
+    if (await save()) location.href = appPath(S.kept.next);
   }
 
   function close() {
-    if (S && (S.stream || (S.parts.length && !S.saved)) && !window.confirm(S.stream ? 'Stop the recording and close this window? The text so far is lost unless you saved it.' : 'Close this window? The recording is not saved yet.')) return;
+    if (S && (S.stream || ((S.parts.length || S.total > SR) && !S.saved)) && !window.confirm(S.stream ? 'Stop the recording and close this window? The text so far is lost unless you saved it.' : 'Close this window? The recording is not saved yet.')) return;
     if (S && S.stream) { S.stopping = true; clearInterval(S.tick); try { S.mr && S.mr.state !== 'inactive' && S.mr.stop(); } catch (e) {} S.stream.getTracks().forEach((t) => t.stop()); try { S.ctx.close(); } catch (e) {} }
     S = null; shut(win);
   }
@@ -215,7 +212,6 @@
     el.lang.addEventListener('change', () => { V.lang.value = el.lang.value; V.lang.dispatchEvent(new Event('change')); });
     el.model.addEventListener('change', () => { V.pick.value = el.model.value; V.pick.dispatchEvent(new Event('change')); });
   })();
-  if (!window.showDirectoryPicker) el.open.title = 'Where the files are';
 
   el.stop.addEventListener('click', stop); el.save.addEventListener('click', save); el.open.addEventListener('click', openFolder); el.clear.addEventListener('click', clearIt); el.go.addEventListener('click', goOn);
   $('[data-rec-x]').addEventListener('click', close);

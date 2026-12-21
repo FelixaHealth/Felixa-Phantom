@@ -588,3 +588,6 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
 
 // A form with data-confirm asks before it goes.
 document.addEventListener('submit', (e) => { const m = e.target.getAttribute && e.target.getAttribute('data-confirm'); if (m && !window.confirm(m)) e.preventDefault(); });
+
+// A kept recording's player: the address is set here so it also works behind the website, where the app sits under /phantom/app.
+document.querySelectorAll('audio[data-src]').forEach(a => { a.src = window.appPath ? window.appPath(a.dataset.src) : a.dataset.src; });
