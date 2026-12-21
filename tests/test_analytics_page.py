@@ -31,7 +31,8 @@ class Analytics(AppCase):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         start = page.index('id="win-source"')
-        win = page[start:page.index('</dialog>', page.index('class="an-added an-folders"', start))]      # the source pop-up is a dialog inside this window
+        popup_end = page.index('</dialog>', start)                                       # the Source window holds the popup, which is a dialog too
+        win = page[start:page.index('</dialog>', popup_end + 1)]
         self.assertNotIn('Added so far</h3>', win)
         self.assertIn('class="an-added an-folders"', win)
         self.assertGreater(win.index('class="an-added an-folders"'), win.index('class="members-box"'), 'the folders come at the end')
@@ -44,17 +45,66 @@ class Analytics(AppCase):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         win = page[page.index('id="win-source"'):]
-        for needle in ('data-sp-panel', 'data-kind="Text"', 'data-kind="Voice"', 'data-method="s"', 'All methods', 'Quick choice', 'class="sp-req"'):
+        for needle in ('data-sp-panel', 'data-kind="Text"', 'data-kind="Voice"', 'data-method="s"', 'All methods', 'Quick choice', 'data-sp-bubble'):
             self.assertIn(needle, win, needle)
-        self.assertEqual(win.count('class="sp-card'), 30, 'quick choice has 15 sources and Request has 15')
-        self.assertEqual(win.count('class="sp-req"'), 1)
-        self.assertNotIn('<details class="sp-req" open', win, 'the Request list is folded')
+        self.assertEqual(win.count('class="sp-card"'), 15, 'one card for each easy source')
+        self.assertNotIn('class="sp-req"', win, 'the list of hard sources is gone')
         for way in ('u', 'p', 't', 's'):
             self.assertIn(f'class="sp-form', win)
             self.assertIn(f'data-way="{way}"', win)
-        for name in ('Reddit', 'WhatsApp', 'Messages (SMS or iMessage)', 'Microsoft Teams', 'In-game chat'):
+        for name in ('Reddit', 'WhatsApp', 'Telegram', 'Zendesk', 'Intercom', 'Voice recording'):
             self.assertIn(f'data-name="{name}"', win, name)
-        self.assertIn('https://www.felixahealth.com/hermit/deciphier/', win, 'the one-click link for Messages is in the guide data')
+        for name in ('Facebook', 'Instagram', 'TikTok', 'X', 'Discord', 'Twitch', 'Slack', 'Microsoft Teams', 'Google Chat', 'Signal', 'Messages (SMS or iMessage)', 'In-game chat', 'Steam', 'App Store', 'Other'):
+            self.assertNotIn(f'data-name="{name}"', win, name)
+
+    def source_guides(self):
+        import json
+        import re
+        aid = self.with_chat()
+        page = self.client.get(f'/analysis/{aid}/analytics').text
+        win = page[page.index('id="win-source"'):]
+        guides = json.loads(re.search(r'<script type="application/json" id="src-guides">(.*?)</script>', win, re.S).group(1))
+        cards = re.findall(r'data-key="(\w+)" data-name="[^"]*" data-kind="\w+" data-opts="(\w+)" data-now="(\w+)"', win)
+        return win, guides, cards
+
+    def test_a_way_that_is_not_one_click_away_gets_short_steps_one_at_a_time_with_link_buttons(self):
+        win, guides, cards = self.source_guides()
+        self.assertEqual(len(cards), 15)
+        for key, opts, now in cards:
+            g = guides[key]
+            if 'u' in opts and key != 'voice':                                     # a recording file is one click; every other upload needs an export first
+                self.assertTrue(g['u'], f'{key}: uploading needs an export first, so it needs steps')
+            for step in g['u']:
+                self.assertLessEqual(len(step), 90, f'{key}: a step is one short line: {step}')
+            self.assertLessEqual(len(g['u']), 5, key)
+            for link in g['go']:
+                self.assertTrue(link[1].startswith('https://'), key)
+                self.assertLess(link[2] if len(link) > 2 else 0, len(g['u']) + 1, f'{key}: a link belongs to a step')
+        for key in ('reddit', 'whatsapp', 'email', 'zoom', 'meet', 'telegram', 'zendesk', 'intercom', 'bluesky'):
+            self.assertTrue(guides[key]['go'], f'{key}: a button to the page that helps')
+        for needle in ('data-sp-bubble', 'data-sp-n', 'data-sp-text', 'data-sp-prev', 'data-sp-next'):
+            self.assertIn(needle, win)
+        self.assertNotIn('data-sp-steps', win, 'the steps are not listed all at once')
+
+    def test_every_source_opens_the_same_popup_window_and_the_voice_one_can_enable_the_microphone(self):
+        win, guides, cards = self.source_guides()
+        self.assertEqual(win.count('<dialog class="sp-pop"'), 1, 'one popup window, filled in for the source that was chosen')
+        for needle in ('data-sp-logo', 'data-sp-title', 'data-sp-close', 'class="sp-pb"'):
+            self.assertIn(needle, win, needle)
+        import voice
+        for needle in ('data-sp-mic-row', 'data-sp-mic>Enable microphone'):                  # only where speech to text is installed, like the record button
+            (self.assertIn if voice.available() else self.assertNotIn)(needle, win, needle)
+        css = self.client.get('/static/style.css').text
+        self.assertIn('.sp-pop{--sc:#dc9114;box-sizing:border-box;width:min(560px,calc(100vw - 20px));height:min(600px,calc(100dvh - 24px))', css, 'the same size for every source')
+        self.assertIn('.sp-pop::backdrop', css)
+        js = self.client.get('/static/app.js').text
+        for key in ('panel.showModal', "panel.style.setProperty('--sc'", 'navigator.mediaDevices.getUserMedia({ audio: true })', "micShow('granted')", "micShow(e && (e.name === 'NotAllowedError'"):
+            self.assertIn(key, js)
+
+    def test_the_page_script_shows_one_step_at_a_time_and_the_box_with_the_last_step(self):
+        js = self.client.get('/static/app.js').text
+        for key in ('const showStep', "'Step ' + (at + 1) + ' of ' + list.length", 'f.hidden = !last', 'g[2] || 0'):
+            self.assertIn(key, js)
 
     def test_run_analysis_saves_every_choice_and_starts_the_check(self):
         aid = self.with_chat()

@@ -48,14 +48,14 @@ class ActionIcons(AppCase):
         self.assertIn('.dbx-f[open]>summary .dbx-xi{display:grid}', css)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class SourcePopups(AppCase):
     def test_every_source_opens_a_pop_up_window_with_its_own_logo(self):
         aid = self.new_analysis(name='Pop')
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        self.assertIn('<dialog class="sp-panel" data-sp-panel', page, 'the panel is a pop-up window, not a strip at the bottom')
+        self.assertIn('<dialog class="sp-pop" data-sp-panel', page, 'the panel is a pop-up window, not a strip at the bottom')
         self.assertIn('data-sp-logo', page)
         self.assertIn('showModal', (ROOT / 'static' / 'app.js').read_text())
+
+
+if __name__ == '__main__':
+    unittest.main()
