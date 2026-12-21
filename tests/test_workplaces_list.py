@@ -53,7 +53,8 @@ class RecordingWindow(AppCase):
     def test_the_source_window_has_icon_buttons_and_a_recording_window_with_one_row_of_icons(self):
         aid = self.new_analysis(name='Night Owls')
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        self.assertEqual(page.count('class="an-btn an-ibtn'), 2)             # choose a recording / record audio: icons, not big buttons
+        import voice
+        self.assertEqual(page.count('class="an-btn an-ibtn'), 2 if voice.available() else 1)      # choose a recording / record audio (only where speech to text is installed): icons, not big buttons
         self.assertIn('id="rec-win"', page)
         for hook in ('data-rec-stop', 'data-rec-save', 'data-rec-open', 'data-rec-clear', 'data-rec-go'):
             self.assertIn(hook, page, hook)
