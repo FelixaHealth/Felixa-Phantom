@@ -335,7 +335,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
 })();
 
 // Choose a source: every source is a card with one small button for each way to add messages (upload, paste, transcribe, scrape).
-// A button opens a panel at the bottom of the Source window with the steps and the box to fill in. Back closes the panel first.
+// A button opens a pop-up window for exactly that source, with the steps and the box to fill in. Back closes the panel first.
 (() => {
   const root = document.querySelector('[data-sp]');
   if (!root) return;
@@ -429,11 +429,15 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     c.classList.toggle('active', c === sel);
     c.querySelectorAll('.sp-q').forEach(q => q.setAttribute('aria-pressed', c === sel && q.dataset.way === way ? 'true' : 'false'));
   });
+  const reset = () => { stopRec(); say(''); panel.hidden = true; sel = null; way = null; mark(); };
   const closePanel = () => {
-    if (panel.hidden) return false;
-    stopRec(); say(''); panel.hidden = true; sel = null; way = null; mark();
+    if (panel.hidden && !panel.open) return false;
+    if (panel.close && panel.open) { try { panel.close(); } catch (e) {} }      // the close event below resets the state
+    panel.removeAttribute('open'); reset();
     return true;
   };
+  panel.addEventListener('close', () => { if (!panel.hidden) reset(); });      // Esc closes the pop-up window too
+  panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });      // a click on the dark area around it
   const choose = (card, w) => {
     stopRec(); say('');
     sel = card; way = w; mark();
@@ -452,8 +456,10 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     forms.forEach(f => { f.hidden = f.dataset.way !== w; });
     const ta = panel.querySelector('textarea[name=links]');
     if (ta) { if (!ta.dataset.ph0) ta.dataset.ph0 = ta.placeholder; ta.placeholder = (w === 's' && g.ph) || ta.dataset.ph0; }
+    const lg = card.querySelector('.src-lg'), pl = panel.querySelector('[data-sp-logo]');
+    if (pl) { pl.textContent = ''; if (lg) pl.appendChild(lg.cloneNode(true)); }      // the logo of exactly this source
     panel.hidden = false;
-    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (!panel.open) { if (panel.showModal) panel.showModal(); else panel.setAttribute('open', ''); }
     const f = panel.querySelector('.sp-form:not([hidden]) textarea');
     if (f) f.focus({ preventScroll: true });
   };

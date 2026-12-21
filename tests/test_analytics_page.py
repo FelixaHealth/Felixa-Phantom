@@ -31,7 +31,7 @@ class Analytics(AppCase):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         start = page.index('id="win-source"')
-        win = page[start:page.index('</dialog>', start)]
+        win = page[start:page.index('</dialog>', page.index('class="an-added an-folders"', start))]      # the source pop-up is a dialog inside this window
         self.assertNotIn('Added so far</h3>', win)
         self.assertIn('class="an-added an-folders"', win)
         self.assertGreater(win.index('class="an-added an-folders"'), win.index('class="members-box"'), 'the folders come at the end')
