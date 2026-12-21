@@ -56,6 +56,21 @@ class FoldersLook(AppCase):
         self.client.post(f'/analysis/{aid}/folders/{fid}/delete')
         self.assertEqual(self.store.folder_tree(aid), [])
 
+    def test_the_folders_you_make_are_cards_beside_the_community_folders(self):
+        aid, other = self.new_analysis('Raid Night'), self.new_analysis('Other')
+        self.client.post(f'/analysis/{aid}/folders/add', data={'name': 'Team A', 'icon': 'users', 'color': '#0e7490'})
+        top = self.store.folder_tree(aid)[0]['id']
+        self.client.post(f'/analysis/{aid}/folders/add', data={'name': 'Night shift', 'parent_id': str(top)})
+        page = self.client.get('/database').text
+        self.assertNotIn('dbx-sub', page)                                               # no small chips inside the community folder any more
+        self.assertGreaterEqual(page.count('class="dbx-f dbx-uf"'), 2)                  # one card each, in the same list as the community folders
+        self.assertIn('<b>Team A</b>', page)
+        self.assertIn('<b>Night shift</b>', page)
+        self.assertIn(f'action="/analysis/{aid}/folders/{top}/delete"', page)
+        self.assertIn('in Team A', page)                                                # a folder inside a folder says where it sits
+        self.assertIn('data-fo-pick', page)                                             # one "New folder" button; the dialog asks which community
+        self.assertIn(f'<option value="{other}">Other</option>', page)
+
     def test_the_folder_routes_land_on_the_folders_of_the_database(self):
         aid = self.new_analysis()
         r = self.client.post(f'/analysis/{aid}/folders/add', data={'name': 'Team A', 'icon': 'users', 'color': '#0e7490'})
