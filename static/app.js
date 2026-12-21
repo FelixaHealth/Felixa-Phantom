@@ -381,6 +381,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     if (recBtn) { recBtn.classList.remove('on'); recBtn.querySelector('span').textContent = 'Record audio'; }
   };
   if (recBtn) recBtn.addEventListener('click', async () => {
+    if (window.PhantomRec) { window.PhantomRec.open(); return; }      // the recording window (static/recorder.js)
     if (rec && rec.state === 'recording') { rec.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) { say('This browser cannot record. Choose a recording file instead.'); return; }
     try {
