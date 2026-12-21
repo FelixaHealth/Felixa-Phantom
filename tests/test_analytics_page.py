@@ -31,7 +31,8 @@ class Analytics(AppCase):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         start = page.index('id="win-source"')
-        win = page[start:page.index('</dialog>', start)]
+        popup_end = page.index('</dialog>', start)                                       # the Source window holds the popup, which is a dialog too
+        win = page[start:page.index('</dialog>', popup_end + 1)]
         self.assertNotIn('Added so far</h3>', win)
         self.assertIn('class="an-added an-folders"', win)
         self.assertGreater(win.index('class="an-added an-folders"'), win.index('class="members-box"'), 'the folders come at the end')
@@ -85,9 +86,21 @@ class Analytics(AppCase):
             self.assertIn(needle, win)
         self.assertNotIn('data-sp-steps', win, 'the steps are not listed all at once')
 
+    def test_every_source_opens_the_same_popup_window_and_the_voice_one_can_enable_the_microphone(self):
+        win, guides, cards = self.source_guides()
+        self.assertEqual(win.count('<dialog class="sp-pop"'), 1, 'one popup window, filled in for the source that was chosen')
+        for needle in ('data-sp-logo', 'data-sp-title', 'data-sp-close', 'class="sp-pb"', 'data-sp-mic-row', 'data-sp-mic>Enable microphone'):
+            self.assertIn(needle, win, needle)
+        css = self.client.get('/static/style.css').text
+        self.assertIn('.sp-pop{--sc:#dc9114;box-sizing:border-box;width:min(560px,calc(100vw - 20px));height:min(600px,calc(100dvh - 24px))', css, 'the same size for every source')
+        self.assertIn('.sp-pop::backdrop', css)
+        js = self.client.get('/static/app.js').text
+        for key in ('panel.showModal', "panel.style.setProperty('--sc'", 'navigator.mediaDevices.getUserMedia({ audio: true })', "micShow('granted')", "micShow(e && (e.name === 'NotAllowedError'"):
+            self.assertIn(key, js)
+
     def test_the_page_script_shows_one_step_at_a_time_and_the_box_with_the_last_step(self):
         js = self.client.get('/static/app.js').text
-        for key in ('const showStep', "'Step ' + (at + 1) + ' of ' + list.length", 'f.hidden = !last', 'card.after(panel)', 'g[2] || 0'):
+        for key in ('const showStep', "'Step ' + (at + 1) + ' of ' + list.length", 'f.hidden = !last', 'g[2] || 0'):
             self.assertIn(key, js)
 
     def test_run_analysis_saves_every_choice_and_starts_the_check(self):

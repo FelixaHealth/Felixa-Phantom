@@ -50,13 +50,15 @@
 </div>
 <section class="sp-sec" data-sp-quick><h3>Quick choice</h3><div class="sp-grid">{% for s in QUICK %}{{ card(s) }}{% endfor %}</div></section>
 <p class="sp-none" data-sp-none hidden>No source matches these choices. Clear a filter to see more.</p>
-<section class="sp-panel" data-sp-panel hidden aria-live="polite">
-<div class="sp-ph"><div><h3 data-sp-title></h3><p data-sp-hint></p></div><button type="button" class="sp-x" data-sp-close aria-label="Close this panel">&times;</button></div>
+<dialog class="sp-pop" data-sp-panel aria-labelledby="sp-pop-h">
+<div class="sp-ph"><span class="sp-pl" data-sp-logo aria-hidden="true"></span><div><h3 id="sp-pop-h" data-sp-title></h3><p data-sp-hint></p></div><button type="button" class="sp-x" data-sp-close aria-label="Close this window">&times;</button></div>
+<div class="sp-pb">
 <div class="sp-bubble" data-sp-bubble hidden role="group" aria-label="Steps"><p class="sp-bn" data-sp-n></p><p class="sp-bt" data-sp-text aria-live="polite"></p><div class="sp-links" data-sp-links></div><div class="sp-bb"><button type="button" class="sp-bback" data-sp-prev>Back</button><button type="button" class="sp-bnext" data-sp-next>Next</button></div></div>
 <div class="sp-forms">
 <form class="sp-form an-drop" data-way="u" data-drop method="post" action="/analysis/{{ a.id }}/upload" enctype="multipart/form-data" hidden><input type="hidden" name="back" value="analytics">
 {{ dropzone(title='Drop files here, or click to choose') }}</form>
 <form class="sp-form an-voicebox" data-way="t" data-drop method="post" action="/analysis/{{ a.id }}/add-voice" data-transcript="/analysis/{{ a.id }}/add-transcript" enctype="multipart/form-data" hidden><input type="hidden" name="back" value="analytics">
+{% if voice_ok %}<div class="sp-mic" data-sp-mic-row><span class="sp-mic-i" aria-hidden="true">{{ icon('mic') }}</span><p data-sp-mic-text>Microphone: not asked yet.</p><button type="button" class="sp-mic-b" data-sp-mic>Enable microphone</button></div>{% endif %}
 <div class="sp-vrow"><label class="an-btn an-ibtn" title="Choose a recording" aria-label="Choose a recording">{{ lu('file-up', 22) }}<input type="file" name="files" accept="{{ audio }}" multiple data-voice data-submit></label>{% if voice_ok %}<button type="button" class="an-btn an-ibtn sp-rec" data-sp-rec title="Record audio" aria-label="Record audio">{{ icon('mic') }}<span class="sr-only">Record audio</span></button>{% endif %}</div>
 <label class="vb-pick">Speech model <select class="vb-model"><option value="Xenova/whisper-tiny">Fast (about 40 MB, rougher)</option><option value="Xenova/whisper-base">Better (about 80 MB, slower)</option></select></label>
 <label class="vb-pick">Language spoken <select class="vb-lang"><option value="english">English</option><option value="spanish">Spanish</option><option value="french">French</option><option value="german">German</option><option value="portuguese">Portuguese</option><option value="italian">Italian</option><option value="dutch">Dutch</option><option value="polish">Polish</option><option value="turkish">Turkish</option><option value="russian">Russian</option><option value="arabic">Arabic</option><option value="hindi">Hindi</option><option value="chinese">Chinese</option><option value="japanese">Japanese</option><option value="korean">Korean</option></select></label>
@@ -69,6 +71,7 @@
 <textarea name="links" rows="3" placeholder="https://example.com/community/thread" aria-label="Web addresses, one per line, up to 5"></textarea>
 <details class="sp-about"><summary>What a link can and cannot read</summary><p class="small-note">Felixa Phantom fetches each public page from the internet and reads the text the page contains. That is the only time it connects outside this computer. Comments that a page loads with scripts after it opens (YouTube, Reddit, Instagram, Facebook, X) are not in that text, so they are not read. Comments written into the page itself, as on most forums and blogs, are read, but as plain lines of text with no names or times. Pages behind a login, such as Discord or WhatsApp, cannot be read from a link: export those and add the file.</p></details><button class="btn primary">Read these pages</button></form>
 </div>
-</section>
+</div>
+</dialog>
 <script type="application/json" id="src-guides">{{ GUIDES|tojson }}</script>
 </div>

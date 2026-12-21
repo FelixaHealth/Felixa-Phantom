@@ -336,7 +336,8 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
 
 // Choose a source: every source is a card with one small button for each way to add messages (upload, paste, transcribe, scrape).
 // The rule: a way that is one click away opens its box at once. A way that is not (an export to fetch first) opens a speech bubble under the card with short
-// steps, one at a time, and a button for each link that helps; the box appears at the last step. Back closes the panel first.
+// steps, one at a time, and a button for each link that helps; the box appears at the last step. Every source opens the same popup window (same size,
+// highlighted in the colour of the source); the voice popup also asks for the microphone. Back closes the popup first.
 (() => {
   const root = document.querySelector('[data-sp]');
   if (!root) return;
@@ -348,6 +349,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const cards = [...root.querySelectorAll('.sp-card')];
   const panel = root.querySelector('[data-sp-panel]'), none = root.querySelector('[data-sp-none]'), quick = root.querySelector('[data-sp-quick]');
   const title = panel.querySelector('[data-sp-title]'), hint = panel.querySelector('[data-sp-hint]');
+  const logo = panel.querySelector('[data-sp-logo]');
   const bubble = panel.querySelector('[data-sp-bubble]'), bn = bubble.querySelector('[data-sp-n]'), bt = bubble.querySelector('[data-sp-text]'), links = bubble.querySelector('[data-sp-links]');
   const prev = bubble.querySelector('[data-sp-prev]'), next = bubble.querySelector('[data-sp-next]');
   const forms = [...panel.querySelectorAll('.sp-form')];
@@ -441,26 +443,54 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     c.classList.toggle('active', c === sel);
     c.querySelectorAll('.sp-q').forEach(q => q.setAttribute('aria-pressed', c === sel && q.dataset.way === way ? 'true' : 'false'));
   });
+  const popOpen = () => !!panel.open;
+  const reset = () => { stopRec(); say(''); sel = null; way = null; mark(); };
   const closePanel = () => {
-    if (panel.hidden) return false;
-    stopRec(); say(''); panel.hidden = true; sel = null; way = null; mark();
+    if (!popOpen()) return false;
+    panel.close();                                               // the close event below tidies up
     return true;
   };
+  panel.addEventListener('close', reset);
+  panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });     // a click on the dimmed side closes it
+
+  // The microphone: ask for it here, so the browser's question comes from the window the person is looking at.
+  const micRow = panel.querySelector('[data-sp-mic-row]');
+  const micText = panel.querySelector('[data-sp-mic-text]'), micBtn = panel.querySelector('[data-sp-mic]');
+  const micSay = (state, text) => { if (!micRow) return; micRow.dataset.state = state; micText.textContent = text; micBtn.hidden = state === 'on'; if (recBtn) recBtn.disabled = state !== 'on'; };
+  const micShow = state => {
+    if (state === 'granted') micSay('on', 'Microphone is on.');
+    else if (state === 'denied') micSay('blocked', 'Microphone is blocked. Click the lock beside the address, set Microphone to Allow, then press the button.');
+    else micSay('ask', 'Microphone: not asked yet.');
+  };
+  const micCheck = async () => {
+    if (!micRow) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { micSay('none', 'This browser cannot record. Choose a recording file instead.'); micBtn.hidden = true; if (recBtn) recBtn.disabled = true; return; }
+    try { const p = await navigator.permissions.query({ name: 'microphone' }); micShow(p.state); p.onchange = () => micShow(p.state); } catch (e) { micShow('prompt'); }
+  };
+  if (micBtn) micBtn.addEventListener('click', async () => {
+    micBtn.disabled = true; micText.textContent = 'Waiting for your answer in the browser\u2026';
+    try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); micShow('granted'); }
+    catch (e) { micShow(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'denied' : 'prompt'); if (!(e && e.name === 'NotAllowedError')) micText.textContent = 'No microphone was found. Connect one, or choose a recording file instead.'; }
+    micBtn.disabled = false;
+  });
+
   const choose = (card, w) => {
     stopRec(); say('');
     sel = card; way = w; mark();
     const g = GUIDES[card.dataset.key] || { n: card.dataset.name, ph: '' };
     title.textContent = card.dataset.name + ' \u00b7 ' + NAMES[w];
     hint.textContent = card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
+    logo.textContent = ''; const lg = card.querySelector('.src-lg'); if (lg) logo.appendChild(lg.cloneNode(true));
+    const brand = card.querySelector('.src-logo'); panel.style.setProperty('--sc', (brand && brand.style.getPropertyValue('--brand')) || '#dc9114');
     const st = stepsFor(card.dataset.key, w);
     list = st.list; goes = st.go; at = 0;
-    card.after(panel);                                           // the bubble sits right under the card it belongs to
-    panel.hidden = false;
     if (list.length) { bubble.hidden = false; showStep(); }
     else { bubble.hidden = true; forms.forEach(f => { f.hidden = f.dataset.way !== w; }); }
     const ta = panel.querySelector('textarea[name=links]');
     if (ta) { if (!ta.dataset.ph0) ta.dataset.ph0 = ta.placeholder; ta.placeholder = (w === 's' && g.ph) || ta.dataset.ph0; }
-    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (!panel.open) { if (panel.showModal) panel.showModal(); else panel.setAttribute('open', ''); }
+    panel.querySelector('.sp-pb').scrollTop = 0;
+    if (w === 't') micCheck();
     if (!list.length) { const f = panel.querySelector('.sp-form:not([hidden]) textarea'); if (f) f.focus({ preventScroll: true }); }
   };
   cards.forEach(c => c.querySelectorAll('button[data-way]').forEach(b => b.addEventListener('click', () => choose(c, b.dataset.way))));
