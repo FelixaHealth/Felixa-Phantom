@@ -335,7 +335,8 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
 })();
 
 // Choose a source: every source is a card with one small button for each way to add messages (upload, paste, transcribe, scrape).
-// A button opens a panel at the bottom of the Source window with the steps and the box to fill in. Back closes the panel first.
+// The rule: a way that is one click away opens its box at once. A way that is not (an export to fetch first) opens a speech bubble under the card with short
+// steps, one at a time, and a button for each link that helps; the box appears at the last step. Back closes the panel first.
 (() => {
   const root = document.querySelector('[data-sp]');
   if (!root) return;
@@ -346,24 +347,21 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const AUDIO_FROM_EXPORT = ['zoom', 'meet', 'voice'];       // for these, the steps that fetch the file are also the steps for the recording
   const cards = [...root.querySelectorAll('.sp-card')];
   const panel = root.querySelector('[data-sp-panel]'), none = root.querySelector('[data-sp-none]'), quick = root.querySelector('[data-sp-quick]');
-  const req = root.querySelector('.sp-req'), count = root.querySelector('[data-sp-count]');
   const title = panel.querySelector('[data-sp-title]'), hint = panel.querySelector('[data-sp-hint]');
-  const how = panel.querySelector('[data-sp-how]'), steps = panel.querySelector('[data-sp-steps]'), links = panel.querySelector('[data-sp-links]');
+  const bubble = panel.querySelector('[data-sp-bubble]'), bn = bubble.querySelector('[data-sp-n]'), bt = bubble.querySelector('[data-sp-text]'), links = bubble.querySelector('[data-sp-links]');
+  const prev = bubble.querySelector('[data-sp-prev]'), next = bubble.querySelector('[data-sp-next]');
   const forms = [...panel.querySelectorAll('.sp-form')];
   const win = root.closest('dialog');
   let kind = 'All', method = 'all', sel = null, way = null;
 
   // Filters: the kind of messages, and the way to add them.
   const filter = () => {
-    let quickN = 0, reqN = 0;
+    let n = 0;
     cards.forEach(c => {
       const hit = (kind === 'All' || c.dataset.kind === kind || c.dataset.kind === 'Both') && (method === 'all' || c.dataset.opts.includes(method));
-      c.hidden = !hit;
-      if (hit) { if (c.classList.contains('hard')) reqN++; else quickN++; }
+      c.hidden = !hit; if (hit) n++;
     });
-    quick.hidden = !quickN; count.textContent = reqN + (reqN === 1 ? ' source' : ' sources');
-    req.hidden = !reqN; if ((kind !== 'All' || method !== 'all') && reqN) req.open = true;
-    none.hidden = !!(quickN || reqN);
+    quick.hidden = !n; none.hidden = !!n;
   };
   root.querySelectorAll('.sp-f').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.kind) kind = b.dataset.kind; else method = b.dataset.method;
@@ -411,19 +409,33 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     } catch (e) { stopRec(); say('The microphone is not available. Choose a recording file instead.'); }
   });
 
-  // What to do, for a source and a way of adding it.
+  // The steps for a source and a way. Only a way that needs something fetched first has steps; the others open their box at once.
   const stepsFor = (key, w) => {
-    const g = GUIDES[key]; if (!g) return { list: [], go: [] };
-    const n = g.n, go = g.go || [];
-    if (w === 'u' || (w === 't' && AUDIO_FROM_EXPORT.includes(key) && (g.u || []).length)) {
-      const list = (g.u && g.u.length ? g.u : ['Get the export file from ' + n + '.']).slice();
-      list.push(w === 'u' ? 'Drop the file in the box below, or click the box to choose it. It is read on this computer.' : 'Press Choose a recording below. It is turned into text on this computer. Nothing is uploaded.');
-      return { list, go };
+    const g = GUIDES[key]; if (!g || !(g.u || []).length) return { list: [], go: [] };
+    if (w === 'u' || (w === 't' && AUDIO_FROM_EXPORT.includes(key))) {
+      const list = g.u.slice();
+      list.push(w === 'u' ? 'Drop the file in the box below, or click the box to choose it.' : 'Press Choose a recording below. It becomes text on this computer.');
+      return { list, go: g.go || [] };
     }
-    if (w === 'p') return { list: ['Open ' + n + ' and select the messages you want read.', 'Copy them. On a Mac press Cmd+C, on Windows press Ctrl+C.', 'Paste them in the box below, one message per line, then press Add text.'], go: [] };
-    if (w === 's') return { list: ['Open the public page on ' + n + '.', 'Copy its address from the top of your browser.', 'Paste it in the box below, one address per line (up to 5), then press Read these pages.' + (g.js ? ' ' + n + ' loads many comments after the page opens, so a link may read only the post itself. For every comment, paste them or upload an export.' : '')], go: [] };
-    return { list: ['Find the audio or video file you want read.', 'Press Choose a recording below. It is turned into text on this computer. Nothing is uploaded.'], go: [] };
+    return { list: [], go: [] };
   };
+
+  let list = [], goes = [], at = 0;
+  const showStep = () => {
+    const last = at === list.length - 1;
+    bn.textContent = 'Step ' + (at + 1) + ' of ' + list.length;
+    bt.textContent = list[at];
+    links.textContent = '';
+    goes.filter(g => (g[2] || 0) === at).forEach(([label, url]) => {
+      if (!/^https:\/\//.test(url)) return;
+      const a = document.createElement('a'); a.className = 'sp-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = label + ' \u2197'; links.appendChild(a);
+    });
+    prev.hidden = at === 0; next.hidden = last;
+    forms.forEach(f => { f.hidden = !last || f.dataset.way !== way; });    // the box comes with the last step
+    if (!last) next.focus({ preventScroll: true });
+  };
+  prev.addEventListener('click', () => { if (at > 0) { at--; showStep(); } });
+  next.addEventListener('click', () => { if (at < list.length - 1) { at++; showStep(); } });
 
   const mark = () => cards.forEach(c => {
     c.classList.toggle('active', c === sel);
@@ -438,24 +450,18 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     stopRec(); say('');
     sel = card; way = w; mark();
     const g = GUIDES[card.dataset.key] || { n: card.dataset.name, ph: '' };
-    title.textContent = card.dataset.name + ' · ' + NAMES[w];
+    title.textContent = card.dataset.name + ' \u00b7 ' + NAMES[w];
     hint.textContent = card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
     const st = stepsFor(card.dataset.key, w);
-    steps.textContent = '';
-    st.list.forEach(x => { const li = document.createElement('li'); li.textContent = x; steps.appendChild(li); });
-    links.textContent = '';
-    st.go.forEach(([label, url]) => {
-      if (!/^https:\/\//.test(url)) return;
-      const a = document.createElement('a'); a.className = 'sp-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = label + ' ↗'; links.appendChild(a);
-    });
-    how.hidden = !st.list.length; how.open = w === 'u' || w === 't';   // the simple ways (paste, link) keep the steps folded
-    forms.forEach(f => { f.hidden = f.dataset.way !== w; });
+    list = st.list; goes = st.go; at = 0;
+    card.after(panel);                                           // the bubble sits right under the card it belongs to
+    panel.hidden = false;
+    if (list.length) { bubble.hidden = false; showStep(); }
+    else { bubble.hidden = true; forms.forEach(f => { f.hidden = f.dataset.way !== w; }); }
     const ta = panel.querySelector('textarea[name=links]');
     if (ta) { if (!ta.dataset.ph0) ta.dataset.ph0 = ta.placeholder; ta.placeholder = (w === 's' && g.ph) || ta.dataset.ph0; }
-    panel.hidden = false;
     panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    const f = panel.querySelector('.sp-form:not([hidden]) textarea');
-    if (f) f.focus({ preventScroll: true });
+    if (!list.length) { const f = panel.querySelector('.sp-form:not([hidden]) textarea'); if (f) f.focus({ preventScroll: true }); }
   };
   cards.forEach(c => c.querySelectorAll('button[data-way]').forEach(b => b.addEventListener('click', () => choose(c, b.dataset.way))));
   panel.querySelector('[data-sp-close]').addEventListener('click', () => closePanel());

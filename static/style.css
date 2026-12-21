@@ -2254,3 +2254,17 @@ details.rec-spk{display:block;height:auto;padding:0;background:none;border:0;bor
 @media(max-width:700px){.dbx-grid td{height:40px}.dbx-grid a,.dbx-grid span{min-width:32px;height:32px;padding:0 4px}.dbx-grid .on{min-width:46px}.dbx-ft small .w{display:none}}
 .dbx-ft b{flex:1 1 auto}.dbx-ft small{flex:none;max-width:60%}
 @media(max-width:700px){.dbx-ft small .w,.dbx-rt small .w{display:none}.dbx-ft small:has(.w){}}
+/* Source window: the panel is a speech bubble right under its card; steps come one at a time */
+.sp-panel{position:relative;grid-column:1/-1;max-height:none;overflow:visible;margin:6px 0 4px;padding:10px 12px;gap:8px;border-radius:16px;box-shadow:0 8px 20px -14px rgba(36,46,34,.5)}
+.sp-panel::before{content:"";position:absolute;top:-8px;left:28px;width:14px;height:14px;background:var(--panel,#fffdf7);border-left:1.5px solid #dc9114;border-top:1.5px solid #dc9114;transform:rotate(45deg)}
+.sp-ph h3{font-size:15px}.sp-ph p{margin:2px 0 0;font-size:13px;line-height:1.35}.sp-x{width:30px;height:30px}
+.sp-bubble{display:grid;gap:6px;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.sp-bn{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sp-bt{margin:0;font-size:16px;line-height:1.4;font-weight:600;color:var(--ink)}
+.sp-bubble .sp-links{margin:2px 0 0}
+.sp-bb{display:flex;gap:8px;justify-content:flex-end}
+.sp-bback,.sp-bnext{min-height:38px;padding:0 18px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.sp-bback{border:1px solid var(--line2);background:var(--field);color:var(--ink)}
+.sp-bnext{border:0;background:linear-gradient(180deg,#f6c453,#dc9114);color:#2a1d03}
+.sp-bubble[hidden],.sp-bback[hidden],.sp-bnext[hidden]{display:none}
+.sp-bubble:focus-within{outline:0}.sp-bback:focus-visible,.sp-bnext:focus-visible{outline:3px solid var(--gold-hi,#f6c453);outline-offset:2px}
