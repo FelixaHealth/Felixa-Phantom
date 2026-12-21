@@ -1003,7 +1003,7 @@ templates.env.globals.update(
     communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
     org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
-    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'whisper/worker.js'))).hexdigest()[:8])
+    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'whisper/worker.js', 'whisper/speakers.js'))).hexdigest()[:8])
 
 if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
     vault.wipe_all()
@@ -2426,6 +2426,40 @@ def add_link(aid: AnalysisId, links: str = Form(''), back: str = Form('')):
     return redirect(where, upload_message(added, problems))
 
 
+def voice_units(phrases, name: str, recorded: str = '', seconds=None) -> list:
+    """The messages of one recording. Each phrase is text, or {text, start, end, speaker} (seconds from the start of the recording, speaker 1, 2, ...).
+    A phrase that says when it was spoken gets a time: the recording's own clock (when it ended, as the device wrote it) minus its length plus the
+    phrase's start. A phrase that names a speaker gets 'Speaker N' as its writer. Both are optional: plain text still works."""
+    begin = None
+    try:
+        ended = datetime.datetime.strptime(recorded[:19].replace('T', ' '), '%Y-%m-%d %H:%M:%S')
+        length = float(seconds) if seconds is not None else 0.0
+        if datetime.datetime(2000, 1, 1) <= ended <= datetime.datetime.now() + datetime.timedelta(days=2) and 0 <= length <= 6 * 3600:
+            begin = ended - datetime.timedelta(seconds=length)
+    except (ValueError, TypeError):
+        pass
+    units, room = [], ingest.MAX_TEXT_CHARS
+    for phrase in phrases:
+        data = phrase if isinstance(phrase, dict) else {'text': phrase}
+        text = ' '.join(str(data.get('text') or '').split())[:room]
+        if not text:
+            continue
+        room -= len(text) + 1
+        when = None
+        try:
+            when = (begin + datetime.timedelta(seconds=max(0.0, float(data.get('start')))) ).strftime('%Y-%m-%d %H:%M:%S') if begin and data.get('start') is not None else None
+        except (ValueError, TypeError, OverflowError):
+            when = None
+        who = data.get('speaker')
+        speaker = f'Speaker {int(who)}' if isinstance(who, (int, float)) and not isinstance(who, bool) and 1 <= int(who) <= 12 else None
+        for unit in ingest.units_from_text(text, name, timestamp=when, mode='lines', clean=False):
+            unit['sender'] = speaker
+            units.append(unit)
+        if room <= 0:
+            break
+    return units
+
+
 @app.post('/analysis/{aid}/add-transcript')
 def add_transcript(aid: AnalysisId, items: str = Form(''), back: str = Form('')):
     """Stores text that the person's own browser made from a recording (Whisper runs in the page; the recording itself is never sent). The page
@@ -2454,8 +2488,7 @@ def add_transcript(aid: AnalysisId, items: str = Form(''), back: str = Form(''))
         if store.has_upload(aid, digest):
             problems.append(f'{name}: {REPEATED_FILE}')
             continue
-        text = '\n'.join(' '.join(str(x).split()) for x in sentences if str(x).strip())[:ingest.MAX_TEXT_CHARS]
-        units = ingest.units_from_text(text, name, mode='lines', clean=False)
+        units = voice_units(sentences, name, str(item.get('recorded') or ''), item.get('seconds'))
         if not units:
             problems.append(f'{name}: no speech was found')
             continue
@@ -2510,7 +2543,9 @@ def add_voice(aid: AnalysisId, files: List[UploadFile] = File(default=[]), back:
             continue
         finally:
             Path(tmp.name).unlink(missing_ok=True)
-        units = ingest.units_from_text('\n'.join(sentences), name, mode='lines', clean=False)
+        spoken = [{'text': str(x), 'start': getattr(x, 'start', None), 'speaker': getattr(x, 'speaker', None)} for x in sentences]
+        length = max([getattr(x, 'end', None) or 0 for x in sentences] or [0])
+        units = voice_units(spoken, name, datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), length)        # this device has no file date: the recording is taken to end now
         if not units:
             problems.append(f'{name}: no speech was found')
             continue

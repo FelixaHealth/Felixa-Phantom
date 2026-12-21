@@ -118,6 +118,81 @@ class Transcript(AppCase):
         self.assertIn('Choose a recording', flash(self.client.post(f'/analysis/{aid}/add-transcript', data={'items': '{not json', 'back': 'analytics'})))
         self.assertEqual(self.store.count_units(aid), 0)
 
+    def test_phrases_with_times_and_speakers_keep_both(self):
+        aid = self.new_analysis()
+        item = {'name': 'call.m4a', 'digest': hashlib.sha256(b'call').hexdigest(), 'seconds': 70, 'recorded': '2026-12-21 09:30:30',
+                'sentences': [{'text': 'Welcome to the call.', 'start': 0.0, 'end': 2.5, 'speaker': 1},
+                              {'text': 'Thanks for having me.', 'start': 2.5, 'end': 4.0, 'speaker': 2},
+                              {'text': 'Glad you could join.', 'start': 65.4, 'end': 67.0, 'speaker': 1}]}
+        self.assertIn('Imported 3', flash(self.post(aid, [item])))
+        units = self.store.units_for(aid)
+        who = [u['sender'] for u in units]
+        self.assertTrue(who[0] and who[1] and who[0] == who[2] != who[1], 'two people, the first speaking again at the end (the store gives each writer its own alias)')
+        self.assertEqual([u['timestamp'][:19] for u in units], ['2026-12-21 09:29:20', '2026-12-21 09:29:22', '2026-12-21 09:30:25'], 'the recording ended at 09:30:30 and lasted 70 s, so it began at 09:29:20')
+
+    def test_without_times_or_speakers_the_messages_are_plain_and_a_bad_date_is_ignored(self):
+        aid = self.new_analysis()
+        item = {'name': 'a.mp3', 'digest': hashlib.sha256(b'a').hexdigest(), 'seconds': 'x', 'recorded': 'last Tuesday',
+                'sentences': [{'text': 'Nothing is known here.', 'start': 3, 'speaker': 'two'}, 'And a plain one.']}
+        self.assertIn('Imported 2', flash(self.post(aid, [item])))
+        units = self.store.units_for(aid)
+        self.assertEqual([(u['sender'], u['timestamp']) for u in units], [(None, ''), (None, '')])
+
+    def test_the_worker_labels_speakers_and_keeps_the_phrase_times(self):
+        worker = (STATIC / 'whisper' / 'worker.js').read_text()
+        self.assertIn("from './speakers.js'", worker)
+        for needle in ('labelSpeakers(audio, parts)', 'start:', 'end:', 'speaker:'):
+            self.assertIn(needle, worker)
+        self.assertTrue((STATIC / 'whisper' / 'speakers.js').exists())
+        page = (STATIC / 'voice-browser.js').read_text()
+        self.assertIn('sentences: done.sentences', page)
+        self.assertIn('recorded: localStamp(file.lastModified)', page)
+
+
+class SpeakerLabels(unittest.TestCase):
+    """The best-guess grouping of phrases by how their voices sound (voice fallback on the server; the page has the same method in speakers.js)."""
+
+    @staticmethod
+    def voice(np, f0, tilt, seconds, seed):
+        rng = np.random.default_rng(seed)
+        t = np.arange(int(16000 * seconds)) / 16000
+        wobble = 1 + 0.03 * np.sin(2 * np.pi * 3 * t + seed)
+        x = sum((tilt ** k) / (k + 1) * np.sin(2 * np.pi * f0 * wobble * (k + 1) * t) for k in range(1, 30) if f0 * (k + 1) < 7500)
+        x = x * (0.6 + 0.4 * np.sin(2 * np.pi * 2.5 * t) ** 2) + 0.01 * rng.standard_normal(len(t))
+        return (x / np.max(np.abs(x)) * 0.5).astype('float32')
+
+    def test_two_different_voices_are_told_apart_and_numbered_in_order_of_speaking(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest('numpy is not installed')
+        import speakers
+        low, high = (lambda n: self.voice(np, 110, 0.93, 2.0, n)), (lambda n: self.voice(np, 230, 0.8, 2.0, n))
+        parts = [high(1), low(2), high(3), low(4)]
+        audio = np.concatenate([np.concatenate([p, np.zeros(8000, dtype='float32')]) for p in parts])
+        segments, at = [], 0.0
+        for p in parts:
+            segments.append({'start': at, 'end': at + len(p) / 16000})
+            at += len(p) / 16000 + 0.5
+        self.assertEqual(speakers.label_speakers(audio, segments), [0, 1, 0, 1])
+
+    def test_one_voice_or_too_little_audio_gives_no_labels(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest('numpy is not installed')
+        import speakers
+        one = np.concatenate([self.voice(np, 120, 0.9, 2.0, n) for n in (1, 2, 3)])
+        self.assertIsNone(speakers.label_speakers(one, [{'start': 0, 'end': 2}, {'start': 2, 'end': 4}, {'start': 4, 'end': 6}]))
+        self.assertIsNone(speakers.label_speakers(one, [{'start': 0, 'end': 0.3}, {'start': 0.3, 'end': 0.6}]))
+        self.assertIsNone(speakers.label_speakers(one, []))
+
+    def test_a_phrase_still_reads_as_text_and_carries_its_time_and_speaker(self):
+        import voice
+        phrase = voice.Phrase('Thanks for coming.', 1.5, 3.0, 2)
+        self.assertEqual(phrase, 'Thanks for coming.')
+        self.assertEqual((phrase.start, phrase.end, phrase.speaker), (1.5, 3.0, 2))
+
 
 if __name__ == '__main__':
     unittest.main()
