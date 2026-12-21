@@ -70,7 +70,7 @@
         var again = el('button', 'btn quiet', 'New link'); again.type = 'button';
         again.addEventListener('click', function () { change('invite', { email: m.email }, function (a) { invited(m.email, a); }); }); act.appendChild(again);
       }
-      var gone = el('button', 'btn quiet', m.status === 'invited' ? 'Cancel the invitation' : 'Remove'); gone.type = 'button';
+      var gone = el('button', 'btn quiet', m.status === 'invited' ? 'Cancel the invitation' : 'Remove'); gone.type = 'button'; gone.setAttribute('data-act', m.status === 'invited' ? 'x' : 'minus');
       gone.addEventListener('click', function () { if (window.confirm((m.status === 'invited' ? 'Cancel the invitation of ' : 'Remove ') + m.email + '?')) { change('remove', { email: m.email }); } });
       act.appendChild(gone); li.appendChild(act);
     }
@@ -83,7 +83,7 @@
     var r = el('select'); r.setAttribute('aria-label', 'Role');
     ['Collaborator', 'Guest'].concat(data.can_admin ? ['Admin'] : []).forEach(function (v) { var o = el('option', '', v); o.value = v; r.appendChild(o); });
     [n, e].forEach(function (i) { i.className = 'field-input'; i.style.cssText = 'padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--field);color:var(--ink);font:inherit;width:100%'; });
-    var go = el('button', 'btn primary', 'Add this member'); go.type = 'submit';
+    var go = el('button', 'btn primary', 'Add this member'); go.type = 'submit'; go.setAttribute('data-act', 'plus');
     var act = el('div', 'actions'); act.appendChild(el('span')); act.appendChild(go);
     f.appendChild(el('h3', '', 'Add a member')); f.appendChild(n); f.appendChild(e); f.appendChild(r); f.appendChild(act);
     f.addEventListener('submit', function (ev) {

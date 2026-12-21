@@ -21,7 +21,7 @@
 {% if view.sources|length > 1 %}<label>Source<select name="source" data-submit><option value="">All sources</option>{% for s in view.sources %}<option value="{{ s }}"{% if f.source == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>{% endif %}
 <label>Order<select name="sort" data-submit>{% for v, label in sorts %}<option value="{{ v }}"{% if f.sort == v %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
 <label class="fl-q">Word<input type="search" name="q" value="{{ f.q }}" placeholder="Find a word in the messages"></label>
-<button class="btn" type="submit">Apply</button>{% if view.filtered %}<a class="btn quiet" href="/analysis/{{ aid }}/flagged">Clear</a>{% endif %}
+<button class="btn" type="submit">Apply</button>{% if view.filtered %}<a class="btn quiet" href="/analysis/{{ aid }}/flagged" data-act="x">Clear</a>{% endif %}
 </form>
 {% if view.safety %}<p class="small-note">A model can be wrong. If a message describes a real risk to someone, follow your community's safety process or contact local emergency services.</p>{% endif %}
 <section class="panel"><div class="eyebrow">{{ view.matching }} of {{ view.total }} shown</div>
