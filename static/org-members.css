@@ -25,7 +25,7 @@
 .om-av{grid-area:a;width:52px;height:52px}.om-name{grid-area:n}.om-st{grid-area:s}.om-acts{grid-area:c}.om-role{grid-area:r;justify-self:start;min-width:0;font-size:15px;padding:6px 14px}
 .om-b{width:40px;height:40px}.om-b svg{width:26px;height:26px}
 }
-@media(max-width:700px){.om-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
 
 @media(max-width:700px){.orx-card.om .om-row{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"a n s c" "a r r r";padding:8px 2px}.orx-card.om .om-av{width:52px;height:52px}}
 

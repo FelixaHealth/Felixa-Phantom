@@ -13,19 +13,19 @@
 {% if members_on() %}<section class="orx-card om" data-orgmem aria-labelledby="orx-m">
 <div class="orx-h"><h2 id="orx-m">{{ lu('user', 40) }}<span>Members</span></h2><button type="button" class="orx-btn orx-plus" data-om-invite aria-label="Add members" title="Add members" hidden>{{ lu('plus', 26) }}</button></div>
 <ul class="om-list" data-om-list><li class="om-load">Loading.</li></ul>
-<template data-om-icons><i data-ic="crown">{{ lu('crown', 26) }}</i><i data-ic="shield">{{ lu('shield', 26) }}</i><i data-ic="users">{{ lu('users', 26) }}</i><i data-ic="pencil">{{ lu('pencil', 26) }}</i><i data-ic="trash">{{ lu('trash-2', 26) }}</i><i data-ic="clock">{{ lu('clock', 26) }}</i></template>
+<template data-om-icons><i data-ic="crown">{{ lu('crown', 26) }}</i><i data-ic="shield">{{ lu('shield', 26) }}</i><i data-ic="users">{{ lu('users', 26) }}</i><i data-ic="pencil">{{ lu('pencil', 26) }}</i><i data-ic="trash">{{ lu('minus', 26) }}</i><i data-ic="clock">{{ lu('clock', 26) }}</i></template>
 </section>
 <dialog class="wp-dialog om-dlg" id="om-dlg" aria-labelledby="om-dlg-h"><form method="dialog" class="set-form" data-om-form><h2 id="om-dlg-h">Invite</h2>
 <label class="field" data-om-f-name>Name<input name="name" maxlength="80" autocomplete="off"></label>
 <label class="field" data-om-f-mail>E-mail<input name="email" type="email" autocomplete="off"></label>
 <label class="field">Role<select name="role" data-om-role></select></label>
 <div class="om-note" data-om-note hidden></div><p class="mem-err" data-om-err hidden></p>
-<div class="wd-act"><button type="button" class="btn" data-om-cancel>Close</button><button class="btn primary" data-om-go>Save</button></div></form></dialog>
+<div class="wd-act"><button type="button" class="btn" data-om-cancel data-act="x">Close</button><button class="btn primary" data-om-go>Save</button></div></form></dialog>
 <link rel="stylesheet" href="/static/org-members.css"><script src="/static/org-members.js" defer></script>{% endif %}
 </div></div>
 <dialog class="wp-dialog" id="org-look" aria-labelledby="org-look-h"><form method="post" action="/organization/edit" class="set-form"><h2 id="org-look-h">Name, icon and colour</h2>
 <label class="field">Organization name<input name="org_name" value="{{ org.name }}" maxlength="80" placeholder="For example: Felixa"></label>{{ picker(org.icon, org.color) }}
-<fieldset class="lk-set"><legend class="field-legend">Logo (replaces the icon)</legend><div class="lg-row"><span class="lg-prev" data-lg-prev>{% if org.logo %}<img src="{{ org.logo }}" alt="">{% endif %}</span><label class="btn quiet lg-pick">Upload a logo<input type="file" accept="image/png,image/jpeg,image/webp" data-lg-file hidden></label><button type="button" class="btn quiet" data-lg-clear>Remove logo</button></div><input type="hidden" name="logo" value="{{ org.logo }}" data-lg-val></fieldset>
+<fieldset class="lk-set"><legend class="field-legend">Logo (replaces the icon)</legend><div class="lg-row"><span class="lg-prev" data-lg-prev>{% if org.logo %}<img src="{{ org.logo }}" alt="">{% endif %}</span><label class="btn quiet lg-pick">Upload a logo<input type="file" accept="image/png,image/jpeg,image/webp" data-lg-file hidden></label><button type="button" class="btn quiet" data-lg-clear data-act="minus">Remove logo</button></div><input type="hidden" name="logo" value="{{ org.logo }}" data-lg-val></fieldset>
 <script src="/static/org-logo.js" defer></script>
-<div class="wd-act"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div></form></dialog>
+<div class="wd-act"><button type="button" class="btn" data-close data-act="x">Cancel</button><button class="btn primary">Save</button></div></form></dialog>
 {% endblock %}

@@ -2,7 +2,7 @@
 {% block content %}
 <div class="shell"><div class="stage vc">
 {{ assets|safe }}
-{% if demo_loaded() %}<section class="panel demo-note"><p><strong>Demo data is loaded.</strong> A community of 100 invented people and a small team sit next to your own communities, so every page has something to show.</p><form method="post" action="/demo/remove"><button class="btn" type="submit">Remove the demo data</button></form></section>{% endif %}
+{% if demo_loaded() %}<section class="panel demo-note"><p><strong>Demo data is loaded.</strong> A community of 100 invented people and a small team sit next to your own communities, so every page has something to show.</p><form method="post" action="/demo/remove"><button class="btn" type="submit" data-act="minus">Remove the demo data</button></form></section>{% endif %}
 {% if empty %}<section class="panel dash-empty"><h2>No results yet</h2><p>Run your first analytics in a community, and its numbers appear here. Each later check adds a point to the lines.</p><div class="dash-empty-actions">{% if top_workplaces %}<a class="btn primary" href="/analysis/{{ top_workplaces[0].id }}/workspace">{{ icon('plus') }} Open {{ top_workplaces[0].name }}</a>{% else %}<a class="btn primary" href="/new">{{ icon('plus') }} Create a community</a>{% endif %}</div></section>
 {% else %}
 <details class="dash-filter"><summary><span>Filters</span><small>{% if f.workplace or f.kind or f.platform or f.range != 'all' %}Active{% else %}All communities · all time{% endif %}</small></summary><section class="panel"><form method="get" action="/dashboard" class="dash-form" id="dash-form"><div class="dash-filters">
@@ -11,7 +11,7 @@
 <label class="field">Platform<select name="platform" data-auto><option value="">All platforms</option>{% for p in f.platforms %}<option value="{{ p }}"{% if f.platform == p %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
 <label class="field">From<input type="date" name="from" value="{{ f['from'] }}"></label>
 <label class="field">To<input type="date" name="to" value="{{ f['to'] }}"></label></div>
-<div class="dash-ranges" role="group" aria-label="Period">{% for key, label, days in ranges %}<button class="chip-btn{% if f.range == key %} on{% endif %}" name="range" value="{{ key }}" type="submit">{{ label }}</button>{% endfor %}<button class="btn" type="submit">{{ icon('check') }} Apply dates</button>{% if f.workplace or f.kind or f.platform or f.range != 'all' %}<a class="btn quiet" href="/dashboard">Clear filters</a>{% endif %}</div></form></section></details>
+<div class="dash-ranges" role="group" aria-label="Period">{% for key, label, days in ranges %}<button class="chip-btn{% if f.range == key %} on{% endif %}" name="range" value="{{ key }}" type="submit">{{ label }}</button>{% endfor %}<button class="btn" type="submit">{{ icon('check') }} Apply dates</button>{% if f.workplace or f.kind or f.platform or f.range != 'all' %}<a class="btn quiet" href="/dashboard" data-act="x">Clear filters</a>{% endif %}</div></form></section></details>
 {% if none_in_view %}<section class="panel dash-empty"><h2>Nothing in this view</h2><p>No check matches these filters. Widen the period or choose All communities.</p></section>
 {% else %}
 <div class="dash-kpis">{% for k in kpis %}<div class="dash-kpi"><div class="dk-top"><i class="dk-ic">{{ icon(k.icon) }}</i><small>{{ k.label }}</small></div><strong>{{ k.value }}</strong><span>{{ k.sub }}{% if k.band %} · <b>{{ k.band }}</b>{% endif %}</span></div>{% endfor %}</div>

@@ -14,7 +14,7 @@
 <div class="cm-grp"><span>Against</span><div class="cm-seg"><a href="{{ link(against='previous') }}"{% if against == 'previous' %} class="on" aria-current="true"{% endif %}>Previous period</a><a href="{{ link(against='year') }}"{% if against == 'year' %} class="on" aria-current="true"{% endif %}>Same period last year</a></div></div>
 </nav>
 
-{% if not cards %}<section class="panel"><p>There are no communities to compare yet.</p><a class="btn primary" href="/communities/new">{{ icon('plus') }} Add a community</a></section>
+{% if not cards %}<section class="panel"><p>There are no communities to compare yet.</p><a class="btn primary" href="/communities/new" data-act="plus">Add a community</a></section>
 {% elif mode == 'communities' %}
 {% if t3d %}<section class="hcard cm-card"><h2>Health score, this period against the one before</h2><p class="small-note">One pair of bars for each community.</p>{{ bars3d(t3d, 'Health score of each community, now and in the period before', ['Period before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
 <section class="hcard cm-card"><div class="table-wrap cm-wide"><table class="cm-table"><caption class="sr-only">The last {{ days }} days of each community, with the change against the period before</caption>

@@ -18,13 +18,13 @@
         return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
       });
   }
-  function pick(email) { var h = 0, i; for (i = 0; i < email.length; i++) { h = (h * 31 + email.charCodeAt(i)) >>> 0; } return (h % 4) + 1; }
+  function pick(email) { var h = 0, i; for (i = 0; i < email.length; i++) { h = (h * 31 + email.charCodeAt(i)) >>> 0; } return (h % 7) + 1; }
   function badge(role) {
     var kind = role === 'Admin' ? 'admin' : role === 'Collaborator' ? 'mod' : 'member', b = el('span', 'om-role ' + kind);
     b.appendChild(icon(kind === 'admin' ? 'crown' : kind === 'mod' ? 'shield' : 'users')); b.appendChild(el('span', '', role)); return b;
   }
   function row(m) {
-    var li = el('li', 'om-row'), img = el('img', 'om-av'); img.src = (window.appPath ? window.appPath('/static/avatar-') : '/static/avatar-') + pick(m.email || m.name || '') + '.webp'; img.alt = ''; img.width = 56; img.height = 56; li.appendChild(img);
+    var li = el('li', 'om-row'), img = el('img', 'om-av'); img.src = (window.appPath ? window.appPath('/static/avatar-') : '/static/avatar-') + pick(m.email || m.name || '') + '.svg'; img.alt = ''; img.width = 56; img.height = 56; li.appendChild(img);
     li.appendChild(el('b', 'om-name', m.name || m.email)); li.appendChild(badge(m.role));
     var waiting = m.status === 'invited', st = el('span', 'om-st ' + (waiting ? 'wait' : 'on')); st.setAttribute('role', 'img'); st.setAttribute('aria-label', waiting ? 'Invited, waiting' : 'Active');
     if (waiting) { st.appendChild(icon('clock')); } li.appendChild(st);

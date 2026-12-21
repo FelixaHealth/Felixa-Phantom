@@ -89,8 +89,11 @@ class Analytics(AppCase):
     def test_every_source_opens_the_same_popup_window_and_the_voice_one_can_enable_the_microphone(self):
         win, guides, cards = self.source_guides()
         self.assertEqual(win.count('<dialog class="sp-pop"'), 1, 'one popup window, filled in for the source that was chosen')
-        for needle in ('data-sp-logo', 'data-sp-title', 'data-sp-close', 'class="sp-pb"', 'data-sp-mic-row', 'data-sp-mic>Enable microphone'):
+        for needle in ('data-sp-logo', 'data-sp-title', 'data-sp-close', 'class="sp-pb"'):
             self.assertIn(needle, win, needle)
+        import voice
+        for needle in ('data-sp-mic-row', 'data-sp-mic>Enable microphone'):                  # only where speech to text is installed, like the record button
+            (self.assertIn if voice.available() else self.assertNotIn)(needle, win, needle)
         css = self.client.get('/static/style.css').text
         self.assertIn('.sp-pop{--sc:#dc9114;box-sizing:border-box;width:min(560px,calc(100vw - 20px));height:min(600px,calc(100dvh - 24px))', css, 'the same size for every source')
         self.assertIn('.sp-pop::backdrop', css)

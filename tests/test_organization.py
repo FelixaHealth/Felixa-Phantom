@@ -324,7 +324,7 @@ class MembersCardOnTheOrganizationPage(AppCase):
     def test_files_exist(self):
         import pathlib
         root = pathlib.Path(__file__).resolve().parent.parent / 'static'
-        for name in ('org-members.js', 'org-members.css', 'avatar-1.webp', 'avatar-2.webp', 'avatar-3.webp', 'avatar-4.webp'):
+        for name in ('org-members.js', 'org-members.css', *[f'avatar-{n}.svg' for n in range(1, 8)]):
             self.assertTrue((root / name).exists(), name)
 
 
