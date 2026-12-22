@@ -2323,3 +2323,26 @@ summary.ia::-webkit-details-marker{display:none}
 @media screen{:root[data-theme="dark"] .om-b{background:#2a342b!important;border-color:#3b4a38!important}:root[data-theme="dark"] .om-b.edit{color:#e6c46a!important}:root[data-theme="dark"] .om-b.del{color:#f0a79b!important}:root[data-theme="dark"] .om-b:hover{background:#34402f!important}}
 .wp-rm .wp-rm-b.ia,.dbx-minus.ia{background:#fffefb!important;border:1px solid #d8b64a!important}.wp-rm .wp-rm-b.ia:hover,.dbx-minus.ia:hover{background:#f6efdf!important}
 @media screen{:root[data-theme="dark"] .wp-rm .wp-rm-b.ia,:root[data-theme="dark"] .dbx-minus.ia{background:#2a342b!important;border-color:#3b4a38!important}}
+
+/* Recordings kept in the app: the name and folder in the recording window, the rows in the Database folders, the transcript page. */
+.rec-keep{display:grid;grid-template-columns:3fr 2fr;gap:8px}
+.rec-keep label{display:flex;align-items:center;gap:6px;min-width:0;margin:0;font:700 13px var(--sans)}
+.rec-keep input,.rec-keep select{flex:1;min-width:0;width:100%;height:34px;margin:0;padding:0 8px;border-radius:10px;border:1px solid #e1d6b8;background:#fff;color:#16251d;font:600 13px var(--sans)}
+.dbx-rec{display:block;padding:0}
+.dbx-rec>a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:10px 14px;color:inherit;text-decoration:none}
+.dbx-rec .dbx-rt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dbx-rec .dbx-rt{min-width:0}
+.dbx-mic{display:grid;place-items:center;width:46px;height:44px;border-radius:12px;background:#f3ead2;color:#8a5a00}
+.dbx-urecs{margin-left:calc(10px + var(--depth,0) * 18px + 18px)}
+.rcd{display:flex;flex-direction:column;gap:12px;width:100%;max-width:760px;margin:0 auto}
+.rcd-back{margin:0}.rcd-back a{display:inline-flex;align-items:center;gap:4px;font:700 15px var(--sans)}
+.rcd-card{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border:1px solid #e3d9bd;border-radius:22px;background:linear-gradient(180deg,#fffdf8,#f9f4e6);color:#16251d}
+.rcd-card h1,.rcd-card h2,.rcd-card p{margin:0}.rcd-card h1{font-size:clamp(22px,4vw,28px);overflow-wrap:anywhere}.rcd-card h2{font-size:18px}
+.rcd-card audio{width:100%}
+.rcd-act{display:flex;flex-wrap:wrap;gap:8px}.rcd-act:empty{display:none}.rcd-act form{margin:0}
+.rcd-tr{list-style:none;margin:0;padding:0}
+.rcd-tr li{display:grid;grid-template-columns:auto auto 1fr;align-items:start;gap:10px;padding:8px 0;border-bottom:1px solid #eee5cb}.rcd-tr li:last-child{border-bottom:0}
+.rcd-s0{background:#14572b}.rcd-s1{background:#b7791f}.rcd-s2{background:#2d6cdf}.rcd-s3{background:#7c4dbd}.rcd-s4{background:#c2410c}.rcd-s5{background:#0e7490}
+.rcd-edit{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:0}.rcd-edit .field{flex:1 1 200px;margin:0}
+.rcd-card>form:last-child{margin:0;align-self:flex-start}
+@media(max-width:560px){.rec-keep{grid-template-columns:1fr}}
+@media screen{:root[data-theme="dark"] .rcd-card{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f;color:#f1ede2}:root[data-theme="dark"] .rcd-tr li{border-color:#34402f}:root[data-theme="dark"] .rec-keep input,:root[data-theme="dark"] .rec-keep select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}:root[data-theme="dark"] .dbx-mic{background:#2a342b;color:#e6c46a}}

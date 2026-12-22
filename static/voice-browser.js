@@ -62,7 +62,20 @@
     });
   }
 
-  window.PhantomVoice = { run, pick, lang, toHex, localStamp, form };      // the recording window uses the same speech worker and settings
+  // Keeps one recording inside the app: its sound, name, folder and sentences. Resolves with the app's answer {name, url, next, note}.
+  async function keep(fields, sound, filename) {
+    const body = new FormData();
+    for (const [name, value] of Object.entries(fields)) body.append(name, value);
+    if (sound && sound.size && sound.size <= 30000000) body.append('audio', sound, filename);
+    const r = await fetch(appPath(form.dataset.save), { method: 'POST', body, credentials: 'same-origin' });
+    let answer = null;
+    try { answer = await r.json(); } catch (e) { /* not an answer of this route */ }
+    if (!r.ok || !answer || !answer.url) throw new Error((answer && answer.error) || 'the app did not accept it (' + r.status + ').');
+    if (window.PhantomSync) window.PhantomSync();                // the device vault: copy the workspace to this device now
+    return answer;
+  }
+
+  window.PhantomVoice = { run, pick, lang, toHex, localStamp, form, keep };      // the recording window uses the same speech worker and settings
 
   input.addEventListener('change', async () => {
     const files = [...input.files];
@@ -83,7 +96,7 @@
           if (kind === 'download') say(`Downloading the speech model once: ${MB(m.loaded)} of ${MB(m.total)}`, m.total ? m.loaded / m.total : 0);
           else say(`Turning ${file.name} (about ${minutes} min) into text on this device${of}. Keep this page open.`);
         });
-        items.push({ name: file.name, digest, sentences: done.sentences, seconds: done.seconds, recorded: localStamp(file.lastModified) });
+        items.push({ file, digest, sentences: done.sentences, seconds: done.seconds, recorded: localStamp(file.lastModified) });
       }
     } catch (error) {
       say('The speech model could not run here: ' + error.message + ' Try the smaller model, or another browser.');
@@ -95,13 +108,17 @@
       input.disabled = false; input.value = '';
       return;
     }
-    say('Adding the text…', 1);
-    const post = document.createElement('form');
-    post.method = 'post'; post.action = appPath(form.dataset.transcript);
-    for (const [name, value] of [['items', JSON.stringify(items)], ['back', form.querySelector('input[name=back]').value]]) {
-      const f = document.createElement('input'); f.type = 'hidden'; f.name = name; f.value = value; post.appendChild(f);
+    say('Saving in the app…', 1);
+    let last = null;
+    try {
+      for (const item of items) {
+        last = await keep({ name: item.file.name.replace(/\.[^.]+$/, ''), sentences: JSON.stringify(item.sentences), seconds: String(item.seconds || ''), recorded: item.recorded, digest: item.digest }, item.file, item.file.name);
+      }
+    } catch (error) {
+      say('Could not save: ' + error.message);
+      input.disabled = false; input.value = '';
+      return;
     }
-    document.body.appendChild(post);
-    post.submit();
+    location.href = appPath(last.next);
   });
 })();

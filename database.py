@@ -1,10 +1,11 @@
 """The communities database: a month calendar with a dot on every day that has an analytic, and one folder for each community that lists its analytics.
 
-Reads counts and the dates the app keeps after each check. No message text and no name is read here."""
+Reads counts, the dates the app keeps after each check, and the names people gave their recordings. No message text is shown here."""
 import calendar
 import datetime as _dt
 
 import dashboard
+import recordings
 import store
 
 WEEKDAYS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')
@@ -52,7 +53,11 @@ def view(args, today=None) -> dict:
         mine = sorted(by_aid.get(w['id'], []), key=lambda r: r['when'], reverse=True)
         tree = store.folder_tree(w['id'])
         names = {fo['id']: fo['name'] for fo in tree}
-        folders.append({'subfolders': [{'id': fo['id'], 'name': fo['name'], 'icon': fo['icon'], 'color': fo['color'], 'depth': fo['depth'], 'sources': fo['sources'], 'parent': names.get(fo['parent_id']) or w['name']} for fo in tree], 'aid': w['id'], 'name': w['name'], 'platform': (a['platform'] or '') if a else '',
+        kept = recordings.listing(w['id'])
+        for r in kept:
+            r['when'] = _day(r['created_at'])
+            r['length'] = f"{int(r['seconds'] or 0) // 60}:{int(r['seconds'] or 0) % 60:02d}"
+        folders.append({'recordings': [r for r in kept if r['folder_id'] not in names], 'all_recordings': len(kept), 'subfolders': [{'recordings': [r for r in kept if r['folder_id'] == fo['id']], 'id': fo['id'], 'name': fo['name'], 'icon': fo['icon'], 'color': fo['color'], 'depth': fo['depth'], 'sources': fo['sources'], 'parent': names.get(fo['parent_id']) or w['name']} for fo in tree], 'aid': w['id'], 'name': w['name'], 'platform': (a['platform'] or '') if a else '',
                         'analytics': [{'when': r['when'], 'iso': r['when'].date().isoformat(), 'created': r.get('created'), 'n': r['n'], 'chosen': r['when'].date() == chosen} for r in mine]})
     want = args.get('open', '')
     opened = next((f['aid'] for f in folders if str(f['aid']) == want), None)

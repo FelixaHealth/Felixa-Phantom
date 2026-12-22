@@ -42,6 +42,7 @@ import analysis
 import bei_charts
 import communities
 import organization
+import confidential
 import config
 import dashboard
 import deescalation
@@ -64,6 +65,7 @@ import prices
 import track
 import updater
 import report
+import recordings
 import rules
 import report_export
 import store
@@ -809,6 +811,7 @@ def cross_site(request):
 # ---- request size ------------------------------------------------------------------------
 UPLOAD_PATH = re.compile(r'/analysis/\d+/(?:upload|raw-csv|add-voice)')
 PASTE_PATH = re.compile(r'/analysis/\d+/add-text')
+RECORDING_PATH = re.compile(r'/analysis/\d+/recordings')
 
 
 def body_limit(path):
@@ -820,6 +823,8 @@ def body_limit(path):
         return config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES + config.MAX_FORM_BYTES
     if PASTE_PATH.fullmatch(path):
         return config.MAX_UPLOAD_BYTES + config.MAX_FORM_BYTES
+    if RECORDING_PATH.fullmatch(path):
+        return recordings.MAX_AUDIO_BYTES + config.MAX_FORM_BYTES
     return config.MAX_FORM_BYTES
 
 
@@ -946,7 +951,7 @@ def members_on() -> bool:
 
 
 LICENCE_FEATURES = ((re.compile(r'^/analysis/[^/]+/(run-ai|run-vibe)$'), 'analysis'), (re.compile(r'^/new$'), 'analysis'),
-                    (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-transcript|add-text|upload|raw-csv)$'), 'upload'),
+                    (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-transcript|add-text|upload|raw-csv|recordings|recordings/[0-9]+/include)$'), 'upload'),
                     (re.compile(r'^/analysis/[^/]+/track/escalation'), 'heated'), (re.compile(r'^/analysis/[^/]+/track/empathy'), 'empathy'),
                     (re.compile(r'^/analysis/[^/]+/vibe$'), 'vibe'), (re.compile(r'^/analysis/[^/]+/sentiment$'), 'sentiment'), (re.compile(r'^/analysis/[^/]+/alerts$'), 'badges'),
                     (re.compile(r'^/analysis/[^/]+/track/'), 'tracks'), (re.compile(r'^/analysis/[^/]+/safety'), 'highrisk'),
@@ -2119,6 +2124,7 @@ def analytics_page(request: Request, aid: AnalysisId):
     ctx['period_options'] = list(ANALYTICS_PERIODS) + ([('custom', 'Custom dates: ' + (ctx['period_text'] or 'saved'))] if ctx['period_now'] == 'custom' else [])
     ctx['busy'] = bool(store.active_job(aid))
     ctx['evaluate'] = EVALUATE
+    ctx['rec_folders'] = store.folder_tree(aid)
     ctx['ran_before'] = bool(store.latest_vibe(aid) or analysis.metrics_for(aid))      # a check was already made with these choices: every light starts green
     return render(request, 'analytics.html', **ctx)
 
@@ -2427,6 +2433,15 @@ def add_link(aid: AnalysisId, links: str = Form(''), back: str = Form('')):
     return redirect(where, upload_message(added, problems))
 
 
+def seconds_of(value):
+    """A number of seconds from 0 to 6 hours, or None."""
+    try:
+        n = float(value)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    return round(n, 1) if 0 <= n <= 6 * 3600 else None
+
+
 def voice_units(phrases, name: str, recorded: str = '', seconds=None) -> list:
     """The messages of one recording. Each phrase is text, or {text, start, end, speaker} (seconds from the start of the recording, speaker 1, 2, ...).
     A phrase that says when it was spoken gets a time: the recording's own clock (when it ended, as the device wrote it) minus its length plus the
@@ -2455,6 +2470,7 @@ def voice_units(phrases, name: str, recorded: str = '', seconds=None) -> list:
         speaker = f'Speaker {int(who)}' if isinstance(who, (int, float)) and not isinstance(who, bool) and 1 <= int(who) <= 12 else None
         for unit in ingest.units_from_text(text, name, timestamp=when, mode='lines', clean=False):
             unit['sender'] = speaker
+            unit['offset'], unit['speaker_n'] = seconds_of(data.get('start')), int(who) if speaker else None      # for the kept transcript
             units.append(unit)
         if room <= 0:
             break
@@ -2495,6 +2511,150 @@ def add_transcript(aid: AnalysisId, items: str = Form(''), back: str = Form(''))
             continue
         added += store.add_upload(aid, name, units, digest) or 0
     return redirect(where, upload_message(added, problems))
+
+
+# ---- recordings kept in the app ---------------------------------------------------------------
+AUDIO_MIME = re.compile(r'(?:audio|video)/[a-z0-9.+-]{1,30}')
+
+
+def run_again(aid) -> str:
+    """After new messages: starts the check again with the choices already saved, when one was made before. A paid or outside service is never
+    sent anything on its own. Returns the sentence that tells the person what happens to the new messages."""
+    a = store.get_analysis(aid)
+    later = 'Press Run Analysis to include it in the results.'
+    if not (store.latest_vibe(aid) or analysis.metrics_for(aid)) or store.active_job(aid):
+        return later
+    gate = licence_gate()
+    if (gate is not None and not gate.allows('analysis')) or (a['engine'] and cloud.is_cloud(a['engine'])):
+        return later
+    start_job(aid, 'full')
+    return 'The analysis is running again with it now.' if store.active_job(aid) else later
+
+
+def into_check(aid, rec) -> str:
+    """Puts the messages of a kept recording into the check and says what happens next."""
+    if not rec['lines']:
+        return 'No speech was found in it, so there is nothing to analyze.'
+    phrases = [{'text': text, 'start': start, 'speaker': who} for start, who, text in rec['lines']]
+    units = voice_units(phrases, rec['name'], rec['recorded'] or '', rec['seconds'])
+    if not store.add_upload(aid, rec['name'], units, rec['digest']):
+        return 'It is already in the analysis.' if recordings.in_analysis(aid, rec['name']) else 'It was not added to the analysis: there is no room for more messages.'
+    store.move_source(aid, rec['name'], rec['folder_id'])
+    period = store.period_of(store.get_analysis(aid))
+    if any(period) and any(store.outside_period(u['timestamp'], period) for u in units):
+        return 'It is dated outside the time frame you chose, so a check leaves it out. Choose All dates to include it.'
+    return run_again(aid)
+
+
+@app.post('/analysis/{aid}/recordings')
+def recording_save(aid: AnalysisId, sentences: str = Form('[]'), name: str = Form(''), folder_id: str = Form(''), recorded: str = Form(''),
+                   seconds: str = Form(''), digest: str = Form(''), audio: UploadFile = File(None)):
+    """Keeps one recording in the app (its sound, name, folder and transcript) and adds its messages to the check. Answers the page's script with JSON."""
+    if not store.get_analysis(aid):
+        return JSONResponse({'error': 'That community was not found.'}, status_code=404)
+    try:
+        listed = json.loads(sentences)
+    except ValueError:
+        listed = None
+    digest = digest.lower()
+    if not isinstance(listed, list) or not re.fullmatch(r'[0-9a-f]{64}', digest):
+        return JSONResponse({'error': 'The recording could not be read.'}, status_code=400)
+    folder = int(folder_id) if folder_id.isdigit() and int(folder_id) in {r['id'] for r in store.folder_rows(aid)} else None
+    old = recordings.find(aid, digest)
+    if old:
+        url = f'/analysis/{aid}/recordings/{old["id"]}'
+        return JSONResponse({'name': old['name'], 'url': url, 'next': url, 'note': 'This recording is already saved.'})
+    title = recordings.unique_name(aid, file_label(name.strip() or 'Recording'))
+    sound = audio.file.read(recordings.MAX_AUDIO_BYTES + 1) if audio is not None else b''
+    mime = (audio.content_type or '').split(';')[0].strip().lower() if audio is not None else ''
+    kept = bool(sound) and recordings.room_for(len(sound))
+    length = seconds_of(seconds)
+    units = voice_units(listed, title, recorded, length)
+    lines = [[u.get('offset'), u.get('speaker_n'), u['text']] for u in (confidential.protect(units) if units else [])]
+    rid = recordings.save(aid, title, folder, recorded[:19], length, mime if AUDIO_MIME.fullmatch(mime) else 'audio/webm', sound if kept else None, digest, lines)
+    note = [f'Saved "{title}".']
+    if not kept:
+        note.append('Only the text was kept, not the sound (too large, or the workspace is full).')
+    if store.active_job(aid):
+        note.append('A check is running, so add it to the analysis from the recording when that has finished.')
+    else:
+        note.append(into_check(aid, recordings.get(aid, rid)))
+    text = ' '.join(note)
+    answer = JSONResponse({'name': title, 'url': f'/analysis/{aid}/recordings/{rid}',
+                           'next': f'/analysis/{aid}/workspace' if store.active_job(aid) else f'/analysis/{aid}/analytics', 'note': text})
+    answer.set_cookie('flash', quote(text), max_age=60, httponly=True, samesite='lax')
+    return answer
+
+
+def clock_text(value) -> str:
+    n = int(value or 0)
+    return (f'{n // 3600}:' if n >= 3600 else '') + f'{n // 60 % 60:02d}:{n % 60:02d}'
+
+
+@app.get('/analysis/{aid}/recordings/{rid}', response_class=HTMLResponse)
+def recording_page(request: Request, aid: AnalysisId, rid: int):
+    a, rec = store.get_analysis(aid), recordings.get(aid, rid)
+    if not a or not rec:
+        return not_found()
+    return render(request, 'recording.html', a=a, rec=rec, busy=bool(store.active_job(aid)), length=clock_text(rec['seconds']),
+                  included=recordings.in_analysis(aid, rec['name']), folders=store.folder_tree(aid),
+                  lines=[{'at': clock_text(start) if start is not None else '', 'who': who, 'text': text} for start, who, text in rec['lines']])
+
+
+@app.get('/analysis/{aid}/recordings/{rid}/audio')
+def recording_audio(request: Request, aid: AnalysisId, rid: int):
+    """The kept sound. Answers a byte range too: Safari and iPhones play nothing without it."""
+    found = recordings.audio(aid, rid) if store.get_analysis(aid) else None
+    if not found:
+        return Response(status_code=404)
+    data, mime = found
+    headers = {'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store'}
+    asked = re.fullmatch(r'bytes=(\d*)-(\d*)', request.headers.get('range', ''))
+    if asked and any(asked.groups()):
+        first, last = asked.groups()
+        start = int(first) if first else max(0, len(data) - int(last))
+        end = min(int(last), len(data) - 1) if first and last else len(data) - 1
+        if start > end:
+            return Response(status_code=416, headers={'Content-Range': f'bytes */{len(data)}'})
+        headers['Content-Range'] = f'bytes {start}-{end}/{len(data)}'
+        return Response(data[start:end + 1], status_code=206, media_type=mime, headers=headers)
+    return Response(data, media_type=mime, headers=headers)
+
+
+@app.post('/analysis/{aid}/recordings/{rid}/edit')
+def recording_edit(aid: AnalysisId, rid: int, name: str = Form(''), folder_id: str = Form('')):
+    rec = recordings.get(aid, rid) if store.get_analysis(aid) else None
+    if not rec:
+        return not_found()
+    here = f'/analysis/{aid}/recordings/{rid}'
+    if store.active_job(aid):
+        return redirect(here, 'Wait for the current task to finish before changing the recording.')
+    if name.strip() and file_label(name.strip()) != rec['name']:
+        recordings.rename(aid, rid, file_label(name.strip()))
+    recordings.move(aid, rid, int(folder_id) if folder_id.isdigit() and int(folder_id) in {r['id'] for r in store.folder_rows(aid)} else None)
+    return redirect(here, 'Saved.')
+
+
+@app.post('/analysis/{aid}/recordings/{rid}/include')
+def recording_include(aid: AnalysisId, rid: int):
+    rec = recordings.get(aid, rid) if store.get_analysis(aid) else None
+    if not rec:
+        return not_found()
+    here = f'/analysis/{aid}/recordings/{rid}'
+    if store.active_job(aid):
+        return redirect(here, 'Wait for the current task to finish before adding it.')
+    return redirect(here, into_check(aid, rec))
+
+
+@app.post('/analysis/{aid}/recordings/{rid}/delete')
+def recording_delete(aid: AnalysisId, rid: int):
+    rec = recordings.get(aid, rid) if store.get_analysis(aid) else None
+    if not rec:
+        return not_found()
+    if store.active_job(aid):
+        return redirect(f'/analysis/{aid}/recordings/{rid}', 'Wait for the current task to finish before deleting it.')
+    recordings.delete(aid, rid)
+    return redirect(f'/database?open={aid}', f'Deleted "{rec["name"]}".')
 
 
 @app.get('/whisper-models/{path:path}')

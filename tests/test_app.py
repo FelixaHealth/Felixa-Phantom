@@ -2803,7 +2803,7 @@ class BodyLimits(AppCase):
                 params = inspect.signature(route.endpoint).parameters.values()
                 large = any('UploadFile' in str(p.annotation) or getattr(p.default, 'dependency', None) is self.app.read_paste for p in params)
                 (takes if large else other).add(route.path.replace('{aid}', '1'))
-        self.assertEqual(takes, {'/analysis/1/upload', '/analysis/1/raw-csv', '/analysis/1/add-voice', '/analysis/1/add-text'})
+        self.assertEqual(takes, {'/analysis/1/upload', '/analysis/1/raw-csv', '/analysis/1/add-voice', '/analysis/1/add-text', '/analysis/1/recordings'})
         self.assertTrue(all(self.app.body_limit(p) > self.app.config.MAX_FORM_BYTES for p in takes))
         self.assertEqual({self.app.body_limit(p) for p in other}, {self.app.config.MAX_FORM_BYTES})
 
