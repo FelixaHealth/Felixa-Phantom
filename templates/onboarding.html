@@ -21,7 +21,7 @@
 {{ channel_grid(channels, channels_on, channel_other, 'Where people talk') }}
 <div class="bot-offer" id="discord-offer" {% if 'Discord' not in channels_on %}hidden{% endif %}><strong>Using Discord? Add the Vibe Check bot</strong>
 <p>The Vibe Check bot checks the mood of a Discord channel from inside Discord. Add it to your server with the button, choose the server in the window that opens, and the bot appears in your member list. This page stays open in this tab.</p>
-<p><a class="btn primary" href="{{ discord_url }}" target="_blank" rel="noopener noreferrer">{{ icon('link') }} Add the bot to my Discord server</a></p>
+<p><a data-act="link" class="btn primary" href="{{ discord_url }}" target="_blank" rel="noopener noreferrer">{{ icon('link') }} Add the bot to my Discord server</a></p>
 <p class="small-note">It asks Discord for five permissions: view channels, read message history, send messages, embed links and attach files. You approve them on Discord's own page, and you can remove the bot at any time. The bot works inside Discord and does not send messages to Felixa Phantom. To see a channel in a Felixa Phantom report, export the channel and add the file in a new check.</p>
 <details><summary>How to export a Discord channel</summary><ol><li>Use a channel export tool such as DiscordChatExporter, or request your data package from Discord.</li><li>Choose CSV or JSON, or copy the messages as text.</li><li>Press New on your community page and drop the file in.</li></ol></details></div>
 {% elif step == 5 %}
@@ -34,7 +34,7 @@
 <label class="option"><input type="checkbox" name="goals" value="Other" data-other="goal_other" {% if goal_other %}checked{% endif %}><span>Other</span></label></div></fieldset>
 <label class="field other-field" id="goal_other_wrap" {% if not goal_other %}hidden{% endif %}>Tell us what you want to find out <textarea name="goal_other" maxlength="480" placeholder="Describe it in your own words">{{ goal_other }}</textarea></label>
 {% endif %}
-<div class="actions">{% if step > 1 %}<a class="btn" href="/analysis/{{ a.id }}/step/{{ step - 1 }}">{{ icon('back') }} Back</a>{% else %}<span></span>{% endif %}<button class="btn primary">{% if step == last %}Create community{% else %}Continue {{ icon('arrow') }}{% endif %}</button></div>
+<div class="actions">{% if step > 1 %}<a data-act="back" class="btn" href="/analysis/{{ a.id }}/step/{{ step - 1 }}">{{ icon('back') }} Back</a>{% else %}<span></span>{% endif %}<button data-act="{% if step == last %}plus{% else %}next{% endif %}" class="btn primary">{% if step == last %}Create community{% else %}Continue {{ icon('arrow') }}{% endif %}</button></div>
 </form>
 </section>
 </div>{% endblock %}

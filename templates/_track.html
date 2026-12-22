@@ -8,7 +8,7 @@
 {% if c.flagged %}<p class="flag-line">{% if c.red %}<span class="flag-pill red"><i class="flag red">R</i> {{ c.red }} red</span>{% endif %}{% if c.yellow %}<span class="flag-pill yellow"><i class="flag yellow">Y</i> {{ c.yellow }} yellow</span>{% endif %}{% if not c.red and not c.yellow %}<span class="flag-pill none">No flags</span>{% endif %}<small>of {{ c.k }} parts</small></p>
 {% else %}<p class="flag-line"><span class="flag-pill none">Highest {{ c.highest }} in {{ c.highest_at }}</span></p>{% endif %}
 {{ c.figure|safe }}
-<p class="track-open"><a class="btn" href="/analysis/{{ aid }}/track/{{ c.key }}">{{ icon('arrow') }} See when and how</a></p></article>{% endfor %}</div></section>
+<p class="track-open"><a data-act="next" class="btn" href="/analysis/{{ aid }}/track/{{ c.key }}">{{ icon('arrow') }} See when and how</a></p></article>{% endfor %}</div></section>
 <section class="panel vc" id="track-together"><h2>Does empathy change conflict and heated language?</h2>
 {{ track_view.compare|safe }}
 <ul class="track-legend" data-toggle="trends-{{ aid }}-{{ key|default('x') }}"><li data-g="empathy"><i class="lg cat3"></i>Empathy</li><li data-g="conflict"><i class="lg crit"></i>Conflict</li><li data-g="escalation"><i class="lg warn"></i>Heated language</li>{% if track_view.de %}<li data-g="deescalation"><i class="lg blue"></i>Deescalation</li>{% endif %}<li data-g="highrisk"><i class="flag black">R</i> High Risk flag (held)</li></ul>

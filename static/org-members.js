@@ -63,7 +63,7 @@
   function open(kind, m) {
     mode = kind; target = m || null; errBox.hidden = true; noteBox.hidden = true; noteBox.textContent = ''; goBtn.hidden = false;
     var add = kind === 'invite'; title.textContent = add ? 'Invite' : 'Change the role'; fName.hidden = fMail.hidden = !add;
-    form.elements.name.value = ''; form.elements.email.value = ''; roles(add ? 'Collaborator' : m.role); goBtn.textContent = add ? 'Send the invitation' : 'Save';
+    form.elements.name.value = ''; form.elements.email.value = ''; roles(add ? 'Collaborator' : m.role); goBtn.textContent = add ? 'Send the invitation' : 'Save'; goBtn.setAttribute('data-act', add ? 'send' : 'save');
     if (dlg.showModal) { dlg.showModal(); } else { dlg.setAttribute('open', ''); }
   }
   function linkNote(email, a) {
@@ -72,8 +72,8 @@
     var url = location.origin + (window.appPath ? window.appPath('/vault/join') : '/vault/join') + '?token=' + encodeURIComponent(a.token);
     noteBox.appendChild(el('p', '', 'Send this link to ' + email + '. It works for ' + a.hours + ' hours and once.'));
     var inp = el('input'); inp.readOnly = true; inp.value = url; inp.setAttribute('aria-label', 'Invitation link'); inp.addEventListener('focus', function () { inp.select(); }); noteBox.appendChild(inp);
-    var copy = el('button', 'btn', 'Copy the link'); copy.type = 'button';
-    copy.addEventListener('click', function () { var ok = function () { copy.textContent = 'Copied'; }; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(ok, function () { inp.select(); }); } else { inp.select(); } });
+    var copy = el('button', 'btn', 'Copy the link'); copy.type = 'button'; copy.setAttribute('data-act', 'copy');
+    copy.addEventListener('click', function () { var ok = function () { copy.textContent = 'Copied'; copy.setAttribute('data-act', 'check'); }; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(ok, function () { inp.select(); }); } else { inp.select(); } });
     noteBox.appendChild(copy);
   }
   form.addEventListener('submit', function (ev) {

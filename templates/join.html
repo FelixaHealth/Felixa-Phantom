@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Join | Felixa Phantom</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/static/join.css"></head>
+<link rel="stylesheet" href="/static/join.css"><link rel="stylesheet" href="/static/actions.css"></head>
 <body><main data-join><img class="logo flogo" src="/logo-anim.webp" alt="Felixa Phantom" width="210" height="210">
 <h1 id="j-lead">Join</h1>
 <p id="j-who" role="status"></p>
@@ -9,13 +9,13 @@
 <input id="j-email" type="email" readonly autocomplete="username" aria-label="Your e-mail" style="letter-spacing:0">
 <input id="j-pw" type="password" autocomplete="new-password" placeholder="Choose a password" aria-label="Choose a password" style="letter-spacing:0;margin-top:10px">
 <p id="j-rule"></p>
-<button type="submit" id="j-go">Create my account</button>
+<button data-act="member" type="submit" id="j-go">Create my account</button>
 </form>
 <section id="j-done" hidden>
 <p id="j-plain">Your account is ready. Sign in with your e-mail and password.</p>
 <div id="j-keyblock" hidden><p>Add Felixa Phantom to your authenticator app, the app on your phone that shows a new 6-digit passcode every 30 seconds. You type that passcode every time you sign in.</p>
 <input id="j-key" readonly aria-label="Setup key" style="letter-spacing:1px"><a class="file" id="j-uri" href="#">Open in authenticator app</a></div>
-<button type="button" id="j-signin">Go to sign in</button>
+<button data-act="login" type="button" id="j-signin">Go to sign in</button>
 </section>
 <p id="j-msg" role="alert" aria-live="polite"></p>
-</main><script src="/static/join.js"></script></body></html>
+</main><script src="/static/actions.js"></script><script src="/static/join.js"></script></body></html>

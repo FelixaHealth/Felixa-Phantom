@@ -1,0 +1,47 @@
+/* Every icon button, on every page: a 30 px round face with a 16 px glyph, and a 44 px area to tap. */
+.ia:not(.dbx-newf):not(.dbx-minus-row):not(#_){width:30px!important;min-width:30px!important;max-width:30px!important;height:30px!important;min-height:0!important;padding:0!important;border-radius:50%!important;flex:none!important;gap:0!important;line-height:1!important;overflow:visible!important}
+.ia:not(.dbx-newf):not(.dbx-minus-row) svg.ic:not(#_){width:16px!important;height:16px!important;margin:0!important;padding:0!important;background:none!important}
+/* no !important here: a page that hides a button (print, or the Hermit app's frame around these pages) must still win */
+.ia{display:inline-flex;align-items:center;justify-content:center}
+.ia[hidden]:not(#_):not(#__){display:none!important}
+@media print{.ia.no-print:not(#_),.help-fab.ia:not(#_){display:none!important}}
+.ia .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* the tap area: wider than the face. :where keeps it from moving the buttons that are already placed absolutely or fixed */
+:where(.ia,.side-fold,.menu-btn,.rec-x,.sx-gt,.orx-av){position:relative}
+.ia:not(.dbx-minus-row)::after,.side-fold::after,.menu-btn::after,.rec-x::after,.sx-gt::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;min-width:100%;min-height:100%;transform:translate(-50%,-50%)}
+/* neighbours stand far enough apart that their tap areas do not cover each other */
+:has(>.ia+.ia),:has(>form>.ia):has(>.ia),:has(>form+form>.ia){column-gap:14px!important;row-gap:14px!important}
+/* the main action keeps its gold, a delete keeps its red */
+.ia.btn-gold:not(#_),.ia.an-run:not(#_){background:var(--metal-gold,#e8c14e)!important;color:#2a1d03!important;border:1px solid var(--metal-gold-edge,#9a7008)!important;box-shadow:none!important;text-shadow:none!important}
+.ia.an-run:disabled{opacity:.45}
+.ia.btn.danger:not(#_){background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+.ia.btn.danger .ic{color:#fff!important}
+.ia.sp-f[aria-pressed=true]:not(#_){border:2px solid #dc9114!important}
+/* the round "Ask Felixa" button: a dark glyph on its gold, and no inner disc */
+.help-fab.ia svg.ic:not(#_){color:#2a1d03!important}
+/* the edit, folder and remove buttons of a community card sit side by side */
+.wp-folder.ia,.wp-rm{margin-left:14px!important}
+/* "Collapse all" sits on the dark menu */
+.sidebar .sx-all.ia:not(#_){display:flex!important;margin:8px auto 0!important;background:transparent!important;border:1px solid var(--sx-line)!important;color:var(--sx-gold)!important}
+/* the closing tick of a setup window is its main action */
+.ia.an-wdone:not(#_){background:var(--metal-gold,#e8c14e)!important;color:#2a1d03!important;border:1px solid var(--metal-gold-edge,#9a7008)!important;box-shadow:none!important}
+/* the quick ways on a source card and the filter pills: the same face, the same tap area, and room between them */
+.sp-q:not(#_){position:relative;width:30px!important;min-width:30px!important;height:30px!important;min-height:0!important;padding:0!important;border-radius:50%!important;overflow:visible!important}
+.sp-q::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.sp-q .ic{width:16px!important;height:16px!important}
+.sp-qa:not(#_),.sp-fs:not(#_){gap:14px!important}
+a.btn.ia+a.btn.ia{margin-left:14px}
+/* the filter rows scroll sideways, which would cut the tap area off: give each row the full 44 px */
+.sp-fg:not(#_){padding:7px!important;min-height:44px}
+.sp-bar:not(#_){gap:0!important;padding:4px 6px!important}
+.an-fo-go.ia{margin-right:8px}
+[data-theme="dark"] .ia.btn.danger:not(#_) .ic{color:#2a0806!important}
+/* the sign-in screens stack their buttons in a column: each small one stands in the middle */
+.si .ia:not(#_),main[data-vault-open] .ia:not(#_){align-self:center!important;margin-left:auto!important;margin-right:auto!important}
+main[data-vault-open] .hr{justify-content:center;align-items:center;gap:14px}
+.ask-box .ia:not(#_):not(#__){margin:8px 7px 0!important;vertical-align:middle}
+#lic-lost-open.ia:not(#_){margin-top:14px!important}
+/* the recorder's "continue" button keeps one glyph, the arrow */
+.rec-ib.go svg:first-child:not(#_){display:none!important}
+/* the steps bubble and the microphone row of the Source pop-up: the way forward is gold */
+.ia.sp-bnext:not(#_),.ia.sp-mic-b:not(#_){background:var(--metal-gold,#e8c14e)!important;color:#2a1d03!important;border:1px solid var(--metal-gold-edge,#9a7008)!important;text-shadow:none!important}

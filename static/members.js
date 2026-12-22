@@ -38,12 +38,12 @@
     box.appendChild(el('p', '', 'Send this link to ' + note.email + '. It works for ' + note.hours + ' hours and once. They choose a password' + (note.passcode ? ' and add Felixa Phantom to their authenticator app.' : '.')));
     var inp = el('input'); inp.readOnly = true; inp.value = note.link; inp.setAttribute('aria-label', 'Invitation link'); inp.addEventListener('focus', function () { inp.select(); });
     box.appendChild(inp);
-    var row = el('div', 'row'), copy = el('button', 'btn quiet', 'Copy the link'); copy.type = 'button';
+    var row = el('div', 'row'), copy = el('button', 'btn quiet', 'Copy the link'); copy.type = 'button'; copy.setAttribute('data-act', 'copy');
     copy.addEventListener('click', function () {
-      var ok = function () { copy.textContent = 'Copied'; };
+      var ok = function () { copy.textContent = 'Copied'; copy.setAttribute('data-act', 'check'); };
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(note.link).then(ok, function () { inp.select(); }); } else { inp.select(); try { document.execCommand('copy'); ok(); } catch (e) { /* the text is selected */ } }
     });
-    var mail = el('a', 'btn quiet', 'Write the e-mail');
+    var mail = el('a', 'btn quiet', 'Write the e-mail'); mail.setAttribute('data-act', 'mail');
     mail.href = 'mailto:' + encodeURIComponent(note.email).replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Your invitation to Felixa Phantom') + '&body=' + encodeURIComponent('You are invited to Felixa Phantom. Open this link to choose your password:\n\n' + note.link + '\n\nThe link works for ' + note.hours + ' hours.');
     row.appendChild(copy); row.appendChild(mail); box.appendChild(row);
     return box;
@@ -67,7 +67,7 @@
     if (mine) {
       var act = el('div', 'mem-meta');
       if (m.status === 'invited') {
-        var again = el('button', 'btn quiet', 'New link'); again.type = 'button';
+        var again = el('button', 'btn quiet', 'New link'); again.type = 'button'; again.setAttribute('data-act', 'refresh');
         again.addEventListener('click', function () { change('invite', { email: m.email }, function (a) { invited(m.email, a); }); }); act.appendChild(again);
       }
       var gone = el('button', 'btn quiet', m.status === 'invited' ? 'Cancel the invitation' : 'Remove'); gone.type = 'button'; gone.setAttribute('data-act', m.status === 'invited' ? 'x' : 'minus');

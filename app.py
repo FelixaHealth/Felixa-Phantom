@@ -246,6 +246,7 @@ def login_page(error=False, wait=0):
     .keep{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 2px 14px}.keep input{width:18px;height:18px;margin:0;accent-color:#e8c14e}
     button{box-sizing:border-box;width:100%;padding:13px;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;color:#2a1d03;border:1px solid #9a7008;
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
+    .go{position:relative;display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;margin:0 auto;border-radius:50%}.go::after{content:"";position:absolute;inset:-8px;border-radius:50%}
     [role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px;margin:0 0 12px}
     #plain-http{background:rgba(0,0,0,.3);color:#ffe3a0;padding:12px 16px;border-radius:10px;font-size:15px;text-align:left}</style></head>
     <body><main><img class="logo flogo" src="/logo-anim.webp" alt="Felixa Phantom" width="210" height="210"><h1 class="sr">Sign in</h1>
@@ -256,7 +257,7 @@ def login_page(error=False, wait=0):
     <input id="username" name="username" type="text" placeholder="Username" autocomplete="username" required autofocus>
     <label class="sr" for="password">Password</label><input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
     <label class="keep"><input type="checkbox" name="keep" value="1" checked> Keep me signed in</label>
-    <button type="submit">Sign in</button></form></main>
+    <button type="submit" class="go" aria-label="Sign in" title="Sign in"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg></button></form></main>
     <script>""" + LOGIN_SCRIPT + """</script></body></html>""",
                         status_code=429 if wait else 401 if error else 200, headers={'Retry-After': str(wait)} if wait else None)
 
@@ -291,61 +292,61 @@ def vault_page(error='', paused=''):
     ask = licence.request_url()
     ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
     code_box = ('''<div id="lic-setup" class="si" hidden><h1 class="sr">Felixa Phantom</h1><p id="su-days" class="sr">Try Phantom free. No card needed.</p>
-    <button type="button" id="su-go" class="pri">Start free trial</button>
+    <button type="button" data-act="spark" id="su-go" class="pri">Start free trial</button>
     <div class="or" id="su-or"><span>or</span></div>
-    <button type="button" id="su-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Request access</span></button>
-    <button type="button" id="su-dl" class="alt"><img src="/apple-touch-icon.png" alt="" width="44" height="44" style="border-radius:10px"><span>Install app</span></button><div id="su-steps" class="steps" hidden></div>
+    <button type="button" data-act="request" id="su-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Request access</span></button>
+    <button type="button" data-act="install" id="su-dl" class="alt"><img src="/apple-touch-icon.png" alt="" width="44" height="44" style="border-radius:10px"><span>Install app</span></button><div id="su-steps" class="steps" hidden></div>
     <a class="back" href="https://www.felixahealth.com/phantom/">\u2190 Back to the website</a></div>
     <form id="lic-trial" hidden novalidate><h1 class="lk-h">Start free trial</h1><p id="su-trial-p">Your trial starts now. You can add people later.</p>
     <label class="fl" for="su-name">Your name</label><input id="su-name" autocomplete="name" maxlength="80">
     <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
     <label class="fl" for="su-org">Organisation name (optional)</label><input id="su-org" autocomplete="organization" maxlength="80">
-    <div class="hr"><button type="submit" id="su-start" class="pri">Start free trial</button><button type="button" id="su-back">Back</button></div></form>
+    <div class="hr"><button type="submit" data-act="spark" id="su-start" class="pri">Start free trial</button><button type="button" data-act="back" id="su-back">Back</button></div></form>
     <form id="lic-login" class="si sg" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters. You can change them later in Settings.</p>
     <label class="fl" for="lg-mail">E-mail</label><input id="lg-mail" type="email" readonly>
     <label class="fl" for="lg-pw">Password</label><input id="lg-pw" type="password" autocomplete="new-password">
-    <div class="hr"><button type="submit" id="lg-go" class="pri">Save login</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
+    <div class="hr"><button type="submit" data-act="save" id="lg-go" class="pri">Save login</button><button type="button" data-act="next" id="lg-skip" hidden>Continue</button></div></form>
     <form id="lic-ask" class="si sg" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p>Tell the Felixa team who you are. You get a code once they approve.</p>
     <label class="fl" for="rq-name">Your name</label><input id="rq-name" autocomplete="name" maxlength="80" style="letter-spacing:0">
     <label class="fl" for="rq-mail">Your e-mail</label><input id="rq-mail" type="email" autocomplete="email" maxlength="120" style="letter-spacing:0">
     <label class="fl" for="rq-org">Organisation</label><input id="rq-org" autocomplete="organization" maxlength="80" style="letter-spacing:0">
     <label class="fl" for="rq-note">Note (optional)</label><input id="rq-note" maxlength="300" style="letter-spacing:0">
     <fieldset id="rq-opts" class="opts" hidden></fieldset>
-    <div id="rq-confirm" class="ask-box" role="alert" hidden><span id="rq-confirm-t"></span><button type="button" id="rq-yes">Yes, send it</button><button type="button" class="file" id="rq-no">No</button></div>
-    <div class="hr"><button type="submit" id="rq-go" class="pri">Continue</button><button type="button" id="rq-back">Back</button></div></form>
+    <div id="rq-confirm" class="ask-box" role="alert" hidden><span id="rq-confirm-t"></span><button type="button" data-act="check" id="rq-yes">Yes, send it</button><button type="button" class="file" data-act="x" id="rq-no">No</button></div>
+    <div class="hr"><button type="submit" data-act="next" id="rq-go" class="pri">Continue</button><button type="button" data-act="back" id="rq-back">Back</button></div></form>
     <div id="lic-wait" class="si sg" hidden><h1 class="lk-h">Set up Phantom</h1><p id="wt-p">Your request was sent. Waiting for the Felixa team to approve it. You can leave this page open or come back later.</p>
     <p class="lk-msg" id="wt-msg" role="status" aria-live="polite"></p>
-    <div id="wt-cancel" class="ask-box" role="alert" hidden><span>Cancel your request? You can send a new one later.</span><button type="button" id="wt-yes">Yes, cancel it</button><button type="button" class="file" id="wt-no">No, keep waiting</button></div>
-    <div class="hr"><button type="button" id="wt-check" class="pri">Check now</button><button type="button" id="wt-stop">Cancel the request</button></div></div>
+    <div id="wt-cancel" class="ask-box" role="alert" hidden><span>Cancel your request? You can send a new one later.</span><button type="button" data-act="check" id="wt-yes">Yes, cancel it</button><button type="button" class="file" data-act="x" id="wt-no">No, keep waiting</button></div>
+    <div class="hr"><button type="button" data-act="refresh" id="wt-check" class="pri">Check now</button><button type="button" data-act="minus" id="wt-stop">Cancel the request</button></div></div>
     <div id="lic-code" class="si sg" hidden><h1 class="lk-h">Enter your code</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
     <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
-    <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="lic-code-back">Back</button><button type="button" id="mem-open" hidden>Sign in</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
+    <div class="hr"><button type="button" data-act="key" id="lic-go" class="pri">Activate</button><button type="button" data-act="back" id="lic-code-back">Back</button><button type="button" data-act="login" id="mem-open" hidden>Sign in</button></div><button type="button" data-act="help" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
     <form id="lic-member" class="si" hidden novalidate><h1 class="lk-h sr">Sign in</h1>
     <label class="fl" for="mem-mail">Email</label><input id="mem-mail" type="email" autocomplete="username">
     <div class="pwhead"><label class="fl" for="mem-pw">Password</label><button type="button" class="lnk" id="mem-forgot">Forgot password?</button></div>
-    <div class="pwwrap"><input id="mem-pw" type="password" autocomplete="current-password"><button type="button" class="eye" id="mem-eye" aria-label="Show password"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    <button type="submit" id="mem-go" class="pri">Sign in</button>
+    <div class="pwwrap"><input id="mem-pw" type="password" autocomplete="current-password"><button type="button" class="eye" id="mem-eye" aria-label="Show password" title="Show password"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <button type="submit" data-act="login" id="mem-go" class="pri">Sign in</button>
     <div class="or"><span>or</span></div>
-    <button type="button" id="mem-pk" class="alt"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg><span>Sign in with a passkey</span></button>
-    <button type="button" id="mem-back" class="alt"><svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg><span>Use a code</span></button>
-    <button type="button" id="mem-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Request access</span></button>
-    <button type="button" class="back" id="mem-set">&larr; Back</button></form>
+    <button type="button" data-act="key" id="mem-pk" class="alt"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg><span>Sign in with a passkey</span></button>
+    <button type="button" data-act="ticket" id="mem-back" class="alt"><svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg><span>Use a code</span></button>
+    <button type="button" data-act="request" id="mem-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Request access</span></button>
+    <button type="button" class="back" data-act="back" id="mem-set">&larr; Back</button></form>
     <form id="lic-forgot" class="si sg" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
     <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
     <p class="lk-msg" id="fg-msg" role="status" aria-live="polite"></p>
-    <div class="hr"><button type="submit" id="fg-go" class="pri">Send link</button><button type="button" id="fg-back">Back</button></div></form>
+    <div class="hr"><button type="submit" data-act="send" id="fg-go" class="pri">Send link</button><button type="button" data-act="back" id="fg-back">Back</button></div></form>
     <form id="lic-passcode" class="si sg" hidden novalidate><h1 class="lk-h">One more step</h1><p>Enter the 6 digits from your authenticator app.</p>
     <label class="fl" for="mem-code">Passcode</label><input id="mem-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
-    <div class="hr"><button type="submit" id="mem-code-go" class="pri">Continue</button><button type="button" id="mem-code-back">Back</button></div></form>
+    <div class="hr"><button type="submit" data-act="next" id="mem-code-go" class="pri">Continue</button><button type="button" data-act="back" id="mem-code-back">Back</button></div></form>
     <div id="lic-lost" class="si sg" hidden><h1 class="lk-h">I lost my code</h1><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
     <label class="fl" for="lic-mail">E-mail</label><input id="lic-mail" type="email" autocomplete="email" style="letter-spacing:0">
-    <div class="hr"><button type="button" id="lic-lost-go" class="pri">E-mail me a new code</button><button type="button" id="lic-lost-back">Back</button></div></div>
+    <div class="hr"><button type="button" data-act="mail" id="lic-lost-go" class="pri">E-mail me a new code</button><button type="button" data-act="back" id="lic-lost-back">Back</button></div></div>
     <div id="lic-pk" class="si sg" hidden><h1 class="lk-h">Signed in</h1><p class="lk-b">Lock this device with a passkey?</p>
     <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you; nothing about the passkey leaves it.</p>
-    <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
-    <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
-    <div id="lic-paused" class="si sg" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
-    <button type="button" id="lic-again">Enter a new code</button><button type="button" id="lic-ask-full">Ask for full access</button></div>
+    <button type="button" data-act="key" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
+    <button type="button" class="lnk" data-act="x" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
+    <div id="lic-paused" class="si sg" hidden><p id="lic-why"></p><a class="file" data-act="download" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
+    <button type="button" data-act="refresh" id="lic-again">Enter a new code</button><button type="button" data-act="request" id="lic-ask-full">Ask for full access</button></div>
     <style>
 #vault-msg:empty{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
@@ -429,7 +430,7 @@ main img.logo{display:none!important}
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/static/welcome.css"><script src="/static/theme.js"></script>
+    <link rel="stylesheet" href="/static/welcome.css"><link rel="stylesheet" href="/static/actions.css"><script src="/static/theme.js"></script>
     <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#242e22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:#242e22}
@@ -454,9 +455,9 @@ main img.logo{display:none!important}
     <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil-logo flogo" src="/logo-anim.webp" alt="Felixa Phantom" width="210" height="210"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
-    <button type="button" id="vault-new">Start a new workspace</button>
+    <button type="button" data-act="plus" id="vault-new">Start a new workspace</button>
     <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
-    <script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-form.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome-parallel.js" defer></script><script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
+    <script src="/static/actions.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-form.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome-parallel.js" defer></script><script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
 
 
 @app.get('/vault/open', response_class=HTMLResponse)
@@ -1008,7 +1009,7 @@ templates.env.globals.update(
     communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
     org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
-    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js'))).hexdigest()[:8])
+    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js'))).hexdigest()[:8])
 
 if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
     vault.wipe_all()
