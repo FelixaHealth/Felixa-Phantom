@@ -4124,7 +4124,7 @@ class Workplaces(AppCase):
                 self.assertEqual(self.client.get(path).status_code, 200, path + ' needs no sign-in')
             login = self.client.get('/login').text
             self.assertIn('href="/favicon.svg"', login)
-            self.assertIn('src="/logo-anim.webp"', login)
+            self.assertIn('src="/logo-anim.webp?v=2"', login)
             self.assertEqual(self.client.get('/static/style.css', follow_redirects=False).status_code, 303, 'the rest of /static still needs the sign-in')
 
     def test_several_places_can_be_chosen_and_each_keeps_its_tip_and_the_discord_offer(self):
