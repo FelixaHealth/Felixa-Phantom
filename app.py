@@ -73,6 +73,7 @@ import cloud
 import linkfetch
 import progress_report
 import voice
+import text_data
 import whisper_models
 import workplace
 from model import local_model_ready, local_models
@@ -774,7 +775,7 @@ def harden(response, path, request=None):
     response.headers['Content-Security-Policy'] = csp()
     if request is not None and request.headers.get('x-forwarded-proto', request.url.scheme).split(',')[0].strip().lower() == 'https':
         response.headers['Strict-Transport-Security'] = 'max-age=31536000'
-    if not path.startswith(('/static/', '/whisper-models/')):             # the speech model files hold nothing private: a device keeps them
+    if not path.startswith(('/static/', '/whisper-models/', '/text-data/')):   # speech model and language files hold nothing private: a device keeps them
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -1007,8 +1008,8 @@ templates.env.filters['long'] = lambda d: _long_date(d.isoformat())
 templates.env.globals.update(
     communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
     org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
-    max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
-    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js'))).hexdigest()[:8])
+    unit_limit=config.max_units, max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
+    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'device-read.js', 'chatdb.js', 'flatten.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js'))).hexdigest()[:8])
 
 if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
     vault.wipe_all()
@@ -2663,6 +2664,15 @@ def whisper_model_file(path: str):
     if found is None:
         return Response(status_code=404)
     return FileResponse(found, headers={'Cache-Control': 'public, max-age=31536000, immutable'})
+
+
+@app.get('/text-data/{name}')
+def text_data_file(name: str):
+    """A language file of the browser's text reader (screenshots), fetched the first time anyone asks and kept next to the data."""
+    found = text_data.get(name) if text_data.wanted(name) else None
+    if found is None:
+        return Response(status_code=404)
+    return FileResponse(found, media_type='application/octet-stream', headers={'Cache-Control': 'public, max-age=31536000, immutable'})
 
 
 @app.post('/analysis/{aid}/add-voice')

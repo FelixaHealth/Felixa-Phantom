@@ -273,6 +273,8 @@ def _units_from_json(data, source: str, clean: bool = True) -> list[dict]:
     """Chat exports: a list of messages, or an object holding one under 'messages'. A message's text is a string or, as Telegram writes
     a message with a link, a mention or formatting, a list of parts."""
     channel = None
+    if isinstance(data, dict) and data.get('schema') == 'phantom.screens.v1':       # the words the browser found in screenshots
+        return _units_from_screens(data, clean)
     if isinstance(data, dict):
         ch = data.get('channel')
         channel = ch.get('name') if isinstance(ch, dict) else (ch if isinstance(ch, str) else None)
@@ -289,6 +291,15 @@ def _units_from_json(data, source: str, clean: bool = True) -> list[dict]:
         elif isinstance(item, dict):
             rows.append(_plain_fields(item))
     return units_from_rows(rows, channel or source, clean=clean)
+
+
+def _units_from_screens(data: dict, clean: bool = True) -> list[dict]:
+    from . import screens
+    found = screens.messages(data)
+    if not found:
+        raise UnsupportedFileError('No messages were found in the screenshots. Try clearer or larger ones.')
+    units = (_unit(m['text'], screens.SOURCE, m['timestamp'], clean=clean, sender=m['sender']) for m in found[:MAX_READ_UNITS])
+    return [u for u in units if u]
 
 
 # ---- files -----------------------------------------------------------------------
