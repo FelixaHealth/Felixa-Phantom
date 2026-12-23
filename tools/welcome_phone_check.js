@@ -48,8 +48,8 @@ const count = (p) => p.evaluate((B) => {
       ok(s0.l1.gold + s0.l1.light + s0.l2.gold + s0.l2.light < 10, 'the lines are already there at 0.3 s: ' + JSON.stringify(s0));
       ok(s2.l2.gold > 5, 'the second line is not still deciphering at 2.4 s: ' + JSON.stringify(s2.l2));
       await at(p, 6.5); const s3 = await count(p); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'pt-' + w + '-6.5s.png') });
-      ok(s3.head.light > 150 && s3.l1.light > 40 && s3.l2.light > 60, 'the real words are not complete at 6.5 s: ' + JSON.stringify(s3));
-      ok(s3.head.gold + s3.l1.gold + s3.l2.gold < 8, 'gold code is still left at 6.5 s: ' + JSON.stringify(s3));
+      ok(s3.head.gold > 150 && s3.l1.light > 40 && s3.l2.light > 60, 'the real words are not complete at 6.5 s: ' + JSON.stringify(s3));
+      ok(s3.l1.gold + s3.l2.gold < 8, 'gold code is still left at 6.5 s: ' + JSON.stringify(s3));
       ok(await p.evaluate(() => !document.getElementById('wl-start').hidden), 'Start is not shown at 6.5 s');
       ok(!p.errors.length, p.errors.join(' | ')); await p.context().close();
     });

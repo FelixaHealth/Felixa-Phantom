@@ -1,4 +1,4 @@
-/* Welcome screen animation: the "Phantom Parallel" design. The floating Felixa F, with the name under it, over a starfield that a canvas draws, with constellations
+/* Welcome screen animation: the "Phantom Parallel" design. The floating Felixa F over a starfield that a canvas draws, with constellations
    and code beams that move between the four corners. The whole screen is drawn live from the first second; the Start button appears 3.5 seconds in. It needs no network. */
 (function () {
 'use strict';
@@ -138,8 +138,8 @@ function setMode() {
 }
 /* the words decipher: gold code stands where each letter will be, and the letters turn real one after another, left to right.
    welcome-copy.png holds the heading and the two lines; BAND gives the rows of each (in that picture), CUTS the columns of each letter, so a real letter is the picture itself and nothing is drawn twice. */
-var BAND = [[99, 157], [217, 249], [272, 305]], WHEN = [[.5, 1.1], [.9, 1.9], [1.2, 2.0]], CODE = '7402#9*6+8=5%31@4<>7?0&2/8:3{}5';
-var CUTS = [[[527,602],[606,645],[651,688],[690,740],[744,797],[803,865],[872,910]],[[484,499],[502,519],[523,526],[531,535],[538,555],[557,572],[587,603],[608,623],[628,643],[648,663],[666,675],[678,695],[699,723],[738,763],[768,785],[788,803],[808,811],[815,825],[827,844],[848,858],[860,875],[887,904],[906,923],[927,942],[947,956]],[[411,427],[430,447],[452,476],[482,506],[511,526],[531,546],[551,555],[558,567],[570,587],[598,608],[610,627],[641,656],[658,675],[678,694],[698,715],[729,745],[749,765],[769,786],[790,806],[810,813],[818,835],[848,862],[865,880],[882,894],[896,913],[926,943],[946,961],[967,970],[974,978],[983,998],[1002,1019],[1023,1027]]];
+var BAND = [[98, 158], [217, 249], [272, 305]], WHEN = [[.5, 1.1], [.9, 1.9], [1.2, 2.0]], CODE = '7402#9*6+8=5%31@4<>7?0&2/8:3{}5';
+var CUTS = [[[523,573],[578,632],[637,684],[689,744],[749,790],[795,842],[847,917]],[[484,499],[502,519],[523,526],[531,535],[538,555],[557,572],[587,603],[608,623],[628,643],[648,663],[666,675],[678,695],[699,723],[738,763],[768,785],[788,803],[808,811],[815,825],[827,844],[848,858],[860,875],[887,904],[906,923],[927,942],[947,956]],[[411,427],[430,447],[452,476],[482,506],[511,526],[531,546],[551,555],[558,567],[570,587],[598,608],[610,627],[641,656],[658,675],[678,694],[698,715],[729,745],[749,765],[769,786],[790,806],[810,813],[818,835],[848,862],[865,880],[882,894],[896,913],[926,943],[946,961],[967,970],[974,978],[983,998],[1002,1019],[1023,1027]]];
 function decipher(t, left, top) {
   if (!copyImg.complete || !copyImg.naturalWidth) return;
   var sc = copyImg.naturalWidth / 1440;

@@ -241,7 +241,7 @@ def login_page(error=False, wait=0):
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:#242e22}
     main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
-    .logo{display:block;width:min(150px,46vw);height:min(150px,46vw);margin:0 auto -14px}.flogo{object-fit:cover}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .logo{display:block;width:min(150px,46vw);height:min(150px,46vw);margin:0 auto 6px}.flogo{object-fit:cover}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .tag{margin:0 0 20px;font-size:15px;color:#e6efe8;text-wrap:balance}form{text-align:left}
     input[type=text],input[type=password]{box-sizing:border-box;width:100%;padding:13px 15px;margin:0 0 10px;font:inherit;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff}
     input::placeholder{color:rgba(255,255,255,.6)}input:focus{outline:2px solid #fbe9a6}
@@ -250,7 +250,7 @@ def login_page(error=False, wait=0):
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
     [role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px;margin:0 0 12px}
     #plain-http{background:rgba(0,0,0,.3);color:#ffe3a0;padding:12px 16px;border-radius:10px;font-size:15px;text-align:left}</style></head>
-    <body><main><img class="logo flogo" src="/logo-anim.webp" alt="Felixa Phantom" width="150" height="150"><h1 class="sr">Sign in</h1>
+    <body><main><img class="logo flogo" src="/logo-anim.webp?v=2" alt="Felixa Phantom" width="150" height="150"><h1 class="sr">Sign in</h1>
     <p class="tag">Felixa Phantom monitors your community to keep people safe online.</p>
     <p id="plain-http" role="alert" hidden>Sign-in needs a secure connection. This page is open over plain http, so your browser would not keep
     your sign-in and you would land back here. Open the app over https, or on the computer that runs it at http://127.0.0.1 (same port).</p>""" + message + """
@@ -395,8 +395,8 @@ body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){b
 main img.logo{display:none!important}
 .sil{display:none!important}
 .flogo{object-fit:cover}
-.sil-logo{display:block!important;width:165px!important;height:165px!important;margin:0 auto -20px!important}
-@media(max-width:600px),(max-height:800px){.sil-logo{width:130px!important;height:130px!important;margin:0 auto -16px!important}}
+.sil-logo{display:block!important;width:165px!important;height:165px!important;margin:0 auto -14px!important}
+@media(max-width:600px),(max-height:800px){.sil-logo{width:130px!important;height:130px!important;margin:0 auto -10px!important}}
 .sg h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
 .sg p{margin:0 0 8px!important;font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}
 .sg label{margin:10px 0 5px!important;font-size:16px!important}
@@ -453,7 +453,7 @@ main img.logo{display:none!important}
     button.lnk{width:auto;margin:16px auto 0;padding:6px 4px;background:none;border:0;box-shadow:none;color:#ffe9a0;font:600 15px system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
     .lk-msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#ffe3a0}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
-    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil-logo flogo" src="/logo-anim.webp" alt="Felixa Phantom" width="210" height="210"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil-logo flogo" src="/logo-anim.webp?v=2" alt="Felixa Phantom" width="210" height="210"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>

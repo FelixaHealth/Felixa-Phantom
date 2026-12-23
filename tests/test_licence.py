@@ -201,7 +201,7 @@ class Licence(VaultCase):
         member = page[page.index('id="lic-member"'):page.index('id="lic-forgot"')]
         for part in ('>Email</label>', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt">', 'Sign in with a passkey', 'Use a code</span>', 'id="mem-req" class="alt">', 'Request access</span>', 'id="mem-forgot">Forgot password?', '&larr; Back'):
             self.assertIn(part, member)
-        self.assertIn('src="/logo-anim.webp"', page)                      # the sign-in page shows the Felixa F with its name
+        self.assertIn('src="/logo-anim.webp?v=2"', page)                      # the sign-in page shows the Felixa F with its name
         self.assertNotIn('id="lic-lock"', page)                                            # the passkey lock is part of the sign-in page
         for part in ('id="lic-ask"', 'id="rq-confirm"', 'id="lic-wait"', 'id="wt-check"', 'id="rq-opts"', 'id="lic-ask-full"'):          # asking for full access lives on the paused screen
             self.assertIn(part, page)
