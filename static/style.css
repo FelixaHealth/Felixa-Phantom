@@ -2406,3 +2406,21 @@ summary.ia::-webkit-details-marker{display:none}
 /* Results: what only Ollama marked */
 .along-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.along-list li{border-left:3px solid var(--line2);padding:2px 0 2px 12px;break-inside:avoid}
 .along-list blockquote{margin:0;overflow-wrap:anywhere}.along-list small{color:var(--muted)}.along-note{font-weight:600}
+
+/* Timeframe and Volume: round choices in the colour of the window, one big number field, calm cards */
+.an-sel.has-chips{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.an-win .an-chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border:1px solid #efe7d6;border-radius:14px;background:#fffefb}
+.an-win .an-chip{min-height:40px;padding:0 16px;border:1.5px solid color-mix(in srgb,var(--wc,#dc9114) 40%,#fff);border-radius:999px;background:var(--wcs,#fff3d1);color:var(--wcd,#7a4a00);font:inherit;font-size:15px;font-weight:650;cursor:pointer;transition:background .15s,border-color .15s}
+.an-win .an-chip:hover:not(:disabled){border-color:var(--wc,#dc9114)}
+.an-win .an-chip[aria-checked=true]{background:var(--wc,#dc9114);border-color:var(--wc,#dc9114);color:#fff}
+.an-win .an-chip[aria-checked=true]::before{content:"\2713\00a0"}
+.an-win .an-chip:disabled{opacity:.45;cursor:not-allowed}
+.an-win .an-chip:focus-visible{outline:3px solid var(--wc,#dc9114);outline-offset:2px}
+.an-win .an-sub{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 16px;margin-top:10px;border:1px solid #efe7d6;border-radius:14px;background:#fffefb;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--wcd,#7a4a00)}
+.an-win .an-sub label{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink)}
+.an-win .an-sub input{min-height:44px;padding:0 12px;border:1.5px solid color-mix(in srgb,var(--wc,#dc9114) 40%,#fff);border-radius:12px;background:#fffefb;color:var(--ink);font:inherit;font-size:16px}
+.an-win .an-sub input[type=number]{width:150px;font-size:20px;font-weight:700;text-align:center}
+.an-win .an-sub input:focus{outline:0;border-color:var(--wc,#dc9114);box-shadow:0 0 0 3px color-mix(in srgb,var(--wc,#dc9114) 22%,transparent)}
+.an-win .an-sub>span{flex:0 0 100%}
+@media screen{:root[data-theme="dark"] .an-win .an-chips,:root[data-theme="dark"] .an-win .an-sub{background:#232c24;border-color:#34402f}:root[data-theme="dark"] .an-win .an-chip{background:#2a342b;border-color:#3b4a38;color:#f1ede2}:root[data-theme="dark"] .an-win .an-chip[aria-checked=true]{background:var(--wc,#dc9114);border-color:var(--wc,#dc9114);color:#fff}:root[data-theme="dark"] .an-win .an-sub input{background:#2a342b;border-color:#3b4a38;color:#f1ede2}}
+@media screen{:root[data-theme="dark"] .an-win .an-sub{color:#d9cba4}}
