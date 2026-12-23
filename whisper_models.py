@@ -16,7 +16,16 @@ MODELS = ('Xenova/whisper-tiny', 'Xenova/whisper-base')
 FILES = ('config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'normalizer.json',
          'added_tokens.json', 'special_tokens_map.json', 'vocab.json', 'merges.txt',
          'onnx/encoder_model_quantized.onnx', 'onnx/decoder_model_merged_quantized.onnx')
-WANTED = re.compile(r'(' + '|'.join(re.escape(m) for m in MODELS) + r')/resolve/main/(' + '|'.join(re.escape(f) for f in FILES) + r')')
+# The voice model that tells the speakers of a recording apart (WeSpeaker ResNet34, CC BY 4.0; 6.7 MB). Used by static/whisper/voices.js.
+SPEAKER_MODEL = 'onnx-community/wespeaker-voxceleb-resnet34-LM'
+SPEAKER_FILES = ('config.json', 'preprocessor_config.json', 'onnx/model_quantized.onnx')
+
+
+def _files_of(models, files):
+    return r'(?:' + '|'.join(re.escape(m) for m in models) + r')/resolve/main/(?:' + '|'.join(re.escape(f) for f in files) + r')'
+
+
+WANTED = re.compile(_files_of(MODELS, FILES) + '|' + _files_of((SPEAKER_MODEL,), SPEAKER_FILES))
 
 
 def folder() -> Path:

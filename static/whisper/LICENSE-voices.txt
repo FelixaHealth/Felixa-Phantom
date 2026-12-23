@@ -1,0 +1,7 @@
+The voice model used to tell the speakers of a recording apart
+
+WeSpeaker ResNet34 (LM), trained on VoxCeleb, by the WeSpeaker authors: https://github.com/wenet-e2e/wespeaker
+Used in its ONNX form: https://huggingface.co/onnx-community/wespeaker-voxceleb-resnet34-LM (file onnx/model_quantized.onnx, unchanged)
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+The model is not part of this repository. The app's server downloads it once and hands it to the browser, where it runs.

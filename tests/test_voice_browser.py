@@ -18,6 +18,14 @@ STATIC = Path(__file__).resolve().parent.parent / 'static'
 
 
 class ModelFiles(unittest.TestCase):
+    def test_the_voice_model_is_served_and_nothing_else_of_its_kind(self):
+        base = whisper_models.SPEAKER_MODEL + '/resolve/main/'
+        for ok in ('config.json', 'preprocessor_config.json', 'onnx/model_quantized.onnx'):
+            self.assertTrue(whisper_models.wanted(base + ok), ok)
+        for bad in (base + 'onnx/model.onnx', base + 'tokenizer.json', 'Xenova/whisper-tiny/resolve/main/onnx/model_quantized.onnx',
+                    'onnx-community/other/resolve/main/config.json'):
+            self.assertFalse(whisper_models.wanted(bad), bad)
+
     def test_only_the_files_of_the_two_models_are_served(self):
         ok = 'Xenova/whisper-tiny/resolve/main/onnx/encoder_model_quantized.onnx'
         self.assertTrue(whisper_models.wanted(ok))
