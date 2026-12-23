@@ -1,12 +1,12 @@
-/* Welcome screen animation: the supplied "Phantom Parallel" design. A 12-second intro video, then the frog loops over a starfield that a canvas draws, with constellations
-   and code beams that move between the four corners. The Start button appears 3.5 seconds into the intro. Nothing in it is a still picture, and it needs no network. */
+/* Welcome screen animation: the "Phantom Parallel" design. The floating Felixa F, with the name under it, over a starfield that a canvas draws, with constellations
+   and code beams that move between the four corners. The whole screen is drawn live from the first second; the Start button appears 3.5 seconds in. It needs no network. */
 (function () {
 'use strict';
 var w = document.getElementById('welcome');
 if (!w) return;
-var stage = document.getElementById('wl-stage'), intro = document.getElementById('wl-intro'), frog = document.getElementById('wl-frog'),
+var stage = document.getElementById('wl-stage'), logo = document.getElementById('wl-logo'), still = document.getElementById('wl-still'),
     matte = document.getElementById('wl-matte'), copyImg = document.getElementById('wl-copy'), uiImg = document.getElementById('wl-ui'), startBtn = document.getElementById('wl-start');
-if (!stage || !intro || !frog || !matte || !copyImg || !uiImg || !startBtn) return;
+if (!stage || !logo || !still || !matte || !copyImg || !uiImg || !startBtn) return;
 var root = document.documentElement, running = false, raf = 0, reduce = false;
 try { reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { /* no media queries */ }
 var offset=0;var queue=[2,3,0,1,3,2],step=1.95
@@ -130,62 +130,56 @@ function skyStart() { if (!sky) return; skyInit(); if (skyRaf) cancelAnimationFr
 function skyStop() { if (skyRaf) cancelAnimationFrame(skyRaf); skyRaf = 0; }
 window.addEventListener('resize', function () { if (!root.classList.contains('wl-on')) return; if ((window.innerHeight > window.innerWidth) !== pt) play(); else skyStart(); });
 var epoch = 0, pt = false;
-/* an upright phone gets the animation's own portrait layout: a live drawing from the first second, no wide intro video, nothing cropped */
+/* an upright phone gets the animation's own portrait layout, nothing cropped */
 function setMode() {
   var p = window.innerHeight > window.innerWidth;
   w.classList.toggle('wl-pt', p);
   if (p !== pt || !stage.dataset.m) { pt = p; stage.dataset.m = '1'; stage.width = pt ? 1080 : 2560; stage.height = pt ? 1812 : 1600; g.setTransform(2, 0, 0, 2, 0, 0); }
 }
-/* the words of the upright layout decipher, like the intro video does on a wide screen: gold code stands where each letter will be, and the letters turn real one after another, left to right.
+/* the words decipher: gold code stands where each letter will be, and the letters turn real one after another, left to right.
    welcome-copy.png holds the heading and the two lines; BAND gives the rows of each (in that picture), CUTS the columns of each letter, so a real letter is the picture itself and nothing is drawn twice. */
 var BAND = [[99, 157], [217, 249], [272, 305]], WHEN = [[.5, 1.1], [.9, 1.9], [1.2, 2.0]], CODE = '7402#9*6+8=5%31@4<>7?0&2/8:3{}5';
 var CUTS = [[[527,602],[606,645],[651,688],[690,740],[744,797],[803,865],[872,910]],[[484,499],[502,519],[523,526],[531,535],[538,555],[557,572],[587,603],[608,623],[628,643],[648,663],[666,675],[678,695],[699,723],[738,763],[768,785],[788,803],[808,811],[815,825],[827,844],[848,858],[860,875],[887,904],[906,923],[927,942],[947,956]],[[411,427],[430,447],[452,476],[482,506],[511,526],[531,546],[551,555],[558,567],[570,587],[598,608],[610,627],[641,656],[658,675],[678,694],[698,715],[729,745],[749,765],[769,786],[790,806],[810,813],[818,835],[848,862],[865,880],[882,894],[896,913],[926,943],[946,961],[967,970],[974,978],[983,998],[1002,1019],[1023,1027]]];
-function decipher(t) {
+function decipher(t, left, top) {
   if (!copyImg.complete || !copyImg.naturalWidth) return;
   var sc = copyImg.naturalWidth / 1440;
   for (var b = 0; b < 3; b++) {
-    var cuts = CUTS[b], n = cuts.length, y0 = BAND[b][0] - 3, y1 = BAND[b][1] + 4, dy = 530 + y0 / 2, dh = (y1 - y0) / 2, st = WHEN[b][0], du = WHEN[b][1];
+    var cuts = CUTS[b], n = cuts.length, y0 = BAND[b][0] - 3, y1 = BAND[b][1] + 4, dy = top + y0 / 2, dh = (y1 - y0) / 2, st = WHEN[b][0], du = WHEN[b][1];
     if (t < st) continue;
     for (var i = 0; i < n; i++) {
       var x0 = cuts[i][0] - 2, x1 = cuts[i][1] + 3, at = st + du * ((i / (n - 1 || 1)) * .8 + ((i * 37 + b * 11) % 10) / 10 * .2);
-      if (t >= at) { g.drawImage(copyImg, x0 * sc, y0 * sc, (x1 - x0) * sc, (y1 - y0) * sc, -90 + x0 / 2, dy, (x1 - x0) / 2, dh); continue; }
+      if (t >= at) { g.drawImage(copyImg, x0 * sc, y0 * sc, (x1 - x0) * sc, (y1 - y0) * sc, left + x0 / 2, dy, (x1 - x0) / 2, dh); continue; }
       g.save(); g.globalAlpha = Math.min(1, (t - st) * 4); g.fillStyle = '#ffcf69'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = b ? '13px Arial' : '700 30px Arial';
-      g.fillText(CODE[(Math.floor(t * 14) * 7 + i * 13 + b * 5) % CODE.length], -90 + (x0 + x1) / 4, dy + dh / 2); g.restore();
+      g.fillText(CODE[(Math.floor(t * 14) * 7 + i * 13 + b * 5) % CODE.length], left + (x0 + x1) / 4, dy + dh / 2); g.restore();
     }
   }
+}
+/* the logo picture: the moving one once it is playing, its still until then (and when the person asks for less motion) */
+function picture() {
+  var src = !reduce && logo.readyState >= 2 ? logo : (still.complete && still.naturalWidth ? still : null);
+  if (!src || !matte.complete) return;
+  ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, 960, 960); ctx.drawImage(src, 0, 0, 960, 960);
+  if (src === logo) { ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(matte, 0, 0); }
 }
 function tick(now) {
   if (!running) return;
-  if (frog.readyState >= 2 && matte.complete) {
-    ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(frog, 0, 0);
-    ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(matte, 0, 0);
-    if (pt) {
-      var t = reduce ? 12 : (now - epoch) / 1000, k = Math.min(1, Math.max(0, (t - 3.2) / 1));
-      g.save(); paint(g, v, t, true, true); g.restore();
-      decipher(t);
-      g.globalAlpha = k; g.drawImage(uiImg, 0, 158, 720, 142, -90, 688, 720, 142); g.globalAlpha = 1;
-      startBtn.hidden = t < 3.5;
-    } else {
-      g.save(); paint(g, v, 12 + (now - epoch) / 1000, false, true); g.restore();
-      g.drawImage(copyImg, 280, 500, 720, 300); g.drawImage(uiImg, 0, 158, 720, 142, 280, 658, 720, 142);
-    }
-    intro.hidden = true;
-  }
+  var t = reduce ? 12 : (now - epoch) / 1000, k = Math.min(1, Math.max(0, (t - 3.2) / 1));
+  picture();
+  g.save(); paint(g, v, t, pt, true); g.restore();
+  decipher(t, pt ? -90 : 280, pt ? 530 : 500);
+  g.globalAlpha = k; g.drawImage(uiImg, 0, 158, 720, 142, pt ? -90 : 280, pt ? 688 : 658, 720, 142); g.globalAlpha = 1;
+  startBtn.hidden = t < 3.5;
   raf = requestAnimationFrame(tick);
 }
-function stop() { skyStop(); running = false; if (raf) cancelAnimationFrame(raf); raf = 0; try { intro.pause(); frog.pause(); } catch (e) { /* no video */ } }
+function stop() { skyStop(); running = false; if (raf) cancelAnimationFrame(raf); raf = 0; try { logo.pause(); } catch (e) { /* no video */ } }
 function play() {
-  stop(); skyStart(); setMode(); running = false; intro.hidden = false; frog.hidden = true; startBtn.hidden = reduce ? false : true;
+  stop(); skyStart(); setMode(); logo.hidden = true; startBtn.hidden = !reduce;
   g.clearRect(0, 0, 1280, 906);
-  if (pt) { intro.hidden = true; epoch = performance.now(); running = true; try { frog.currentTime = 0; } catch (e) { /* ok */ } var q = frog.play(); if (q && q.catch) q.catch(function () { /* the picture stays */ }); raf = requestAnimationFrame(tick); return; }
-  try { intro.currentTime = 0; } catch (e) { /* not loaded yet */ }
-  if (reduce) { intro.addEventListener('loadedmetadata', function f() { intro.removeEventListener('loadedmetadata', f); try { intro.currentTime = Math.max(0, intro.duration - .1); } catch (e) { /* ok */ } }); startBtn.hidden = false; return; }
-  var p = intro.play(); if (p && p.catch) p.catch(function () { intro.controls = false; });
+  epoch = performance.now(); running = true;
+  if (!reduce) { try { logo.currentTime = 0; } catch (e) { /* not loaded yet */ } var q = logo.play(); if (q && q.catch) q.catch(function () { /* the still stays */ }); }
+  raf = requestAnimationFrame(tick);
 }
-intro.onended = function () { epoch = performance.now(); running = true; var p = frog.play(); if (p && p.catch) p.catch(function () { /* the picture stays */ }); raf = requestAnimationFrame(tick); };
-intro.ontimeupdate = function () { startBtn.hidden = intro.currentTime < 3.5; };
-intro.onclick = function () { if (intro.paused) intro.play(); };
 /* the page calls these: when the screen is shown again, and when it is left */
 window.__wlPlay = play; window.__wlStop = stop;
 if (root.classList.contains('wl-on')) play();

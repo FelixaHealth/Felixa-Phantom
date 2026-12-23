@@ -1401,7 +1401,6 @@ html body .sidebar .side-wp>.side-link{flex:1;margin-right:0;padding-right:44px}
 html body .sidebar .side-nav>.side-link.sx-workplace,html body .sidebar .side-nav>.side-link.sx-community,html body .sidebar .side-nav>.side-link.sx-compare,html body .sidebar .side-nav>.side-link.sx-analysis,html body .sidebar .side-nav>.side-link.sx-report{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 14%,transparent),transparent);font-weight:700}
 html body .sidebar .side-nav>.side-link.sx-workplace{background:rgba(52,40,12,.62)}html body .sidebar .side-nav>.side-link.sx-community{background:rgba(14,48,30,.62)}html body .sidebar .side-nav>.side-link.sx-compare{background:rgba(56,32,12,.62)}html body .sidebar .side-nav>.side-link.sx-report{background:rgba(12,26,54,.62)}html body .sidebar .side-nav>.side-link.sx-analysis{background:rgba(38,20,58,.62)}
 html body .sidebar .side-nav>.side-link.sx-workplace.on,html body .sidebar .side-nav>.side-link.sx-community.on,html body .sidebar .side-nav>.side-link.sx-compare.on,html body .sidebar .side-nav>.side-link.sx-analysis.on,html body .sidebar .side-nav>.side-link.sx-report.on{background:var(--sx-active)!important;color:var(--sx-gold)!important}
-.sidebar .sx-frog{width:36px;height:28px;object-fit:contain;flex:none;margin:0 -2px 0 -6px;mix-blend-mode:lighten}
 .sidebar .sx-gear{width:19px;height:19px;flex:none}
 #g-res-row{background:rgba(0,0,0,.28)!important}#g-res-row::before{display:none!important}.sx-grow.on{background:var(--sx-active)!important}
 .sidebar .side-plus{margin-left:auto;margin-right:2px;font:20px var(--sans);color:var(--sx-muted);opacity:1}
@@ -1410,6 +1409,7 @@ html body .sidebar .side-nav>.side-link.sx-workplace.on,html body .sidebar .side
 .sx-g:hover{background:linear-gradient(100deg,color-mix(in srgb,var(--c,var(--sx-gold)) 22%,transparent),var(--sx-hover))}
 .sx-g::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,var(--sx-gold));margin:0 5px;flex:none}
 #g-res-row{--c:#2fae82}
+#g-res-row .sx-gl .ic{width:19px;height:19px;flex:none;color:var(--c)}
 @media screen{:root[data-theme="dark"] #g-res-row{--c:#74dcb5}}
 .sx-g .chev{margin-left:auto;margin-right:4px;width:6px;height:6px;border:solid var(--sx-muted);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s}
 .sx-g[aria-expanded=true] .chev{transform:rotate(45deg)}

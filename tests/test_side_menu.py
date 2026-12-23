@@ -49,9 +49,10 @@ class SideMenu(AppCase):
         self.assertNotIn('<kbd>', menu_of(page))
         self.assertNotIn('sx-search', menu_of(page))
         self.assertIn('Felixa Phantom', menu_of(page))
-        self.assertIn('src="/static/side-logo-f.mp4"', menu_of(page))          # the same floating logo as Felixa Hermit, without its frog side
+        self.assertIn('src="/static/felixa-spin.mp4"', menu_of(page))          # the floating Felixa logo, with no frog on either side
         self.assertNotIn('phantom-logo.png', menu_of(page))
-        self.assertIn('id="wl-intro"', page)                           # the Welcome screen plays the supplied animation
+        self.assertNotIn('phantom-frog.png', menu_of(page))                    # nor the small frog that sat beside Results
+        self.assertIn('id="wl-logo"', page)                           # the Welcome screen plays the supplied animation
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
         foot = re.search(r'html body \.sidebar \.side-foot\{[^}]*\}', css).group(0)
         self.assertIn('margin-top:auto', foot)                        # the footer (Settings, Help, Dark mode, Logout) sits at the end of the menu and never lies over the menu items
