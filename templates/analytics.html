@@ -8,22 +8,16 @@
 <header class="an-wh"><button data-act="back" type="button" class="an-wb" data-win-close aria-label="Back to the Analytics page">{{ icon('back') }}<span>Back</span></button><span class="an-wi">{{ icon(ic) }}</span><div class="an-wt"><h2 id="{{ id }}-t">{{ title }}</h2><p>{{ lead }}</p></div></header>
 <div class="an-wbody{{ ' an-drawer' if c == 'source' }}">{{ caller() }}</div>
 <footer class="an-wf"><button data-act="check" type="button" class="an-wdone" data-win-done>Done</button></footer></dialog>{% endmacro %}
-{% macro tab(c, ic, title, win_id, sum) %}<button type="button" class="an-tab" data-c="{{ c }}" data-win-open="{{ win_id }}"><span class="an-ti">{{ icon(ic) }}</span><span class="an-tt"><b>{{ title }}</b><small data-sum="{{ c }}">{{ sum }}</small></span><i class="an-light" data-light="{{ c }}" data-on="0" aria-hidden="true"></i><span class="an-go">{{ icon('chevron') }}</span></button>{% endmacro %}
+{% macro ftab(n, c, title, short='') %}<button type="button" class="an-ft" role="tab" id="an-ft-{{ n }}" data-step="{{ n }}" data-c="{{ c }}" aria-selected="false" aria-controls="an-panel"><span class="an-fn">{{ n }}</span><span class="an-ftt">{% if short %}<span class="an-full">{{ title }}</span><span class="an-short">{{ short }}</span>{% else %}{{ title }}{% endif %}</span><span class="an-fs" data-st="{{ c }}" aria-hidden="true"></span></button>{% endmacro %}
 {% set period_label = (period_options | selectattr(0, 'equalto', period_now) | map(attribute=1) | first) or 'All time' %}
 {% set volume_label = (volume_options | selectattr(0, 'equalto', volume_now) | map(attribute=1) | first) or 'All messages' %}
 {% set sens_label = (sens_options | selectattr(0, 'equalto', sensitivity) | map(attribute=1) | first) or '' %}
 {% set engine_label_ = (engines | selectattr('name', 'equalto', engine) | map(attribute='label') | first) or '' %}
 {% set source_sum = (('{:,}'.format(units_n) ~ ' message' ~ ('' if units_n == 1 else 's') ~ ' from ' ~ evidence|length ~ ' source' ~ ('' if evidence|length == 1 else 's')) if units_n else 'No messages yet') %}
-<div class="an-board" data-an-board data-aid="{{ a.id }}" data-has-source="{{ 1 if units_n else 0 }}" data-ran="{{ 1 if ran_before else 0 }}">
+<div class="an-board an-flow" data-an-board data-aid="{{ a.id }}" data-has-source="{{ 1 if units_n else 0 }}" data-ran="{{ 1 if ran_before else 0 }}" data-step="1">
 <form class="an-main" id="an-form" method="post" action="/analysis/{{ a.id }}/analytics">
-<div class="an-tabs" role="group" aria-label="Set up the analysis">
-{{ tab('source', 'upload', 'Source', 'win-source', source_sum) }}
-{{ tab('time', 'calendar', 'Timeframe', 'win-time', period_label) }}
-{{ tab('volume', 'chat', 'Volume', 'win-volume', volume_label) }}
-{{ tab('sens', 'gauge', 'Sensitivity', 'win-sens', sens_label) }}
-{{ tab('health', 'pulse', 'Health Metrics', 'win-health', evaluate|length ~ ' of ' ~ evaluate|length ~ ' chosen') }}
-{{ tab('engine', 'cpu', 'Engine', 'win-engine', engine_label_) }}
-</div>
+<div class="an-fts" role="tablist" aria-label="Set up the analysis">{{ ftab(1, 'source', 'Source') }}{{ ftab(2, 'time', 'Timeframe and volume', 'Timeframe') }}{{ ftab(3, 'engine', 'Engine') }}{{ ftab(4, 'sens', 'Sensitivity') }}{{ ftab(5, 'run', 'Run') }}</div>
+
 {% call win('win-time', 'time', 'calendar', 'Timeframe', 'Select the period to analyze.' ~ (' Your messages run from ' ~ dates[0] ~ ' to ' ~ dates[1] ~ '.' if dates else '')) %}
 <div class="an-c"><label class="an-sel"><select name="period" aria-label="Timeframe" data-chips>{% for v, l in period_options %}<option value="{{ v }}"{% if v == period_now %} selected{% endif %}{% if v not in ('all', 'custom') and not dates %} disabled{% endif %}>{{ l }}</option>{% endfor %}</select></label></div>
 <div class="an-sub"><span>Or choose dates</span><label>From<input type="date" name="period_start" value="{{ period_form.start[0] }}"></label><label>To<input type="date" name="period_end" value="{{ period_form.end[0] }}"></label></div>
@@ -49,19 +43,14 @@
 {% if local_enabled and not model_server_up %}<p class="an-warn">Ollama is not running on this computer. Open it, or choose a Claude engine.</p>{% endif %}
 <p class="an-note">{{ price_note }}</p></div>
 {% endcall %}
+<section class="an-rpanel" id="an-run-step" data-run-step hidden aria-label="Run">
+<dl class="an-sum"><dt>Source</dt><dd data-sum="source">{{ source_sum }}</dd><dt>Timeframe</dt><dd data-sum="time">{{ period_label }}</dd><dt>Volume</dt><dd data-sum="volume">{{ volume_label }}</dd><dt>Engine</dt><dd data-sum="engine">{{ engine_label_ }}</dd><dt>Sensitivity</dt><dd data-sum="sens">{{ sens_label }}</dd><dt>Looks for</dt><dd data-sum="health">{{ evaluate|length ~ ' of ' ~ evaluate|length ~ ' chosen' }}</dd></dl>
 <div class="an-actions">{% if busy %}<button data-act="clock" class="an-run" disabled>{{ icon('play') }} A check is running…</button>{% else %}<button data-act="run" class="an-run" {% if not units_n %}disabled{% endif %}>{{ icon('play') }} Run Analysis</button>{% endif %}{% if not units_n %}<span class="an-hint">Add messages first.</span>{% endif %}</div>
+</section>
+<div class="an-nav"><button type="button" class="an-nb" data-nav="back">Back</button><button type="button" class="an-nb pri" data-nav="next">Next</button><span class="an-nh" data-nav-hint role="status"></span></div>
 </form>
-<aside class="an-prog" aria-label="Progress">
-<h3>Progress</h3>
-<p class="an-pc"><b data-pc>0</b> of 6 set up</p><div class="an-bar" aria-hidden="true"><i data-bar></i></div>
-<ol>
-{% for c, ic, title, win_id in (('source', 'upload', 'Source', 'win-source'), ('time', 'calendar', 'Timeframe', 'win-time'), ('volume', 'chat', 'Volume', 'win-volume'), ('sens', 'gauge', 'Sensitivity', 'win-sens'), ('health', 'pulse', 'Health Metrics', 'win-health'), ('engine', 'cpu', 'Engine', 'win-engine')) %}
-<li><button type="button" class="an-pl" data-c="{{ c }}" data-win-open="{{ win_id }}"><i class="an-light" data-light="{{ c }}" data-on="0" aria-hidden="true"></i><span class="an-pn">{{ title }}</span><small data-state="{{ c }}">Not set up yet</small></button></li>
-{% endfor %}
-</ol>
-<p class="an-pk"><i class="an-light" data-on="1" aria-hidden="true"></i> Set up <i class="an-light" data-on="0" aria-hidden="true"></i> Not set up yet</p>
-</aside>
-</div>
+
+
 {% call win('win-source', 'source', 'upload', 'Source', 'Drop files, record or paste. Chats, spreadsheets, Word, PDF, text, subtitles, zip archives and voice recordings.') %}
 {% for name, tip in channel_tips %}<div class="notice channel-tip"><strong>Adding {{ name }} messages.</strong> {{ tip }}</div>{% endfor %}
 {% include "_sources.html" %}
@@ -71,7 +60,7 @@
 <ul>{% for e in evidence %}<li><span class="an-fo-i">{{ icon('folder') }}</span><span class="an-fo-t"><strong>{{ e.source_label }}</strong><small>{{ '{:,}'.format(e.n) }}<span class="w"> message{{ '' if e.n == 1 else 's' }}</span></small>{% if e.first_ts %}<small class="nb">{{ e.first_ts[:10] }}{% if e.last_ts and e.last_ts[:10] != e.first_ts[:10] %} to {{ e.last_ts[:10] }}{% endif %}</small>{% endif %}</span><a class="an-fo-go" href="/database?open={{ a.id }}" aria-label="Open the folder of {{ e.source_label }}" data-act="folder">Open folder</a>
 <details class="an-rm"><summary class="rm-x" title="Remove" aria-label="Remove {{ e.source_label }}" data-act="minus">Remove</summary><form method="post" action="/analysis/{{ a.id }}/source/remove"><input type="hidden" name="label" value="{{ e.source_label }}"><input type="hidden" name="kind" value="{{ e.source_type }}"><p>Removes these messages and clears the results made from them.</p><button data-act="minus" class="btn danger-outline">Yes, remove</button></form></details></li>{% endfor %}</ul></section>{% endif %}
 {% endcall %}
-</div><dialog class="rec-win" id="rec-win" aria-labelledby="rec-t" data-stage="wait" hidden>
+</div></div><dialog class="rec-win" id="rec-win" aria-labelledby="rec-t" data-stage="wait" hidden>
 <header class="rec-bar"><span class="rec-dot" aria-hidden="true"></span><b id="rec-t" class="rec-time" role="timer" aria-label="Recording time">00:00</b><canvas class="rec-wave" width="240" height="28" aria-hidden="true"></canvas><button type="button" class="rec-x" data-rec-x aria-label="Close" title="Close">{{ lu('x', 16) }}</button></header>
 <div class="rec-body">
 <div class="rec-big"><span class="rec-mic">{{ lu('mic', 34) }}</span><b data-rec-state role="status">Waiting for the microphone…</b><p data-rec-help>Allow microphone access to begin recording.</p><progress data-rec-bar max="2400" value="0" aria-label="Progress" hidden></progress></div>
