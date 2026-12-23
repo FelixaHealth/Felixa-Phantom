@@ -613,7 +613,7 @@ def run_vibe_check(units, call, *, sensitivity: str = DEFAULT_SENSITIVITY, histo
 
     result = {
         'version': VERSION, 'status': 'ok', 'reason': '', 'generated_at': generated_at, 'sensitivity': sensitivity,
-        'models': ctx.models, 'input_n': len(clean), 'analyzed_n': n_total, 'period': period,
+        'models': ctx.models, 'input_n': len(clean), 'analyzed_n': n_total, 'failed_n': ctx.failed, 'period': period,
         'sources': [{k: v for k, v in s.items() if k != 'flagged'} | {'flagged_n': len(s['flagged'])} for s in sources],
         'multi_source': len(sources) > 1,
         'score': agg['score'], 'tier': score_tier(agg['score']), 'label': score_label(agg['score']),

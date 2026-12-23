@@ -5,6 +5,7 @@ steps: if one fails the other's results are still saved and the user is told wha
 """
 import logging
 
+import alongside
 import analysis
 import cloud
 import rules
@@ -33,11 +34,33 @@ def volume_limit(a):
     return None if volume is None else (volume or config.max_units())
 
 
+def _as_vibe(units) -> list:
+    return [{'text': u['text'], 'source': u['source_label'] or 'Upload', 'timestamp': u['timestamp'] or None,
+             'role': u['actor_role'], 'external_id': u['external_id']} for u in units]
+
+
 def vibe_units(aid, limit=None) -> list:
     """The communication units inside the analysis's review period, in the shape Vibe Check reads. With a `limit`, an even sample of them."""
-    units = [{'text': u['text'], 'source': u['source_label'] or 'Upload', 'timestamp': u['timestamp'] or None,
-              'role': u['actor_role'], 'external_id': u['external_id']} for u in store.units_for(aid, in_period=True)]
+    units = _as_vibe(store.units_for(aid, in_period=True))
     return ingest.sample_units(units, limit)[0] if limit else units
+
+
+def vibe_size(limit) -> dict:
+    """A volume the person chose sets Vibe Check's reading cap too."""
+    return {'max_total': limit, 'max_per_source': limit} if limit else {}
+
+
+def read_alongside(aid, kind):
+    """Starts Ollama reading the same messages as the check, when the person ticked "Ollama reads alongside" and the chosen engine is not Ollama. Else None."""
+    a = store.get_analysis(aid)
+    if not a or a['ollama_alongside'] != 1 or alongside.is_ollama(a['engine']) or not config.local_model_enabled():
+        return None
+    limit = volume_limit(a)
+    if kind == 'tones':                              # only the ratings run: Ollama reads exactly the sample they rate
+        units = _as_vibe(ingest.sample_units(store.units_for(aid, in_period=True), limit or config.max_rated_units())[0])
+    else:
+        units = vibe_units(aid, limit)
+    return alongside.start(units, a['vibe_sensitivity'] or 'medium', vibe_size(limit))
 
 
 def engine_call(a):
@@ -61,8 +84,7 @@ def run_vibe(aid, jid, progress, call=None) -> dict:
     a = store.get_analysis(aid)
     sensitivity = (a['vibe_sensitivity'] or 'medium') if a else 'medium'
     limit = volume_limit(a)
-    size = {'max_total': limit, 'max_per_source': limit} if limit else {}                    # a volume the person chose sets Vibe Check's reading cap too
-    result = run_vibe_check(vibe_units(aid, limit), call or engine_call(a), sensitivity=sensitivity, **size,
+    result = run_vibe_check(vibe_units(aid, limit), call or engine_call(a), sensitivity=sensitivity, **vibe_size(limit),
                             history=store.vibe_history(aid), progress=progress)
     if result['status'] != 'ok':                                # the exception behind it is for the log, not for the person reading the page
         log.warning('Vibe Check gave no result (analysis %s): %s %s', aid, result.get('reason', ''), result.get('detail', ''))
@@ -164,8 +186,8 @@ def run_tones_only(aid, jid, progress, call=None):
     return 'complete', f'Your results are ready: we {done}.'
 
 
-def run_job(jid, aid, kind, call=None):
-    """Worker entry point. Never raises: every outcome is written to the job row.
+def run_job(jid, aid, kind, call=None, with_ollama=True):
+    """Worker entry point. Never raises: every outcome is written to the job row. `with_ollama` False keeps Ollama from reading alongside (the licence does not allow it).
 
     A task is cancelled between model calls: every progress message first looks for the user's request, so the call in progress
     finishes. Ratings and Vibe Check results are saved only when their step is complete, so a cancelled step leaves nothing half done."""
@@ -174,13 +196,29 @@ def run_job(jid, aid, kind, call=None):
             raise Cancelled
         store.job_update(jid, 'running', msg)
 
+    other = None
     try:
         progress('Preparing the analysis…')
+        if with_ollama:
+            try:
+                other = read_alongside(aid, kind)
+            except Exception:                                   # Ollama alongside is extra: it never stops the check itself
+                log.exception('Ollama could not start reading alongside (analysis %s)', aid)
         runner = run_vibe_only if kind == 'vibe' else run_tones_only if kind == 'tones' else run_full
         status, message = runner(aid, jid, progress, call)
+        if status != 'failed':                                  # a check that gave nothing leaves the earlier results, and what Ollama found beside them
+            store.clear_alongside(aid)
+            if other:
+                found = other.finish(progress)
+                store.save_alongside(aid, jid, found)
+                if found['status'] in ('failed', 'partial'):
+                    message += ' Ollama did not finish reading alongside.'
         store.job_update(jid, status, message)
     except Cancelled:
         store.job_update(jid, 'cancelled', 'Cancelled. Your uploads are safe, and anything the task had already saved was kept.')
     except Exception:
         log.exception('job %s (%s) failed', jid, kind)
         store.job_update(jid, 'failed', 'The analysis could not finish. Your saved inputs are safe. Please retry; if it persists, check the service logs.')
+    finally:
+        if other:
+            other.stop()

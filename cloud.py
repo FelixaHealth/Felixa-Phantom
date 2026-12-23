@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -154,6 +155,36 @@ def login_available() -> bool:
     return login_offered() and bool(cli_path())
 
 
+SIGNED_IN = {}              # Claude Code program -> (when it was asked, what it said): asking starts the program, so a page load does not ask every time
+SIGNED_IN_FOR = 60.0        # seconds an answer is kept
+
+
+def login_env() -> dict:
+    """The environment Claude Code is run in: without the API key variables, so that it uses the person's login and not a key."""
+    return {k: v for k, v in os.environ.items() if k not in ('ANTHROPIC_API_KEY', 'FELIXA_ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN')}
+
+
+def login_signed_in() -> bool:
+    """Whether the Claude login is offered, installed and signed in, as `claude auth status` says it. It sends no message and costs nothing. A Claude Code
+    that cannot be asked (too old, or no answer) counts as signed in, as it did before: the check itself then says what is wrong."""
+    program = cli_path()
+    if not login_available() or not program:
+        return False
+    asked, answer = SIGNED_IN.get(program, (None, True))
+    if asked is not None and time.monotonic() - asked < SIGNED_IN_FOR:
+        return answer
+    answer = True
+    try:
+        with tempfile.TemporaryDirectory(prefix='felixa-claude-') as folder:
+            done = subprocess.run([program, 'auth', 'status', '--json'], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=8, cwd=folder, env=login_env())
+        said = json.loads(done.stdout)
+        answer = not (isinstance(said, dict) and said.get('loggedIn') is False)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        log.info('Claude Code could not be asked whether it is signed in: %s', type(e).__name__)
+    SIGNED_IN[program] = (time.monotonic(), answer)
+    return answer
+
+
 def openai_available() -> bool:
     """The server has an OpenAI key and the owner has not switched OpenAI off. OpenAI has no login like Claude Code's: it runs on an API key."""
     return bool(config.openai_key()) and switch('openai') != 'off'
@@ -239,7 +270,7 @@ def diagnose(stderr='', result='', timed_out=False, missing=False) -> str:
 def run_login(program, alias, system, input_text):
     """Runs Claude Code once. Returns (text, None) or (None, reason). The first try uses every safety switch; a Claude Code too old to know one
     of them is asked again with the tools turned off by name, and nothing else is relaxed."""
-    env = {k: v for k, v in os.environ.items() if k not in ('ANTHROPIC_API_KEY', 'FELIXA_ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN')}
+    env = login_env()
     base = [program, '-p', '--output-format', 'json', '--model', alias, '--system-prompt', system]
     tries = [base + ['--tools', '', '--no-session-persistence', '--disable-slash-commands', '--strict-mcp-config'],
              base + ['--disallowedTools', TOOLS_OFF]]

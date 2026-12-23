@@ -83,6 +83,11 @@ def model_timeout() -> int:
     return _int('FELIXA_MODEL_TIMEOUT', 480)
 
 
+def alongside_wait() -> int:
+    """Seconds a check waits, after the chosen engine has finished, for Ollama to finish reading alongside it (see alongside.py)."""
+    return _int('FELIXA_ALONGSIDE_WAIT', 900)
+
+
 def num_threads():
     """Ollama picks its own thread count unless FELIXA_NUM_THREAD is set (the hosted deploy used 4)."""
     raw = os.getenv('FELIXA_NUM_THREAD', '')
