@@ -1383,7 +1383,6 @@ html body .sidebar{background:var(--sx-panel);color:var(--sx-ink);padding:0;gap:
 html body .sidebar>*{flex-shrink:0}
 .sx-head{position:sticky;top:0;z-index:3;background:var(--sx-panel);padding:10px 15px 8px;border-bottom:1px solid var(--sx-line)}
 .sx-brand{display:flex;justify-content:flex-start;margin:0 0 2px}
-.sx-brand{justify-content:center}.sx-logo{display:block;width:190px;height:190px;margin:-6px 0 -22px;border-radius:0;object-fit:cover;background:#242e22;border:0;cursor:pointer;box-shadow:none}
 html body .sidebar .side-fold{top:10px;right:10px;z-index:4;background:var(--sx-hover);border:1px solid var(--sx-line);color:var(--sx-muted);width:34px;height:34px}
 .sidebar .side-fold:hover{background:var(--sx-line)}
 .sx-all{display:block;width:100%;height:28px;margin:6px 0 0;border:0;background:none;color:var(--sx-gold);font:600 13px var(--sans);cursor:pointer;border-radius:8px}
@@ -1402,7 +1401,6 @@ html body .sidebar .side-wp>.side-link{flex:1;margin-right:0;padding-right:44px}
 html body .sidebar .side-nav>.side-link.sx-workplace,html body .sidebar .side-nav>.side-link.sx-community,html body .sidebar .side-nav>.side-link.sx-compare,html body .sidebar .side-nav>.side-link.sx-analysis,html body .sidebar .side-nav>.side-link.sx-report{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 14%,transparent),transparent);font-weight:700}
 html body .sidebar .side-nav>.side-link.sx-workplace{background:rgba(52,40,12,.62)}html body .sidebar .side-nav>.side-link.sx-community{background:rgba(14,48,30,.62)}html body .sidebar .side-nav>.side-link.sx-compare{background:rgba(56,32,12,.62)}html body .sidebar .side-nav>.side-link.sx-report{background:rgba(12,26,54,.62)}html body .sidebar .side-nav>.side-link.sx-analysis{background:rgba(38,20,58,.62)}
 html body .sidebar .side-nav>.side-link.sx-workplace.on,html body .sidebar .side-nav>.side-link.sx-community.on,html body .sidebar .side-nav>.side-link.sx-compare.on,html body .sidebar .side-nav>.side-link.sx-analysis.on,html body .sidebar .side-nav>.side-link.sx-report.on{background:var(--sx-active)!important;color:var(--sx-gold)!important}
-.sidebar .sx-frog{width:36px;height:28px;object-fit:contain;flex:none;margin:0 -2px 0 -6px;mix-blend-mode:lighten}
 .sidebar .sx-gear{width:19px;height:19px;flex:none}
 #g-res-row{background:rgba(0,0,0,.28)!important}#g-res-row::before{display:none!important}.sx-grow.on{background:var(--sx-active)!important}
 .sidebar .side-plus{margin-left:auto;margin-right:2px;font:20px var(--sans);color:var(--sx-muted);opacity:1}
@@ -1411,6 +1409,7 @@ html body .sidebar .side-nav>.side-link.sx-workplace.on,html body .sidebar .side
 .sx-g:hover{background:linear-gradient(100deg,color-mix(in srgb,var(--c,var(--sx-gold)) 22%,transparent),var(--sx-hover))}
 .sx-g::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,var(--sx-gold));margin:0 5px;flex:none}
 #g-res-row{--c:#2fae82}
+#g-res-row .sx-gl .ic{width:19px;height:19px;flex:none;color:var(--c)}
 @media screen{:root[data-theme="dark"] #g-res-row{--c:#74dcb5}}
 .sx-g .chev{margin-left:auto;margin-right:4px;width:6px;height:6px;border:solid var(--sx-muted);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s}
 .sx-g[aria-expanded=true] .chev{transform:rotate(45deg)}
@@ -1482,8 +1481,9 @@ dialog.wp-dialog{margin:auto}/* the dialogs sit inside .stage, whose ".stage>*+*
 .wl-rm[open] .wl-ask{position:absolute;inset:0;z-index:2;display:grid;align-content:center;gap:10px;padding:14px 16px;border-radius:13px;background:var(--panel);overflow:auto}.wl-ask p{margin:0;font-size:14px;line-height:1.45}
 .wl-ask .wd-act{margin:0;flex-wrap:nowrap}.wl-ask .btn{min-height:36px;padding:6px 14px;font-size:15px;white-space:nowrap}
 /* The menu logo: the plain Felixa Phantom picture, top left, with no glow behind it. */
-.sidebar .sx-head{padding:12px 56px 8px 16px}.sidebar .sx-brand{justify-content:flex-start;margin:0}
-.sidebar .sx-logo{width:150px;height:auto;margin:0;object-fit:contain;background:none;cursor:default;filter:none;box-shadow:none}
+.sidebar .sx-head{padding:10px 56px 8px 15px}.sidebar .sx-brand{justify-content:flex-start;margin:0 0 8px}
+.sidebar .sx-logo{display:block;width:92px;height:92px;margin:0;border-radius:18px;object-fit:cover;background:#000;border:1px solid var(--sx-line);cursor:pointer;box-shadow:0 6px 22px -10px rgba(0,0,0,.6)}
+@media(max-width:900px){.sidebar .sx-logo{width:96px;height:96px}}
 .sidebar .sx-all{text-align:left;padding:0 2px}
 
 /* Organization, communities and competitive analysis */

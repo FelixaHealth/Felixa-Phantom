@@ -1,5 +1,5 @@
 // Checks that the Welcome screen of Felixa Phantom shows its deciphering text on an upright phone: the heading and the two lines first appear as gold code and
-// turn into the real words, left to right, before the Start button comes. (On a wide screen the supplied intro video does this; this check also confirms the video still plays there.)
+// turn into the real words, left to right, before the Start button comes. (A wide screen does the same; this check also confirms the logo plays there.)
 // It serves static/ and templates/_welcome.html from a local node server: no Flask, no login. Run: node tools/welcome_phone_check.js
 // (needs Playwright; one line per step and a JSON summary; exit code 1 if a step failed; WELCOME_SHOTS=<dir> keeps screenshots)
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -64,9 +64,9 @@ const count = (p) => p.evaluate((B) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), p = await ctx.newPage(); await p.goto(base); await p.waitForTimeout(1500);
     const s = await count(p); ok(s.head.light > 150 && s.l1.light > 40 && s.l2.light > 60 && s.l1.gold + s.l2.gold < 8, 'the words are not complete: ' + JSON.stringify(s)); await ctx.close();
   });
-  await step('Wide screen: the supplied intro video still plays', async () => {
+  await step('Wide screen: the logo video plays', async () => {
     const p = await open(1280, 800, false); await at(p, 2);
-    const t = await p.evaluate(() => document.getElementById('wl-intro').currentTime); ok(t > 1, 'the intro video is at ' + t + ' s after 2 s'); await p.context().close();
+    const t = await p.evaluate(() => document.getElementById('wl-logo').currentTime); ok(t > 1, 'the logo video is at ' + t + ' s after 2 s'); await p.context().close();
   });
   await browser.close(); srv.close();
   const failed = results.filter(r => !r.ok);

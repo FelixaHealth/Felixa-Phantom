@@ -303,7 +303,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   paint();
 })();
 
-// Side menu: Results folds and opens (its heading and "Collapse all" / "Expand all" do the same thing), and the Felixa Infinity logo plays or pauses (paused when the person asks the browser for less motion).
+// Side menu: Results folds and opens (its heading and "Collapse all" / "Expand all" do the same thing), and the floating Felixa logo plays or pauses (paused when the person asks the browser for less motion).
 (() => {
   const side = document.getElementById('side'), all = document.getElementById('sx-all'), res = document.getElementById('g-res'); if (!side || !all || !res) return;
   const body = document.getElementById(res.getAttribute('aria-controls'));
@@ -313,7 +313,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   setOpen(res.getAttribute('aria-expanded') === 'true');
   const v = document.getElementById('sx-logo');
   if (v && v.tagName === 'VIDEO') {
-    const label = () => v.setAttribute('aria-label', v.paused ? 'Play Felixa Infinity' : 'Pause Felixa Infinity');
+    const label = () => v.setAttribute('aria-label', v.paused ? 'Felixa Phantom. Press to play.' : 'Felixa Phantom. Press to pause.');
     const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
     v.addEventListener('click', toggle); v.tabIndex = 0; v.setAttribute('role', 'button');
     v.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });

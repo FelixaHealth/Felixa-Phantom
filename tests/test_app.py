@@ -5223,13 +5223,13 @@ class WelcomeScreen(AppCase):
         js = self.client.get('/static/welcome.js').text
         for needle in ('sessionStorage.setItem', '__showWelcome', '__wlPlay', '__wlStop'):
             self.assertIn(needle, js)
-        self.assertIn('src="/static/welcome-parallel.js', page)                  # the supplied animation: intro video, then the frog over a starfield that a canvas draws
-        for needle in ('wl-intro', 'wl-frog', 'wl-stage', 'wl-sky', 'wl-matte', 'wl-copy', 'wl-ui'):
+        self.assertIn('src="/static/welcome-parallel.js', page)                  # the animation: the floating Felixa F over a starfield that a canvas draws
+        for needle in ('wl-logo', 'wl-still', 'wl-stage', 'wl-sky', 'wl-matte', 'wl-copy', 'wl-ui'):
             self.assertIn(f'id="{needle}"', page)
         anim = self.client.get('/static/welcome-parallel.js').text
-        for needle in ('prefers-reduced-motion', "'#242e22'", 'currentTime < 3.5', 'window.__wlPlay', 'function decipher'):
+        for needle in ('prefers-reduced-motion', "'#242e22'", 't < 3.5', 'window.__wlPlay', 'function decipher'):
             self.assertIn(needle, anim)
-        for asset in ('welcome-intro.mp4', 'welcome-frog.mp4', 'welcome-matte.png', 'welcome-copy.png', 'welcome-ui.png', 'welcome-poster.webp'):
+        for asset in ('welcome-logo.mp4', 'welcome-logo-matte.png', 'welcome-copy.png', 'welcome-ui.png', 'welcome-logo-still.webp'):
             self.assertIn('/static/' + asset, page)
         css = self.client.get('/static/welcome.css').text                  # the Welcome style lives in its own file, shared with the sign-in page
         for needle in ('html.wl-on #welcome', '.wl-start', 'background:#242e22'):
