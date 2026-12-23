@@ -258,7 +258,7 @@ class ThroughTheApp(AppCase):
     def test_the_page_carries_the_reader_the_cards_and_the_language_choice(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        for part in ('/static/device-read.js?v=', 'data-max-units="', 'data-pic-lang', 'Screenshots', 'Apple Messages', 'Names and numbers are not shown or kept.'):
+        for part in ('/static/device-read.js?v=', 'data-max-units="', 'data-pic-lang', 'Screenshots', 'iMessage and SMS', 'Names and numbers are not shown or kept.'):
             self.assertIn(part, page)
         for name in ('device-read.js', 'chatdb.js', 'flatten.js', 'ocr/tesseract.min.js', 'ocr/worker.min.js', 'ocr/tesseract-core-simd-lstm.wasm.js'):
             r = self.client.get('/static/' + name)
