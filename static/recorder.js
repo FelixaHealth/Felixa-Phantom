@@ -1,5 +1,5 @@
 // The recording window: records the microphone, writes the words as they are spoken (timestamp and speaker on every line) and keeps the recording
-// inside the app, under a name, in a folder. Speech to text and the speaker guess both run in the browser (the same worker as a chosen file);
+// inside the app, under a name, in a folder. Speech to text and telling the speakers apart both run in the browser (the same worker as a chosen file);
 // nothing is sent until Save, and nothing is written to the computer as a file.
 (() => {
   const win = document.getElementById('rec-win');
@@ -21,7 +21,7 @@
 
   const say = (t) => { el.where.textContent = t; };
   const fresh = () => ({ pcm: [], total: 0, cursor: 0, parts: [], labels: [], busy: false, stream: null, ctx: null, proc: null, mr: null, blobs: [], mime: '', t0: 0, ended: false, tick: null,
-    names: {}, hidden: new Set(), saved: false, kept: null, stopping: false, lastLabel: 0, err: '' });
+    names: {}, hidden: new Set(), saved: false, kept: null, stopping: false, err: '' });
 
   const seconds = () => S ? S.total / SR : 0;
   const nameOf = (i) => (S.names[i] || 'Speaker ' + (i + 1));
@@ -65,9 +65,11 @@
     if (!S || !S.parts.length) return;
     try {
       if (!labeler) labeler = await import(new URL('whisper/speakers.js', here).href);
-      const audio = floatOf(0, S.total);
-      const who = labeler.labelSpeakers(audio, S.parts.map((p) => ({ text: p.text, start: p.start, end: p.end })));
-      S.labels = S.parts.map((_, i) => (who && who[i] != null ? who[i] : (S.ended ? 0 : null))); S.lastLabel = Date.now();
+      // the voice fingerprints of all the phrases so far are compared together; without them (no voice model) the sound itself is measured
+      const who = S.parts.some((p) => p.print)
+        ? labeler.groupVoices(S.parts.map((p) => p.print), S.parts.map((p) => p.end - p.start))
+        : labeler.labelSpeakers(floatOf(0, S.total), S.parts.map((p) => ({ text: p.text, start: p.start, end: p.end })));
+      S.labels = S.parts.map((_, i) => (who && who[i] != null ? who[i] : (S.ended ? 0 : null)));
     } catch (e) { /* the lines stay without a speaker */ }
   }
 
@@ -89,11 +91,11 @@
       const done = await V.run(audio, el.model.value, el.lang.value, (kind, m) => { if (kind === 'download') say('Downloading the speech model once: ' + (m.loaded / 1048576).toFixed(0) + ' of ' + (m.total / 1048576).toFixed(0) + ' MB'); });
       S.cursor = upto;
       const off = from / SR;
-      (done.sentences || []).forEach((s) => { if (s.text && /[\p{L}\p{N}]/u.test(s.text)) S.parts.push({ text: s.text, start: off + (s.start || 0), end: off + (s.end || 0) }); S.labels.length = S.parts.length; });
+      (done.sentences || []).forEach((s, i) => { if (s.text && /[\p{L}\p{N}]/u.test(s.text)) S.parts.push({ text: s.text, start: off + (s.start || 0), end: off + (s.end || 0), print: done.prints ? done.prints[i] : null }); S.labels.length = S.parts.length; });
       if (!S.saved) say(UNSAVED);
     } catch (e) { S.err = 'The speech model could not run here: ' + e.message; say(S.err); S.cursor = upto; }
     S.busy = false;
-    if (S.parts.length && (final || Date.now() - S.lastLabel > 60000)) await relabel();
+    if (S.parts.length) await relabel();
     draw();
   }
 

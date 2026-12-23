@@ -1,7 +1,7 @@
 // Speech-to-text inside the page: Whisper (transformers.js) runs in this worker, on the person's own device. The recording is never sent anywhere.
 // The model files come from this app's own address (/whisper-models/), once per device; the browser keeps them afterwards.
-import { pipeline, env } from './transformers.js';
-import { labelSpeakers, splitSentences } from './speakers.js';
+import { pipeline, AutoModel, AutoProcessor, env } from './transformers.js';
+import { groupVoices, labelSpeakers, splitSentences } from './speakers.js';
 
 env.allowLocalModels = false;
 // Next to this file's own folder (<base>/static/whisper/), so it also works behind the website, where the app lives under /phantom/app and not at the site root.
@@ -17,20 +17,41 @@ env.backends.onnx.wasm.proxy = false;
 
 let loaded = null, loadedName = '';
 
+// The voice model (WeSpeaker ResNet34, CC BY 4.0, 7 MB): it turns a stretch of speech into a fingerprint of the voice, to tell the speakers apart.
+const VOICES = 'onnx-community/wespeaker-voxceleb-resnet34-LM';
+const SHORTEST = 8000, LONGEST = 30 * 16000;      // samples: less than half a second says too little about a voice
+let voices = null;
+
+// Counts the bytes of a model's files as they arrive, for the page to show.
+function downloading() {
+  const files = new Map();
+  return (p) => {
+    if (p.status === 'progress' && p.file) files.set(p.file, { loaded: p.loaded || 0, total: p.total || 0 });
+    else if (p.status === 'done' && p.file && files.has(p.file)) { const f = files.get(p.file); f.loaded = f.total; }
+    let have = 0, all = 0;
+    files.forEach((f) => { have += f.loaded; all += f.total; });
+    if (all) postMessage({ type: 'download', loaded: have, total: all });
+  };
+}
+
+// One fingerprint per phrase (null for a phrase too short to tell).
+async function voicePrints(audio, parts) {
+  if (!voices) voices = Promise.all([AutoProcessor.from_pretrained(VOICES), AutoModel.from_pretrained(VOICES, { dtype: 'q8', device: 'wasm', progress_callback: downloading() })]);
+  let processor, model;
+  try { [processor, model] = await voices; } catch (e) { voices = null; throw e; }
+  const prints = [];
+  for (const p of parts) {
+    const a = Math.max(0, Math.floor(p.start * 16000)), b = Math.min(audio.length, Math.floor(p.end * 16000), a + LONGEST);
+    if (b - a < SHORTEST) { prints.push(null); continue; }
+    const out = await model(await processor(audio.slice(a, b)));
+    prints.push(Array.from(out.last_hidden_state.data));
+  }
+  return prints;
+}
+
 async function load(model) {
   if (loaded && loadedName === model) return loaded;
-  const files = new Map();
-  loaded = await pipeline('automatic-speech-recognition', model, {
-    dtype: 'q8',
-    device: 'wasm',
-    progress_callback: (p) => {
-      if (p.status === 'progress' && p.file) files.set(p.file, { loaded: p.loaded || 0, total: p.total || 0 });
-      else if (p.status === 'done' && p.file && files.has(p.file)) { const f = files.get(p.file); f.loaded = f.total; }
-      let have = 0, all = 0;
-      files.forEach((f) => { have += f.loaded; all += f.total; });
-      if (all) postMessage({ type: 'download', loaded: have, total: all });
-    },
-  });
+  loaded = await pipeline('automatic-speech-recognition', model, { dtype: 'q8', device: 'wasm', progress_callback: downloading() });
   loadedName = model;
   return loaded;
 }
@@ -49,10 +70,16 @@ self.onmessage = async (event) => {
       return { text: (c.text || '').trim(), start, end: Number.isFinite(t[1]) ? t[1] : seconds };
     }).filter((p) => p.text);
     const parts = splitSentences(phrases);
-    let who = null;
-    try { who = labelSpeakers(audio, parts); } catch (e) { who = null; }      // a best guess from the sound; the phrases are kept either way
+    let who = null, prints = null;
+    try {
+      prints = await voicePrints(audio, parts);
+      who = groupVoices(prints, parts.map((p) => p.end - p.start));
+    } catch (e) {                                                              // no voice model: the simpler guess from the sound; the phrases are kept either way
+      prints = null;
+      try { who = labelSpeakers(audio, parts); } catch (again) { who = null; }
+    }
     const round = (n) => Math.round(n * 10) / 10;
-    postMessage({ id, type: 'done', seconds: round(seconds), sentences: parts.map((p, i) => ({ text: p.text, start: round(p.start), end: round(p.end), speaker: who ? who[i] + 1 : null })) });
+    postMessage({ id, type: 'done', seconds: round(seconds), sentences: parts.map((p, i) => ({ text: p.text, start: round(p.start), end: round(p.end), speaker: who ? who[i] + 1 : null })), prints });      // prints stay on the page: the recording window groups them again as it goes
   } catch (error) {
     postMessage({ id, type: 'error', message: String((error && error.message) || error) });
   }

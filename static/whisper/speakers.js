@@ -1,5 +1,5 @@
-// Best-guess speaker labels for a recording, worked out on this device from the sound alone (no model to download).
-// For each phrase Whisper found, this measures the voice (its pitch and the shape of its sound, MFCC) and groups phrases that sound alike:
+// Who is speaking in a recording, worked out on this device. groupVoices (below) is the usual way: the voice model in worker.js gives each phrase a
+// fingerprint of the voice. labelSpeakers needs no model and is the fallback when that model cannot be loaded. For each phrase Whisper found, this measures the voice (its pitch and the shape of its sound, MFCC) and groups phrases that sound alike:
 // "Speaker 1", "Speaker 2" ... in the order they first speak. It can mix up voices that sound alike, so the page calls them a best guess.
 // labelSpeakers(audio, segments) -> an array with one number per segment (0 = Speaker 1), or null when the recording sounds like one person.
 
@@ -119,23 +119,80 @@ export function labelSpeakers(audio, segments, options = {}) {
     groups.splice(bj, 1);
   }
   if (groups.length < 2) return null;
-  const label = new Array(segments.length).fill(-1);
-  groups.forEach((g, n) => g.members.forEach((i) => { label[i] = n; }));
-  for (let i = 0; i < segments.length; i++) {      // a short phrase joins the speaker it sounds most like
-    if (label[i] >= 0 || !feats[i]) continue;
+  return spread(segments.length, groups.map((g) => g.members), (i) => !!feats[i],
+    (i, members) => members.reduce((a, j) => a + distance(feats[i], feats[j]), 0) / members.length);
+}
+
+// From groups of long phrases to one speaker number for every phrase. measured(i): the phrase has a voice of its own to compare; far(i, members): how
+// unlike a group it sounds (the less the closer).
+function spread(count, groups, measured, far) {
+  const label = new Array(count).fill(-1);
+  groups.forEach((members, n) => members.forEach((i) => { label[i] = n; }));
+  for (let i = 0; i < count; i++) {      // a short phrase joins the speaker it sounds most like
+    if (label[i] >= 0 || !measured(i)) continue;
     let best = -1, bd = Infinity;
-    groups.forEach((g, n) => { const d = g.members.reduce((a, j) => a + distance(feats[i], feats[j]), 0) / g.members.length; if (d < bd) { bd = d; best = n; } });
+    groups.forEach((members, n) => { const d = far(i, members); if (d < bd) { bd = d; best = n; } });
     label[i] = best;
   }
-  for (let i = 0; i < segments.length; i++) {      // a phrase too short to measure follows the phrase before it, or the one after
+  for (let i = 0; i < count; i++) {      // a phrase too short to measure follows the phrase before it, or the one after
     if (label[i] >= 0) continue;
     let near = -1;
-    for (let k = 1; k < segments.length && near < 0; k++) { if (label[i - k] >= 0) near = label[i - k]; else if (label[i + k] >= 0) near = label[i + k]; }
+    for (let k = 1; k < count && near < 0; k++) { if (label[i - k] >= 0) near = label[i - k]; else if (label[i + k] >= 0) near = label[i + k]; }
     label[i] = near < 0 ? 0 : near;
   }
   const order = [];                 // "Speaker 1" is whoever speaks first
   for (const l of label) if (!order.includes(l)) order.push(l);
   return label.map((l) => order.indexOf(l));
+}
+
+// The better method, used when the voice model is there (worker.js): it gives each phrase a fingerprint of the voice, and phrases whose fingerprints
+// point the same way are one speaker. prints: a list of numbers per phrase, or null; seconds: each phrase's length. Same answer as labelSpeakers.
+const VOICE_ALIKE = 0.5;            // cosine similarity. Measured: the same voice is mostly above 0.55, two different voices mostly below 0.5
+const VOICE_MAX = 8;
+const VOICE_SEED = 1.2;             // seconds: a phrase this long can start a speaker of its own; a shorter one joins the speaker it sounds most like
+const LITTLE_SECONDS = 3;           // a "speaker" with a single phrase shorter than this is more likely an odd one (a laugh, noise, two voices at once) ...
+const LITTLE_ALIKE = 0.3;           // ... so it joins the speaker it sounds most like, unless it sounds nothing like any of them
+
+export function groupVoices(prints, seconds) {
+  const units = prints.map((p) => {
+    if (!p || !p.length) return null;
+    let n = 0;
+    for (const v of p) n += v * v;
+    n = Math.sqrt(n) || 1;
+    return Float32Array.from(p, (v) => v / n);
+  });
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+  const long = units.map((u, i) => (u && seconds[i] >= VOICE_SEED ? i : -1)).filter((i) => i >= 0);
+  if (long.length < 2) return null;
+  const sim = long.map((i) => Float64Array.from(long, (j) => dot(units[i], units[j])));
+  const groups = long.map((_, k) => [k]);
+  let alive = long.length;
+  for (;;) {                        // join the two most alike groups (by the average over their phrases) until none are alike enough
+    let bi = -1, bj = -1, bs = -Infinity;
+    for (let i = 0; i < groups.length; i++) {
+      if (!groups[i]) continue;
+      for (let j = i + 1; j < groups.length; j++) if (groups[j] && sim[i][j] > bs) { bs = sim[i][j]; bi = i; bj = j; }
+    }
+    if (bi < 0 || (bs < VOICE_ALIKE && alive <= VOICE_MAX)) break;
+    const a = groups[bi].length, b = groups[bj].length;
+    for (let k = 0; k < groups.length; k++) sim[bi][k] = sim[k][bi] = (a * sim[bi][k] + b * sim[bj][k]) / (a + b);
+    groups[bi] = groups[bi].concat(groups[bj]);
+    groups[bj] = null;
+    alive--;
+  }
+  let left = groups.map((members, i) => (members ? { members, row: i } : null)).filter(Boolean);
+  const heard = (g) => g.members.reduce((s, k) => s + seconds[long[k]], 0);
+  for (;;) {
+    const big = left.filter((g) => heard(g) >= LITTLE_SECONDS);
+    const odd = left.find((g) => g.members.length === 1 && heard(g) < LITTLE_SECONDS && big.some((h) => sim[g.row][h.row] >= LITTLE_ALIKE));
+    if (!odd) break;
+    const into = big.reduce((a, h) => (sim[odd.row][h.row] > sim[odd.row][a.row] ? h : a));
+    into.members = into.members.concat(odd.members);
+    left = left.filter((g) => g !== odd);
+  }
+  if (left.length < 2) return null;
+  left = left.map((g) => g.members.map((k) => long[k]));
+  return spread(prints.length, left, (i) => !!units[i], (i, members) => -members.reduce((s, j) => s + dot(units[i], units[j]), 0) / members.length);
 }
 
 // Whisper hands over phrases of several sentences; a person usually changes at a sentence end. This cuts each phrase into sentences and gives each
