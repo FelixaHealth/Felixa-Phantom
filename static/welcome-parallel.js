@@ -37,7 +37,7 @@ const maps=[
 [[0,0],[-57,-63],[-113,-47],[-87,2],[-42,29],[26,-45],[68,-72],[115,-26],[75,20]]]
 function state(m){return m?[[119,124],[421,124],[421,560],[119,560]]:[[248,206],[1032,206],[1032,493],[248,493]]}
 function paint(g,vid,t,m,ui){
-const W=m?540:1280,H=m?906:800,C=W/2,Y=m?326:327,S=287*(1+Math.sin(Math.min(1,t/5.25)*Math.PI/2)),locations=state(m)
+const W=m?540:1280,H=m?906:800,C=W/2,Y=m?326:327,S=180*(1+Math.sin(Math.min(1,t/5.25)*Math.PI/2)),locations=state(m)
 function circle(x,y,r,color){g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=color;g.fill()}
 function halo(x,y,r,strength){let gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,191,70,'+strength+')');gr.addColorStop(1,'rgba(255,165,15,0)');circle(x,y,r,gr)}
 function line(points,color,w){g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=color;g.lineWidth=w;g.stroke()}
