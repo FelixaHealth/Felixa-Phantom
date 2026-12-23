@@ -1250,7 +1250,10 @@ async def ask_answer(request: Request, aid: AnalysisId):
         return JSONResponse({'error': 'Type a question first.'}, status_code=400)
     history = body.get('history') if isinstance(body.get('history'), list) else []
     gate = licence_gate()
-    result = await run_in_threadpool(ask.answer, aid, question, history, gate.st.get('engine') if gate is not None else None)      # the master assigns the engine
+    with cloud.metered() as used:
+        result = await run_in_threadpool(ask.answer, aid, question, history, gate.st.get('engine') if gate is not None else None)      # the master assigns the engine
+    if gate is not None and used and result['by'] == 'engine':
+        licence.report_usage(gate.token, used)
     return JSONResponse({'text': result['text'], 'pages': result['pages'], 'by': result['by']}, headers={'Cache-Control': 'no-store'})
 
 
@@ -2045,6 +2048,9 @@ def check_context(a, step):
         ctx.update(engine_step(a, ctx['engines'], local, installed, models))
         ctx['model_server_up'] = bool(models) if local else True
         ctx['price_note'] = prices.as_of_note(openai=True)
+        gate = licence_gate()
+        if gate is not None and gate.st.get('state') != 'trial':                # a licence that pays: said before the engine is picked
+            ctx['price_note'] += ' A paid engine (Claude or OpenAI) is added to your bill by what it reads.'
         ctx['cloud_ready'] = cloud.available()
         ctx['openai_ready'] = cloud.openai_available()
         ctx['login_offered'] = cloud.login_offered()
@@ -2925,8 +2931,16 @@ def start_job(aid, kind):
                 return redirect(destination, 'Your access could not be checked. Open your workspace again.')
         jid = store.create_job(aid, kind)
     ollama_ok = gate is None or licence.engine_allowed(gate.st.get('engine'), config.model_name())
-    WORKER.submit(contextvars.copy_context().run, pipeline.run_job, jid, aid, kind, None, ollama_ok)       # the job works on the same visit's workspace
+    WORKER.submit(contextvars.copy_context().run, run_counted, jid, aid, kind, ollama_ok, gate.token if gate is not None else '')       # the job works on the same visit's workspace
     return redirect(destination)
+
+
+def run_counted(jid, aid, kind, ollama_ok, token):
+    """Runs a check and, when it finished, tells the master what it used of the server's keys (a failed or cancelled one is not billed)."""
+    with cloud.metered() as used:
+        pipeline.run_job(jid, aid, kind, None, ollama_ok)
+    if used and (store.job(jid) or {}).get('status') == 'complete':
+        licence.report_usage(token, used)
 
 
 def remember_sensitivity(aid, value):

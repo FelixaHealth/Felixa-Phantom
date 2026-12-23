@@ -8,6 +8,8 @@ ticks the box that says so. Two ways in:
     key. It is for testing on one's own computer: it is switched off whenever the app is password-protected (a hosted app), so nobody
     can use the host's Claude login through the app.
 """
+import contextlib
+import contextvars
 import json
 import logging
 import os
@@ -212,6 +214,29 @@ def label(engine) -> str:
     return str(engine or '')
 
 
+_METER = contextvars.ContextVar('phantom_meter', default=None)
+
+
+@contextlib.contextmanager
+def metered():
+    """Adds up what the reads inside use of the server's keys: {model asked for: [calls, tokens in, tokens out]}. Numbers only."""
+    used = {}
+    mark = _METER.set(used)
+    try:
+        yield used
+    finally:
+        _METER.reset(mark)
+
+
+def _count(model, tokens_in, tokens_out):
+    used = _METER.get()
+    if used is not None:
+        row = used.setdefault(model, [0, 0, 0])
+        row[0] += 1
+        row[1] += int(tokens_in or 0)
+        row[2] += int(tokens_out or 0)
+
+
 def api_call(engine):
     """A model function like `local_model_call`: (instructions, text, schema=None) -> (answer, model). Raises ModelUnavailable when Claude cannot
     be reached or refuses the key, and RuntimeError when an answer was cut short, as the local one does."""
@@ -234,6 +259,8 @@ def api_call(engine):
         except Exception as e:
             log.warning('Claude could not be reached: %s', type(e).__name__)
             raise ClaudeUnavailable(REFUSED) from None
+        spent = result.get('usage') or {}
+        _count(model, spent.get('input_tokens'), spent.get('output_tokens'))
         if result.get('stop_reason') == 'max_tokens':
             raise RuntimeError('The response reached its limit. Try a smaller set of communication.')
         text = ''.join(block.get('text', '') for block in result.get('content', []) if block.get('type') == 'text')
@@ -432,6 +459,8 @@ def openai_call(engine):
         except Exception as e:
             log.warning('OpenAI could not be reached: %s', type(e).__name__)
             raise ClaudeUnavailable(REFUSED_OPENAI) from None
+        spent = result.get('usage') or {}
+        _count(model, spent.get('prompt_tokens'), spent.get('completion_tokens'))
         choice = (result.get('choices') or [{}])[0]
         if choice.get('finish_reason') == 'length':
             raise RuntimeError('The response reached its limit. Try a smaller set of communication.')

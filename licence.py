@@ -13,6 +13,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 PRODUCT = 'phantom'
 REQUEST_PAGE = '/phantom/'   # the page of the website that holds Phantom's request form
@@ -119,6 +120,15 @@ def send_workplace_removed(token: str, wid) -> None:
 def use(token: str, ref: str) -> tuple[int, dict]:
     """Counts one analysis. Only the number and a reference go to the master."""
     return _call('POST', '/api/license/use', {'n': 1, 'ref': ref[:40]}, token)
+
+
+def report_usage(token: str, used: dict) -> None:
+    """Tells the master what a paid read used, for the bill: the model and numbers, never text. In the background; a failure never holds up the person's work."""
+    if not token or not enabled():
+        return
+    for model, (calls, tokens_in, tokens_out) in used.items():
+        body = {'ref': uuid.uuid4().hex, 'model': model, 'calls': calls, 'tokens_in': tokens_in, 'tokens_out': tokens_out}
+        threading.Thread(target=_call, args=('POST', '/api/license/usage', body, token), daemon=True).start()
 
 
 def member_signin(email: str, password: str) -> tuple[int, dict]:
