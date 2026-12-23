@@ -8,3 +8,4 @@
 {% for title, reason in gaps %}<section class="panel"><div class="eyebrow">Not available</div><h2>{{ title }}</h2><p>{{ reason }}</p></section>
 {% endfor %}
 {% if vibe_html %}{{ vibe_html|safe }}{% endif %}
+{% include "_alongside.html" %}

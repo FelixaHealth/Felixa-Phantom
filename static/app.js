@@ -515,9 +515,9 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const sums = {
     time: () => { const s = val('period'), a = val('period_start'), b = val('period_end'); return (a && a.value) || (b && b.value) ? 'Custom dates' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     volume: () => { const c = val('volume_custom'), s = val('volume'); const n = c && c.value.trim(); return n && /^\d+$/.test(n) ? Number(n).toLocaleString() + ' messages' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
-    sens: () => { const r = form.querySelector('input[name=vibe_sensitivity]:checked'); return r && r.nextElementSibling ? r.nextElementSibling.textContent : ''; },
+    sens: () => { const r = form.querySelector('input[name=vibe_sensitivity]:checked'); return r && r.nextElementSibling ? r.nextElementSibling.textContent.trim() : ''; },
     health: () => { const all = form.querySelectorAll('input[name=evaluate]'), on = form.querySelectorAll('input[name=evaluate]:checked'); return on.length + ' of ' + all.length + ' chosen'; },
-    engine: () => { const s = val('engine'); return s && s.selectedOptions[0] ? s.selectedOptions[0].text.split(' — ')[0] : ''; },
+    engine: () => { const r = form.querySelector('input[name=engine]:checked'); return r ? r.dataset.name : ''; },
   };
   const isOn = k => k === 'source' ? board.dataset.hasSource === '1' : (board.dataset.ran === '1' || ok.has(k));
   const refresh = () => {
@@ -533,6 +533,23 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     if (bar) bar.style.width = Math.round(n / keys.length * 100) + '%';
   };
   const touch = el => { const w = el.closest('.an-win'); if (w && w.dataset.key && w.dataset.key !== 'source') { ok.add(w.dataset.key); save(); } refresh(); };
+  // The engine window: a quick choice ticks its engine in the list, and "Ollama reads alongside" follows whether the chosen engine is Ollama itself.
+  const along = form.querySelector('[data-along]');
+  const engineNow = () => {
+    const r = form.querySelector('input[name=engine]:checked');
+    form.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(!!r && b.dataset.pick === r.value)));
+    if (!along || along.dataset.ready !== '1') return;
+    const own = !!r && r.dataset.ollama === '1', why = form.querySelector('[data-along-why]');
+    along.disabled = own;
+    along.checked = !own && along.dataset.want === '1';
+    if (why) why.textContent = own ? why.dataset.ownText : why.dataset.readyText;
+  };
+  form.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    const r = [...form.querySelectorAll('input[name=engine]')].find(x => x.value === b.dataset.pick);
+    if (r && !r.disabled) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); r.closest('label').scrollIntoView({ block: 'nearest' }); }
+  }));
+  if (along) along.addEventListener('change', () => { along.dataset.want = along.checked ? '1' : '0'; });
+  form.addEventListener('change', e => { if (e.target.name === 'engine') engineNow(); });
   form.addEventListener('change', e => touch(e.target));
   form.addEventListener('input', e => { if (e.target.matches('input[type=number],input[type=date]')) touch(e.target); });
 

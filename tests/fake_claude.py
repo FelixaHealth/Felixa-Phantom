@@ -11,6 +11,10 @@ import urllib.request
 def main():
     args = sys.argv[1:]
     value = lambda flag: args[args.index(flag) + 1] if flag in args else None      # noqa: E731
+    if args[:2] == ['auth', 'status']:                                             # `claude auth status`: asks nothing of a model, so it is not written to the log
+        signed_in = os.environ.get('FAKE_CLAUDE_MODE', 'ok') != 'signedout'
+        print(json.dumps({'loggedIn': signed_in, 'authMethod': 'claude.ai' if signed_in else 'none'}))
+        sys.exit(0 if signed_in else 1)
     text = sys.stdin.read()
     with open(os.environ['FAKE_CLAUDE_LOG'], 'a') as log:
         log.write(json.dumps({'args': args, 'cwd': os.getcwd(), 'files_in_cwd': sorted(os.listdir('.')), 'stdin': text,

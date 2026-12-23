@@ -8,6 +8,7 @@
 | `config.py` | Paths, limits, model settings (read from the environment when called) |
 | `store.py` | SQLite schema and every query (analyses, units, ratings, metrics, jobs, Vibe Check runs, and the numbers of earlier checks: `vibe_history` and `measure_history`) |
 | `model.py` | Ollama over HTTP (`local_model_call`, `local_model_ready`) |
+| `alongside.py` | "Ollama reads alongside": when the chosen engine is not Ollama, Ollama reads the same messages in parallel (table `alongside_runs`). It changes no number; the results pages list what only it marked. After the check it is waited for at most `FELIXA_ALONGSIDE_WAIT` seconds (default 900) |
 | `analysis.py` | The 13-signal rating, FAS metrics, guidance (the original FELIXA engine) and the method text `HOW_IT_WORKS` |
 | `pipeline.py` | The worker: full run (behaviour analysis, then Vibe Check) and Vibe Check on its own. Saves the record of a check right after the ratings |
 | `measures.py` | Measures over time (Escalation, Conflict, Empathy, Passive-aggressive, health score), alerts, badges and "Since your last check": every rule and every sentence of them, as code. `MEASURES.md` explains the rules |

@@ -38,6 +38,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.formparsers import MultiPartException
 
 import actview
+import alongside
 import analysis
 import bei_charts
 import communities
@@ -76,7 +77,7 @@ import voice
 import text_data
 import whisper_models
 import workplace
-from model import local_model_ready, local_models
+from model import local_model_ready, local_models, local_server_answers
 import vibe_check
 from vibe_check import SENSITIVITY_LABELS, ingest
 from vibe_check.common import long_date, parse_ts
@@ -2041,20 +2042,7 @@ def check_context(a, step):
             ctx['engines'] = [e for e in ctx['engines'] if e['kind'] != 'local']
         ctx['local_enabled'] = local
         installed = any(m['name'] in (config.model_name(), config.model_name() + ':latest') for m in models)
-        if a['engine']:
-            ctx['engine'] = a['engine']
-        elif store.setting('default_engine') in {v for v, _l, _g in engine_choices() if v}:    # the engine chosen on the Settings page
-            ctx['engine'] = store.setting('default_engine')
-        elif local and installed and a['model_used']:                                       # a check that ran with no engine saved ran on the model on this computer
-            ctx['engine'] = config.model_name()
-        elif cloud.login_available():                                                       # otherwise your Claude login first when it can run, then the model on this computer
-            ctx['engine'] = 'claudecode:' + cloud.LOGIN_MODELS[0][0]
-        elif local and installed:
-            ctx['engine'] = config.model_name()
-        elif cloud.available():
-            ctx['engine'] = 'claude:' + cloud.CLAUDE_MODELS[0][0]
-        else:
-            ctx['engine'] = config.model_name() if local else 'claude:' + cloud.CLAUDE_MODELS[0][0]
+        ctx.update(engine_step(a, ctx['engines'], local, installed, models))
         ctx['model_server_up'] = bool(models) if local else True
         ctx['price_note'] = prices.as_of_note(openai=True)
         ctx['cloud_ready'] = cloud.available()
@@ -2066,6 +2054,72 @@ def check_context(a, step):
         ctx['cloud_ok'] = bool(a['cloud_ok'])
         ctx['summary_rows'] = ctx['summary_rows'][:-2] + [('target', 'Price', price_label(ctx['engine'], in_scope or ctx['estimate_n'], a['check_volume'], max(1, len(evidence)), avg_chars)), ('cpu', 'Engine', engine_label(ctx['engine']))]          # what is selected now is what will run
     return ctx
+
+
+# ---- the engine of a check: the usual one, the quick choices, and Ollama reading alongside ----
+USUAL_LOGIN = 'claudecode:sonnet'                  # the engine of a new check when the Claude login is offered and signed in
+PROVIDERS = {'login': 'Claude login', 'cloud': 'Anthropic API', 'codex': 'OpenAI login', 'openai': 'OpenAI API', 'local': 'Ollama', 'rules': 'No AI'}
+
+
+def quick_picks(rows) -> list:
+    """Least expensive, Most balanced and Best: each is the first of its own list that can run now. With a Claude login these are Haiku, Sonnet and Opus."""
+    ready = {e['name']: e for e in rows if e['ready']}
+    local = sorted((e for e in ready.values() if e['kind'] == 'local'), key=lambda e: e['billions'])
+    small, large, own = [e['name'] for e in local[:1]], [e['name'] for e in local[-1:]], [config.model_name()]
+    orders = (('cheap', 'Least expensive', ['claudecode:haiku', *small, 'claude:claude-haiku-5-5', 'openai:gpt-4o-mini', 'codex:default', 'rules:words']),
+              ('balanced', 'Most balanced', [USUAL_LOGIN, *own, 'claude:claude-sonnet-5-5', 'openai:gpt-4o', 'codex:default', *small, 'rules:words']),
+              ('best', 'Best', ['claudecode:opus', 'claude:claude-opus-5-5', 'openai:gpt-4o', 'codex:default', *large, 'rules:words']))
+    out = []
+    for key, label, order in orders:
+        name = next((n for n in order if n in ready), '')
+        out.append({'key': key, 'label': label, 'value': name, 'engine': ready[name]['label'] if name else 'Not connected'})
+    return out
+
+
+def engine_step(a, engines, local, installed, models) -> dict:
+    """Which engine is selected, which can run, and whether Ollama can read alongside. A choice already stored (on the check, on the Settings page, or the
+    readers the licence assigns) wins over the usual one."""
+    gate = licence_gate()
+    assigned = gate.st.get('engine') if gate is not None else None
+    allowed = lambda name: gate is None or licence.engine_allowed(assigned, name)          # noqa: E731
+    signed_in = cloud.login_signed_in()
+    for e in engines:
+        connected = e['installed'] and (e['kind'] != 'login' or signed_in)
+        e['ready'] = bool(connected) and allowed(e['name'])
+        e['why'] = '' if e['ready'] else 'Not connected' if not connected else 'Not in your plan'
+        e['provider'] = PROVIDERS[e['kind']]
+    stored = ''
+    if a['engine']:
+        stored = a['engine']
+    elif store.setting('default_engine') in {v for v, _l, _g in engine_choices() if v}:    # the engine chosen on the Settings page
+        stored = store.setting('default_engine')
+    elif local and installed and a['model_used'] == config.model_name():                    # a check that ran with no engine saved ran on the model on this computer
+        stored = config.model_name()
+    if signed_in and allowed(USUAL_LOGIN):
+        usual = USUAL_LOGIN
+    else:
+        fallbacks = [config.model_name()] if local and installed else []
+        fallbacks += ['claude:' + cloud.CLAUDE_MODELS[0][0]] if cloud.available() else []
+        if assigned:                                                                       # the licence names other readers: the first of them that can run
+            fallbacks += [e['name'] for e in engines if e['ready'] and e['kind'] != 'rules']
+        usual = next((n for n in fallbacks if allowed(n)), config.model_name() if local else 'claude:' + cloud.CLAUDE_MODELS[0][0])
+    engine = stored or usual
+    can_run = any(e['name'] == engine and e['ready'] for e in engines)
+    name = next((e['label'] for e in engines if e['name'] == engine), engine_label(engine))
+    note = ''
+    if stored and not can_run:
+        note = f'Your saved engine, {name}, is not connected or not in your plan. Choose another.'
+    elif not stored and engine != USUAL_LOGIN:
+        why = 'not in your plan' if signed_in else 'not signed in here' if cloud.login_available() else 'not available here'
+        note = f'Claude login is {why}, so {name} is selected.' if can_run else f'Claude login is {why}. Choose an engine below.'
+    along = None
+    if local:                                                                              # without a model of its own the app says nothing about Ollama
+        reader = alongside.reader_model(models)
+        state = ('plan' if not allowed(config.model_name()) else 'ready' if reader else 'nomodel' if models or local_server_answers() else 'down')
+        along = {'state': state, 'model': reader or '', 'want': a['ollama_alongside'] != 0, 'ollama': alongside.is_ollama(engine)}
+    rank = {'login': 0, 'local': 1}
+    return {'engine': engine, 'usual_engine': usual, 'engine_note': note, 'along': along, 'picks': quick_picks(engines),
+            'engine_rows': sorted(engines, key=lambda e: rank.get(e['kind'], 2))}
 
 
 @app.post('/analysis/{aid}/check/new')
@@ -2178,6 +2232,8 @@ async def analytics_run(request: Request, aid: AnalysisId):
         stamp = '%Y-%m-%dT%H:%M'
         fields.update(period_start=(span[1] - chosen).strftime(stamp), period_end=span[1].strftime(stamp), period_tz=0)
     engine = str(form.get('engine', '')).strip()
+    if not engine and form.get('engine_list'):          # the page lists the engines as radio buttons: none ticked means none was chosen, not "the model on this computer"
+        return redirect(here, 'Choose an engine in the Engine window.')
     sent = False
     if rules.is_rules(engine):
         pass
@@ -2200,7 +2256,16 @@ async def analytics_run(request: Request, aid: AnalysisId):
     want_vibe, want_tones = bool(chosen & VIBE_PARTS), bool(chosen & TONE_PARTS)
     if not (want_vibe or want_tones):
         return redirect(here, 'Choose at least one thing to evaluate.')
-    store.update_analysis(aid, engine=engine if engine and engine != config.model_name() else None, cloud_ok=int(sent), **fields)
+    gate = licence_gate()
+    offered = (config.local_model_enabled() and not alongside.is_ollama(engine)
+               and (gate is None or licence.engine_allowed(gate.st.get('engine'), config.model_name())))
+    if offered and form.get('ollama_alongside') == '1':
+        along = 1
+    elif offered and form.get('ollama_shown'):
+        along = 0
+    else:                                               # not asked this time: an earlier "no" is kept
+        along = 0 if a['ollama_alongside'] == 0 else None
+    store.update_analysis(aid, engine=engine or None, cloud_ok=int(sent), ollama_alongside=along, **fields)          # the person's own choice is kept as chosen
     return start_job(aid, 'full' if want_vibe and want_tones else 'vibe' if want_vibe else 'tones')
 
 
@@ -2858,7 +2923,8 @@ def start_job(aid, kind):
             if code not in (200, 0):
                 return redirect(destination, 'Your access could not be checked. Open your workspace again.')
         jid = store.create_job(aid, kind)
-    WORKER.submit(contextvars.copy_context().run, pipeline.run_job, jid, aid, kind)       # the job works on the same visit's workspace
+    ollama_ok = gate is None or licence.engine_allowed(gate.st.get('engine'), config.model_name())
+    WORKER.submit(contextvars.copy_context().run, pipeline.run_job, jid, aid, kind, None, ollama_ok)       # the job works on the same visit's workspace
     return redirect(destination)
 
 

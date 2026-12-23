@@ -1,0 +1,10 @@
+{# What Ollama marked, while reading alongside, that the reading of the chosen engine did not (alongside.py). Nothing here counts towards any number. Needs `alongside`. #}
+{% if alongside %}<section class="panel along" id="also-ollama" aria-labelledby="also-ollama-h">
+<div class="eyebrow">For you to check</div><h2 id="also-ollama-h">Also found by Ollama</h2>
+{% if alongside.status == 'failed' %}<p class="along-note">Ollama did not finish. The result of the engine you chose is complete without it.</p>
+{% elif alongside.status == 'few' %}<p class="along-note">Ollama did not read alongside: it needs at least 5 messages.</p>
+{% else %}<p class="small-note">Ollama ({{ alongside.model }}) read the same messages. What it marks here changes no level, number or flag.{% if alongside.only %} The main reading did not mark the messages below: read them yourself.{% endif %}</p>
+{% if alongside.status == 'partial' %}<p class="along-note">Ollama did not finish: {{ '{:,}'.format(alongside.unread_n) }} message{{ '' if alongside.unread_n == 1 else 's' }} could not be read.</p>{% endif %}
+{% if alongside.only %}<ul class="along-list">{% for m in alongside.only %}<li><blockquote>{{ m.message }}</blockquote><small>{{ m.kind }} · severity {{ m.severity }} of 10{% if m.meta %} · {{ m.meta }}{% endif %}</small></li>{% endfor %}</ul>
+{% else %}<p>Ollama marked nothing that the main reading did not.</p>{% endif %}{% endif %}
+</section>{% endif %}

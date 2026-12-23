@@ -1,7 +1,7 @@
 """SQLite storage for Felixa Phantom.
 
 The schema is the original FELIXA schema (analyses, sources, communication_units, unit_ratings,
-behavior_metrics, findings) plus `jobs`, `vibe_runs` and the two tables of earlier checks, `vibe_history` and `measure_history`. An existing
+behavior_metrics, findings) plus `jobs`, `vibe_runs`, `alongside_runs` (what Ollama found while reading alongside) and the two tables of earlier checks, `vibe_history` and `measure_history`. An existing
 felixa.db opens as is: missing tables and columns are added, nothing is dropped.
 
 What outlives the messages. Delete evidence and results (`clear_evidence`) and New check (`new_check`) remove the messages and every result built from
@@ -143,6 +143,13 @@ CREATE TABLE IF NOT EXISTS vibe_runs(
   result_json TEXT,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS alongside_runs(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  analysis_id INTEGER NOT NULL,
+  job_id INTEGER,
+  result_json TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS vibe_history(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   analysis_id INTEGER NOT NULL,
@@ -184,12 +191,13 @@ CREATE TABLE IF NOT EXISTS unit_tracks(
 CREATE INDEX IF NOT EXISTS idx_ratings_unit ON unit_ratings(unit_id);
 CREATE INDEX IF NOT EXISTS idx_jobs_analysis ON jobs(analysis_id);
 CREATE INDEX IF NOT EXISTS idx_vibe_analysis ON vibe_runs(analysis_id);
+CREATE INDEX IF NOT EXISTS idx_alongside_analysis ON alongside_runs(analysis_id);
 CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 """
 
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
-                              ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'),
+                              ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'), ('ollama_alongside', 'INTEGER'),
                               ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'")], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
                  'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
@@ -615,7 +623,7 @@ def clear_evidence(aid, recordings=True):
     with UPLOAD_LOCK, db() as c:                                                    # not between the storing of a file and the note about it (see add_upload)
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
-        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs'):
+        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'alongside_runs'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute("DELETE FROM sources WHERE analysis_id=? AND source_type IN ('raw_csv','upload_units')", (aid,))
         c.execute("DELETE FROM jobs WHERE analysis_id=? AND status NOT IN ('queued','running')", (aid,))
@@ -638,7 +646,7 @@ def remove_source(aid, label, source_type) -> int:
         c.execute(f'DELETE FROM unit_tracks WHERE unit_id IN ({marks})', ids)
         c.execute(f'DELETE FROM communication_units WHERE id IN ({marks})', ids)
         c.execute("DELETE FROM sources WHERE analysis_id=? AND label=? AND source_type IN ('raw_csv','upload_units')", (aid, label))
-        for table in ('behavior_metrics', 'findings', 'vibe_runs'):
+        for table in ('behavior_metrics', 'findings', 'vibe_runs', 'alongside_runs'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute("DELETE FROM jobs WHERE analysis_id=? AND status NOT IN ('queued','running')", (aid,))
     update_analysis(aid, ai_summary=None, ai_recommendations=None, rated_units_total=None, status='ready')
@@ -671,7 +679,7 @@ def delete_analysis(aid) -> bool:
             return False
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
-        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders', 'recordings'):
+        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'alongside_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders', 'recordings'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute('DELETE FROM analyses WHERE id=?', (aid,))
     empty_log()
@@ -682,7 +690,7 @@ def new_check(aid):
     """Starts a check from nothing: the messages and results of the last one go, its settings reset. The workplace and the numbers of earlier checks
     (scores and counts, never messages, names or file names; see `clear_evidence`) stay."""
     clear_evidence(aid, recordings=False)                            # the recordings stay in their folders until a person deletes them
-    update_analysis(aid, check_volume=None, engine=None, cloud_ok=0, period_start='', period_end='', period_tz=None)
+    update_analysis(aid, check_volume=None, engine=None, cloud_ok=0, ollama_alongside=None, period_start='', period_end='', period_tz=None)
 
 
 # ---- jobs ------------------------------------------------------------------------
@@ -764,6 +772,32 @@ def save_vibe_run(aid, jid, result: dict) -> int:
             c.execute('INSERT INTO vibe_history(analysis_id,created_at,snapshot_json) VALUES(?,?,?)',
                       (aid, snap.get('created_at'), json.dumps(snap)))
     return rid
+
+
+def save_alongside(aid, jid, result: dict):
+    """Keeps what Ollama found while reading alongside (alongside.py), in place of what an earlier check kept. It quotes messages, so it goes when they go."""
+    with db() as c:
+        c.execute('DELETE FROM alongside_runs WHERE analysis_id=?', (aid,))
+        c.execute('INSERT INTO alongside_runs(analysis_id,job_id,result_json) VALUES(?,?,?)', (aid, jid, json.dumps(result)))
+
+
+def clear_alongside(aid):
+    with db() as c:
+        c.execute('DELETE FROM alongside_runs WHERE analysis_id=?', (aid,))
+
+
+def latest_alongside(aid):
+    with db() as c:
+        row = c.execute('SELECT result_json FROM alongside_runs WHERE analysis_id=? ORDER BY id DESC LIMIT 1', (aid,)).fetchone()
+    return json.loads(row['result_json']) if row else None
+
+
+def texts_rated_hostile(aid, signals, at_least=2) -> list:
+    """The texts of the messages that have one of `signals` rated `at_least` or higher."""
+    marks = ','.join('?' * len(signals))
+    with db() as c:
+        return [r['text'] for r in c.execute(f'SELECT DISTINCT cu.text FROM communication_units cu JOIN unit_ratings ur ON ur.unit_id=cu.id '
+                                             f'WHERE cu.analysis_id=? AND ur.rating>=? AND ur.attribute IN ({marks})', (aid, at_least, *signals))]
 
 
 def latest_vibe(aid):

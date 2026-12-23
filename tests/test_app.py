@@ -4503,9 +4503,9 @@ class Workplaces(AppCase):
             self.assertIn('tag-fastest', both)
         with mock.patch.dict(os.environ, {'FELIXA_NO_LOCAL_MODEL': '1'}):                            # the one-click start: only your login, chosen from the start
             only = self.client.get(f'/analysis/{aid}/check/6').text
-            self.assertRegex(only, r'name="engine" value="claudecode:haiku" checked')
+            self.assertRegex(only, r'name="engine" value="claudecode:sonnet" checked')
             self.assertEqual(only.count('name="engine"'), 10)                                          # your login (3), your OpenAI login (1), the word rules (1), the key sections in the fold (3 + 2)
-            self.assertIn('Claude Haiku (your Claude login)', only)
+            self.assertIn('Claude Sonnet (your Claude login)', only)
 
     def test_claude_needs_the_box_ticked_and_a_known_model_before_anything_is_sent(self):
         aid = self.with_chat()
@@ -4701,7 +4701,7 @@ class Workplaces(AppCase):
             job = self.run_job(aid, path='check/6', engine='claude:claude-haiku-5-5', cloud_ok='1')
             self.assertEqual(job['status'], 'complete', job)
         with self.no_claude_env_ctx(), mock.patch.dict(os.environ, {'FELIXA_NO_LOCAL_MODEL': '1', 'FELIXA_CLAUDE_LOGIN': '0'}):
-            self.assertRegex(self.client.get(f'/analysis/{aid}/analytics').text, r'<option value="claude:[^"]+" disabled')
+            self.assertRegex(self.client.get(f'/analysis/{aid}/analytics').text, r'name="engine" value="claude:[^"]+"[^>]* disabled>')
 
     def test_with_no_model_server_and_no_key_the_login_can_still_run_a_check(self):
         aid = self.with_chat()

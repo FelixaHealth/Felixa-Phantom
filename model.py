@@ -38,9 +38,19 @@ def local_models() -> list:
     """The models downloaded on this machine: [{'name', 'details'}], or [] when the model server does not answer."""
     try:
         with _OPENER.open(urllib.request.Request(config.ollama_url() + '/api/tags', headers=config.ollama_headers()), timeout=2) as response:
-            return [{'name': x.get('name', ''), 'details': x.get('details') or {}} for x in json.load(response).get('models', []) if x.get('name')]
+            return [{'name': x.get('name', ''), 'details': x.get('details') or {}, **({'remote': True} if x.get('remote_host') or x.get('remote_model') else {})}
+                    for x in json.load(response).get('models', []) if x.get('name')]
     except Exception:
         return []
+
+
+def local_server_answers() -> bool:
+    """True when Ollama answers, with or without a downloaded model."""
+    try:
+        with _OPENER.open(urllib.request.Request(config.ollama_url() + '/api/tags', headers=config.ollama_headers()), timeout=2):
+            return True
+    except Exception:
+        return False
 
 
 def local_model_ready(model=None) -> bool:
