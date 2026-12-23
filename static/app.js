@@ -334,7 +334,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   form.querySelectorAll('input[name=platform]').forEach((r) => r.addEventListener('change', () => { err.hidden = true; }));
 })();
 
-// Choose a source: every source is a card with one small button for each way to add messages (upload, paste, transcribe, scrape).
+// Choose a source: the platforms are listed by kind, each with one small round button for each way to add messages (upload, paste, audio, link, connect).
 // The rule: a way that is one click away opens its box at once. A way that is not (an export to fetch first) opens a speech bubble under the card with short
 // steps, one at a time, and a button for each link that helps; the box appears at the last step. Every source opens the same popup window (same size,
 // highlighted in the colour of the source); the voice popup also asks for the microphone. Back closes the popup first.
@@ -343,33 +343,33 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   if (!root) return;
   let GUIDES = {};
   try { GUIDES = JSON.parse(document.getElementById('src-guides').textContent); } catch (e) { GUIDES = {}; }
-  const NAMES = { u: 'Upload', p: 'Paste', t: 'Transcribe', s: 'Scrape' };
+  const NAMES = { u: 'Upload', p: 'Paste', t: 'Transcribe', s: 'Link', c: 'Connect', o: 'Add', r: 'Request' };
   const NEED = { u: 'Needs an export first.', t: 'Needs the audio first.', p: 'Needs a step first.', s: 'Needs a step first.' };
   const AUDIO_FROM_EXPORT = ['zoom', 'meet', 'voice'];       // for these, the steps that fetch the file are also the steps for the recording
   const cards = [...root.querySelectorAll('.sp-card')];
-  const panel = root.querySelector('[data-sp-panel]'), none = root.querySelector('[data-sp-none]'), quick = root.querySelector('[data-sp-quick]');
+  const panel = root.querySelector('[data-sp-panel]'), none = root.querySelector('[data-sp-none]');
   const title = panel.querySelector('[data-sp-title]'), hint = panel.querySelector('[data-sp-hint]');
   const logo = panel.querySelector('[data-sp-logo]');
   const bubble = panel.querySelector('[data-sp-bubble]'), bn = bubble.querySelector('[data-sp-n]'), bt = bubble.querySelector('[data-sp-text]'), links = bubble.querySelector('[data-sp-links]');
   const prev = bubble.querySelector('[data-sp-prev]'), next = bubble.querySelector('[data-sp-next]');
   const forms = [...panel.querySelectorAll('.sp-form')];
   const win = root.closest('dialog');
-  let kind = 'All', method = 'all', sel = null, way = null;
+  let sel = null, way = null;
 
-  // Filters: the kind of messages, and the way to add them.
-  const filter = () => {
-    let n = 0;
+  // The filter shows only the ways of one kind; a platform with none of them leaves the list, and so does a group with no platform.
+  const flt = root.querySelector('[data-sp-flt]');
+  flt.addEventListener('change', () => {
+    const keep = flt.value;
     cards.forEach(c => {
-      const hit = (kind === 'All' || c.dataset.kind === kind || c.dataset.kind === 'Both') && (method === 'all' || c.dataset.opts.includes(method));
-      c.hidden = !hit; if (hit) n++;
+      let any = false;
+      c.querySelectorAll('.sp-q').forEach(q => { q.hidden = !!keep && !keep.includes(q.dataset.way); any = any || !q.hidden; });
+      c.hidden = !any;
+      const first = c.querySelector('.sp-q:not([hidden])');                // the name opens the first way still shown
+      if (first) c.querySelector('.sp-src').dataset.way = first.dataset.way;
     });
-    quick.hidden = !n; none.hidden = !!n;
-  };
-  root.querySelectorAll('.sp-f').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.kind) kind = b.dataset.kind; else method = b.dataset.method;
-    root.querySelectorAll('.sp-f[data-' + (b.dataset.kind ? 'kind' : 'method') + ']').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
-    filter();
-  }));
+    root.querySelectorAll('.sp-group').forEach(g => { g.hidden = !g.querySelector('.sp-card:not([hidden])'); });
+    if (none) none.hidden = cards.some(c => !c.hidden);
+  });
 
   // Recording: the sound is put in the file box and handled like any chosen file.
   let rec = null, stream = null, tick = null;
@@ -474,12 +474,24 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     micBtn.disabled = false;
   });
 
+  // The name typed beside Other, or typed to be requested.
+  const ask = root.querySelector('[data-sp-ask]'), clean = t => String(t || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 60);
+  const rq = panel.querySelector('[data-sp-rq]'), rqm = panel.querySelector('[data-sp-rqm]'), rqs = panel.querySelector('[data-sp-rqs]');
+  let saved = '';
+
   const choose = (card, w) => {
     stopRec(); say('');
     sel = card; way = w; mark();
     const g = GUIDES[card.dataset.key] || { n: card.dataset.name, ph: '' };
-    title.textContent = card.dataset.name + ' \u00b7 ' + NAMES[w];
-    hint.textContent = card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
+    const typed = card.dataset.key === 'other' ? clean(ask.value) : '';
+    const name = typed || card.dataset.name;
+    title.textContent = w === 'r' ? 'Request a source' : name + ' \u00b7 ' + NAMES[w];
+    const source = panel.querySelector('[data-sp-source]');
+    if (source) source.value = typed;                             // pasted text is then listed under the typed name
+    const slow = panel.querySelector('[data-sp-js]');
+    if (slow) slow.hidden = !g.js;
+    if (w === 'r') { saved = ''; rq.value = clean(ask.value); rqs.textContent = 'Save request'; rqm.textContent = 'The request is kept on this device only.'; }
+    hint.textContent = w === 'r' ? 'Tell us which app or site you need.' : w === 'c' ? 'Live chats are not ready yet.' : w === 's' && g.js ? card.dataset.line + '. Public pages only.' : w === 'p' ? 'Copy and paste the messages. Works right away.' : card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
     logo.textContent = ''; const lg = card.querySelector('.src-lg'); if (lg) logo.appendChild(lg.cloneNode(true));
     const brand = card.querySelector('.src-logo'); panel.style.setProperty('--sc', (brand && brand.style.getPropertyValue('--brand')) || '#dc9114');
     panel.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== card.dataset.key; });     // notes and choices of one source
@@ -495,6 +507,22 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     if (!list.length) { const f = panel.querySelector('.sp-form:not([hidden]) textarea'); if (f) f.focus({ preventScroll: true }); }
   };
   cards.forEach(c => c.querySelectorAll('button[data-way]').forEach(b => b.addEventListener('click', () => choose(c, b.dataset.way))));
+  root.querySelectorAll('.sp-line').forEach(c => c.querySelectorAll('button[data-way]').forEach(b => b.addEventListener('click', () => choose(c, b.dataset.way))));
+  if (ask) ask.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); choose(ask.closest('.sp-line'), 'o'); } });
+  panel.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => choose(sel, b.dataset.goto)));
+  // A request has nowhere to be sent from this app, so it is kept on the device and can be copied.
+  if (rqs) rqs.addEventListener('click', () => {
+    if (saved) {
+      const done = () => { rqs.textContent = 'Copied'; }, select = () => { rqm.textContent = 'Select the name and copy it.'; rq.select(); };
+      if (navigator.clipboard) navigator.clipboard.writeText('Source request for Felixa Phantom: ' + saved).then(done, select); else select();
+      return;
+    }
+    const n = clean(rq.value);
+    if (!n) { rq.focus(); return; }
+    try { const all = JSON.parse(localStorage.getItem('phantom.source-requests') || '[]'); all.push({ name: n, at: new Date().toISOString() }); localStorage.setItem('phantom.source-requests', JSON.stringify(all.slice(-20))); } catch (e) {}
+    saved = n; rqs.textContent = 'Copy request';
+    rqm.textContent = 'Saved on this device. Phantom does not send it, so copy it and send it to Felixa.';
+  });
   panel.querySelector('[data-sp-close]').addEventListener('click', () => closePanel());
 
   // Text and Voice at the top open the same popup as a tile does. Record goes straight to the recording window (static/recorder.js).

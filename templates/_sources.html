@@ -1,29 +1,35 @@
-{# The Source window: a card for every source, one small button on it for each way to add messages, and a panel that takes the input. The logos are files in static/sources, so nothing is loaded from the internet.
-   Each source: key, name, logo (a file name, or i:icon), brand colour, kind, options (u upload, p paste, t transcribe, s scrape), options that work at once, one line, detail. #}
+{# The Source window: every platform by its kind, one small round button on it for each way to add messages, and a panel that takes the input. The logos are files in static/sources, so nothing is loaded from the internet.
+   Each source: key, name, logo (a file name, or i:icon), brand colour, kind, options (u upload, p paste, t audio, s link, c connect), options that work at once, one line, detail. #}
 {% from "_icons.html" import icon, dropzone %}
 {% macro lg(s) %}<span class="src-lg">{% if s[2].startswith('i:') %}{{ icon(s[2][2:]) }}{% else %}<span class="src-logo" style="--logo:url(/static/sources/{{ s[2] }}.svg);--brand:{{ s[3] }}"></span>{% endif %}</span>{% endmacro %}
-{% set OPTS = [('u', 'upload', 'Upload', 'm-upload'), ('p', 'file', 'Paste', 'm-paste'), ('t', 'mic', 'Transcribe', 'm-voice'), ('s', 'link', 'Scrape', 'm-link')] %}
-{% set QUICK = [
- ('voice', 'Voice recording', 'i:mic', 'var(--ink)', 'Voice', 'ut', 'ut', 'Record or drop a file', 'Record on this computer or drop an audio file. Nothing leaves this computer.'),
- ('reddit', 'Reddit', 'reddit', '#FF4500', 'Text', 'ups', 'ps', 'Paste a thread link', 'Paste comments or a thread link right away. Or upload your data export.'),
- ('youtube', 'YouTube', 'youtube', '#FF0000', 'Both', 'upts', 'ps', 'Paste the video link', 'Paste comments or the video link right away. Or upload a comments export, or transcribe the video audio once you have the file.'),
- ('forum', 'Forum or website', 'i:link', 'var(--ink)', 'Text', 'ups', 'ps', 'Paste up to 5 links', 'Paste the text, or up to 5 public page links, right away. Or upload a saved page.'),
- ('bluesky', 'Bluesky', 'bluesky', '#0085FF', 'Text', 'ups', 'ps', 'Paste a post link', 'Paste replies or post links right away. For a full upload, export your data.'),
- ('mastodon', 'Mastodon', 'mastodon', '#6364FF', 'Text', 'ups', 'ps', 'Paste a post link', 'Paste replies or post links right away. For a full upload, request an archive.'),
- ('discourse', 'Discourse', 'discourse', 'var(--ink)', 'Text', 'ups', 'ps', 'Paste a thread link', 'Paste posts or thread links right away. For a full upload, ask an admin for an export.'),
- ('whatsapp', 'WhatsApp', 'whatsapp', '#25D366', 'Both', 'upt', 'p', 'Export chat, drop the file', 'The whole group chat: export it in WhatsApp and drop the file. Or paste messages. Voice notes in the export can be transcribed.'),
- ('screens', 'Screenshots', 'i:image', 'var(--ink)', 'Text', 'u', 'u', 'Choose pictures of a chat', 'The words in the pictures become messages. The pictures are not uploaded.'),
- ('imessage', 'Apple Messages', 'i:chat', '#34C759', 'Text', 'u', '', 'Copy chat.db, pick one chat', 'Only the chat you choose is read. Names and numbers are not shown or kept.'),
- ('survey', 'Survey answers', 'i:chart', 'var(--ink)', 'Text', 'up', 'p', 'Export CSV, upload', 'Paste answers right away, or export responses as CSV and upload.'),
- ('email', 'Email', 'i:file', 'var(--ink)', 'Text', 'up', 'p', 'Export .mbox, upload', 'Paste an email thread right away, or export as .mbox or .eml and upload.'),
- ('zoom', 'Zoom', 'zoom', '#0B5CFF', 'Voice', 'upt', 'p', 'Upload recording or transcript', 'Paste a transcript right away. Or upload the recording or transcript, or transcribe the audio once you have the file.'),
- ('meet', 'Google Meet', 'googlemeet', '#00897B', 'Voice', 'upt', 'p', 'Upload recording or transcript', 'Paste a transcript right away. Or upload the recording or transcript, or transcribe the audio once you have the file.'),
- ('telegram', 'Telegram', 'telegram', '#26A5E4', 'Both', 'upts', 'ps', 'Export history, upload', 'Paste messages right away, or a public channel link. For a private group, export history in Telegram Desktop and upload it. Voice messages can be transcribed.'),
- ('zendesk', 'Zendesk', 'zendesk', 'var(--ink)', 'Text', 'up', 'p', 'Export a CSV, upload', 'Paste a conversation right away, or export tickets as a CSV and upload. The CSV holds the ticket lines, not every comment.'),
- ('intercom', 'Intercom', 'intercom', '#286EFA', 'Text', 'up', 'p', 'Export a CSV, upload', 'Paste a conversation right away, or export conversations as a CSV and upload. The CSV holds the data, not always the full message text.')
+{% set OPTS = [('u', 'upload', 'Upload file'), ('p', 'file', 'Paste text'), ('t', 'mic', 'Upload audio'), ('s', 'link', 'Add link'), ('c', 'plug', 'Connect')] %}
+{% set GROUPS = [
+ ('Messaging', [
+  ('whatsapp', 'WhatsApp', 'whatsapp', '#25D366', 'upt', 'p', 'Export chat, drop the file'),
+  ('imessage', 'iMessage and SMS', 'i:chat', '#34C759', 'upt', 'p', 'Copy chat.db, pick one chat'),
+  ('telegram', 'Telegram', 'telegram', '#26A5E4', 'upts', 'ps', 'Export history, upload'),
+  ('email', 'Email', 'i:file', 'var(--ink)', 'up', 'p', 'Export .mbox, upload'),
+  ('zoom', 'Zoom', 'zoom', '#0B5CFF', 'upt', 'p', 'Upload recording or transcript'),
+  ('meet', 'Google Meet', 'googlemeet', '#00897B', 'upt', 'p', 'Upload recording or transcript'),
+  ('zendesk', 'Zendesk', 'zendesk', 'var(--ink)', 'up', 'p', 'Export a CSV, upload'),
+  ('intercom', 'Intercom', 'intercom', '#286EFA', 'up', 'p', 'Export a CSV, upload'),
+  ('screens', 'Screenshots', 'i:image', 'var(--ink)', 'u', 'u', 'Choose pictures of a chat')]),
+ ('Social', [
+  ('reddit', 'Reddit', 'reddit', '#FF4500', 'ups', 'ps', 'Paste a thread link'),
+  ('youtube', 'YouTube', 'youtube', '#FF0000', 'upts', 'ps', 'Paste the video link'),
+  ('forum', 'Forum or website', 'i:link', 'var(--ink)', 'ups', 'ps', 'Paste up to 5 links'),
+  ('appstore', 'App Store reviews', 'appstore', '#0D96F6', 'ups', 'ps', 'Paste a review link'),
+  ('survey', 'Survey answers', 'i:chart', 'var(--ink)', 'up', 'p', 'Export CSV, upload'),
+  ('bluesky', 'Bluesky', 'bluesky', '#0085FF', 'ups', 'ps', 'Paste a post link'),
+  ('mastodon', 'Mastodon', 'mastodon', '#6364FF', 'ups', 'ps', 'Paste a post link'),
+  ('discourse', 'Discourse', 'discourse', 'var(--ink)', 'ups', 'ps', 'Paste a thread link')]),
+ ('Gaming', [
+  ('discord', 'Discord', 'discord', '#5865F2', 'upc', 'p', 'Export the channel, upload'),
+  ('steam', 'Steam reviews', 'steam', 'var(--ink)', 'ps', 'ps', 'Paste a review page link'),
+  ('twitch', 'Twitch', 'twitch', '#9146FF', 'upts', 'ps', 'Save the stream chat, upload'),
+  ('twitchlive', 'Twitch live chat', 'twitch', '#9146FF', 'c', 'up', 'A chat while the stream is live'),
+  ('ingame', 'Gaming chat', 'i:gamepad', 'var(--ink)', 'up', 'p', 'Game chat logs')])
 ] %}
-{% set HINT = {'u': 'Drop the file you exported', 'p': 'Copy and paste the messages', 't': 'Audio becomes text on this computer', 's': 'Paste the address of a public page'} %}
-{% set NEED = {'u': 'Needs an export first', 't': 'Needs the audio first'} %}
 {# Guide data per source. u: steps to get the export file; go: one-click links; ph: example address; js: the site loads its comments after the page opens. #}
 {# The rule of this window: a way that is one click away opens its box at once. A way that is not, opens a speech bubble with short steps shown one at a time (each at most 90 characters, at most 5), and a button for every link that helps. A link is (label, address, number of the step it belongs to; the first step if left out). #}
 {% set G = {
@@ -41,11 +47,15 @@
  'meet': {'u': ['Open Google Drive and the Meet Recordings folder.', 'Download the recording or the transcript.'], 'go': [('Open Google Drive', 'https://drive.google.com')]},
  'telegram': {'u': ['Get Telegram Desktop and open the chat.', 'Click the three dots, then Export chat history.', 'Choose Machine-readable JSON, then Export.'], 'go': [('Get Telegram Desktop', 'https://desktop.telegram.org')], 'ph': 'https://t.me/s/yourchannel'},
  'zendesk': {'u': ['Open the view with the tickets you want in Zendesk.', 'Choose Export to CSV and wait for the e-mail.', 'Download the CSV file from the e-mail.'], 'go': [('How Zendesk exports tickets', 'https://support.zendesk.com/hc/en-us/articles/5521220496154-Exporting-a-view-of-tickets-to-a-CSV-file')]},
- 'intercom': {'u': ['Open the Intercom guide to exporting conversations.', 'Choose Reports, then Dataset export.', 'Pick the dates and columns, then Export CSV.', 'Download the file.'], 'go': [('How Intercom exports conversations', 'https://www.intercom.com/help/en/articles/2046229-export-your-conversations-data')]}
+ 'intercom': {'u': ['Open the Intercom guide to exporting conversations.', 'Choose Reports, then Dataset export.', 'Pick the dates and columns, then Export CSV.', 'Download the file.'], 'go': [('How Intercom exports conversations', 'https://www.intercom.com/help/en/articles/2046229-export-your-conversations-data')]},
+ 'appstore': {'u': ['Open the reviews of the app in the App Store.', 'Copy the reviews into a spreadsheet, one review in each row.', 'Save it as a CSV file.'], 'ph': 'https://apps.apple.com/us/app/name/id123456789'},
+ 'discord': {'u': ['Get DiscordChatExporter, a free tool made by others.', "Sign it in with a bot token. Using your own account token breaks Discord's rules.", 'Pick the channel, choose CSV as the format, then Export.'], 'go': [('Get DiscordChatExporter', 'https://github.com/Tyrrrz/DiscordChatExporter')]},
+ 'steam': {'ph': 'https://steamcommunity.com/app/.../reviews/', 'js': 1},
+ 'twitch': {'u': ['Get TwitchDownloader, a free tool made by others.', 'Choose Chat and paste the link of the past broadcast.', 'Save the chat as a text file.'], 'go': [('Get TwitchDownloader', 'https://github.com/lay295/TwitchDownloader')], 'ph': 'https://www.twitch.tv/videos/...', 'js': 1},
+ 'ingame': {'u': ["Find the game's chat or log file. Many games keep a Logs folder.", 'Copy the file to a place you can find.']}
 } %}
-{% set GUIDES = {} %}{% for s in QUICK %}{% set g = G.get(s[0], {}) %}{% set _ = GUIDES.update({s[0]: {'n': s[1], 'o': s[5], 'u': g.get('u', []), 'go': g.get('go', []), 'ph': g.get('ph', ''), 'js': g.get('js', 0), 'last': g.get('last', '')}}) %}{% endfor %}
-{% set KINDS = [('All', 'All'), ('Text', 'Text'), ('Voice', 'Voice')] %}
-{% macro card(s) %}<div class="sp-card" data-key="{{ s[0] }}" data-name="{{ s[1] }}" data-kind="{{ s[4] }}" data-opts="{{ s[5] }}" data-now="{{ s[6] }}" data-line="{{ s[7] }}" data-more="{{ s[8] }}"><button type="button" class="sp-src" data-way="{{ s[5][0] }}" aria-label="Choose {{ s[1] }}">{{ lg(s) }}<span class="sp-nm">{{ s[1] }}</span></button><span class="sp-qa">{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<button type="button" class="sp-q" data-way="{{ k }}" title="{{ name }} · {{ s[1] }}" aria-label="{{ name }} · {{ s[1] }}" aria-pressed="false">{{ icon(ic) }}</button>{% endif %}{% endfor %}</span></div>{% endmacro %}
+{% set GUIDES = {} %}{% for title, sources in GROUPS %}{% for s in sources %}{% set g = G.get(s[0], {}) %}{% set _ = GUIDES.update({s[0]: {'n': s[1], 'o': s[4], 'u': g.get('u', []), 'go': g.get('go', []), 'ph': g.get('ph', ''), 'js': g.get('js', 0), 'last': g.get('last', '')}}) %}{% endfor %}{% endfor %}
+{% macro card(s) %}<div class="sp-card" data-key="{{ s[0] }}" data-name="{{ s[1] }}" data-opts="{{ s[4] }}" data-now="{{ s[5] }}" data-line="{{ s[6] }}"><button type="button" class="sp-src" data-way="{{ s[4][0] }}" aria-label="Choose {{ s[1] }}">{{ lg(s) }}<span class="sp-nm">{{ s[1] }}</span></button><span class="sp-qa">{% for k, ic, name in OPTS %}{% if k in s[4] %}<button type="button" class="sp-q" data-way="{{ k }}" title="{{ name }} · {{ s[1] }}" aria-label="{{ name }} · {{ s[1] }}" aria-pressed="false">{{ icon(ic) }}</button>{% endif %}{% endfor %}</span></div>{% endmacro %}
 <div class="sp" data-sp data-aid="{{ a.id }}">
 <div class="sp-quick">
 <section class="sp-way" aria-label="Text" data-key="text" data-name="Text" data-line="Paste a chat, a transcript or a thread" data-now="p"><h3><span class="src-lg">{{ icon('file') }}</span>Text</h3><button type="button" class="sp-big" data-way="p">{{ icon('file') }}Paste</button></section>
@@ -53,12 +63,14 @@
 </div>
 <form class="sp-add an-drop" data-drop data-sp-add method="post" action="/analysis/{{ a.id }}/upload" enctype="multipart/form-data"><input type="hidden" name="back" value="analytics">
 <label class="dropzone sp-dz"><input type="file" name="files" multiple aria-label="Choose files to upload"><span class="dz-icon">{{ icon('upload') }}</span><strong>Drag and drop files here</strong><span class="dz-hint">Chats, documents, screenshots or voice recordings. Up to {{ max_file_mb }} MB each.</span><span class="sp-choose" aria-hidden="true">Choose file</span><span class="dz-picked" aria-live="polite"></span></label></form>
-<div class="sp-bar">
-<div class="sp-fg"><span class="sp-fl">{{ icon('chat') }}Show</span><div class="sp-fs" role="group" aria-label="Kind of messages">{% for k, name in KINDS %}<button type="button" class="sp-f" data-act="{{ {'All': 'grid', 'Text': 'chat', 'Voice': 'mic'}[k] }}" data-kind="{{ k }}" aria-pressed="{{ 'true' if k == 'All' else 'false' }}">{{ name }}</button>{% endfor %}</div>
-</div><div class="sp-fg"><span class="sp-fl">{{ icon('upload') }}Way</span><div class="sp-fs sp-ms" role="group" aria-label="Way to add messages"><button type="button" class="sp-f" data-act="grid" data-method="all" aria-pressed="true">All methods</button>{% for k, ic, name, target in OPTS %}<button type="button" class="sp-f" data-act="{{ {'u': 'upload', 'p': 'paste', 't': 'mic', 's': 'link'}[k] }}" data-method="{{ k }}" aria-pressed="false">{{ icon(ic) }}<span>{{ name }}</span></button>{% endfor %}</div></div>
+<div class="sp-head"><h3>Platforms</h3><select class="sp-flt" data-sp-flt aria-label="Filter platforms"><option value="">All sources</option><option value="up">Text</option><option value="t">Voice</option><option value="c">Live connections</option></select></div>
+{% for title, sources in GROUPS %}<section class="sp-group" aria-label="{{ title }}"><h4>{{ title }}</h4><div class="sp-grid">{% for s in sources %}{{ card(s) }}{% endfor %}</div></section>
+{% endfor %}<p class="sp-none" data-sp-none hidden>No platform matches this choice.</p>
+<div class="sp-more">
+<div class="sp-line sp-live" data-key="live" data-name="Live chat" data-line="A chat as it happens" data-now="up"><button type="button" data-way="c"><span class="src-lg">{{ icon('plug') }}</span><b>Live</b><span aria-hidden="true">›</span></button></div>
+<div class="sp-line" data-key="link" data-name="Public page" data-line="Paste up to 5 links" data-now="s"><button type="button" data-way="s"><span class="src-lg">{{ icon('link') }}</span><b>Add link</b></button></div>
+<div class="sp-line sp-other" data-key="other" data-name="Other" data-line="Anything else you can export or copy" data-now="opus"><span class="src-lg">{{ icon('plussq') }}</span><b>Other</b><input type="text" data-sp-ask aria-label="Other source" placeholder="Source name" maxlength="60" autocomplete="off"><button type="button" class="sp-plus" data-way="o" aria-label="Add another source" title="Add a source">{{ icon('plus') }}</button><button type="button" class="sp-reqb" data-way="r">Request</button></div>
 </div>
-<section class="sp-sec" data-sp-quick><h3>Quick choice</h3><div class="sp-grid">{% for s in QUICK %}{{ card(s) }}{% endfor %}</div></section>
-<p class="sp-none" data-sp-none hidden>No source matches these choices. Clear a filter to see more.</p>
 <dialog class="sp-pop" data-sp-panel aria-labelledby="sp-pop-h">
 <div class="sp-ph"><span class="sp-pl" data-sp-logo aria-hidden="true"></span><div><h3 id="sp-pop-h" data-sp-title></h3><p data-sp-hint></p></div><button data-act="x" type="button" class="sp-x" data-sp-close aria-label="Close this window">&times;</button></div>
 <div class="sp-pb">
@@ -77,10 +89,14 @@
 <p class="vb-status" role="status" aria-live="polite" hidden></p><progress class="vb-bar" max="1" value="0" hidden></progress>
 <p class="small-note">The recording is turned into text inside your browser. The sound and the text are then kept in this app, in your community’s folder. The first time, the speech model downloads once (40–80 MB) and is kept for later. MP3, WAV, M4A, OGG, FLAC, MP4. Phones are slower than computers.</p></form>
 <form class="sp-form an-pastebox" data-way="p" method="post" action="/analysis/{{ a.id }}/add-text" hidden><input type="hidden" name="back" value="analytics">
-<textarea name="raw_text" rows="4" placeholder="Paste text, a transcript or a chat here, one message per line" aria-label="Paste messages" required></textarea><button class="btn" data-act="plus">Add text</button></form>
+<textarea name="raw_text" rows="4" placeholder="Paste text, a transcript or a chat here, one message per line" aria-label="Paste messages" required></textarea><input type="hidden" name="source_name" data-sp-source><button class="btn" data-act="plus">Add text</button></form>
 <form class="sp-form an-linkbox" data-way="s" method="post" action="/analysis/{{ a.id }}/add-link" hidden><input type="hidden" name="back" value="analytics">
 <textarea name="links" rows="3" placeholder="https://example.com/community/thread" aria-label="Web addresses, one per line, up to 5"></textarea>
+<p class="sp-warn" data-sp-js hidden>This site loads its comments after the page opens, so a link usually reads none of them. Copy and paste them instead.</p>
 <details class="sp-about"><summary>What a link can and cannot read</summary><p class="small-note">Felixa Phantom fetches each public page from the internet and reads the text the page contains. That is the only time it connects outside this computer. Comments that a page loads with scripts after it opens (YouTube, Reddit, Instagram, Facebook, X) are not in that text, so they are not read. Comments written into the page itself, as on most forums and blogs, are read, but as plain lines of text with no names or times. Pages behind a login, such as Discord or WhatsApp, cannot be read from a link: export those and add the file.</p></details><button data-act="read" class="btn primary">Read these pages</button></form>
+<div class="sp-form sp-note" data-way="c" hidden><p>Felixa Phantom cannot read a chat live yet. Copy the messages, or export the chat, and add them here.</p><div class="sp-go"><button type="button" class="sp-link" data-goto="p">Paste messages</button><button type="button" class="sp-link" data-goto="u">Upload a file</button></div></div>
+<div class="sp-form sp-note" data-way="o" hidden><p>Choose how to add it.</p><div class="sp-go"><button type="button" class="sp-link" data-goto="u">Upload a file</button><button type="button" class="sp-link" data-goto="p">Paste text</button><button type="button" class="sp-link" data-goto="s">Add a link</button></div></div>
+<div class="sp-form sp-note" data-way="r" hidden><input type="text" data-sp-rq aria-label="Source name" placeholder="Source name" maxlength="60" autocomplete="off"><p data-sp-rqm role="status">The request is kept on this device only.</p><div class="sp-go"><button type="button" class="sp-link" data-sp-rqs>Save request</button></div></div>
 </div>
 </div>
 </dialog>
