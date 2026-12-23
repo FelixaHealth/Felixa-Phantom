@@ -5,6 +5,7 @@ result is tested through the app. All names, numbers and messages below are made
 import datetime
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -143,6 +144,23 @@ process.stdout.write(JSON.stringify({ whiteLetter: at(52, 58), bubble: at(120, 4
         self.assertLess(seen['blackLetter'], 60)
         self.assertGreater(seen['bubble'], 220)
         self.assertGreater(seen['page'], 220)
+
+
+class BehindTheWebsite(unittest.TestCase):
+    """The website serves the app under /phantom/app and moves "/" links in every script there (site/web/serve.py of Felixa Hermit). In a library that is
+    not a link: it broke the text reader, which then waited for ever. The reader's scripts must hold nothing the website would change."""
+
+    def test_the_website_changes_nothing_in_the_scripts_of_the_readers(self):
+        words = 'analysis|ask|dashboard|demo|go|health|login|logout|new|search|settings|update|vault|static|v'
+        rules = (re.compile(r"""["'`(=]/(""" + words + r""")(?=[/?#"'`)\s&]|$)"""),                      # PH_PATH there
+                 re.compile(r"""((href|action)=["']|location\.(href\s*=|replace\()\s*["']|\|\|\s*["']|:\s*["'])/(?=["'])"""))       # PH_ROOT there
+        scripts = sorted(STATIC.glob('ocr/*.js')) + [STATIC / n for n in ('device-read.js', 'chatdb.js', 'flatten.js')]
+        self.assertGreaterEqual(len(scripts), 6)
+        for path in scripts:
+            text = path.read_text(encoding='utf-8')
+            for rule in rules:
+                found = rule.search(text)
+                self.assertIsNone(found, found and f'{path.name}: {text[max(0, found.start() - 60):found.end() + 20]!r} (write the slash as \\x2f)')
 
 
 # ---- what the server makes of the words found in screenshots ------------------------
