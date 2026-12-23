@@ -8,7 +8,7 @@ export const partial = "Felixa-Phantom";
 export default defineRailway(() => {
   const phantom = service("Felixa-Phantom", {
     source: github("FelixaHealth/Felixa-Phantom", { branch: "main", checkSuites: false }),
-    build: { buildEnvironment: "V3", builder: "DOCKERFILE" },
+    build: { buildEnvironment: "V3", builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
     healthcheck: "/health",
     healthcheckTimeout: 300,
     deploy: { restartPolicyType: "ON_FAILURE", restartPolicyMaxRetries: 3 },
