@@ -232,6 +232,13 @@ class Pages(AppCase):
         self.assertNotIn('<span>Community</span>', top)
 
 
+class RowSize(unittest.TestCase):
+    def test_community_and_member_rows_are_one_size(self):
+        css = (Path(__file__).resolve().parent.parent / 'static' / 'style.css').read_text()
+        self.assertIn('.orx-card .cm-list summary.cm-row,.orx-card.om .om-list .om-row{box-sizing:border-box;min-height:60px', css)
+        self.assertIn('.orx-card .cm-list summary.cm-row,.orx-card.om .om-list .om-row{display:grid;min-height:74px', css)      # phones
+
+
 if __name__ == '__main__':
     unittest.main()
 
