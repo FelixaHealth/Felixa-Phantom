@@ -13,14 +13,16 @@ from test_app import AppCase  # noqa: E402
 
 
 class Analytics(AppCase):
-    def test_the_page_has_a_coloured_tab_for_each_choice_a_progress_list_and_a_run_button(self):
+    def test_the_page_has_the_hermit_flow_five_steps_in_one_row_and_a_run_step(self):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics')
         self.assertEqual(page.status_code, 200)
-        for needle in ('<b>Source</b>', '<b>Timeframe</b>', '<b>Volume</b>', '<b>Sensitivity</b>', '<b>Health Metrics</b>', '<b>Engine</b>', 'aria-label="Progress"',
-                       'id="win-source"', 'id="win-time"', 'id="win-volume"', 'id="win-sens"', 'id="win-health"', 'id="win-engine"', 'data-win-close',
+        for needle in ('an-ftt">Source<', 'an-full">Timeframe and volume<', 'an-ftt">Engine<', 'an-ftt">Sensitivity<', 'an-ftt">Run<', 'data-nav="next"', 'data-run-step',
+                       'id="win-source"', 'id="win-time"', 'id="win-volume"', 'id="win-sens"', 'id="win-health"', 'id="win-engine"',
                        'Run Analysis', 'name="engine"', 'name="vibe_sensitivity"'):
             self.assertIn(needle, page.text, needle)
+        self.assertNotIn('aria-label="Progress"', page.text, 'the side list of progress is gone: the steps are the progress')
+        self.assertEqual(page.text.count('class="an-ft"'), 5)
         for gone in ('Privacy', 'Upload Data', 'What to evaluate', 'Number of Messages'):
             self.assertNotIn(gone, page.text, gone)
         self.assertIn('data-has-source="1"', page.text, 'the Source light is green once messages are added')

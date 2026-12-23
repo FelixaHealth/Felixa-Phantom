@@ -2424,3 +2424,52 @@ summary.ia::-webkit-details-marker{display:none}
 .an-win .an-sub>span{flex:0 0 100%}
 @media screen{:root[data-theme="dark"] .an-win .an-chips,:root[data-theme="dark"] .an-win .an-sub{background:#232c24;border-color:#34402f}:root[data-theme="dark"] .an-win .an-chip{background:#2a342b;border-color:#3b4a38;color:#f1ede2}:root[data-theme="dark"] .an-win .an-chip[aria-checked=true]{background:var(--wc,#dc9114);border-color:var(--wc,#dc9114);color:#fff}:root[data-theme="dark"] .an-win .an-sub input{background:#2a342b;border-color:#3b4a38;color:#f1ede2}}
 @media screen{:root[data-theme="dark"] .an-win .an-sub{color:#d9cba4}}
+
+/* Analytics: the same flow as the Hermit app. Five steps in one row, one step at a time in place, Back and Next under it. */
+.an-flow{display:flex;flex-direction:column;gap:8px;align-items:stretch;--sc:#dc9114;--scs:#fff3d1;--scd:#7a4a00}
+.an-flow[data-step="2"]{--sc:#3a64c8;--scs:#e6edfc;--scd:#223f86}.an-flow[data-step="3"]{--sc:#1f8a5a;--scs:#e0f4ea;--scd:#14573a}.an-flow[data-step="4"]{--sc:#d4552a;--scs:#ffebe2;--scd:#8a2f12}.an-flow[data-step="5"]{--sc:#555a52;--scs:#ececE6;--scd:#2f332e}
+.an-flow .an-main{display:contents}
+.an-flow .an-fts{order:0;display:flex;flex-wrap:wrap;gap:6px}
+.an-flow .an-ft{--tc:#dc9114;--tb:#fff3d1;--tt:#7a4a00;flex:1 1 0;min-width:0;height:34px;display:flex;align-items:center;gap:6px;padding:0 8px;border:1px solid var(--tc);border-radius:8px;background:var(--tb);color:var(--tt);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.an-flow .an-ft[data-c=time]{--tc:#85a3e0;--tb:#e6edfc;--tt:#223f86}.an-flow .an-ft[data-c=engine]{--tc:#7cc4a0;--tb:#e0f4ea;--tt:#14573a}.an-flow .an-ft[data-c=sens]{--tc:#eba48a;--tb:#ffebe2;--tt:#8a2f12}.an-flow .an-ft[data-c=run]{--tc:#bdbfb8;--tb:#ececE6;--tt:#2f332e}
+.an-flow .an-ft:hover{filter:brightness(.97)}
+.an-flow .an-ft[aria-selected=true]{border-color:var(--tt);box-shadow:inset 0 0 0 1px var(--tt);font-weight:700}
+.an-flow .an-ft:focus-visible,.an-flow .an-nb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.an-flow .an-fn{flex:none;width:18px;height:18px;border-radius:50%;background:var(--tt);color:var(--tb);display:grid;place-items:center;font-size:12px;font-weight:700}
+.an-flow .an-ftt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-flow .an-fs{flex:none;min-width:12px;text-align:right;font-weight:800}
+/* the step: its windows sit in place, in one frame in the colour of the step */
+.an-flow dialog.an-win,.an-flow #win-source.an-win{position:static!important;inset:auto!important;order:1;display:none;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border:1px solid var(--sc)!important;border-radius:14px!important;box-shadow:none!important;animation:none!important;--wc:var(--sc);--wcs:var(--scs);--wcd:var(--scd);background:var(--panel)}
+.an-flow dialog.an-win[open]{display:block!important}
+.an-flow .an-win .an-wh,.an-flow .an-win .an-wf{display:none}
+.an-flow[data-many="1"] .an-win .an-wh{display:flex;padding:10px 14px 0;border:0;background:none}
+.an-flow[data-many="1"] .an-win .an-wh .an-wb,.an-flow[data-many="1"] .an-win .an-wh .an-wi,.an-flow[data-many="1"] .an-win .an-wt p{display:none}
+.an-flow[data-many="1"] .an-win .an-wt h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--scd)}
+.an-flow .an-win .an-wbody{overflow:visible;padding:12px 14px}
+.an-flow dialog.an-win[open]+dialog.an-win[open]{margin-top:0}
+.an-flow dialog.an-win[open]~dialog.an-win[open]{margin-top:0}
+.an-flow .an-rpanel{order:1;padding:14px 16px;border:1px solid var(--sc);border-radius:14px;background:var(--panel)}
+.an-flow .an-rpanel[hidden]{display:none}
+.an-flow .an-sum{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;line-height:1.45}
+.an-flow .an-sum dt{font-weight:650;color:var(--muted)}.an-flow .an-sum dd{margin:0;font-weight:600}
+.an-flow .an-actions{padding-top:0}
+.an-flow .an-nav{order:2;display:flex;align-items:center;gap:8px;min-height:34px}
+.an-flow .an-nb{height:32px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.an-flow .an-nb.pri{background:#0f4a2e;color:#fff}.an-flow .an-nb.pri:hover{background:#17603c}
+.an-flow .an-nb[disabled]{opacity:.4;cursor:not-allowed}.an-flow .an-nb[hidden]{display:none}
+.an-flow .an-nh{font-size:14px;color:var(--muted)}
+/* every choice in one row, small */
+.an-flow .an-chips{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;padding:10px 12px!important;scrollbar-width:none}.an-flow .an-chips::-webkit-scrollbar{display:none}
+.an-flow .an-win .an-chip{flex:none;min-height:30px;padding:0 11px;font-size:13px;white-space:nowrap}
+.an-flow .an-win .an-sub{padding:10px 12px;gap:8px 12px;flex-wrap:nowrap;overflow-x:auto}.an-flow .an-win .an-sub>span{flex:none;white-space:nowrap}
+.an-flow .an-win .an-sub input{min-height:34px}.an-flow .an-win .an-sub input[type=number]{width:110px;font-size:16px}
+@media(max-width:700px){.an-flow .an-ft{flex:1 1 40%;min-width:120px}.an-flow .an-sum{grid-template-columns:minmax(0,1fr);gap:2px}.an-flow .an-sum dd{margin-bottom:8px}}
+@media screen{:root[data-theme="dark"] .an-flow .an-ft{--tb:color-mix(in srgb,var(--tc) 14%,#1f1812);--tt:#f1e3c0}:root[data-theme="dark"] .an-flow .an-ft[aria-selected=true]{border-color:#f1e3c0;box-shadow:inset 0 0 0 1px #f1e3c0}:root[data-theme="dark"] .an-flow .an-fn{background:#f1e3c0;color:#1f1812}:root[data-theme="dark"] .an-flow .an-nb.pri{background:#dc9114;color:#1b1206}:root[data-theme="dark"] .an-flow[data-many="1"] .an-win .an-wt h2{color:#f1e3c0}}
+@media print{.an-flow .an-fts,.an-flow .an-nav{display:none}}
+.an-flow .an-win .an-wh .an-wb{display:none!important}
+.an-flow .an-short{display:none}
+@media(max-width:1500px){.an-flow .an-full{display:none}.an-flow .an-short{display:inline}}
+.an-flow .an-win .an-sub{flex-wrap:wrap;overflow-x:visible}
+.an-flow .an-win .an-sub label{white-space:nowrap}
+.an-flow .an-win .an-sub label{flex:1 1 150px;min-width:0}.an-flow .an-win .an-sub input[type=date]{flex:1;min-width:0;width:100%}
+.an-flow .an-win .an-sub>label:has(input[type=number]){flex:0 0 auto}

@@ -545,19 +545,28 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   if (win) win._closePanel = closePanel;                         // the window's Back and Esc close the panel first
 })();
 
-// Analytics: six coloured tabs, each opens a window with a Back button; the list on the side shows what is set up (green) and what is not yet (yellow).
+// Analytics: five steps in one row, the same as in the Hermit app (Source, Timeframe and volume, Engine, Sensitivity, Run). One step at a time, Back and Next under it.
 (() => {
   const board = document.querySelector('[data-an-board]');
   if (!board) return;
-  const aid = board.dataset.aid, KEY = 'phantom-an-ok-' + aid, REOPEN = 'phantom-an-reopen';
-  const keys = ['source', 'time', 'volume', 'sens', 'health', 'engine'];
+  const aid = board.dataset.aid, KEY = 'phantom-an-ok-' + aid;
   let ok = new Set();
   try { ok = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { ok = new Set(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...ok])); } catch (e) {} };
   const form = document.getElementById('an-form');
   const val = n => form.querySelector('[name=' + n + ']');
+  // The steps: which windows each shows and which of their choices it needs.
+  const STEPS = [
+    { c: 'source', wins: ['win-source'], keys: ['source'] },
+    { c: 'time', wins: ['win-time', 'win-volume'], keys: ['time', 'volume'] },
+    { c: 'engine', wins: ['win-engine'], keys: ['engine'] },
+    { c: 'sens', wins: ['win-sens', 'win-health'], keys: ['sens', 'health'] },
+    { c: 'run', wins: [], keys: [] },
+  ];
+  const tabs = [...board.querySelectorAll('.an-ft')], runPanel = board.querySelector('[data-run-step]');
+  const back = board.querySelector('[data-nav=back]'), next = board.querySelector('[data-nav=next]'), hint = board.querySelector('[data-nav-hint]');
 
-  // What each tab says about its current choice.
+  // What each choice says about itself (shown in the Run step).
   const sums = {
     time: () => { const s = val('period'), a = val('period_start'), b = val('period_end'); return (a && a.value) || (b && b.value) ? 'Custom dates' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     volume: () => { const c = val('volume_custom'), s = val('volume'); const n = c && c.value.trim(); return n && /^\d+$/.test(n) ? Number(n).toLocaleString() + ' messages' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
@@ -566,17 +575,10 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     engine: () => { const r = form.querySelector('input[name=engine]:checked'); return r ? r.dataset.name : ''; },
   };
   const isOn = k => k === 'source' ? board.dataset.hasSource === '1' : (board.dataset.ran === '1' || ok.has(k));
+  const stepOn = i => STEPS[i].keys.length ? STEPS[i].keys.every(isOn) : false;
   const refresh = () => {
-    let n = 0;
-    keys.forEach(k => {
-      const on = isOn(k); if (on) n++;
-      board.querySelectorAll('[data-light="' + k + '"]').forEach(l => { l.dataset.on = on ? '1' : '0'; });
-      board.querySelectorAll('[data-state="' + k + '"]').forEach(s => { s.textContent = on ? 'Set up' : 'Not set up yet'; });
-      if (sums[k]) board.querySelectorAll('[data-sum="' + k + '"]').forEach(s => { const t = sums[k](); if (t) s.textContent = t; });
-    });
-    const pc = board.querySelector('[data-pc]'), bar = board.querySelector('[data-bar]');
-    if (pc) pc.textContent = n;
-    if (bar) bar.style.width = Math.round(n / keys.length * 100) + '%';
+    STEPS.forEach((st, i) => { const m = board.querySelector('[data-st="' + st.c + '"]'); if (m) m.textContent = stepOn(i) ? '\u2713' : ''; tabs[i].classList.toggle('done', stepOn(i)); });
+    Object.keys(sums).forEach(k => board.querySelectorAll('[data-sum="' + k + '"]').forEach(s => { const t = sums[k](); if (t) s.textContent = t; }));
   };
   const touch = el => { const w = el.closest('.an-win'); if (w && w.dataset.key && w.dataset.key !== 'source') { ok.add(w.dataset.key); save(); } refresh(); };
   // The engine window: a quick choice ticks its engine in the list, and "Ollama reads alongside" follows whether the chosen engine is Ollama itself.
@@ -599,55 +601,29 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   form.addEventListener('change', e => touch(e.target));
   form.addEventListener('input', e => { if (e.target.matches('input[type=number],input[type=date]')) touch(e.target); });
 
-  // Windows: a scrim behind, Back and Done inside, Esc and a click outside close the top one.
-  const scrim = document.createElement('div'); scrim.className = 'an-scrim'; scrim.hidden = true; document.body.appendChild(scrim);
-  let stack = [];
-  const open = (id, opener) => {
-    const w = document.getElementById(id); if (!w || w.open) return;
-    w.show(); w._opener = opener || null; stack.push(w);
-    scrim.hidden = false; document.body.classList.add('an-lock');
-    const body = w.querySelector('.an-wbody'); if (body) body.scrollTop = 0;
-    const b = w.querySelector('[data-win-close]'); if (b) b.focus({ preventScroll: true });
-  };
-  const close = (w, done) => {
-    if (!w || !w.open) return;
-    w.close(); stack = stack.filter(x => x !== w);
-    if (done && w.dataset.key && w.dataset.key !== 'source') { ok.add(w.dataset.key); save(); }
-    if (!stack.length) { scrim.hidden = true; document.body.classList.remove('an-lock'); }
+  // One step at a time: its windows are shown in place (not as pop-ups), the others are closed.
+  const all = [...board.parentElement.querySelectorAll('dialog.an-win')];
+  let cur = 0;
+  const go = (i, focus) => {
+    cur = Math.max(0, Math.min(STEPS.length - 1, i));
+    const want = STEPS[cur].wins;
+    all.forEach(w => { if (want.includes(w.id)) { if (!w.open) w.show(); } else if (w.open) w.close(); });
+    if (runPanel) runPanel.hidden = STEPS[cur].c !== 'run';
+    board.dataset.step = String(cur + 1); board.dataset.many = want.length > 1 ? '1' : '0';
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === cur)); t.tabIndex = k === cur ? 0 : -1; });
+    back.disabled = cur === 0; next.hidden = cur === STEPS.length - 1;
+    if (hint) hint.textContent = cur === 0 && board.dataset.hasSource !== '1' ? 'Add messages to begin.' : '';
     refresh();
-    if (w._opener && w._opener.isConnected) w._opener.focus({ preventScroll: true });
+    if (focus) tabs[cur].focus({ preventScroll: true });
   };
-  const top = () => stack[stack.length - 1];
-  document.addEventListener('click', e => {
-    const o = e.target.closest('[data-win-open]');
-    if (o && board.contains(o)) { e.preventDefault(); open(o.dataset.winOpen, o); return; }
-    const c = e.target.closest('[data-win-close]'); if (c) { const cw = c.closest('.an-win'); if (cw._closePanel && cw._closePanel()) return; close(cw, false); return; }
-    const d = e.target.closest('[data-win-done]'); if (d) { close(d.closest('.an-win'), true); }
+  tabs.forEach((t, k) => t.addEventListener('click', () => go(k)));
+  back.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => { if (STEPS[cur].c !== 'source') STEPS[cur].keys.forEach(k => ok.add(k)); save(); go(cur + 1); });
+  board.querySelector('.an-fts').addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+    e.preventDefault(); go((cur + d + STEPS.length) % STEPS.length, true);
   });
-  scrim.addEventListener('click', () => close(top(), false));
-  document.addEventListener('keydown', e => {
-    const w = top(); if (!w) return;
-    if (e.key === 'Escape') {
-      if (w._closePanel && w._closePanel()) { e.preventDefault(); return; }      // the open panel of the Source window closes first
-      e.preventDefault(); close(w, false); return;
-    }
-    if (e.key === 'Tab') {                          // keep Tab inside the window
-      const f = [...w.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (!w.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  });
-
-  // Adding messages reloads the page: the Source window opens again where the person was.
-  const sw = document.getElementById('win-source');
-  if (sw) sw.addEventListener('submit', () => { try { sessionStorage.setItem(REOPEN, 'win-source'); } catch (e) {} });
-  refresh();
-  let again = null;
-  try { again = sessionStorage.getItem(REOPEN); sessionStorage.removeItem(REOPEN); } catch (e) {}
-  if (again) open(again, board.querySelector('[data-win-open="' + again + '"]'));
+  go(0);
 })();
 
 // A form with data-confirm asks before it goes.
