@@ -1902,6 +1902,15 @@ table td,table th{border-color:#efe5cb}
 /* ---- Source window: filters, a card for every source, and a panel that takes the input ---- */
 .sp{display:grid;gap:12px;align-content:start}
 .sp [hidden]{display:none!important}
+.sp-quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sp-way{min-width:0;padding:10px 12px 12px;border:1px solid #b28a3f;border-radius:15px;background:var(--field)}
+.sp-way h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:18px}
+.sp-big{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;padding:6px 10px;border:0;border-radius:10px;background:#0f4a2e;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.sp-big:hover{background:#17603c}.sp-big svg{width:24px;height:24px;color:#f6c453}
+.sp-add{margin:0}.sp-add .dropzone{margin:0;padding:22px 18px}
+.sp-choose{display:inline-flex;align-items:center;min-height:42px;padding:0 22px;border-radius:999px;background:#0f4a2e;color:#fff;font-weight:700}
+@media(max-width:560px){.sp-quick{grid-template-columns:1fr}}
+@media screen{[data-theme="dark"] .sp-way{background:var(--panel)}}
 .sp-bar{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
 .sp-fs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sp-ms{margin-left:auto}
 .sp-f{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 12px;border:1px solid var(--line2);border-radius:999px;background:var(--field);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}

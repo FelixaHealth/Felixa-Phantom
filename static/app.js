@@ -496,6 +496,24 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   };
   cards.forEach(c => c.querySelectorAll('button[data-way]').forEach(b => b.addEventListener('click', () => choose(c, b.dataset.way))));
   panel.querySelector('[data-sp-close]').addEventListener('click', () => closePanel());
+
+  // Text and Voice at the top open the same popup as a tile does. Record goes straight to the recording window (static/recorder.js).
+  root.querySelectorAll('.sp-way').forEach(c => { const b = c.querySelector('button[data-way]'); b.addEventListener('click', () => {
+    if (c.dataset.key === 'voice' && window.PhantomRec) window.PhantomRec.open(); else choose(c, b.dataset.way);
+  }); });
+
+  // The upload box takes every kind of file. Recordings only are turned into text in this browser, as in the Voice popup; anything else goes to the app as it is.
+  const add = root.querySelector('[data-sp-add]'), voiceWay = root.querySelector('.sp-way[data-key="voice"]');
+  if (add && voiceWay) add.addEventListener('change', e => {
+    const input = panel.querySelector('input[type=file][data-voice]');          // absent where this browser cannot do it: the recording is then sent with the form
+    const files = [...e.target.files];
+    if (!input || !files.length) return;
+    const kinds = (input.accept || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (!files.every(f => kinds.some(k => f.name.toLowerCase().endsWith(k)))) return;
+    e.stopPropagation();                                                        // heard before the box's own listeners, which would send the file off at once
+    const dt = new DataTransfer(); files.forEach(f => dt.items.add(f)); e.target.value = '';
+    choose(voiceWay, 't'); input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, true);
   if (win) win._closePanel = closePanel;                         // the window's Back and Esc close the panel first
 })();
 

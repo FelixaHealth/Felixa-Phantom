@@ -57,6 +57,20 @@ class Analytics(AppCase):
         for name in ('Facebook', 'Instagram', 'TikTok', 'X', 'Discord', 'Twitch', 'Slack', 'Microsoft Teams', 'Google Chat', 'Signal', 'Messages (SMS or iMessage)', 'In-game chat', 'Steam', 'App Store', 'Other'):
             self.assertNotIn(f'data-name="{name}"', win, name)
 
+    def test_text_has_paste_only_voice_has_record_only_and_one_upload_box_sits_below_them(self):
+        import re
+        aid = self.with_chat()
+        page = self.client.get(f'/analysis/{aid}/analytics').text
+        win = page[page.index('id="win-source"'):]
+        ways = re.findall(r'<section class="sp-way" aria-label="(\w+)".*?</section>', win, re.S)
+        self.assertEqual(ways, ['Text', 'Voice'])
+        top = win[win.index('class="sp-quick"'):win.index('class="sp-bar"')]
+        self.assertEqual([re.sub(r'<svg.*?</svg>', '', b, flags=re.S).strip() for b in re.findall(r'<button[^>]*class="sp-big"[^>]*>(.*?)</button>', top, re.S)], ['Paste', 'Record'])
+        self.assertLess(top.index('class="sp-way" aria-label="Voice"'), top.index('data-sp-add'), 'the upload box is below the two cards')
+        self.assertIn(f'action="/analysis/{aid}/upload"', top)
+        self.assertIn('Drag and drop files here', top)
+        self.assertIn('<input type="file" name="files" multiple', top)
+
     def source_guides(self):
         import json
         import re
