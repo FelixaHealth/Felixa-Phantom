@@ -21,7 +21,7 @@ class Analytics(AppCase):
                        'id="win-source"', 'id="win-time"', 'id="win-volume"', 'id="win-sens"', 'id="win-health"', 'id="win-engine"',
                        'Run Analysis', 'name="engine"', 'name="vibe_sensitivity"'):
             self.assertIn(needle, page.text, needle)
-        self.assertNotIn('aria-label="Progress"', page.text, 'the side list of progress is gone: the steps are the progress')
+        self.assertNotIn('class="an-prog"', page.text, 'the side list of progress is gone: the steps are the progress')
         self.assertEqual(page.text.count('class="an-ft"'), 5)
         for gone in ('Privacy', 'Upload Data', 'What to evaluate', 'Number of Messages'):
             self.assertNotIn(gone, page.text, gone)
