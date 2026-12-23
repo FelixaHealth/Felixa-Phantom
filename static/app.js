@@ -627,3 +627,16 @@ document.addEventListener('submit', (e) => { const m = e.target.getAttribute && 
 
 // A kept recording's player: the address is set here so it also works behind the website, where the app sits under /phantom/app.
 document.querySelectorAll('audio[data-src]').forEach(a => { a.src = window.appPath ? window.appPath(a.dataset.src) : a.dataset.src; });
+
+// Timeframe and Volume: the choices of the list are also shown as round buttons (the list stays in the form and keeps the value).
+document.querySelectorAll('select[data-chips]').forEach(sel => {
+  const box = document.createElement('div'); box.className = 'an-chips'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', sel.getAttribute('aria-label') || '');
+  const paint = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === sel.value)));
+  [...sel.options].forEach(o => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'an-chip'; b.setAttribute('role', 'radio'); b.dataset.v = o.value; b.textContent = o.textContent; b.disabled = o.disabled;
+    b.addEventListener('click', () => { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); paint(); });
+    box.appendChild(b);
+  });
+  sel.addEventListener('change', paint); paint();
+  const wrap = sel.closest('.an-sel') || sel; wrap.classList.add('has-chips'); wrap.after(box);
+});
