@@ -1786,7 +1786,6 @@ table td,table th{border-color:#efe5cb}
 .orx-tile .pf-tile{width:56px!important;height:56px!important;border-radius:16px!important;box-shadow:0 4px 8px rgba(0,0,0,.3)}.orx-tile b{font-size:clamp(17px,2.6vw,22px);line-height:1.1;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .orx-tile span{display:inline-flex;align-items:center;gap:6px;font-size:clamp(17px,2.4vw,21px);font-weight:600}.orx-tile span svg{width:22px;height:22px;color:#b8791f}
 .orx-tile.on{background:linear-gradient(180deg,#eef8cf,#e1f0b4);border-color:#2c8a34}
-.orx-card.om .om-list{gap:0}.orx-card.om .om-row{background:none;border:0;border-radius:0;box-shadow:none;padding:8px 4px;border-top:1px solid #efe4c8}.orx-card.om .om-row:first-child{border-top:0}
 .orx-card.om .om-av{width:60px;height:60px;box-shadow:0 2px 6px rgba(0,0,0,.3),0 0 0 2px #fff}
 @media screen{:root[data-theme="dark"] .orx-top,:root[data-theme="dark"] .orx-card{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f}:root[data-theme="dark"] .orx-th h1,:root[data-theme="dark"] .orx-st b,:root[data-theme="dark"] .orx-h h2,:root[data-theme="dark"] .orx-tile{color:#f1ede2}:root[data-theme="dark"] .orx-st span{color:#b9c2b4}:root[data-theme="dark"] .orx-tile{background:color-mix(in srgb,var(--pc) 22%,#1f271f)}:root[data-theme="dark"] .orx-tile.on{background:#1f3322;border-color:#4fae5c}:root[data-theme="dark"] .orx-card.om .om-row{border-color:#34402f}}
 @media(max-width:700px){
@@ -1855,7 +1854,6 @@ table td,table th{border-color:#efe5cb}
 .orx-tiles li{flex:1 0 80px}.orx-tile .pf-tile{width:36px!important;height:36px!important}.orx-tile span{font-size:13px}
 .orx-st span{font-size:12px}.orx-st li{padding:0 6px}
 }
-@media(max-width:700px){.orx-card.om .om-list .om-row .om-name{font-size:15px!important}.orx-card.om .om-list .om-row .om-av{width:40px!important;height:40px!important}.orx-card.om .om-list .om-row{padding:5px 0!important}.orx-card.om .om-list .om-row .om-st{align-self:center}}
 @media(max-width:700px){
 .cm-row{grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"t n n n c" "t p m g c";gap:3px 8px;align-items:center}
 .cm-n.m1{grid-area:m}.cm-n.m2{grid-area:g}
@@ -2120,7 +2118,6 @@ body.an-lock{overflow:hidden}
 .cm-row{flex-wrap:nowrap;gap:8px}.cm-name{min-width:0;flex:1 1 auto;white-space:normal;overflow-wrap:anywhere;overflow:visible}
 @media(max-width:700px){.cm-pill{display:none}.cm-n i{display:none}.cm-row{padding-top:8px;padding-bottom:8px}}
 @media(max-width:700px){.cm-row{grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:8px;padding:8px 10px 8px 8px;border-radius:20px}.cm-row .pf-tile{width:40px!important;height:40px!important;border-radius:12px!important}.cm-name{font-size:16px}.cm-n{padding-left:8px;border-left-width:1.5px;column-gap:4px}.cm-n svg{width:18px;height:18px;grid-row:auto}.cm-n b{font-size:15px}}
-@media(max-width:700px){summary.cm-row{display:flex!important;flex-wrap:nowrap!important;align-items:center}summary.cm-row .cm-name{flex:1 1 0;min-width:0}summary.cm-row .pf-tile,summary.cm-row .cm-n,summary.cm-row .cm-go{flex:none}}
 @media(max-width:700px){.cm-d{min-width:0;max-width:100%}summary.cm-row{width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}}
 .cm-list{grid-template-columns:minmax(0,1fr)}.cm-list>li{min-width:0}
 /* What was analysed: label and value share a line */
@@ -2346,3 +2343,26 @@ summary.ia::-webkit-details-marker{display:none}
 .rcd-card>form:last-child{margin:0;align-self:flex-start}
 @media(max-width:560px){.rec-keep{grid-template-columns:1fr}}
 @media screen{:root[data-theme="dark"] .rcd-card{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f;color:#f1ede2}:root[data-theme="dark"] .rcd-tr li{border-color:#34402f}:root[data-theme="dark"] .rec-keep input,:root[data-theme="dark"] .rec-keep select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}:root[data-theme="dark"] .dbx-mic{background:#2a342b;color:#e6c46a}}
+
+/* Organization: every row, community or member, is the same card and the same height */
+.orx-card .cm-list,.orx-card.om .om-list{gap:6px}
+.orx-card .cm-list summary.cm-row,.orx-card.om .om-list .om-row{box-sizing:border-box;min-height:60px;margin:0;padding:7px 14px 7px 10px;gap:12px;border-radius:18px;border-width:1px;border-style:solid;box-shadow:0 6px 14px -12px rgba(36,46,34,.5)}
+.orx-card .cm-list .cm-d[open]>summary.cm-row{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.orx-card.om .om-av{width:44px;height:44px}
+.orx-card.om .om-role{min-width:136px;padding:4px 12px;gap:6px;font-size:13px}
+.orx-card.om .om-role .om-ic svg{width:16px;height:16px}
+@media(max-width:700px){
+.orx-card .cm-list summary.cm-row,.orx-card.om .om-list .om-row{display:grid;min-height:74px;padding:8px 10px 8px 8px;column-gap:8px;row-gap:2px;align-content:center;align-items:center}
+.orx-card .cm-list summary.cm-row{grid-template-columns:auto auto auto minmax(0,1fr) auto;grid-template-areas:"t n n n c" "t m g . c"}
+.orx-card.om .om-list .om-row{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"a n n c" "a r s c"}
+.orx-card.om .om-st{justify-self:start;border-left:0;width:18px;height:18px;margin:0;padding:0}
+.orx-card.om .om-st.on::before{width:14px;height:14px}
+.orx-card.om .om-st.wait svg{width:18px;height:18px}
+.orx-card.om .om-acts{padding-left:6px}
+.orx-card .cm-list .pf-tile,.orx-card.om .om-av{width:40px!important;height:40px!important}
+.orx-card .cm-list .cm-name,.orx-card.om .om-name{font-size:14px;line-height:1.2;align-self:center}
+.orx-card .cm-list .cm-n{padding-left:0;border-left:0}
+.orx-card .cm-list .cm-n.m2{padding-left:8px}
+.orx-card.om .om-role{justify-self:start;min-width:0;padding:2px 10px;font-size:12px}
+.orx-card.om .om-role .om-ic svg{width:14px;height:14px}
+}
