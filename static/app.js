@@ -416,7 +416,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const g = GUIDES[key]; if (!g || !(g.u || []).length) return { list: [], go: [] };
     if (w === 'u' || (w === 't' && AUDIO_FROM_EXPORT.includes(key))) {
       const list = g.u.slice();
-      list.push(w === 'u' ? 'Drop the file in the box below, or click the box to choose it.' : 'Press Choose a recording below. It becomes text on this computer.');
+      list.push(w === 'u' ? (g.last || 'Drop the file in the box below, or click the box to choose it.') : 'Press Choose a recording below. It becomes text on this computer.');
       return { list, go: g.go || [] };
     }
     return { list: [], go: [] };
@@ -482,6 +482,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     hint.textContent = card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
     logo.textContent = ''; const lg = card.querySelector('.src-lg'); if (lg) logo.appendChild(lg.cloneNode(true));
     const brand = card.querySelector('.src-logo'); panel.style.setProperty('--sc', (brand && brand.style.getPropertyValue('--brand')) || '#dc9114');
+    panel.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== card.dataset.key; });     // notes and choices of one source
     const st = stepsFor(card.dataset.key, w);
     list = st.list; goes = st.go; at = 0;
     if (list.length) { bubble.hidden = false; showStep(); }

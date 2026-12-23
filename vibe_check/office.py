@@ -38,7 +38,8 @@ CONVERT_SECONDS = 60
 
 # Kinds of file that hold no text to read, with what to do instead.
 REFUSALS = {
-    **dict.fromkeys(('.png', '.jpg', '.jpeg', '.gif', '.heic', '.bmp', '.tif', '.tiff', '.webp'), 'it is a picture, and pictures are not read yet. Copy the text out of it or add the chat as a file'),
+    **dict.fromkeys(('.png', '.jpg', '.jpeg', '.gif', '.heic', '.bmp', '.tif', '.tiff', '.webp'), 'it is a picture. Screenshots of a chat are read when they are chosen on their own, not inside an archive'),
+    **dict.fromkeys(('.db', '.sqlite', '.sqlite3'), 'it is a database. Choose chat.db on its own, not inside an archive, and pick one chat'),
     **dict.fromkeys(('.mp3', '.wav', '.m4a', '.ogg', '.flac', '.webm', '.mp4', '.mov', '.avi', '.mkv'), 'it is a recording. Use the Voice tab, or add a transcript'),
     **dict.fromkeys(('.zip', '.gz', '.tar', '.7z', '.rar'), 'it is an archive. Unzip it and add the files inside'),
     **dict.fromkeys(('.exe', '.dmg', '.pkg', '.app', '.dll', '.bin', '.iso'), 'it is a program, not a message file'),

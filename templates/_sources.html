@@ -12,6 +12,8 @@
  ('mastodon', 'Mastodon', 'mastodon', '#6364FF', 'Text', 'ups', 'ps', 'Paste a post link', 'Paste replies or post links right away. For a full upload, request an archive.'),
  ('discourse', 'Discourse', 'discourse', 'var(--ink)', 'Text', 'ups', 'ps', 'Paste a thread link', 'Paste posts or thread links right away. For a full upload, ask an admin for an export.'),
  ('whatsapp', 'WhatsApp', 'whatsapp', '#25D366', 'Both', 'upt', 'p', 'Export chat, drop the file', 'The whole group chat: export it in WhatsApp and drop the file. Or paste messages. Voice notes in the export can be transcribed.'),
+ ('screens', 'Screenshots', 'i:image', 'var(--ink)', 'Text', 'u', 'u', 'Choose pictures of a chat', 'The words in the pictures become messages. The pictures are not uploaded.'),
+ ('imessage', 'Apple Messages', 'i:chat', '#34C759', 'Text', 'u', '', 'Copy chat.db, pick one chat', 'Only the chat you choose is read. Names and numbers are not shown or kept.'),
  ('survey', 'Survey answers', 'i:chart', 'var(--ink)', 'Text', 'up', 'p', 'Export CSV, upload', 'Paste answers right away, or export responses as CSV and upload.'),
  ('email', 'Email', 'i:file', 'var(--ink)', 'Text', 'up', 'p', 'Export .mbox, upload', 'Paste an email thread right away, or export as .mbox or .eml and upload.'),
  ('zoom', 'Zoom', 'zoom', '#0B5CFF', 'Voice', 'upt', 'p', 'Upload recording or transcript', 'Paste a transcript right away. Or upload the recording or transcript, or transcribe the audio once you have the file.'),
@@ -32,6 +34,7 @@
  'mastodon': {'u': ['Open your server, then Preferences.', 'Open Import and export, and request an archive.', 'Download it when it is ready.'], 'ph': 'https://mastodon.social/@name/1234567890'},
  'discourse': {'u': ['Ask a site admin for a CSV export of the posts.'], 'ph': 'https://forum.example.com/t/topic/123'},
  'whatsapp': {'u': ['Open the chat or group in WhatsApp.', 'Tap its name, then Export chat. On Android: three dots, More, Export chat.', 'Choose Without media.', 'Send the file to this computer, for example by e-mail to yourself.'], 'go': [('How WhatsApp exports a chat', 'https://faq.whatsapp.com/1180414079177245', 1)]},
+ 'imessage': {'u': ['In Finder, choose Go, then Go to Folder. Type ~/Library/Messages and press Return.', 'Copy chat.db to the Desktop. Copy chat.db-wal too: it holds the newest messages.', 'After adding, delete both copies from the Desktop: they hold all your messages.'], 'last': 'Choose both copies in the box below. Then pick one chat.'},
  'survey': {'u': ['In your survey tool, open the responses.', 'Export them as a CSV file.']},
  'email': {'u': ['Open Google Takeout and choose Mail. Other mail apps: save the thread as .eml.', 'Create the export and download the file.'], 'go': [('Open Google Takeout', 'https://takeout.google.com')]},
  'zoom': {'u': ['Open your Zoom recordings and sign in.', 'Open the meeting.', 'Download the recording or the transcript (.vtt).'], 'go': [('Open Zoom recordings', 'https://zoom.us/recording')]},
@@ -40,7 +43,7 @@
  'zendesk': {'u': ['Open the view with the tickets you want in Zendesk.', 'Choose Export to CSV and wait for the e-mail.', 'Download the CSV file from the e-mail.'], 'go': [('How Zendesk exports tickets', 'https://support.zendesk.com/hc/en-us/articles/5521220496154-Exporting-a-view-of-tickets-to-a-CSV-file')]},
  'intercom': {'u': ['Open the Intercom guide to exporting conversations.', 'Choose Reports, then Dataset export.', 'Pick the dates and columns, then Export CSV.', 'Download the file.'], 'go': [('How Intercom exports conversations', 'https://www.intercom.com/help/en/articles/2046229-export-your-conversations-data')]}
 } %}
-{% set GUIDES = {} %}{% for s in QUICK %}{% set g = G.get(s[0], {}) %}{% set _ = GUIDES.update({s[0]: {'n': s[1], 'o': s[5], 'u': g.get('u', []), 'go': g.get('go', []), 'ph': g.get('ph', ''), 'js': g.get('js', 0)}}) %}{% endfor %}
+{% set GUIDES = {} %}{% for s in QUICK %}{% set g = G.get(s[0], {}) %}{% set _ = GUIDES.update({s[0]: {'n': s[1], 'o': s[5], 'u': g.get('u', []), 'go': g.get('go', []), 'ph': g.get('ph', ''), 'js': g.get('js', 0), 'last': g.get('last', '')}}) %}{% endfor %}
 {% set KINDS = [('All', 'All'), ('Text', 'Text'), ('Voice', 'Voice')] %}
 {% macro card(s) %}<div class="sp-card" data-key="{{ s[0] }}" data-name="{{ s[1] }}" data-kind="{{ s[4] }}" data-opts="{{ s[5] }}" data-now="{{ s[6] }}" data-line="{{ s[7] }}" data-more="{{ s[8] }}"><button type="button" class="sp-src" data-way="{{ s[5][0] }}" aria-label="Choose {{ s[1] }}">{{ lg(s) }}<span class="sp-nm">{{ s[1] }}</span></button><span class="sp-qa">{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<button type="button" class="sp-q" data-way="{{ k }}" title="{{ name }} · {{ s[1] }}" aria-label="{{ name }} · {{ s[1] }}" aria-pressed="false">{{ icon(ic) }}</button>{% endif %}{% endfor %}</span></div>{% endmacro %}
 <div class="sp" data-sp data-aid="{{ a.id }}">
@@ -56,7 +59,9 @@
 <div class="sp-bubble" data-sp-bubble hidden role="group" aria-label="Steps"><p class="sp-bn" data-sp-n></p><p class="sp-bt" data-sp-text aria-live="polite"></p><div class="sp-links" data-sp-links></div><div class="sp-bb"><button data-act="back" type="button" class="sp-bback" data-sp-prev>Back</button><button data-act="next" type="button" class="sp-bnext" data-sp-next>Next</button></div></div>
 <div class="sp-forms">
 <form class="sp-form an-drop" data-way="u" data-drop method="post" action="/analysis/{{ a.id }}/upload" enctype="multipart/form-data" hidden><input type="hidden" name="back" value="analytics">
-{{ dropzone(title='Drop files here, or click to choose') }}</form>
+{{ dropzone(title='Drop files here, or click to choose') }}
+<div data-for="screens" hidden>{% include "_pic_language.html" %}<p class="small-note">Choose all the screenshots of one chat together. The pictures are not uploaded: only the words in them are added.</p></div>
+<p class="small-note" data-for="imessage" hidden>Only the chat you choose is read. Names and numbers are not shown or kept.</p></form>
 <form class="sp-form an-voicebox" data-way="t" data-drop method="post" action="/analysis/{{ a.id }}/add-voice" data-transcript="/analysis/{{ a.id }}/add-transcript" data-save="/analysis/{{ a.id }}/recordings" enctype="multipart/form-data" hidden><input type="hidden" name="back" value="analytics">
 {% if voice_ok %}<div class="sp-mic" data-sp-mic-row><span class="sp-mic-i" aria-hidden="true">{{ icon('mic') }}</span><p data-sp-mic-text>Microphone: not asked yet.</p><button data-act="mic" type="button" class="sp-mic-b" data-sp-mic>Enable microphone</button></div>{% endif %}
 <div class="sp-vrow"><label class="an-btn an-ibtn ia" title="Choose a recording" aria-label="Choose a recording">{{ lu('file-up', 22) }}<input type="file" name="files" accept="{{ audio }}" multiple data-voice data-submit></label>{% if voice_ok %}<button type="button" class="an-btn an-ibtn sp-rec ia" data-sp-rec title="Record audio" aria-label="Record audio">{{ icon('mic') }}<span class="sr-only">Record audio</span></button>{% endif %}</div>
