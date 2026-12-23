@@ -75,7 +75,7 @@
     return answer;
   }
 
-  window.PhantomVoice = { run, pick, lang, toHex, localStamp, form, keep };      // the recording window uses the same speech worker and settings
+  window.PhantomVoice = { run, samples, pick, lang, toHex, localStamp, form, keep };      // the recording window uses the same speech worker and settings
 
   input.addEventListener('change', async () => {
     const files = [...input.files];

@@ -60,24 +60,29 @@
 <ul>{% for e in evidence %}<li><span class="an-fo-i">{{ icon('folder') }}</span><span class="an-fo-t"><strong>{{ e.source_label }}</strong><small>{{ '{:,}'.format(e.n) }}<span class="w"> message{{ '' if e.n == 1 else 's' }}</span></small>{% if e.first_ts %}<small class="nb">{{ e.first_ts[:10] }}{% if e.last_ts and e.last_ts[:10] != e.first_ts[:10] %} to {{ e.last_ts[:10] }}{% endif %}</small>{% endif %}</span><a class="an-fo-go" href="/database?open={{ a.id }}" aria-label="Open the folder of {{ e.source_label }}" data-act="folder">Open folder</a>
 <details class="an-rm"><summary class="rm-x" title="Remove" aria-label="Remove {{ e.source_label }}" data-act="minus">Remove</summary><form method="post" action="/analysis/{{ a.id }}/source/remove"><input type="hidden" name="label" value="{{ e.source_label }}"><input type="hidden" name="kind" value="{{ e.source_type }}"><p>Removes these messages and clears the results made from them.</p><button data-act="minus" class="btn danger-outline">Yes, remove</button></form></details></li>{% endfor %}</ul></section>{% endif %}
 {% endcall %}
-</div></div><dialog class="rec-win" id="rec-win" aria-labelledby="rec-t" hidden>
+</div></div><dialog class="rec-win" id="rec-win" aria-labelledby="rec-t" data-stage="wait" hidden>
 <header class="rec-bar"><span class="rec-dot" aria-hidden="true"></span><b id="rec-t" class="rec-time" role="timer" aria-label="Recording time">00:00</b><canvas class="rec-wave" width="240" height="28" aria-hidden="true"></canvas><button type="button" class="rec-x" data-rec-x aria-label="Close" title="Close">{{ lu('x', 16) }}</button></header>
 <div class="rec-body">
+<div class="rec-big"><span class="rec-mic">{{ lu('mic', 34) }}</span><b data-rec-state role="status">Waiting for the microphone…</b><p data-rec-help>Allow microphone access to begin recording.</p><progress data-rec-bar max="2400" value="0" aria-label="Progress" hidden></progress></div>
+<div class="rec-words"><h2 class="rec-h">Who is speaking?</h2><p class="rec-hint">A best guess from the sound. Change any line; press its time to hear it.</p><ol class="rec-tr" data-rec-tr></ol></div>
 <div class="rec-flt">
-<details class="rec-dd rec-spk"><summary title="Speakers" aria-label="Speakers">{{ lu('users', 17) }}<span class="rec-avs" data-rec-avs></span>{{ lu('chevron-down', 12) }}</summary><div class="rec-menu" data-rec-menu></div></details>
 <label class="rec-dd" title="Language spoken">{{ lu('globe', 17) }}<select data-rec-lang aria-label="Language spoken"></select></label>
 <label class="rec-dd" title="Speech model">{{ lu('chart-column', 17) }}<select data-rec-model aria-label="Speech model"><option value="Xenova/whisper-tiny">Fast</option><option value="Xenova/whisper-base">Better</option></select></label>
 </div>
-<ol class="rec-tr" data-rec-tr aria-live="polite"></ol>
 <div class="rec-keep"><label>Name<input type="text" data-rec-name maxlength="80" autocomplete="off"></label><label>Folder<select data-rec-folder><option value="">{{ a.person_name or 'Community' }}</option>{% for f in rec_folders %}<option value="{{ f.id }}">{{ '— ' * (f.depth + 1) }}{{ f.name }}</option>{% endfor %}</select></label></div>
-<p class="rec-path" data-rec-path>{{ lu('folder', 16) }}<span data-rec-where>Not saved yet. Save keeps the recording and its text in this app, in the folder above.</span></p>
+<p class="rec-path" data-rec-path>{{ lu('folder', 16) }}<span data-rec-where role="status"></span></p>
+<input type="file" data-rec-file accept="audio/*,video/*" aria-label="Choose a recording file" hidden>
 <div class="rec-row">
-<button type="button" class="rec-ib stop ia" data-rec-stop aria-label="Stop recording" title="Stop recording">{{ lu('square', 22) }}</button>
-<button type="button" class="rec-ib pri ia" data-rec-save aria-label="Save" title="Save" disabled>{{ lu('save', 22) }}</button>
-<button type="button" class="rec-ib ia" data-rec-open aria-label="Open folder" title="Open folder" disabled>{{ lu('folder-open', 22) }}</button>
-<button type="button" class="rec-ib bad ia" data-rec-clear aria-label="Clear" title="Clear" disabled>{{ lu('minus', 22) }}</button>
-<span class="rec-sp"></span>
-<button type="button" class="rec-ib pri go ia" data-rec-go aria-label="Continue analytics setup" title="Continue analytics setup" disabled>{{ lu('chart-column', 22) }}{{ lu('arrow-right', 20) }}</button>
+<button type="button" class="rec-act" data-rec-pause data-on="listen" aria-label="Pause" title="Pause" hidden><span class="rec-ib"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5v14M15 5v14"/></svg></span><span class="rec-cap">Pause</span></button>
+<button type="button" class="rec-act" data-rec-stop data-on="listen" aria-label="Stop and review" title="Stop and review" hidden><span class="rec-ib stop">{{ lu('square', 22) }}</span><span class="rec-cap">Stop and review</span></button>
+<button type="button" class="rec-act" data-rec-retry data-on="blocked" aria-label="Try again" title="Try again" hidden><span class="rec-ib pri">{{ lu('mic', 22) }}</span><span class="rec-cap">Try again</span></button>
+<button type="button" class="rec-act" data-rec-clear data-on="review words" aria-label="Record again" title="Record again" hidden><span class="rec-ib"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.700M4 4v4h4"/></svg></span><span class="rec-cap">Record again</span></button>
+<button type="button" class="rec-act" data-rec-pick data-on="blocked review" aria-label="Choose file" title="Choose file" hidden><span class="rec-ib">{{ lu('file-up', 22) }}</span><span class="rec-cap">Choose file</span></button>
+<button type="button" class="rec-act" data-rec-play data-on="review" aria-label="Play" title="Play" hidden><span class="rec-ib"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 5l12 7-12 7z"/></svg></span><span class="rec-cap">Play</span></button>
+<button type="button" class="rec-act" data-rec-read data-on="review" aria-label="Turn into text" title="Turn into text" hidden><span class="rec-ib pri">{{ lu('file-text', 22) }}</span><span class="rec-cap">Turn into text</span></button>
+<button type="button" class="rec-act" data-rec-save data-on="words" aria-label="Save" title="Save" hidden><span class="rec-ib pri">{{ lu('save', 22) }}</span><span class="rec-cap">Save</span></button>
+<button type="button" class="rec-act" data-rec-open data-on="words" aria-label="Open folder" title="Open folder" disabled hidden><span class="rec-ib">{{ lu('folder-open', 22) }}</span><span class="rec-cap">Open folder</span></button>
+<button type="button" class="rec-act" data-rec-go data-on="words" aria-label="Continue" title="Continue" hidden><span class="rec-ib pri">{{ lu('arrow-right', 22) }}</span><span class="rec-cap">Continue</span></button>
 </div>
 </div></dialog>
 <script src="/static/recorder.js?v={{ asset_v }}" defer></script>
