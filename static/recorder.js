@@ -1,179 +1,255 @@
-// The recording window: records the microphone, writes the words as they are spoken (timestamp and speaker on every line) and keeps the recording
-// inside the app, under a name, in a folder. Speech to text and telling the speakers apart both run in the browser (the same worker as a chosen file);
-// nothing is sent until Save, and nothing is written to the computer as a file.
+// The recording window, in four steps: it listens to the microphone, you stop and listen back, the sound is turned into text on this device, and you say
+// who is speaking on each line (a best guess from the sound is filled in). A recording file can be chosen instead of the microphone. Nothing is sent
+// until Save, which keeps the recording and its text inside the app, under a name, in a folder; nothing is written to the computer as a file.
 (() => {
   const win = document.getElementById('rec-win');
   if (!win) return;
   document.body.appendChild(win);      // outside the Source window, which is itself a closed dialog until it is opened
-  const here = (() => { try { return document.currentScript.src; } catch (e) { return ''; } })();
   const $ = (s) => win.querySelector(s);
-  const SR = 16000, CHUNK = 12 * SR, MAX_SECONDS = 40 * 60, COLORS = ['#14572b', '#b7791f', '#2d6cdf', '#7c4dbd', '#c2410c', '#0e7490'];
+  const SR = 16000, MAX_SECONDS = 40 * 60, SPEAKERS = 6, COLORS = ['#14572b', '#b7791f', '#2d6cdf', '#7c4dbd', '#c2410c', '#0e7490'];
   const two = (n) => String(n).padStart(2, '0');
   const clock = (sec) => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600); return (h ? h + ':' : '') + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60); };
-  const el = { tr: $('[data-rec-tr]'), time: $('.rec-time'), wave: $('.rec-wave'), where: $('[data-rec-where]'), menu: $('[data-rec-menu]'), avs: $('[data-rec-avs]'),
-    name: $('[data-rec-name]'), folder: $('[data-rec-folder]'), lang: $('[data-rec-lang]'), model: $('[data-rec-model]'), stop: $('[data-rec-stop]'), save: $('[data-rec-save]'), open: $('[data-rec-open]'), clear: $('[data-rec-clear]'), go: $('[data-rec-go]'), dot: $('.rec-dot') };
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const el = { time: $('.rec-time'), wave: $('.rec-wave'), dot: $('.rec-dot'), state: $('[data-rec-state]'), help: $('[data-rec-help]'), bar: $('[data-rec-bar]'), tr: $('[data-rec-tr]'),
+    lang: $('[data-rec-lang]'), model: $('[data-rec-model]'), name: $('[data-rec-name]'), folder: $('[data-rec-folder]'), where: $('[data-rec-where]'), file: $('[data-rec-file]'),
+    pause: $('[data-rec-pause]'), stop: $('[data-rec-stop]'), retry: $('[data-rec-retry]'), clear: $('[data-rec-clear]'), pick: $('[data-rec-pick]'), play: $('[data-rec-play]'),
+    read: $('[data-rec-read]'), save: $('[data-rec-save]'), open: $('[data-rec-open]'), go: $('[data-rec-go]') };
   const open = (d) => { d.hidden = false; if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } };
   const shut = (d) => { if (d.close) { try { d.close(); } catch (e) {} } d.removeAttribute('open'); d.hidden = true; };
 
   const UNSAVED = 'Not saved yet. Save keeps the recording and its text in this app, in the folder above.';
-  let S = null;      // the take in progress: { pcm: Int16Array[], total, cursor, parts, labels, busy, stream, ctx, proc, mr, blobs, mime, t0, ended, tick, names, hidden, dir, saved }
-  let labeler = null;
+  let S = null;                        // the take in the window
+  let speaker = null, source = null;   // playing back: the audio output and what is sounding now
 
+  const fresh = () => ({ stream: null, mr: null, ctx: null, tick: null, ran: 0, since: 0, blobs: [], blob: null, filename: '', name: '', chosen: false, endedAt: 0,
+    pcm: null, seconds: 0, lines: null, busy: false, saving: false, saved: false, kept: null });
   const say = (t) => { el.where.textContent = t; };
-  const fresh = () => ({ pcm: [], total: 0, cursor: 0, parts: [], labels: [], busy: false, stream: null, ctx: null, proc: null, mr: null, blobs: [], mime: '', t0: 0, ended: false, tick: null,
-    names: {}, hidden: new Set(), saved: false, kept: null, stopping: false, err: '' });
+  const big = (state, help) => { el.state.textContent = state; el.help.textContent = help || ''; el.help.hidden = !help; };
+  const time = (sec) => { el.time.textContent = clock(sec); };
+  const button = (b, label) => { b.querySelector('.rec-cap').textContent = label; b.setAttribute('aria-label', label); b.title = label; };
 
-  const seconds = () => S ? S.total / SR : 0;
-  const nameOf = (i) => (S.names[i] || 'Speaker ' + (i + 1));
-  const colorOf = (i) => COLORS[i % COLORS.length];
-
-  function draw() {
-    el.tr.textContent = '';
-    const seen = new Set();
-    S.parts.forEach((p, i) => {
-      const sp = S.labels[i]; if (sp != null) seen.add(sp);
-      if (sp != null && S.hidden.has(sp)) return;
-      const li = document.createElement('li'); li.className = 'rec-ln';
-      const ts = document.createElement('span'); ts.className = 'rec-ts'; ts.textContent = clock(p.start);
-      const av = document.createElement('span'); av.className = 'rec-av'; av.textContent = sp == null ? '·' : String(sp + 1); av.style.background = sp == null ? '#9a9482' : colorOf(sp); av.title = sp == null ? 'Speaker not known yet' : nameOf(sp);
-      const tx = document.createElement('span'); tx.textContent = p.text;
-      li.append(ts, av, tx); el.tr.appendChild(li);
-    });
-    el.tr.scrollTop = el.tr.scrollHeight;
-    el.avs.textContent = '';
-    [...seen].sort().forEach((sp) => { const a = document.createElement('span'); a.className = 'rec-av'; a.textContent = String(sp + 1); a.style.background = colorOf(sp); el.avs.appendChild(a); });
-    el.menu.textContent = '';
-    [...seen].sort().forEach((sp) => {
-      const row = document.createElement('label'); row.className = 'rec-mrow';
-      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !S.hidden.has(sp); cb.setAttribute('aria-label', 'Show ' + nameOf(sp));
-      cb.addEventListener('change', () => { if (cb.checked) S.hidden.delete(sp); else S.hidden.add(sp); draw(); });
-      const dot = document.createElement('span'); dot.className = 'rec-av'; dot.textContent = String(sp + 1); dot.style.background = colorOf(sp);
-      const nm = document.createElement('input'); nm.type = 'text'; nm.maxLength = 30; nm.value = nameOf(sp); nm.setAttribute('aria-label', 'Name of speaker ' + (sp + 1));
-      nm.addEventListener('change', () => { S.names[sp] = nm.value.trim() || ''; });
-      row.append(cb, dot, nm); el.menu.appendChild(row);
-    });
-    if (!seen.size) { const p = document.createElement('p'); p.className = 'rec-none'; p.textContent = 'Speakers show here once someone has spoken.'; el.menu.appendChild(p); }
+  function stage(name) {
+    win.dataset.stage = name;
+    win.querySelectorAll('[data-on]').forEach((b) => { b.hidden = !b.dataset.on.split(' ').includes(name); });
+    [el.read, el.play, el.pick, el.clear, el.lang, el.model].forEach((b) => { b.disabled = false; });      // a step never starts with what the last one greyed out
+    el.dot.classList.remove('on');
   }
 
-  const floatOf = (a, b) => {      // samples [a, b) as 16 kHz floats
-    const out = new Float32Array(Math.max(0, b - a)); let at = 0, pos = 0;
-    for (const c of S.pcm) { const end = pos + c.length; if (end > a && pos < b) { for (let i = Math.max(a, pos); i < Math.min(b, end); i++) out[at++] = c[i - pos] / 32768; } pos = end; if (pos >= b) break; }
-    return out;
-  };
-
-  async function relabel() {
-    if (!S || !S.parts.length) return;
-    try {
-      if (!labeler) labeler = await import(new URL('whisper/speakers.js', here).href);
-      // the voice fingerprints of all the phrases so far are compared together; without them (no voice model) the sound itself is measured
-      const who = S.parts.some((p) => p.print)
-        ? labeler.groupVoices(S.parts.map((p) => p.print), S.parts.map((p) => p.end - p.start))
-        : labeler.labelSpeakers(floatOf(0, S.total), S.parts.map((p) => ({ text: p.text, start: p.start, end: p.end })));
-      S.labels = S.parts.map((_, i) => (who && who[i] != null ? who[i] : (S.ended ? 0 : null)));
-    } catch (e) { /* the lines stay without a speaker */ }
+  // ---- playing back -----------------------------------------------------------------
+  function stopPlay() {
+    if (source) { source.onended = null; try { source.stop(); } catch (e) {} source = null; }
+    button(el.play, 'Play'); el.play.classList.remove('on');
+    el.tr.querySelectorAll('.rec-ts.on').forEach((b) => b.classList.remove('on'));
   }
 
-  async function transcribe(final) {
-    if (!S || S.busy) return;
-    const V = window.PhantomVoice;
-    let upto = S.total;
-    if (!final) {
-      if (S.total - S.cursor < CHUNK) return;
-      // cut where it is quietest in the last 3 seconds, so a word is not split
-      const from = Math.max(S.cursor + 1, S.total - 3 * SR), probe = floatOf(from, S.total); let best = probe.length, low = 1e9;
-      for (let i = 0; i + 1600 <= probe.length; i += 800) { let e = 0; for (let j = i; j < i + 1600; j++) e += probe[j] * probe[j]; if (e < low) { low = e; best = i + 800; } }
-      upto = from + best;
-    }
-    if (upto - S.cursor < SR * 0.6) return;
-    S.busy = true;
-    const from = S.cursor, audio = floatOf(from, upto);
-    try {
-      const done = await V.run(audio, el.model.value, el.lang.value, (kind, m) => { if (kind === 'download') say('Downloading the speech model once: ' + (m.loaded / 1048576).toFixed(0) + ' of ' + (m.total / 1048576).toFixed(0) + ' MB'); });
-      S.cursor = upto;
-      const off = from / SR;
-      (done.sentences || []).forEach((s, i) => { if (s.text && /[\p{L}\p{N}]/u.test(s.text)) S.parts.push({ text: s.text, start: off + (s.start || 0), end: off + (s.end || 0), print: done.prints ? done.prints[i] : null }); S.labels.length = S.parts.length; });
-      if (!S.saved) say(UNSAVED);
-    } catch (e) { S.err = 'The speech model could not run here: ' + e.message; say(S.err); S.cursor = upto; }
-    S.busy = false;
-    if (S.parts.length) await relabel();
-    draw();
+  const floats = (take, from, to) => { const part = take.pcm.subarray(from, to), out = new Float32Array(part.length); for (let i = 0; i < part.length; i++) out[i] = part[i] / 32768; return out; };
+
+  function play(take, from, to, done) {
+    stopPlay();
+    const audio = floats(take, Math.max(0, Math.floor(from * SR)), Math.min(take.pcm.length, Math.ceil(to * SR)));
+    if (!audio.length || !AC) return false;
+    speaker = speaker || new AC();
+    if (speaker.resume) speaker.resume();
+    const sound = speaker.createBuffer(1, audio.length, SR);
+    sound.getChannelData(0).set(audio);
+    source = speaker.createBufferSource(); source.buffer = sound; source.connect(speaker.destination);
+    source.onended = () => { source = null; stopPlay(); if (done) done(); };
+    source.start();
+    return true;
   }
 
-  function paintWave(an) {
+  // ---- step 1: listening --------------------------------------------------------------
+  function release(take) {
+    if (!take) return;
+    clearInterval(take.tick);
+    if (take.stream) take.stream.getTracks().forEach((t) => t.stop());
+    if (take.ctx) { try { take.ctx.close(); } catch (e) {} }
+    take.stream = null; take.ctx = null;
+  }
+
+  function drop() {
+    stopPlay();
+    const old = S; S = null;          // first, so a recording that ends now is ignored
+    if (old && old.mr && old.mr.state !== 'inactive') { try { old.mr.stop(); } catch (e) {} }
+    release(old);
+  }
+
+  const elapsed = (take) => (take.ran + (take.since ? performance.now() - take.since : 0)) / 1000;
+
+  function paintWave(an, seen) {
     const c = el.wave, g = c.getContext('2d'), w = c.width, h = c.height, buf = new Uint8Array(an.fftSize);
     an.getByteTimeDomainData(buf);
     let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v - 128) / 128);
-    S.wave = (S.wave || []).concat(peak).slice(-48);
+    seen.push(peak); if (seen.length > 48) seen.shift();
     g.clearRect(0, 0, w, h); g.fillStyle = '#7bd08f';
-    S.wave.forEach((v, i) => { const bh = Math.max(3, v * h * 1.6), x = i * (w / 48); g.fillRect(x, (h - bh) / 2, Math.max(2, w / 48 - 2), bh); });
+    seen.forEach((v, i) => { const bh = Math.max(3, v * h * 1.6), x = i * (w / 48); g.fillRect(x, (h - bh) / 2, Math.max(2, w / 48 - 2), bh); });
+  }
+
+  const why = (e) => {
+    const name = (e && e.name) || '';
+    if (name === 'NotAllowedError' || name === 'SecurityError') return ['The microphone is blocked for this page.', 'Click the icon beside the web address, set Microphone to Allow, then press Try again. Or choose a recording file.'];
+    if (name === 'NotFoundError' || name === 'OverconstrainedError') return ['No microphone was found.', 'Connect a microphone, then press Try again. Or choose a recording file.'];
+    if (name === 'NotReadableError' || name === 'AbortError') return ['The microphone is busy.', 'Close the other app that is using it, then press Try again. Or choose a recording file.'];
+    return ['The microphone did not start.', 'Press Try again, or choose a recording file.'];
+  };
+
+  function blocked(state, help) {
+    stage('blocked'); el.bar.hidden = true; big(state, help); say('');
+    el.pick.disabled = false;
   }
 
   async function start() {
-    if (S && S.stream) return;
-    if (!window.PhantomVoice) { say('Speech to text is not available in this browser. Choose a recording file instead.'); return; }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!navigator.mediaDevices || !AC || !window.MediaRecorder) { say('This browser cannot record. Choose a recording file instead.'); return; }
+    drop();
+    const take = S = fresh();
+    stage('wait'); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
+    if (!window.PhantomVoice) { blocked('Speech to text does not work in this browser.', 'Close this window and add the recording file with the upload button, or use another browser.'); el.retry.hidden = true; el.pick.hidden = true; return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { say('The microphone is not available. Allow it for this page, or choose a recording file instead.'); return; }
-    S = fresh(); S.stream = stream; S.t0 = Date.now();
-    const ctx = new AC(); S.ctx = ctx;
-    if (ctx.resume) ctx.resume();
-    const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an);
-    const proc = ctx.createScriptProcessor(4096, 1, 1); S.proc = proc;
-    const ratio = ctx.sampleRate / SR; let acc = 0, cnt = 0, carry = 0;
-    proc.onaudioprocess = (e) => {
-      if (!S || S.stopping) return;
-      const x = e.inputBuffer.getChannelData(0), out = [];
-      for (let i = 0; i < x.length; i++) { acc += x[i]; cnt++; carry++; if (carry >= ratio) { out.push(Math.max(-1, Math.min(1, acc / cnt)) * 32767); acc = 0; cnt = 0; carry -= ratio; } }
-      const a = Int16Array.from(out); S.pcm.push(a); S.total += a.length;
-    };
-    src.connect(proc); proc.connect(ctx.destination);
-    try { const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); S.mr = mr; S.mime = mr.mimeType || 'audio/webm'; mr.ondataavailable = (e) => { if (e.data && e.data.size) S.blobs.push(e.data); }; mr.start(1000); } catch (e) { S.mr = null; }
-    S.tick = setInterval(() => {
-      if (!S || S.stopping) return;
-      el.time.textContent = clock(seconds()); paintWave(an);
-      if (seconds() >= MAX_SECONDS) stop();
-      else transcribe(false);
-    }, 250);
-    el.stop.disabled = false; el.stop.hidden = false; el.dot.classList.add('on');
-    [el.save, el.open, el.clear, el.go].forEach((b) => { b.disabled = true; });
-    el.clear.disabled = false;
-    el.tr.textContent = ''; el.time.textContent = '00:00'; say('Recording. Keep this window open.'); draw();
-    el.name.value = defaultName(S.t0); el.name.readOnly = false; el.folder.disabled = false;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { if (S === take) blocked(...why(e)); return; }
+    if (S !== take) { stream.getTracks().forEach((t) => t.stop()); return; }      // closed while the browser was still asking
+    take.stream = stream;
+    try {
+      take.mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+      take.mr.ondataavailable = (e) => { if (e.data && e.data.size) take.blobs.push(e.data); };
+      take.mr.onstop = () => finished(take);
+      take.mr.start(1000);
+    } catch (e) { release(take); blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
+    take.since = performance.now();
+    let an = null; const seen = [];
+    try { take.ctx = new AC(); if (take.ctx.resume) take.ctx.resume(); an = take.ctx.createAnalyser(); an.fftSize = 512; take.ctx.createMediaStreamSource(stream).connect(an); } catch (e) { an = null; }     // the moving line only
+    take.tick = setInterval(() => {
+      if (S !== take) return;
+      const sec = elapsed(take); time(sec); el.bar.value = sec;
+      if (an && take.since) paintWave(an, seen);
+      if (sec >= MAX_SECONDS) stopRecording();
+    }, 200);
+    stage('listen'); el.dot.classList.add('on'); el.bar.max = MAX_SECONDS; el.bar.value = 0; el.bar.hidden = false;
+    button(el.pause, 'Pause'); el.pause.classList.remove('on'); el.stop.disabled = false;
+    big('\u25cf Listening', 'Keep this window open. Press Stop and review when you are done.');
   }
 
-  async function stop() {
-    if (!S || !S.stream || S.stopping) return;
-    S.stopping = true; clearInterval(S.tick); el.dot.classList.remove('on'); el.stop.disabled = true;
-    const done = new Promise((r) => { if (S.mr && S.mr.state !== 'inactive') { S.mr.onstop = r; S.mr.stop(); } else r(); });
-    try { S.proc.disconnect(); } catch (e) {} S.stream.getTracks().forEach((t) => t.stop()); try { S.ctx.close(); } catch (e) {}
-    await done; S.stream = null; S.ended = true; S.endedAt = Date.now();
-    say('Writing out the last words…');
-    while (S.busy) await new Promise((r) => setTimeout(r, 200));
-    await transcribe(true); await relabel(); draw();
-    if (!S.parts.length && !S.err) say('No speech was heard.'); else if (!S.err) say(UNSAVED);
-    [el.save, el.clear].forEach((b) => { b.disabled = false; }); el.go.disabled = !S.parts.length; el.open.disabled = true;
-    el.stop.hidden = false;
+  function pause() {
+    const take = S; if (!take || !take.mr) return;
+    if (take.mr.state === 'recording') {
+      take.mr.pause(); take.ran += performance.now() - take.since; take.since = 0;
+      el.dot.classList.remove('on'); el.pause.classList.add('on'); button(el.pause, 'Resume'); big('Paused', 'Press Resume to go on.');
+    } else if (take.mr.state === 'paused') {
+      take.mr.resume(); take.since = performance.now();
+      el.dot.classList.add('on'); el.pause.classList.remove('on'); button(el.pause, 'Pause'); big('\u25cf Listening', 'Keep this window open. Press Stop and review when you are done.');
+    }
+  }
+
+  function stopRecording() {
+    const take = S; if (!take || !take.mr || take.mr.state === 'inactive') return;
+    take.ran = elapsed(take) * 1000; take.since = 0; el.stop.disabled = true;
+    take.mr.stop();
   }
 
   const defaultName = (ms) => { const d = new Date(ms); return 'Recording ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + two(d.getHours()) + ':' + two(d.getMinutes()); };
-  const audioBlob = () => new Blob(S.blobs, { type: S.mime || 'audio/webm' });
-  const extOf = () => (/mp4/.test(S.mime) ? 'm4a' : /ogg/.test(S.mime) ? 'ogg' : 'webm');
-  const sentences = () => S.parts.map((p, i) => ({ text: p.text, start: Math.round(p.start * 10) / 10, end: Math.round(p.end * 10) / 10, speaker: S.labels[i] == null ? null : S.labels[i] + 1 }));
+
+  function finished(take) {
+    release(take);
+    if (S !== take) return;
+    const mime = take.mr.mimeType || 'audio/webm';
+    take.blob = new Blob(take.blobs, { type: mime });
+    take.filename = 'recording.' + (/mp4/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : 'webm');
+    take.endedAt = Date.now(); take.name = defaultName(take.endedAt - take.ran);
+    review(take);
+  }
+
+  // ---- step 2: listening back --------------------------------------------------------
+  async function review(take) {
+    stage('review'); el.bar.hidden = true; say(''); big('Reading the recording\u2026');
+    el.read.disabled = true; el.play.disabled = true;
+    try {
+      const audio = await window.PhantomVoice.samples(await take.blob.arrayBuffer());
+      if (S !== take) return;
+      const pcm = new Int16Array(audio.length);
+      for (let i = 0; i < audio.length; i++) pcm[i] = Math.max(-1, Math.min(1, audio[i])) * 32767;
+      take.pcm = pcm; take.seconds = audio.length / SR;
+    } catch (e) {
+      if (S === take) big('This browser cannot read ' + (take.chosen ? take.name : 'the recording') + '.', 'Convert it to MP3 or WAV, or record again.');
+      return;
+    }
+    time(take.seconds);
+    if (take.seconds < 0.6) { big('The recording is empty.', 'Press Record again.'); return; }
+    big(take.chosen ? take.name : 'Recording ready', clock(take.seconds) + ' long. Listen to it, then turn it into text.');
+    el.read.disabled = false; el.play.disabled = false;
+    say('The sound stays on this device until you press Save.');
+  }
+
+  function playAll() {
+    const take = S; if (!take || !take.pcm) return;
+    if (el.play.classList.contains('on')) { stopPlay(); return; }
+    if (play(take, 0, take.seconds)) { el.play.classList.add('on'); button(el.play, 'Stop'); }
+  }
+
+  // ---- step 3: turning it into text --------------------------------------------------
+  async function read() {
+    const take = S; if (!take || !take.pcm || take.busy) return;
+    const V = window.PhantomVoice;
+    take.busy = true; stopPlay();
+    const idle = (off) => { [el.read, el.play, el.clear, el.pick].forEach((b) => { b.disabled = off; }); el.lang.disabled = off; el.model.disabled = off; };
+    const working = () => { el.bar.hidden = true; big('Turning it into text\u2026', 'This happens on this device and can take a few minutes. Keep this window open.'); };
+    idle(true); el.clear.disabled = false; say(''); working();
+    try {
+      const done = await V.run(floats(take, 0, take.pcm.length), el.model.value, el.lang.value, (kind, m) => {
+        if (S !== take) return;
+        if (kind !== 'download') { working(); return; }
+        big('Downloading the speech model once\u2026', (m.loaded / 1048576).toFixed(0) + ' of ' + (m.total / 1048576).toFixed(0) + ' MB');
+        el.bar.max = m.total || 1; el.bar.value = m.loaded; el.bar.hidden = false;
+      });
+      if (S !== take) return;
+      take.lines = (done.sentences || []).filter((s) => s.text && /[\p{L}\p{N}]/u.test(s.text))
+        .map((s) => ({ text: s.text, start: s.start || 0, end: s.end || 0, who: Math.min(SPEAKERS, Math.max(1, s.speaker || 1)) }));
+    } catch (e) {
+      take.busy = false;
+      if (S !== take) return;
+      idle(false); el.bar.hidden = true; big('The speech model could not run here.', (e.message || e) + ' Try the Fast model, or another browser.');
+      return;
+    }
+    take.busy = false; idle(false); el.bar.hidden = true;
+    if (!take.lines.length) { big('No speech was heard.', 'Record again, or choose another file.'); return; }
+    words(take);
+  }
+
+  // ---- step 4: who is speaking, then Save --------------------------------------------
+  function words(take) {
+    stage('words'); el.tr.textContent = '';
+    take.lines.forEach((line) => {
+      const li = document.createElement('li'); li.className = 'rec-ln';
+      const ts = document.createElement('button'); ts.type = 'button'; ts.className = 'rec-ts'; ts.textContent = clock(line.start);
+      ts.setAttribute('aria-label', 'Play from ' + clock(line.start)); ts.title = 'Play this line';
+      ts.addEventListener('click', () => { if (ts.classList.contains('on')) { stopPlay(); return; } if (play(take, line.start, Math.max(line.end, line.start + 1))) ts.classList.add('on'); });
+      const who = document.createElement('select'); who.className = 'rec-who'; who.setAttribute('aria-label', 'Who is speaking at ' + clock(line.start));
+      for (let n = 1; n <= SPEAKERS; n++) { const o = document.createElement('option'); o.value = String(n); o.textContent = 'Speaker ' + n; who.appendChild(o); }
+      who.value = String(line.who); who.style.backgroundColor = COLORS[line.who - 1];
+      who.addEventListener('change', () => { line.who = Number(who.value); who.style.backgroundColor = COLORS[line.who - 1]; });
+      const tx = document.createElement('span'); tx.textContent = line.text;
+      li.append(ts, who, tx); el.tr.appendChild(li);
+    });
+    el.tr.scrollTop = 0;
+    el.name.value = take.name; el.name.readOnly = false; el.folder.disabled = false;
+    el.save.disabled = false; el.open.disabled = true; el.go.disabled = false; say(UNSAVED);
+  }
+
+  const sentences = (take) => take.lines.map((l) => ({ text: l.text, start: Math.round(l.start * 10) / 10, end: Math.round(l.end * 10) / 10, speaker: l.who }));
 
   // Keeps the recording in the app. True once it is there.
   async function save() {
     const take = S, V = window.PhantomVoice;
-    if (!take || !take.ended || !V) return false;
+    if (!take || !take.lines || !V) return false;
     if (take.saved) return true;
     if (take.saving) return false;
     take.saving = true; el.save.disabled = true; say('Saving in the app\u2026');
     try {
-      const audio = audioBlob(), bytes = await audio.arrayBuffer();
-      const digest = V.toHex(await crypto.subtle.digest('SHA-256', bytes.byteLength ? bytes : new TextEncoder().encode(JSON.stringify(sentences()) + take.t0)));
-      take.kept = await V.keep({ name: el.name.value.trim() || defaultName(take.t0), folder_id: el.folder.value, sentences: JSON.stringify(sentences()),
-        recorded: V.localStamp(take.endedAt || Date.now()), seconds: String(Math.round(seconds() * 10) / 10), digest }, audio, 'recording.' + extOf());
-      take.saved = true; el.open.disabled = false; el.name.value = take.kept.name; el.name.readOnly = true; el.folder.disabled = true; say(take.kept.note);
+      const bytes = await take.blob.arrayBuffer();
+      const digest = V.toHex(await crypto.subtle.digest('SHA-256', bytes));
+      take.kept = await V.keep({ name: el.name.value.trim() || take.name, folder_id: el.folder.value, sentences: JSON.stringify(sentences(take)),
+        recorded: V.localStamp(take.endedAt || Date.now()), seconds: String(Math.round(take.seconds * 10) / 10), digest }, take.blob, take.filename);
+      take.saved = true; el.open.disabled = false; el.name.value = take.kept.name; el.name.readOnly = true; el.folder.disabled = true;
+      el.tr.querySelectorAll('.rec-who').forEach((s) => { s.disabled = true; });
+      say(take.kept.note);
     } catch (e) { el.save.disabled = false; say('Could not save: ' + (e.message || e)); }
     take.saving = false;
     return take.saved;
@@ -184,29 +260,32 @@
     if (S && S.kept) location.href = appPath(S.kept.url);
   }
 
-  function clearIt() {
-    if (!S) return;
-    if ((S.parts.length || S.total > SR) && !S.saved && !window.confirm('Clear this recording and start a new one? It is not saved, so its audio and text are lost.')) return;
-    if (S.stream) { S.stopping = true; clearInterval(S.tick); try { S.mr && S.mr.state !== 'inactive' && S.mr.stop(); } catch (e) {} S.stream.getTracks().forEach((t) => t.stop()); try { S.ctx.close(); } catch (e) {} }
-    S = fresh(); S.ended = false;
-    el.tr.textContent = ''; el.time.textContent = '00:00'; el.dot.classList.remove('on'); el.stop.disabled = true;
-    [el.save, el.open, el.clear, el.go].forEach((b) => { b.disabled = true; }); say('Cleared. Press the record button to start again.'); draw();
-    start();
-  }
-
   async function goOn() {
-    if (!S) return;
-    if (S.stream) await stop();
     if (await save()) location.href = appPath(S.kept.next);
   }
 
-  function close() {
-    if (S && (S.stream || ((S.parts.length || S.total > SR) && !S.saved)) && !window.confirm(S.stream ? 'Stop the recording and close this window? The text so far is lost unless you saved it.' : 'Close this window? The recording is not saved yet.')) return;
-    if (S && S.stream) { S.stopping = true; clearInterval(S.tick); try { S.mr && S.mr.state !== 'inactive' && S.mr.stop(); } catch (e) {} S.stream.getTracks().forEach((t) => t.stop()); try { S.ctx.close(); } catch (e) {} }
-    S = null; shut(win);
+  const unsaved = () => S && !S.saved && (S.mr && S.mr.state !== 'inactive' || S.lines || (S.blob && !S.chosen && S.seconds > 1));
+
+  function again() {
+    if (unsaved() && !window.confirm('Clear this recording and start a new one? It is not saved, so its sound and text are lost.')) return;
+    start();
   }
 
-  // the language and model pills follow the Source window's own choices
+  function choose(file) {
+    if (!file) return;
+    if (unsaved() && !window.confirm('Use this file instead? The recording here is not saved, so its sound and text are lost.')) return;
+    drop();
+    const take = S = fresh();
+    take.chosen = true; take.blob = file; take.filename = file.name; take.name = file.name.replace(/\.[^.]+$/, '') || 'Recording'; take.endedAt = file.lastModified || Date.now();
+    time(0); review(take);
+  }
+
+  function close() {
+    if (unsaved() && !window.confirm('Close this window? The recording is not saved, so its sound and text are lost.')) return;
+    drop(); shut(win);
+  }
+
+  // the language and model boxes follow the Source window's own choices
   (() => {
     const V = window.PhantomVoice; if (!V) return;
     V.lang.querySelectorAll('option').forEach((o) => { const n = document.createElement('option'); n.value = o.value; n.textContent = o.textContent; el.lang.appendChild(n); });
@@ -215,8 +294,12 @@
     el.model.addEventListener('change', () => { V.pick.value = el.model.value; V.pick.dispatchEvent(new Event('change')); });
   })();
 
-  el.stop.addEventListener('click', stop); el.save.addEventListener('click', save); el.open.addEventListener('click', openFolder); el.clear.addEventListener('click', clearIt); el.go.addEventListener('click', goOn);
+  el.pause.addEventListener('click', pause); el.stop.addEventListener('click', stopRecording); el.retry.addEventListener('click', start);
+  el.clear.addEventListener('click', again); el.play.addEventListener('click', playAll); el.read.addEventListener('click', read);
+  el.save.addEventListener('click', save); el.open.addEventListener('click', openFolder); el.go.addEventListener('click', goOn);
+  el.pick.addEventListener('click', () => el.file.click());
+  el.file.addEventListener('change', () => { const f = el.file.files[0]; el.file.value = ''; choose(f); });
   $('[data-rec-x]').addEventListener('click', close);
   win.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  window.PhantomRec = { open: () => { open(win); if (!S || (!S.stream && !S.ended)) start(); } };
+  window.PhantomRec = { open: () => { open(win); if (!S || !S.blob && !(S.mr && S.mr.state !== 'inactive')) start(); } };
 })();

@@ -148,7 +148,7 @@ function spread(count, groups, measured, far) {
 // The better method, used when the voice model is there (worker.js): it gives each phrase a fingerprint of the voice, and phrases whose fingerprints
 // point the same way are one speaker. prints: a list of numbers per phrase, or null; seconds: each phrase's length. Same answer as labelSpeakers.
 const VOICE_ALIKE = 0.5;            // cosine similarity. Measured: the same voice is mostly above 0.55, two different voices mostly below 0.5
-const VOICE_MAX = 8;
+const VOICE_MAX = MAX_SPEAKERS;     // the recording window offers this many to choose from
 const VOICE_SEED = 1.2;             // seconds: a phrase this long can start a speaker of its own; a shorter one joins the speaker it sounds most like
 const LITTLE_SECONDS = 3;           // a "speaker" with a single phrase shorter than this is more likely an odd one (a laugh, noise, two voices at once) ...
 const LITTLE_ALIKE = 0.3;           // ... so it joins the speaker it sounds most like, unless it sounds nothing like any of them

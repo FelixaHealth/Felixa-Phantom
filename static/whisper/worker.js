@@ -70,16 +70,14 @@ self.onmessage = async (event) => {
       return { text: (c.text || '').trim(), start, end: Number.isFinite(t[1]) ? t[1] : seconds };
     }).filter((p) => p.text);
     const parts = splitSentences(phrases);
-    let who = null, prints = null;
+    let who = null;
     try {
-      prints = await voicePrints(audio, parts);
-      who = groupVoices(prints, parts.map((p) => p.end - p.start));
+      who = groupVoices(await voicePrints(audio, parts), parts.map((p) => p.end - p.start));
     } catch (e) {                                                              // no voice model: the simpler guess from the sound; the phrases are kept either way
-      prints = null;
       try { who = labelSpeakers(audio, parts); } catch (again) { who = null; }
     }
     const round = (n) => Math.round(n * 10) / 10;
-    postMessage({ id, type: 'done', seconds: round(seconds), sentences: parts.map((p, i) => ({ text: p.text, start: round(p.start), end: round(p.end), speaker: who ? who[i] + 1 : null })), prints });      // prints stay on the page: the recording window groups them again as it goes
+    postMessage({ id, type: 'done', seconds: round(seconds), sentences: parts.map((p, i) => ({ text: p.text, start: round(p.start), end: round(p.end), speaker: who ? who[i] + 1 : null })) });
   } catch (error) {
     postMessage({ id, type: 'error', message: String((error && error.message) || error) });
   }

@@ -63,3 +63,18 @@ class RecordingWindow(AppCase):
         self.assertIn('window.PhantomRec', script)
         self.assertIn('window.confirm', script)                               # clearing and closing ask first
         self.assertNotIn('"/', script.replace("'/", '"'))                     # no string literal starting with a slash (the website rewrites those)
+
+
+class RecordingSteps(AppCase):
+    def test_the_window_listens_reads_back_turns_into_text_and_asks_who_is_speaking(self):
+        page = self.client.get(f'/analysis/{self.new_analysis(name="Night Owls")}/analytics').text
+        for hook in ('data-rec-pause', 'data-rec-retry', 'data-rec-pick', 'data-rec-play', 'data-rec-read', 'data-rec-file', 'Who is speaking?'):
+            self.assertIn(hook, page, hook)
+        script = self.client.get('/static/recorder.js').text
+        for needle in ('NotAllowedError', "'rec-who'", 'Speaker ', 'speaker: l.who'):
+            self.assertIn(needle, script, needle)
+
+    def test_the_close_button_keeps_its_tap_area_to_itself(self):
+        # actions.css gives .rec-x an invisible tap area placed against the button; without its own position it covers the whole window
+        rule = next(line for line in self.client.get('/static/style.css').text.splitlines() if '.rec-x{' in line)
+        self.assertIn('position:relative', rule.split('.rec-x{')[1].split('}')[0].split('all:unset')[1])
