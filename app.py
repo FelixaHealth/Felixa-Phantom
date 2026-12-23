@@ -2801,9 +2801,10 @@ async def read_paste(request: Request):
     if declared.isdecimal() and int(declared) > limit:                              # a post within the limit holds no field the parser would refuse
         return None
     async with request.form(max_part_size=limit) as form:
-        text, role, back = form.get('raw_text'), form.get('actor_role'), form.get('back')
+        text, role, back, name = form.get('raw_text'), form.get('actor_role'), form.get('back'), form.get('source_name')
+    name = ' '.join(name.split())[:60] if isinstance(name, str) else ''
     return ((text if isinstance(text, str) else ''), (role if isinstance(role, str) and role else 'SUBJECT'),   # an empty role is no role, as with Form(...)
-            back if isinstance(back, str) else '')
+            back if isinstance(back, str) else '', name or 'Pasted text')
 
 
 @app.post('/analysis/{aid}/add-text')
@@ -2812,13 +2813,13 @@ def add_text(aid: AnalysisId, paste=Depends(read_paste)):
         return not_found()
     if paste is None:
         return redirect(f'/analysis/{aid}/workspace', 'That paste is too large. Save it as a .txt file and add it with File.')
-    raw_text, actor_role, back = paste
+    raw_text, actor_role, back, source_name = paste
     where = check_destination(aid, back)
     if actor_role not in ('SUBJECT', 'AUDIENCE'):
         return HTMLResponse('Choose whose words these are.', status_code=400)
     if store.active_job(aid):
         return redirect(where, 'Wait for the current task to finish before editing evidence.')
-    units = ingest.units_from_text(raw_text, 'Pasted text', role=actor_role, mode='lines', clean=False)
+    units = ingest.units_from_text(raw_text, source_name, role=actor_role, mode='lines', clean=False)
     if not units:
         return redirect(where, 'Paste at least one communication unit.')
     added = store.add_units(aid, units, 'PASTE')

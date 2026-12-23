@@ -45,17 +45,44 @@ class Analytics(AppCase):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         win = page[page.index('id="win-source"'):]
-        for needle in ('data-sp-panel', 'data-kind="Text"', 'data-kind="Voice"', 'data-method="s"', 'All methods', 'Quick choice', 'data-sp-bubble'):
+        for needle in ('data-sp-panel', 'data-sp-flt', 'All sources', 'Live connections', 'data-sp-bubble'):
             self.assertIn(needle, win, needle)
-        self.assertEqual(win.count('class="sp-card"'), 17, 'one card for each easy source')
-        self.assertNotIn('class="sp-req"', win, 'the list of hard sources is gone')
-        for way in ('u', 'p', 't', 's'):
+        self.assertEqual(win.count('class="sp-card"'), 22, 'one row for each platform')
+        for way in ('u', 'p', 't', 's', 'c', 'o', 'r'):
             self.assertIn(f'class="sp-form', win)
             self.assertIn(f'data-way="{way}"', win)
-        for name in ('Reddit', 'WhatsApp', 'Telegram', 'Zendesk', 'Intercom', 'Voice recording', 'Screenshots', 'Apple Messages'):
-            self.assertIn(f'data-name="{name}"', win, name)
-        for name in ('Facebook', 'Instagram', 'TikTok', 'X', 'Discord', 'Twitch', 'Slack', 'Microsoft Teams', 'Google Chat', 'Signal', 'Messages (SMS or iMessage)', 'In-game chat', 'Steam', 'App Store', 'Other'):
-            self.assertNotIn(f'data-name="{name}"', win, name)
+
+    def test_the_platforms_are_listed_by_kind_with_the_ways_of_each(self):
+        import html
+        import re
+        aid = self.with_chat()
+        page = self.client.get(f'/analysis/{aid}/analytics').text
+        win = page[page.index('id="win-source"'):]
+        groups = re.findall(r'<section class="sp-group" aria-label="(\w+)">(.*?)</section>', win, re.S)
+        self.assertEqual([g[0] for g in groups], ['Messaging', 'Social', 'Gaming'])
+        listed = {g: {html.unescape(n): ways for n, ways in re.findall(r'data-name="([^"]+)" data-opts="(\w+)"', body)} for g, body in groups}
+        for group, name, ways in (('Messaging', 'WhatsApp', 'upt'), ('Messaging', 'iMessage and SMS', 'upt'), ('Messaging', 'Telegram', 'upts'),
+                                  ('Messaging', 'Email', 'up'), ('Messaging', 'Zoom', 'upt'), ('Messaging', 'Google Meet', 'upt'), ('Messaging', 'Zendesk', 'up'),
+                                  ('Social', 'Reddit', 'ups'), ('Social', 'YouTube', 'upts'), ('Social', 'Forum or website', 'ups'),
+                                  ('Social', 'App Store reviews', 'ups'), ('Social', 'Survey answers', 'up'), ('Gaming', 'Discord', 'upc'),
+                                  ('Gaming', 'Steam reviews', 'ps'), ('Gaming', 'Twitch', 'upts'), ('Gaming', 'Twitch live chat', 'c'), ('Gaming', 'Gaming chat', 'up')):
+            self.assertEqual(listed[group].get(name), ways, name)
+        more = win[win.index('class="sp-more"'):win.index('<dialog class="sp-pop"')]
+        for needle in ('data-key="live"', 'data-key="link"', 'data-key="other"', 'data-sp-ask', 'data-way="o"', 'data-way="r">Request<'):
+            self.assertIn(needle, more)
+
+    def test_a_live_chat_is_not_promised(self):
+        aid = self.with_chat()
+        page = self.client.get(f'/analysis/{aid}/analytics').text
+        self.assertIn('Felixa Phantom cannot read a chat live yet.', page)
+
+    def test_pasted_text_takes_the_name_typed_beside_other(self):
+        aid = self.with_chat()
+        self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': 'one more line from the club', 'source_name': '  Club   board  '})
+        self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': 'and a line with no name', 'source_name': ''})
+        labels = {u['source_label'] for u in self.store.units_for(aid)}
+        self.assertIn('Club board', labels)
+        self.assertIn('Pasted text', labels)
 
     def test_text_has_paste_only_voice_has_record_only_and_one_upload_box_sits_below_them(self):
         import re
@@ -64,7 +91,7 @@ class Analytics(AppCase):
         win = page[page.index('id="win-source"'):]
         ways = re.findall(r'<section class="sp-way" aria-label="(\w+)".*?</section>', win, re.S)
         self.assertEqual(ways, ['Text', 'Voice'])
-        top = win[win.index('class="sp-quick"'):win.index('class="sp-bar"')]
+        top = win[win.index('class="sp-quick"'):win.index('class="sp-head"')]
         self.assertEqual([re.sub(r'<svg.*?</svg>', '', b, flags=re.S).strip() for b in re.findall(r'<button[^>]*class="sp-big"[^>]*>(.*?)</button>', top, re.S)], ['Paste', 'Record'])
         self.assertLess(top.index('class="sp-way" aria-label="Voice"'), top.index('data-sp-add'), 'the upload box is below the two cards')
         self.assertIn(f'action="/analysis/{aid}/upload"', top)
@@ -78,12 +105,12 @@ class Analytics(AppCase):
         page = self.client.get(f'/analysis/{aid}/analytics').text
         win = page[page.index('id="win-source"'):]
         guides = json.loads(re.search(r'<script type="application/json" id="src-guides">(.*?)</script>', win, re.S).group(1))
-        cards = re.findall(r'data-key="(\w+)" data-name="[^"]*" data-kind="\w+" data-opts="(\w+)" data-now="(\w*)"', win)
+        cards = re.findall(r'class="sp-card" data-key="(\w+)" data-name="[^"]*" data-opts="(\w+)" data-now="(\w*)"', win)
         return win, guides, cards
 
     def test_a_way_that_is_not_one_click_away_gets_short_steps_one_at_a_time_with_link_buttons(self):
         win, guides, cards = self.source_guides()
-        self.assertEqual(len(cards), 17)
+        self.assertEqual(len(cards), 22)
         for key, opts, now in cards:
             g = guides[key]
             if 'u' in opts and key not in ('voice', 'screens'):                     # a recording or a picture is one click; every other upload needs an export first
