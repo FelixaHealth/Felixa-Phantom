@@ -42,6 +42,5 @@ main[data-vault-open] .hr{justify-content:center;align-items:center;gap:14px}
 .ask-box .ia:not(#_):not(#__){margin:8px 7px 0!important;vertical-align:middle}
 #lic-lost-open.ia:not(#_){margin-top:14px!important}
 /* the recorder's "continue" button keeps one glyph, the arrow */
-.rec-ib.go svg:first-child:not(#_){display:none!important}
 /* the steps bubble and the microphone row of the Source pop-up: the way forward is gold */
 .ia.sp-bnext:not(#_),.ia.sp-mic-b:not(#_){background:var(--metal-gold,#e8c14e)!important;color:#2a1d03!important;border:1px solid var(--metal-gold-edge,#9a7008)!important;text-shadow:none!important}
