@@ -37,6 +37,15 @@ class ActionIcons(AppCase):
         self.assertEqual(danger.count('<button data-act="minus" class="btn danger"'), 2)
         self.assertIn('.ia.btn.danger', (ROOT / 'static' / 'actions.css').read_text())
 
+    def test_the_sign_in_and_sign_up_screens_keep_their_words(self):
+        sign_in, sign_up = self.app.login_page().body.decode(), self.app.vault_page().body.decode()
+        for page in (sign_in, sign_up, (ROOT / 'templates' / 'join.html').read_text()):
+            self.assertNotIn('data-act=', page)
+            self.assertNotIn('/static/actions.js', page)
+        self.assertIn('<button type="submit">Sign in</button>', sign_in)
+        for words in ('>Start a new workspace</button>', '>Create my account</button>'):
+            self.assertIn(words, sign_up + (ROOT / 'templates' / 'join.html').read_text(), words)
+
     def test_every_page_loads_the_icon_stylesheet_and_the_tap_area_is_44_px(self):
         css = (ROOT / 'static' / 'actions.css').read_text()
         self.assertIn('width:44px;height:44px', css)
