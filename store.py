@@ -705,6 +705,12 @@ def create_job(aid, kind: str, message: str = 'Waiting for the analysis engineâ€
         return c.execute("INSERT INTO jobs(analysis_id,kind,status,message) VALUES(?,?,'queued',?)", (aid, kind, message)).lastrowid
 
 
+def job(jid):
+    with db() as c:
+        row = c.execute('SELECT * FROM jobs WHERE id=?', (jid,)).fetchone()
+    return dict(row) if row else None
+
+
 def latest_job(aid):
     with db() as c:
         row = c.execute('SELECT * FROM jobs WHERE analysis_id=? ORDER BY id DESC LIMIT 1', (aid,)).fetchone()
