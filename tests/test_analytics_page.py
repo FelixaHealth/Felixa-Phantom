@@ -47,12 +47,12 @@ class Analytics(AppCase):
         win = page[page.index('id="win-source"'):]
         for needle in ('data-sp-panel', 'data-kind="Text"', 'data-kind="Voice"', 'data-method="s"', 'All methods', 'Quick choice', 'data-sp-bubble'):
             self.assertIn(needle, win, needle)
-        self.assertEqual(win.count('class="sp-card"'), 15, 'one card for each easy source')
+        self.assertEqual(win.count('class="sp-card"'), 17, 'one card for each easy source')
         self.assertNotIn('class="sp-req"', win, 'the list of hard sources is gone')
         for way in ('u', 'p', 't', 's'):
             self.assertIn(f'class="sp-form', win)
             self.assertIn(f'data-way="{way}"', win)
-        for name in ('Reddit', 'WhatsApp', 'Telegram', 'Zendesk', 'Intercom', 'Voice recording'):
+        for name in ('Reddit', 'WhatsApp', 'Telegram', 'Zendesk', 'Intercom', 'Voice recording', 'Screenshots', 'Apple Messages'):
             self.assertIn(f'data-name="{name}"', win, name)
         for name in ('Facebook', 'Instagram', 'TikTok', 'X', 'Discord', 'Twitch', 'Slack', 'Microsoft Teams', 'Google Chat', 'Signal', 'Messages (SMS or iMessage)', 'In-game chat', 'Steam', 'App Store', 'Other'):
             self.assertNotIn(f'data-name="{name}"', win, name)
@@ -64,15 +64,15 @@ class Analytics(AppCase):
         page = self.client.get(f'/analysis/{aid}/analytics').text
         win = page[page.index('id="win-source"'):]
         guides = json.loads(re.search(r'<script type="application/json" id="src-guides">(.*?)</script>', win, re.S).group(1))
-        cards = re.findall(r'data-key="(\w+)" data-name="[^"]*" data-kind="\w+" data-opts="(\w+)" data-now="(\w+)"', win)
+        cards = re.findall(r'data-key="(\w+)" data-name="[^"]*" data-kind="\w+" data-opts="(\w+)" data-now="(\w*)"', win)
         return win, guides, cards
 
     def test_a_way_that_is_not_one_click_away_gets_short_steps_one_at_a_time_with_link_buttons(self):
         win, guides, cards = self.source_guides()
-        self.assertEqual(len(cards), 15)
+        self.assertEqual(len(cards), 17)
         for key, opts, now in cards:
             g = guides[key]
-            if 'u' in opts and key != 'voice':                                     # a recording file is one click; every other upload needs an export first
+            if 'u' in opts and key not in ('voice', 'screens'):                     # a recording or a picture is one click; every other upload needs an export first
                 self.assertTrue(g['u'], f'{key}: uploading needs an export first, so it needs steps')
             for step in g['u']:
                 self.assertLessEqual(len(step), 90, f'{key}: a step is one short line: {step}')
