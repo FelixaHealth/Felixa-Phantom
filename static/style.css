@@ -1383,7 +1383,6 @@ html body .sidebar{background:var(--sx-panel);color:var(--sx-ink);padding:0;gap:
 html body .sidebar>*{flex-shrink:0}
 .sx-head{position:sticky;top:0;z-index:3;background:var(--sx-panel);padding:10px 15px 8px;border-bottom:1px solid var(--sx-line)}
 .sx-brand{display:flex;justify-content:flex-start;margin:0 0 2px}
-.sx-brand{justify-content:center}.sx-logo{display:block;width:190px;height:190px;margin:-6px 0 -22px;border-radius:0;object-fit:cover;background:#242e22;border:0;cursor:pointer;box-shadow:none}
 html body .sidebar .side-fold{top:10px;right:10px;z-index:4;background:var(--sx-hover);border:1px solid var(--sx-line);color:var(--sx-muted);width:34px;height:34px}
 .sidebar .side-fold:hover{background:var(--sx-line)}
 .sx-all{display:block;width:100%;height:28px;margin:6px 0 0;border:0;background:none;color:var(--sx-gold);font:600 13px var(--sans);cursor:pointer;border-radius:8px}
@@ -1482,8 +1481,9 @@ dialog.wp-dialog{margin:auto}/* the dialogs sit inside .stage, whose ".stage>*+*
 .wl-rm[open] .wl-ask{position:absolute;inset:0;z-index:2;display:grid;align-content:center;gap:10px;padding:14px 16px;border-radius:13px;background:var(--panel);overflow:auto}.wl-ask p{margin:0;font-size:14px;line-height:1.45}
 .wl-ask .wd-act{margin:0;flex-wrap:nowrap}.wl-ask .btn{min-height:36px;padding:6px 14px;font-size:15px;white-space:nowrap}
 /* The menu logo: the plain Felixa Phantom picture, top left, with no glow behind it. */
-.sidebar .sx-head{padding:12px 56px 8px 16px}.sidebar .sx-brand{justify-content:flex-start;margin:0}
-.sidebar .sx-logo{width:150px;height:auto;margin:0;object-fit:contain;background:none;cursor:default;filter:none;box-shadow:none}
+.sidebar .sx-head{padding:10px 56px 8px 15px}.sidebar .sx-brand{justify-content:flex-start;margin:0 0 8px}
+.sidebar .sx-logo{display:block;width:92px;height:92px;margin:0;border-radius:18px;object-fit:cover;background:#000;border:1px solid var(--sx-line);cursor:pointer;box-shadow:0 6px 22px -10px rgba(0,0,0,.6)}
+@media(max-width:900px){.sidebar .sx-logo{width:96px;height:96px}}
 .sidebar .sx-all{text-align:left;padding:0 2px}
 
 /* Organization, communities and competitive analysis */

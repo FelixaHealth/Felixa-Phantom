@@ -41,15 +41,16 @@ class SideMenu(AppCase):
         self.assertIn("sessionStorage.getItem('phantom-side')", theme)                # the choice made during this visit wins
         self.assertIn("sessionStorage.setItem('phantom-side'", (ROOT / 'static' / 'app.js').read_text())
 
-    def test_the_menu_has_the_plain_logo_and_no_gap_before_its_footer(self):
+    def test_the_menu_has_the_floating_logo_and_no_gap_before_its_footer(self):
         page = self.client.get('/').text
-        self.assertIn('id="sx-logo"', page)                           # the menu carries the plain Felixa logo, with Collapse all and a search
+        self.assertIn('id="sx-logo"', page)                           # the menu carries the floating Felixa logo and Collapse all
         self.assertIn('id="sx-all"', page)
         self.assertNotIn('id="sx-q"', page)                           # the menu has no search field, no hint and no filter
         self.assertNotIn('<kbd>', menu_of(page))
         self.assertNotIn('sx-search', menu_of(page))
         self.assertIn('Felixa Phantom', menu_of(page))
-        self.assertIn('/static/phantom-logo.png', menu_of(page))                # the plain logo, no glow
+        self.assertIn('src="/static/side-logo-f.mp4"', menu_of(page))          # the same floating logo as Felixa Hermit, without its frog side
+        self.assertNotIn('phantom-logo.png', menu_of(page))
         self.assertIn('id="wl-intro"', page)                           # the Welcome screen plays the supplied animation
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
         foot = re.search(r'html body \.sidebar \.side-foot\{[^}]*\}', css).group(0)
