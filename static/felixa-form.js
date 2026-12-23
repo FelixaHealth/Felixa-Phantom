@@ -10,7 +10,7 @@
 
 :host{all:initial}.layer{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#242e22;-webkit-overflow-scrolling:touch}.page{min-height:100%}
 .back{background:none;border:0;padding:0 0 14px;margin:0;color:#ffd55e;font:15px Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;border-radius:0;cursor:pointer;width:auto}.back:hover{filter:none}.back{position:relative;z-index:2}header>div:last-child{position:relative;z-index:1}.brand img{pointer-events:none}
-.bad{color:#ffb3a8}button.ib{position:relative;display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border-radius:50%;text-decoration:none}button.ib::after{content:"";position:absolute;inset:-8px}button[type=submit].ib{width:30px;margin-left:auto}.back.ib{margin:0 0 14px;border:1px solid #edb948}button[disabled]{opacity:.5;cursor:wait}
+.bad{color:#ffb3a8}button[disabled]{opacity:.5;cursor:wait}
 `;
   var CATALOGUE = [
 ['Vibe Check','A snapshot of the overall mood of your community\u2019s conversations.'],
@@ -28,7 +28,7 @@
     close(); o = o || {};
     var trial = o.mode === 'trial', logo = o.logo || '', title = trial ? 'Free trial' : 'Request access', lead = o.lead || (trial ? 'Your 14-day trial starts now.' : '');
     host = document.createElement('div'); host.id = 'felixa-form'; var root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = '<style>' + CSS + '</style><div class="layer"><div class="page">' + `<button type="button" class="back ib" id="ffBack" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></button>
+    root.innerHTML = '<style>' + CSS + '</style><div class="layer"><div class="page">' + `<button type="button" class="back" id="ffBack">\u2190 Back</button>
 <header><div class=brand><img src="${logo}" alt="Felixa Phantom" width=210 height=210></div><div><h1>${title}</h1><p>${lead}</p></div></header>
 <form autocomplete=off id=request method=dialog>
 <section><h2>Your details</h2><small>All three fields are required.</small>
@@ -44,7 +44,7 @@
 <label class="field">How many people will use Phantom as admins?<input name="admins" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 2"></label>
 <label class="field">How many devices will they use in total?<input name="devices" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 3"></label></section>
 <section><div class=row><h2>What would you like to receive?</h2><output id=count aria-live=polite></output></div><p>Choose each feature you want to request.</p><div id=list></div><aside><b>Community privacy</b><br>Please leave member names, user IDs and private messages out of this request.</aside></section>
-<footer><small role="status" id="statusText"></small><button type="submit" class="ib" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button></footer></form>` + '</div></div>';
+<footer><small role="status" id="statusText"></small><button type="submit">Send</button></footer></form>` + '</div></div>';
     document.body.appendChild(host); document.documentElement.style.overflow = 'hidden';
     var $ = function (q) { return root.querySelector(q); };
     var form = $('form'), otherText = form.elements.detail, status = $('#statusText'), other, busy = false;
