@@ -2676,7 +2676,7 @@ def recording_save(aid: AnalysisId, sentences: str = Form('[]'), name: str = For
         note.append(into_check(aid, recordings.get(aid, rid)))
     text = ' '.join(note)
     answer = JSONResponse({'name': title, 'url': f'/analysis/{aid}/recordings/{rid}',
-                           'next': f'/analysis/{aid}/workspace' if store.active_job(aid) else f'/analysis/{aid}/analytics', 'note': text})
+                           'next': f'/analysis/{aid}/workspace' if store.active_job(aid) else f'/analysis/{aid}/analytics?step=2', 'note': text})
     answer.set_cookie('flash', quote(text), max_age=60, httponly=True, samesite='lax')
     return answer
 
