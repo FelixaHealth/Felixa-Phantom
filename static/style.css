@@ -2431,7 +2431,7 @@ summary.ia::-webkit-details-marker{display:none}
 
 /* Analytics: the same flow as the Hermit app. Five steps in one row, one step at a time in place, Back and Next under it. */
 .an-flow{display:flex;flex-direction:column;gap:8px;align-items:stretch;--sc:#dc9114;--scs:#fff3d1;--scd:#7a4a00}
-.an-flow[data-step="2"]{--sc:#3a64c8;--scs:#e6edfc;--scd:#223f86}.an-flow[data-step="3"]{--sc:#1f8a5a;--scs:#e0f4ea;--scd:#14573a}.an-flow[data-step="4"]{--sc:#d4552a;--scs:#ffebe2;--scd:#8a2f12}.an-flow[data-step="5"]{--sc:#555a52;--scs:#ececE6;--scd:#2f332e}
+.an-flow[data-step="2"]{--sc:#3a64c8;--scs:#e6edfc;--scd:#223f86}.an-flow[data-step="3"]{--sc:#d4552a;--scs:#ffebe2;--scd:#8a2f12}.an-flow[data-step="4"]{--sc:#1f8a5a;--scs:#e0f4ea;--scd:#14573a}.an-flow[data-step="5"]{--sc:#555a52;--scs:#ececE6;--scd:#2f332e}
 .an-flow .an-main{display:contents}
 .an-flow .an-fts{order:0;display:flex;flex-wrap:wrap;gap:6px}
 .an-flow .an-ft{--tc:#dc9114;--tb:#fff3d1;--tt:#7a4a00;flex:1 1 0;min-width:0;height:34px;display:flex;align-items:center;gap:6px;padding:0 8px;border:1px solid var(--tc);border-radius:8px;background:var(--tb);color:var(--tt);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
