@@ -147,13 +147,20 @@ function spread(count, groups, measured, far) {
 
 // The better method, used when the voice model is there (worker.js): it gives each phrase a fingerprint of the voice, and phrases whose fingerprints
 // point the same way are one speaker. prints: a list of numbers per phrase, or null; seconds: each phrase's length. Same answer as labelSpeakers.
-const VOICE_ALIKE = 0.5;            // cosine similarity. Measured: the same voice is mostly above 0.55, two different voices mostly below 0.5
+// options.count: how many people spoke, when the person in front of the screen says so.
+const VOICE_ALIKE = 0.38;           // cosine similarity: two groups of phrases at least this alike are one speaker (tuned on 26 real readers; at 0.5 one person was often heard as two)
 const VOICE_MAX = MAX_SPEAKERS;     // the recording window offers this many to choose from
-const VOICE_SEED = 1.2;             // seconds: a phrase this long can start a speaker of its own; a shorter one joins the speaker it sounds most like
+const VOICE_SEED = 1.5;             // seconds: a phrase this long can start a speaker of its own; a shorter one joins the speaker it sounds most like
+const VOICE_PHRASES = 600;          // an hour of talk is a thousand phrases or more: the longest this many set out the speakers, the rest join them
 const LITTLE_SECONDS = 3;           // a "speaker" with a single phrase shorter than this is more likely an odd one (a laugh, noise, two voices at once) ...
-const LITTLE_ALIKE = 0.3;           // ... so it joins the speaker it sounds most like, unless it sounds nothing like any of them
+const LITTLE_SHARE = 0.04;          // ... and in a long recording so is one heard for less than this share of the talk (at most LITTLE_MOST seconds) ...
+const LITTLE_MOST = 30;
+const LITTLE_ALIKE = 0.1;           // ... so it joins the speaker it sounds most like, unless it sounds nothing like any of them
 
-export function groupVoices(prints, seconds) {
+export function groupVoices(prints, seconds, options = {}) {
+  const alike = options.alike ?? VOICE_ALIKE, seed = options.seed ?? VOICE_SEED, near = options.near ?? LITTLE_ALIKE, share = options.share ?? LITTLE_SHARE;
+  const count = options.count > 0 ? Math.min(VOICE_MAX, Math.floor(options.count)) : 0;
+  if (count === 1) return prints.map(() => 0);
   const units = prints.map((p) => {
     if (!p || !p.length) return null;
     let n = 0;
@@ -162,37 +169,65 @@ export function groupVoices(prints, seconds) {
     return Float32Array.from(p, (v) => v / n);
   });
   const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
-  const long = units.map((u, i) => (u && seconds[i] >= VOICE_SEED ? i : -1)).filter((i) => i >= 0);
+  let long = units.map((u, i) => (u && seconds[i] >= seed ? i : -1)).filter((i) => i >= 0);
+  if (count && long.length < count) long = units.map((u, i) => (u ? i : -1)).filter((i) => i >= 0);
+  if (long.length > VOICE_PHRASES) long = long.sort((a, b) => seconds[b] - seconds[a]).slice(0, VOICE_PHRASES).sort((a, b) => a - b);
   if (long.length < 2) return null;
+  const total = long.reduce((s, i) => s + seconds[i], 0);
+  const little = Math.max(options.little ?? LITTLE_SECONDS, Math.min(LITTLE_MOST, share * total));
+  const n = long.length;
   const sim = long.map((i) => Float64Array.from(long, (j) => dot(units[i], units[j])));
-  const groups = long.map((_, k) => [k]);
-  let alive = long.length;
-  for (;;) {                        // join the two most alike groups (by the average over their phrases) until none are alike enough
+  // join the two most alike groups (by the average over their phrases), over and over, keeping the order of the joins
+  const size = long.map(() => 1), heard = long.map((i) => seconds[i]), alive = long.map(() => true), joins = [];
+  let groups = n, big = heard.filter((h) => h >= little).length;
+  const states = [{ groups, big }];
+  const table = sim.map((row) => row.slice());
+  while (groups > 1) {
     let bi = -1, bj = -1, bs = -Infinity;
-    for (let i = 0; i < groups.length; i++) {
-      if (!groups[i]) continue;
-      for (let j = i + 1; j < groups.length; j++) if (groups[j] && sim[i][j] > bs) { bs = sim[i][j]; bi = i; bj = j; }
+    for (let i = 0; i < n; i++) {
+      if (!alive[i]) continue;
+      const row = table[i];
+      for (let j = i + 1; j < n; j++) if (row[j] > bs && alive[j]) { bs = row[j]; bi = i; bj = j; }
     }
-    if (bi < 0 || (bs < VOICE_ALIKE && alive <= VOICE_MAX)) break;
-    const a = groups[bi].length, b = groups[bj].length;
-    for (let k = 0; k < groups.length; k++) sim[bi][k] = sim[k][bi] = (a * sim[bi][k] + b * sim[bj][k]) / (a + b);
-    groups[bi] = groups[bi].concat(groups[bj]);
-    groups[bj] = null;
-    alive--;
+    const a = size[bi], b = size[bj];
+    for (let k = 0; k < n; k++) table[bi][k] = table[k][bi] = (a * table[bi][k] + b * table[bj][k]) / (a + b);
+    big -= (heard[bi] >= little) + (heard[bj] >= little) - (heard[bi] + heard[bj] >= little);
+    size[bi] += size[bj]; heard[bi] += heard[bj]; alive[bj] = false; groups--;
+    joins.push({ into: bi, from: bj, alike: bs });
+    states.push({ groups, big });
   }
-  let left = groups.map((members, i) => (members ? { members, row: i } : null)).filter(Boolean);
-  const heard = (g) => g.members.reduce((s, k) => s + seconds[long[k]], 0);
-  for (;;) {
-    const big = left.filter((g) => heard(g) >= LITTLE_SECONDS);
-    const odd = left.find((g) => g.members.length === 1 && heard(g) < LITTLE_SECONDS && big.some((h) => sim[g.row][h.row] >= LITTLE_ALIKE));
+  // where to stop: at the first join of two groups too unalike to be one voice, or, when the number of people is known, at the last step that
+  // still has that many groups of real length
+  let stop = 0;
+  if (count) {
+    for (let k = 0; k < states.length; k++) if (states[k].big === count) stop = k;
+    if (states[stop].big !== count) stop = Math.max(0, n - count);
+  } else {
+    while (stop < joins.length && (joins[stop].alike >= alike || states[stop].groups > VOICE_MAX)) stop++;
+  }
+  const members = long.map((_, k) => [k]);
+  for (let k = 0; k < stop; k++) { const { into, from } = joins[k]; members[into] = members[into].concat(members[from]); members[from] = null; }
+  let left = members.map((m, row) => (m ? { members: m, row, heard: m.reduce((s, k) => s + seconds[long[k]], 0) } : null)).filter(Boolean);
+  // how alike two of the groups that are left are: the average over their phrases
+  const between = (g, h) => { let s = 0; for (const i of g.members) for (const j of h.members) s += sim[i][j]; return s / (g.members.length * h.members.length); };
+  for (;;) {                        // fold the little groups into the speaker they sound most like
+    const real = left.filter((g) => g.heard >= little);
+    if (!real.length) break;
+    let odd = null, into = null;
+    for (const g of left) {
+      if (count ? left.length <= count || real.includes(g) : !(g.heard < little && (g.members.length === 1 || g.heard < share * total))) continue;
+      const others = real.filter((h) => h !== g);
+      if (!others.length) continue;
+      const best = others.map((h) => ({ h, s: between(g, h) })).reduce((a, b) => (b.s > a.s ? b : a));
+      if (count || best.s >= near) { odd = g; into = best.h; break; }
+    }
     if (!odd) break;
-    const into = big.reduce((a, h) => (sim[odd.row][h.row] > sim[odd.row][a.row] ? h : a));
-    into.members = into.members.concat(odd.members);
+    into.members = into.members.concat(odd.members); into.heard += odd.heard;
     left = left.filter((g) => g !== odd);
   }
   if (left.length < 2) return null;
-  left = left.map((g) => g.members.map((k) => long[k]));
-  return spread(prints.length, left, (i) => !!units[i], (i, members) => -members.reduce((s, j) => s + dot(units[i], units[j]), 0) / members.length);
+  const chosen = left.map((g) => g.members.map((k) => long[k]));
+  return spread(prints.length, chosen, (i) => !!units[i], (i, list) => -list.reduce((s, j) => s + dot(units[i], units[j]), 0) / list.length);
 }
 
 // Whisper hands over phrases of several sentences; a person usually changes at a sentence end. This cuts each phrase into sentences and gives each

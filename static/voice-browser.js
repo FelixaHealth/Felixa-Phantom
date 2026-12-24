@@ -28,16 +28,14 @@
 
   const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
   async function samples(buffer) {
-    const ctx = new AC();
-    try {
-      const decoded = await ctx.decodeAudioData(buffer.slice(0));
-      const out = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * 16000)), 16000);
-      const src = out.createBufferSource();
-      src.buffer = decoded;
-      src.connect(out.destination);
-      src.start();
-      return (await out.startRendering()).getChannelData(0);
-    } finally { if (ctx.close) ctx.close(); }
+    // Decoded straight at 16 kHz: at the device's own rate an hour of sound needs over half a gigabyte, more than a phone gives one page.
+    const decoded = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(buffer.slice(0));
+    const first = decoded.getChannelData(0);
+    if (decoded.numberOfChannels < 2) return first;
+    const out = new Float32Array(first);
+    for (let c = 1; c < decoded.numberOfChannels; c++) { const other = decoded.getChannelData(c); for (let i = 0; i < out.length; i++) out[i] += other[i]; }
+    for (let i = 0; i < out.length; i++) out[i] /= decoded.numberOfChannels;
+    return out;
   }
 
   const two = (n) => String(n).padStart(2, '0');
@@ -54,6 +52,7 @@
         if (m.type === 'download') onProgress('download', m);
         else if (m.id !== id) return;
         else if (m.type === 'ready') onProgress('ready', m);
+        else if (m.type === 'progress') onProgress('progress', m);
         else if (m.type === 'done') resolve(m);
         else if (m.type === 'error') reject(new Error(m.message));
       };
@@ -66,8 +65,10 @@
   async function keep(fields, sound, filename) {
     const body = new FormData();
     for (const [name, value] of Object.entries(fields)) body.append(name, value);
-    if (sound && sound.size && sound.size <= 30000000) body.append('audio', sound, filename);
-    const r = await fetch(appPath(form.dataset.save), { method: 'POST', body, credentials: 'same-origin' });
+    if (sound && sound.size && sound.size <= 45000000) body.append('audio', sound, filename);
+    const post = () => fetch(appPath(form.dataset.save), { method: 'POST', body, credentials: 'same-origin' });
+    let r = await post();
+    if (r.status === 401 && window.PhantomReopen && await window.PhantomReopen()) r = await post();      // the server restarted meanwhile
     let answer = null;
     try { answer = await r.json(); } catch (e) { /* not an answer of this route */ }
     if (!r.ok || !answer || !answer.url) throw new Error((answer && answer.error) || 'the app did not accept it (' + r.status + ').');
@@ -94,6 +95,8 @@
         say(`Loading the speech model${of}…`, 0);
         const done = await run(audio, pick.value, lang.value, (kind, m) => {
           if (kind === 'download') say(`Downloading the speech model once: ${MB(m.loaded)} of ${MB(m.total)}`, m.total ? m.loaded / m.total : 0);
+          else if (kind === 'progress' && m.stage === 'voices') say(`Telling the voices apart in ${file.name}${of}: ${m.done} of ${m.total} lines. Keep this page open.`, m.done / m.total);
+          else if (kind === 'progress' && minutes > 5) say(`Turning ${file.name} into text on this device${of}: ${Math.min(minutes, Math.round(m.done / 60))} of ${minutes} min. Keep this page open.`, Math.min(1, m.done / 60 / minutes));
           else say(`Turning ${file.name} (about ${minutes} min) into text on this device${of}. Keep this page open.`);
         });
         items.push({ file, digest, sentences: done.sentences, seconds: done.seconds, recorded: localStamp(file.lastModified) });

@@ -19,7 +19,7 @@ let loaded = null, loadedName = '';
 
 // The voice model (WeSpeaker ResNet34, CC BY 4.0, 7 MB): it turns a stretch of speech into a fingerprint of the voice, to tell the speakers apart.
 const VOICES = 'onnx-community/wespeaker-voxceleb-resnet34-LM';
-const SHORTEST = 8000, LONGEST = 30 * 16000;      // samples: less than half a second says too little about a voice
+const SHORTEST = 8000, LONGEST = 10 * 16000;      // samples: less than half a second says too little about a voice, and ten seconds say enough
 let voices = null;
 
 // Counts the bytes of a model's files as they arrive, for the page to show.
@@ -34,13 +34,47 @@ function downloading() {
   };
 }
 
+// A long recording is turned into text five minutes at a time, so that an hour of it needs no more memory than a few minutes do and the page can
+// say how far it is. Each cut is made where it is quietest near the five-minute mark, so that no word is split.
+const PIECE = 5 * 60 * 16000, NEAR = 15 * 16000;
+function quietest(audio, from, to) {
+  let best = to, low = Infinity;
+  for (let i = from; i + 3200 <= to; i += 800) {
+    let e = 0;
+    for (let j = i; j < i + 3200; j++) e += audio[j] * audio[j];
+    if (e < low) { low = e; best = i + 1600; }
+  }
+  return best;
+}
+
+async function transcribe(asr, audio, language, report) {
+  const phrases = [];
+  for (let from = 0; from < audio.length;) {
+    const to = audio.length - from <= PIECE + NEAR ? audio.length : quietest(audio, from + PIECE - NEAR, from + PIECE + NEAR);
+    const piece = from === 0 && to === audio.length ? audio : audio.slice(from, to);
+    const out = await asr(piece, { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true, task: 'transcribe', language });
+    const at = from / 16000, length = piece.length / 16000;
+    const chunks = out.chunks && out.chunks.length ? out.chunks : [{ text: out.text, timestamp: [0, length] }];
+    for (const c of chunks) {
+      const t = Array.isArray(c.timestamp) ? c.timestamp : [];
+      const start = Number.isFinite(t[0]) ? t[0] : 0;
+      const text = (c.text || '').trim();
+      if (text) phrases.push({ text, start: at + start, end: at + (Number.isFinite(t[1]) ? t[1] : length) });
+    }
+    from = to;
+    report(from / 16000);
+  }
+  return phrases;
+}
+
 // One fingerprint per phrase (null for a phrase too short to tell).
-async function voicePrints(audio, parts) {
+async function voicePrints(audio, parts, report) {
   if (!voices) voices = Promise.all([AutoProcessor.from_pretrained(VOICES), AutoModel.from_pretrained(VOICES, { dtype: 'q8', device: 'wasm', progress_callback: downloading() })]);
   let processor, model;
   try { [processor, model] = await voices; } catch (e) { voices = null; throw e; }
   const prints = [];
-  for (const p of parts) {
+  for (const [n, p] of parts.entries()) {
+    if (n && n % 20 === 0) report(n);
     const a = Math.max(0, Math.floor(p.start * 16000)), b = Math.min(audio.length, Math.floor(p.end * 16000), a + LONGEST);
     if (b - a < SHORTEST) { prints.push(null); continue; }
     const out = await model(await processor(audio.slice(a, b)));
@@ -61,23 +95,19 @@ self.onmessage = async (event) => {
   try {
     const asr = await load(model);
     postMessage({ id, type: 'ready' });
-    const out = await asr(audio, { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true, task: 'transcribe', language: language || 'english' });
     const seconds = audio.length / 16000;
-    const chunks = out.chunks && out.chunks.length ? out.chunks : [{ text: out.text, timestamp: [0, seconds] }];
-    const phrases = chunks.map((c) => {
-      const t = Array.isArray(c.timestamp) ? c.timestamp : [];
-      const start = Number.isFinite(t[0]) ? t[0] : 0;
-      return { text: (c.text || '').trim(), start, end: Number.isFinite(t[1]) ? t[1] : seconds };
-    }).filter((p) => p.text);
+    const phrases = await transcribe(asr, audio, language || 'english', (done) => postMessage({ id, type: 'progress', stage: 'words', done, total: seconds }));
     const parts = splitSentences(phrases);
-    let who = null;
+    let who = null, prints = null;
     try {
-      who = groupVoices(await voicePrints(audio, parts), parts.map((p) => p.end - p.start));
+      prints = await voicePrints(audio, parts, (done) => postMessage({ id, type: 'progress', stage: 'voices', done, total: parts.length }));
+      who = groupVoices(prints, parts.map((p) => p.end - p.start));
     } catch (e) {                                                              // no voice model: the simpler guess from the sound; the phrases are kept either way
+      prints = null;
       try { who = labelSpeakers(audio, parts); } catch (again) { who = null; }
     }
     const round = (n) => Math.round(n * 10) / 10;
-    postMessage({ id, type: 'done', seconds: round(seconds), sentences: parts.map((p, i) => ({ text: p.text, start: round(p.start), end: round(p.end), speaker: who ? who[i] + 1 : null })) });
+    postMessage({ id, type: 'done', seconds: round(seconds), sentences: parts.map((p, i) => ({ text: p.text, start: round(p.start), end: round(p.end), speaker: who ? who[i] + 1 : null })), prints });      // the recording window groups the prints again when told how many people spoke
   } catch (error) {
     postMessage({ id, type: 'error', message: String((error && error.message) || error) });
   }

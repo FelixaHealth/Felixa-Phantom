@@ -8,7 +8,7 @@ import json
 import store
 import vault
 
-MAX_AUDIO_BYTES = 30_000_000          # one recording; a longer one keeps its text only
+MAX_AUDIO_BYTES = 45_000_000          # one recording (an hour is about 14 MB, twice or three times that on some phones); a longer one keeps its text only
 VAULT_SHARE = 0.6                     # of the workspace file the browser keeps: a fuller one could not be opened again
 
 
