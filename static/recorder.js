@@ -341,4 +341,13 @@
   $('[data-rec-x]').addEventListener('click', close);
   win.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   window.PhantomRec = { open: () => { open(win); if (!S || !S.blob && !(S.mr && S.mr.state !== 'inactive')) start(); } };
+
+  // The microphone at the top of every page. On this page it opens the window; from any other it leads here with ?record=1, which opens it once.
+  document.querySelectorAll('[data-quick-rec]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.PhantomRec.open(); }));
+  const address = new URL(location.href);
+  if (address.searchParams.has('record')) {
+    address.searchParams.delete('record');      // a reload or a bookmark must not start the microphone by itself
+    history.replaceState(history.state, '', address.pathname + address.search + address.hash);
+    window.PhantomRec.open();
+  }
 })();
