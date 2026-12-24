@@ -37,6 +37,7 @@
 <option value="compare"{% if request.url.path == '/dashboard' or (request.url.path == '/' and not request.query_params.get('w')) %} selected{% endif %}>All communities</option>
 {% for w in top_workplaces %}<option value="{{ w.id }}"{% if cur and cur.id == w.id and request.url.path != '/dashboard' and (request.url.path != '/' or request.query_params.get('w')) %} selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></label><noscript><button class="navlink" type="submit">Go</button></noscript></form>
 {% else %}<a data-act="plus" class="navlink add-wp text" href="/communities/new">{{ icon('plus') }}<span>Add a community</span></a>{% endif %}
+<a class="top-mic" data-quick-rec href="{{ '/analysis/%d/analytics?record=1'|format(cur.id) if cur else '/communities/new' }}" aria-label="Record a conversation, up to 60 minutes" title="Record a conversation (up to 60 minutes)">{{ lu('mic', 20) }}<span>Record</span></a>
 </header>
 <main class="page" id="main">
 {% if msg %}<div class="flash" id="flash" role="alert" tabindex="-1">{{ msg }}</div>{% endif %}

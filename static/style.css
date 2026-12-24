@@ -614,6 +614,9 @@ body.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh
 .side-foot{margin-top:18px;border-top:1px solid rgba(255,255,255,.22);padding-top:14px;display:grid;gap:2px}
 .main-col{min-width:0}
 .appbar{display:flex;align-items:center;gap:14px;padding:18px 32px 6px}
+.appbar .top-mic{margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 18px;border-radius:999px;background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff;font:700 15px var(--sans,system-ui);text-decoration:none;box-shadow:var(--shadow)}
+.appbar .top-mic:focus-visible{outline:3px solid #8a5a08;outline-offset:2px}
+@media(max-width:560px){.appbar .top-mic{padding:0}.appbar .top-mic span{display:none}}
 .appbar .wp-pick{margin:0}.appbar .wp-pick label{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:999px;padding:0 18px;box-shadow:var(--shadow);border:1px solid var(--line)}
 .appbar .wp-pick label .ic{width:22px;height:22px;color:var(--ink)}
 .appbar .wp-pick select{border:0;background:none;box-shadow:none;font:700 17px var(--sans,system-ui);color:var(--ink);padding:13px 30px 13px 0;max-width:240px}
