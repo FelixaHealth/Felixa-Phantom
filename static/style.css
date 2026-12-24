@@ -1906,8 +1906,8 @@ table td,table th{border-color:#efe5cb}
 .sp{display:grid;gap:12px;align-content:start}
 .sp [hidden]{display:none!important}
 .sp-quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sp-way{min-width:0;padding:10px 12px 12px;border:1px solid #b28a3f;border-radius:15px;background:var(--field)}
-.sp-way h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:18px}
+.sp-way{min-width:0;padding:12px;border:1px solid #b28a3f;border-radius:15px;background:var(--field)}
+.sp-way h3{display:none}      /* the big button names itself; the heading stays for the icon of the window it opens */
 .sp-big{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;padding:6px 10px;border:0;border-radius:10px;background:#0f4a2e;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .sp-big:hover{background:#17603c}.sp-big svg{width:24px;height:24px;color:#f6c453}
 .sp-add{margin:0}.sp-add .dropzone{margin:0;padding:22px 18px}
