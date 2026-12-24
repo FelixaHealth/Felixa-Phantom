@@ -2082,6 +2082,25 @@ def quick_picks(rows) -> list:
     return out
 
 
+def engine_locked() -> bool:
+    """True when the Felixa master chooses the engine: a licence that is not paid (a trial). Only a paid licence, or a copy with no master at all, picks its own engine."""
+    gate = licence_gate()
+    return gate is not None and gate.st.get('state') != 'active'
+
+
+def forced_engine(a) -> str:
+    """The engine the master chooses for an organisation that may not pick its own: the usual one among the readers its licence allows."""
+    local = config.local_model_enabled()
+    models = local_models() if local else []
+    engines = workplace.engine_options(models, config.model_name(), 1, None, 1, cloud.CLAUDE_MODELS, cloud.available(),
+                                       cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), rules=True, avg_chars=0,
+                                       codex_models=cloud.CODEX_MODELS if cloud.codex_offered() else (), codex_ready=cloud.codex_available())
+    if not local:
+        engines = [e for e in engines if e['kind'] != 'local']
+    installed = any(m['name'] in (config.model_name(), config.model_name() + ':latest') for m in models)
+    return engine_step(a, engines, local, installed, models)['engine']
+
+
 def engine_step(a, engines, local, installed, models) -> dict:
     """Which engine is selected, which can run, and whether Ollama can read alongside. A choice already stored (on the check, on the Settings page, or the
     readers the licence assigns) wins over the usual one."""
@@ -2094,8 +2113,11 @@ def engine_step(a, engines, local, installed, models) -> dict:
         e['ready'] = bool(connected) and allowed(e['name'])
         e['why'] = '' if e['ready'] else 'Not connected' if not connected else 'Not in your plan'
         e['provider'] = PROVIDERS[e['kind']]
+    locked = engine_locked()                                                               # the master chooses: a stored choice is not used
     stored = ''
-    if a['engine']:
+    if locked:
+        stored = ''
+    elif a['engine']:
         stored = a['engine']
     elif store.setting('default_engine') in {v for v, _l, _g in engine_choices() if v}:    # the engine chosen on the Settings page
         stored = store.setting('default_engine')
@@ -2124,7 +2146,7 @@ def engine_step(a, engines, local, installed, models) -> dict:
         state = ('plan' if not allowed(config.model_name()) else 'ready' if reader else 'nomodel' if models or local_server_answers() else 'down')
         along = {'state': state, 'model': reader or '', 'want': a['ollama_alongside'] != 0, 'ollama': alongside.is_ollama(engine)}
     rank = {'login': 0, 'local': 1}
-    return {'engine': engine, 'usual_engine': usual, 'engine_note': note, 'along': along, 'picks': quick_picks(engines),
+    return {'engine': engine, 'engine_locked': locked, 'usual_engine': usual, 'engine_note': note, 'along': along, 'picks': quick_picks(engines),
             'engine_rows': sorted(engines, key=lambda e: rank.get(e['kind'], 2))}
 
 
@@ -2238,6 +2260,8 @@ async def analytics_run(request: Request, aid: AnalysisId):
         stamp = '%Y-%m-%dT%H:%M'
         fields.update(period_start=(span[1] - chosen).strftime(stamp), period_end=span[1].strftime(stamp), period_tz=0)
     engine = str(form.get('engine', '')).strip()
+    if engine_locked():                                  # a trial: the master chooses, whatever the form says
+        engine = forced_engine(a)
     if not engine and form.get('engine_list'):          # the page lists the engines as radio buttons: none ticked means none was chosen, not "the model on this computer"
         return redirect(here, 'Choose an engine in the Engine window.')
     sent = False
@@ -2430,7 +2454,7 @@ async def check_run(request: Request, aid: AnalysisId):
     if not a:
         return not_found()
     form = await request.form()
-    engine = str(form.get('engine', '')).strip()
+    engine = forced_engine(a) if engine_locked() else str(form.get('engine', '')).strip()
     sent = False
     if rules.is_rules(engine):
         pass                                                                       # word lists: no model to download, nothing to send

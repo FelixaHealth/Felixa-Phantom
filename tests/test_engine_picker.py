@@ -184,6 +184,25 @@ class Picker(AppCase):
         self.assertIn('disabled', box(page))
         self.assertIn('Ollama is not in your plan', page)
 
+    def test_a_trial_cannot_choose_the_engine_but_a_paid_licence_and_a_copy_without_a_master_can(self):
+        self.claude_program()
+        aid = self.chat()
+        trial = mock.Mock(st={'engine': 'claude_login,ollama', 'state': 'trial'})
+        with mock.patch.object(self.app, 'licence_gate', return_value=trial):
+            page = self.page(aid)
+            self.assertIn('Felixa chooses the engine during your trial', page)
+            self.assertEqual(len(ticked(page)), 1)
+            chosen = ticked(page)[0]
+            other = next(n for n in re.findall(r'name="engine" value="([^"]+)"', page) if n != chosen)
+            self.assertIn('disabled', radio(page, other), 'every other engine is greyed out')
+            self.assertTrue(self.app.engine_locked())
+            self.assertEqual(self.app.forced_engine(self.store.get_analysis(aid)), chosen, 'the master chooses, whatever the form says')
+        paid = mock.Mock(st={'engine': 'claude_login,ollama', 'state': 'active'})
+        with mock.patch.object(self.app, 'licence_gate', return_value=paid):
+            self.assertFalse(self.app.engine_locked())
+            self.assertNotIn('Felixa chooses the engine', self.page(aid))
+        self.assertNotIn('Felixa chooses the engine', self.page(aid))
+
     # ---- the box "Ollama reads alongside" ---------------------------------------------------
     def test_the_box_is_ticked_for_a_claude_engine_and_greyed_when_ollama_cannot_read(self):
         self.claude_program()
