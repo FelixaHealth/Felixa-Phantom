@@ -160,6 +160,18 @@ class Kept(AppCase):
         for needle in ('data-rec-name', 'data-rec-folder', f'data-save="/analysis/{aid}/recordings"'):
             self.assertIn(needle, page)
 
+    def test_continue_goes_on_to_the_next_step_of_the_analysis(self):
+        aid = self.community()
+        self.assertEqual(self.keep(aid).json()['next'], f'/analysis/{aid}/analytics?step=2')
+        app_js = (Path(__file__).resolve().parent.parent / 'static' / 'app.js').read_text()
+        self.assertIn("searchParams.get('step')", app_js)
+        self.assertIn("go(asked === '2' && board.dataset.hasSource === '1' ? 1 : 0)", app_js)
+
+    def test_a_finished_recording_does_not_offer_a_file_instead(self):
+        aid = self.community()
+        page = self.client.get(f'/analysis/{aid}/analytics').text
+        self.assertIn('data-rec-pick data-on="blocked"', page)
+
 
 if __name__ == '__main__':
     unittest.main()
