@@ -421,13 +421,27 @@
     fetch('/vault/export', { credentials: 'same-origin', cache: 'no-store', headers: etag ? { 'If-None-Match': etag } : {} })
       .then(function (r) {
         if (r.status === 304) { return null; }
-        if (r.status === 401) { location.href = '/vault/open?next=' + encodeURIComponent(location.pathname + location.search); return null; }
+        if (r.status === 401) {
+          if (window.PhantomHold && window.PhantomHold()) { return reopen(); }
+          location.href = '/vault/open?next=' + encodeURIComponent(location.pathname + location.search); return null;
+        }
         if (!r.ok) { return null; }
         var tag = r.headers.get('ETag');
         return r.blob().then(function (b) { return put('workspace', b); }).then(function () { etag = tag; });
       })
       .catch(function () {}).then(function () { busy = false; });
   }
+  /* The visit was dropped (the server restarted, or the device slept a long time) while this page holds something not saved yet, such as an hour of
+     recording: it is opened again from this device's copy and the page stays where it is. */
+  function reopen() {
+    return get('workspace').then(function (b) {
+      if (!b) { return false; }
+      var headers = {}, licence = ''; try { licence = localStorage.getItem('phantom.licence') || ''; } catch (e) { /* no storage */ }
+      if (licence) { headers['X-Phantom-Licence'] = licence; }
+      return fetch('/vault/open', { method: 'POST', body: b, credentials: 'same-origin', headers: headers }).then(function (r) { if (r.ok) { etag = null; } return r.ok; });
+    }).catch(function () { return false; });
+  }
+  window.PhantomReopen = reopen;
   window.PhantomSync = sync;
   setTimeout(sync, 800);
   setInterval(sync, 15000);

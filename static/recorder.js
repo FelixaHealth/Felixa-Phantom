@@ -6,20 +6,30 @@
   if (!win) return;
   document.body.appendChild(win);      // outside the Source window, which is itself a closed dialog until it is opened
   const $ = (s) => win.querySelector(s);
-  const SR = 16000, MAX_SECONDS = 40 * 60, SPEAKERS = 6, COLORS = ['#14572b', '#b7791f', '#2d6cdf', '#7c4dbd', '#c2410c', '#0e7490'];
+  const here = (document.currentScript && document.currentScript.src) || location.href;
+  const SR = 16000, MAX_SECONDS = 60 * 60, SPEAKERS = 6, COLORS = ['#14572b', '#b7791f', '#2d6cdf', '#7c4dbd', '#c2410c', '#0e7490'];
   const two = (n) => String(n).padStart(2, '0');
   const clock = (sec) => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600); return (h ? h + ':' : '') + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60); };
   const AC = window.AudioContext || window.webkitAudioContext;
   const el = { time: $('.rec-time'), wave: $('.rec-wave'), dot: $('.rec-dot'), state: $('[data-rec-state]'), help: $('[data-rec-help]'), bar: $('[data-rec-bar]'), tr: $('[data-rec-tr]'),
     lang: $('[data-rec-lang]'), model: $('[data-rec-model]'), name: $('[data-rec-name]'), folder: $('[data-rec-folder]'), where: $('[data-rec-where]'), file: $('[data-rec-file]'),
     pause: $('[data-rec-pause]'), stop: $('[data-rec-stop]'), retry: $('[data-rec-retry]'), clear: $('[data-rec-clear]'), pick: $('[data-rec-pick]'), play: $('[data-rec-play]'),
-    read: $('[data-rec-read]'), save: $('[data-rec-save]'), open: $('[data-rec-open]'), go: $('[data-rec-go]') };
+    read: $('[data-rec-read]'), people: $('[data-rec-people]'), save: $('[data-rec-save]'), open: $('[data-rec-open]'), go: $('[data-rec-go]') };
   const open = (d) => { d.hidden = false; if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } };
   const shut = (d) => { if (d.close) { try { d.close(); } catch (e) {} } d.removeAttribute('open'); d.hidden = true; };
 
   const UNSAVED = 'Not saved yet. Save keeps the recording and its text in this app, in the folder above.';
   let S = null;                        // the take in the window
   let speaker = null, source = null;   // playing back: the audio output and what is sounding now
+  let lock = null;                     // keeps the screen on while recording and while turning into text: a phone that locks stops both
+
+  async function awake(on) {
+    try {
+      if (on && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+      else if (!on && lock) { const held = lock; lock = null; await held.release(); }
+    } catch (e) { /* not every browser can; the recording goes on */ }
+  }
+  const working = () => !!(S && ((S.mr && S.mr.state !== 'inactive') || S.busy));
 
   const fresh = () => ({ stream: null, mr: null, ctx: null, tick: null, ran: 0, since: 0, blobs: [], blob: null, filename: '', name: '', chosen: false, endedAt: 0,
     pcm: null, seconds: 0, lines: null, busy: false, saving: false, saved: false, kept: null });
@@ -61,6 +71,7 @@
   // ---- step 1: listening --------------------------------------------------------------
   function release(take) {
     if (!take) return;
+    awake(false);
     clearInterval(take.tick);
     if (take.stream) take.stream.getTracks().forEach((t) => t.stop());
     if (take.ctx) { try { take.ctx.close(); } catch (e) {} }
@@ -123,9 +134,10 @@
       if (an && take.since) paintWave(an, seen);
       if (sec >= MAX_SECONDS) stopRecording();
     }, 200);
+    awake(true);
     stage('listen'); el.dot.classList.add('on'); el.bar.max = MAX_SECONDS; el.bar.value = 0; el.bar.hidden = false;
     button(el.pause, 'Pause'); el.pause.classList.remove('on'); el.stop.disabled = false;
-    big('\u25cf Listening', 'Keep this window open. Press Stop and review when you are done.');
+    big('\u25cf Listening', 'Up to 60 minutes. Keep this window open. Press Stop and review when you are done.');
   }
 
   function pause() {
@@ -173,7 +185,7 @@
     }
     time(take.seconds);
     if (take.seconds < 0.6) { big('The recording is empty.', 'Press Record again.'); return; }
-    big(take.chosen ? take.name : 'Recording ready', clock(take.seconds) + ' long. Listen to it, then turn it into text.');
+    big(take.chosen ? take.name : 'Recording ready', clock(take.seconds) + ' long. ' + (take.seconds >= MAX_SECONDS - 1 && !take.chosen ? 'That is the 60 minute limit. ' : '') + 'Listen to it, then turn it into text.');
     el.read.disabled = false; el.play.disabled = false;
     say('The sound stays on this device until you press Save.');
   }
@@ -190,25 +202,29 @@
     const V = window.PhantomVoice;
     take.busy = true; stopPlay();
     const idle = (off) => { [el.read, el.play, el.clear, el.pick].forEach((b) => { b.disabled = off; }); el.lang.disabled = off; el.model.disabled = off; };
-    const working = () => { el.bar.hidden = true; big('Turning it into text\u2026', 'This happens on this device and can take a few minutes. Keep this window open.'); };
-    idle(true); el.clear.disabled = false; say(''); working();
+    const minutes = Math.round(take.seconds / 60);
+    const busy = () => { el.bar.hidden = true; big('Turning it into text\u2026', 'This happens on this device and can take ' + (minutes > 15 ? 'as long as the recording or longer. Plug the device in and keep' : 'a few minutes. Keep') + ' this window open.'); };
+    const bar = (done, all) => { el.bar.max = all || 1; el.bar.value = done; el.bar.hidden = false; };
+    idle(true); el.clear.disabled = false; say(''); busy(); awake(true);
     try {
       const done = await V.run(floats(take, 0, take.pcm.length), el.model.value, el.lang.value, (kind, m) => {
         if (S !== take) return;
-        if (kind !== 'download') { working(); return; }
-        big('Downloading the speech model once\u2026', (m.loaded / 1048576).toFixed(0) + ' of ' + (m.total / 1048576).toFixed(0) + ' MB');
-        el.bar.max = m.total || 1; el.bar.value = m.loaded; el.bar.hidden = false;
+        if (kind === 'download') { big('Downloading the speech model once\u2026', (m.loaded / 1048576).toFixed(0) + ' of ' + (m.total / 1048576).toFixed(0) + ' MB'); bar(m.loaded, m.total); }
+        else if (kind === 'progress' && m.stage === 'voices') { big('Telling the voices apart\u2026', m.done + ' of ' + m.total + ' lines. Keep this window open.'); bar(m.done, m.total); }
+        else if (kind === 'progress' && minutes > 5) { big('Turning it into text\u2026', Math.min(minutes, Math.round(m.done / 60)) + ' of ' + minutes + ' minutes done. Keep this window open.'); bar(m.done, m.total); }
+        else busy();
       });
       if (S !== take) return;
-      take.lines = (done.sentences || []).filter((s) => s.text && /[\p{L}\p{N}]/u.test(s.text))
-        .map((s) => ({ text: s.text, start: s.start || 0, end: s.end || 0, who: Math.min(SPEAKERS, Math.max(1, s.speaker || 1)) }));
+      take.lines = (done.sentences || []).map((s, i) => ({ text: s.text, start: s.start || 0, end: s.end || 0, print: done.prints ? done.prints[i] : null,
+        who: Math.min(SPEAKERS, Math.max(1, s.speaker || 1)) })).filter((s) => s.text && /[\p{L}\p{N}]/u.test(s.text));
+      take.edited = false; el.people.value = '0';
     } catch (e) {
-      take.busy = false;
+      take.busy = false; awake(false);
       if (S !== take) return;
       idle(false); el.bar.hidden = true; big('The speech model could not run here.', (e.message || e) + ' Try the Fast model, or another browser.');
       return;
     }
-    take.busy = false; idle(false); el.bar.hidden = true;
+    take.busy = false; awake(false); idle(false); el.bar.hidden = true;
     if (!take.lines.length) { big('No speech was heard.', 'Record again, or choose another file.'); return; }
     words(take);
   }
@@ -224,13 +240,29 @@
       const who = document.createElement('select'); who.className = 'rec-who'; who.setAttribute('aria-label', 'Who is speaking at ' + clock(line.start));
       for (let n = 1; n <= SPEAKERS; n++) { const o = document.createElement('option'); o.value = String(n); o.textContent = 'Speaker ' + n; who.appendChild(o); }
       who.value = String(line.who); who.style.backgroundColor = COLORS[line.who - 1];
-      who.addEventListener('change', () => { line.who = Number(who.value); who.style.backgroundColor = COLORS[line.who - 1]; });
+      who.addEventListener('change', () => { line.who = Number(who.value); who.style.backgroundColor = COLORS[line.who - 1]; take.edited = true; });
       const tx = document.createElement('span'); tx.textContent = line.text;
       li.append(ts, who, tx); el.tr.appendChild(li);
     });
     el.tr.scrollTop = 0;
+    el.people.parentNode.hidden = take.lines.filter((l) => l.print).length < 2; el.people.disabled = false;
     el.name.value = take.name; el.name.readOnly = false; el.folder.disabled = false;
     el.save.disabled = false; el.open.disabled = true; el.go.disabled = false; say(UNSAVED);
+  }
+
+  // Told how many people spoke (or asked to work it out again), the lines are grouped again by their voices; nothing is transcribed twice.
+  async function regroup() {
+    const take = S; if (!take || !take.lines || take.saved) return;
+    if (take.edited && !window.confirm('Sort every line again? Changes you made to single lines are replaced.')) { el.people.value = String(take.people || 0); return; }
+    try {
+      const { groupVoices } = await import(new URL('whisper/speakers.js', here).href);
+      if (S !== take) return;
+      const count = Number(el.people.value);
+      const who = groupVoices(take.lines.map((l) => l.print), take.lines.map((l) => l.end - l.start), { count });
+      take.lines.forEach((l, i) => { l.who = who ? who[i] + 1 : 1; });
+      take.people = count; take.edited = false;
+      el.tr.querySelectorAll('.rec-who').forEach((s, i) => { s.value = String(take.lines[i].who); s.style.backgroundColor = COLORS[take.lines[i].who - 1]; });
+    } catch (e) { say('Could not sort the lines again: ' + (e.message || e)); }
   }
 
   const sentences = (take) => take.lines.map((l) => ({ text: l.text, start: Math.round(l.start * 10) / 10, end: Math.round(l.end * 10) / 10, speaker: l.who }));
@@ -248,7 +280,7 @@
       take.kept = await V.keep({ name: el.name.value.trim() || take.name, folder_id: el.folder.value, sentences: JSON.stringify(sentences(take)),
         recorded: V.localStamp(take.endedAt || Date.now()), seconds: String(Math.round(take.seconds * 10) / 10), digest }, take.blob, take.filename);
       take.saved = true; el.open.disabled = false; el.name.value = take.kept.name; el.name.readOnly = true; el.folder.disabled = true;
-      el.tr.querySelectorAll('.rec-who').forEach((s) => { s.disabled = true; });
+      el.tr.querySelectorAll('.rec-who').forEach((s) => { s.disabled = true; }); el.people.disabled = true;
       say(take.kept.note);
     } catch (e) { el.save.disabled = false; say('Could not save: ' + (e.message || e)); }
     take.saving = false;
@@ -265,6 +297,12 @@
   }
 
   const unsaved = () => S && !S.saved && (S.mr && S.mr.state !== 'inactive' || S.lines || (S.blob && !S.chosen && S.seconds > 1));
+
+  // Something in this window would be lost by leaving the page: vault.js then stays here even if the server has to be signed in to again.
+  const held = () => !!(S && !S.saved && (unsaved() || S.busy || (S.blob && !S.chosen)));
+  window.PhantomHold = held;
+  window.addEventListener('beforeunload', (e) => { if (held()) { e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && working()) awake(true); });
 
   function again() {
     if (unsaved() && !window.confirm('Clear this recording and start a new one? It is not saved, so its sound and text are lost.')) return;
@@ -296,6 +334,7 @@
 
   el.pause.addEventListener('click', pause); el.stop.addEventListener('click', stopRecording); el.retry.addEventListener('click', start);
   el.clear.addEventListener('click', again); el.play.addEventListener('click', playAll); el.read.addEventListener('click', read);
+  el.people.addEventListener('change', regroup);
   el.save.addEventListener('click', save); el.open.addEventListener('click', openFolder); el.go.addEventListener('click', goOn);
   el.pick.addEventListener('click', () => el.file.click());
   el.file.addEventListener('change', () => { const f = el.file.files[0]; el.file.value = ''; choose(f); });
