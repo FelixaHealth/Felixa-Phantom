@@ -17,7 +17,7 @@ class Analytics(AppCase):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics')
         self.assertEqual(page.status_code, 200)
-        for needle in ('an-ftt">Source<', 'an-full">Timeframe and volume<', 'an-ftt">Engine<', 'an-ftt">Sensitivity<', 'an-ftt">Run<', 'data-nav="next"', 'data-run-step',
+        for needle in ('an-ftt">Source<', 'an-full">Timeframe and volume<', 'an-ftt">Sensitivity<', 'an-ftt">Engine<', 'an-ftt">Run<', 'data-nav="next"', 'data-run-step',
                        'id="win-source"', 'id="win-time"', 'id="win-volume"', 'id="win-sens"', 'id="win-health"', 'id="win-engine"',
                        'Run Analysis', 'name="engine"', 'name="vibe_sensitivity"'):
             self.assertIn(needle, page.text, needle)

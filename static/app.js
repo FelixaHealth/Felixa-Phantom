@@ -559,8 +559,8 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const STEPS = [
     { c: 'source', wins: ['win-source'], keys: ['source'] },
     { c: 'time', wins: ['win-time', 'win-volume'], keys: ['time', 'volume'] },
-    { c: 'engine', wins: ['win-engine'], keys: ['engine'] },
     { c: 'sens', wins: ['win-sens', 'win-health'], keys: ['sens', 'health'] },
+    { c: 'engine', wins: ['win-engine'], keys: ['engine'] },
     { c: 'run', wins: [], keys: [] },
   ];
   const tabs = [...board.querySelectorAll('.an-ft')], runPanel = board.querySelector('[data-run-step]');
