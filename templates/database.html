@@ -3,6 +3,7 @@
 {% block content %}
 {% set ym = v.month.strftime('%Y-%m') %}{% set dq = ('&d=' ~ v.chosen.isoformat()) if v.chosen else '' %}
 <div class="shell"><div class="stage dbx">
+<a class="dbx-back" href="/organization">{{ lu('chevron-left', 18) }}<span>Organization</span></a>
 <section class="dbx-cal" aria-label="Calendar">
 <div class="dbx-cal-h"><a class="dbx-nav" href="/database?m={{ v.prev.strftime('%Y-%m') }}{{ dq }}" aria-label="Previous month">{{ lu('chevron-left', 30) }}</a><h1>{{ v.month.strftime('%B %Y') }}</h1><a class="dbx-nav" href="/database?m={{ v.next.strftime('%Y-%m') }}{{ dq }}" aria-label="Next month">{{ lu('chevron-right', 30) }}</a><a class="dbx-today" href="/database" aria-label="Go to the latest analytic" title="Go to the latest analytic">{{ lu('calendar-days', 28) }}</a></div>
 <div class="dbx-wd" aria-hidden="true">{% for d in v.weekdays %}<span>{{ d }}</span>{% endfor %}</div>
