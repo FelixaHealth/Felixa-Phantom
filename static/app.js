@@ -46,6 +46,10 @@
 
 // Typing a number for the volume chooses that option.
 document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventListener('input', () => {
+  const top = Number(n.max), note = n.closest('.an-sub') && n.closest('.an-sub').querySelector('[data-vol-note]');   // never more than the source holds
+  const over = top > 0 && Number(n.value) > top;
+  if (over) n.value = String(top);
+  if (note) note.textContent = over ? 'You have ' + top.toLocaleString() + ' messages, so ' + top.toLocaleString() + ' is the most.' : '';
   const radio = document.querySelector('input[name=volume][value=custom]'); if (radio) radio.checked = true;
 }));
 
@@ -640,15 +644,9 @@ document.addEventListener('submit', (e) => { const m = e.target.getAttribute && 
 // A kept recording's player: the address is set here so it also works behind the website, where the app sits under /phantom/app.
 document.querySelectorAll('audio[data-src]').forEach(a => { a.src = window.appPath ? window.appPath(a.dataset.src) : a.dataset.src; });
 
-// Timeframe and Volume: the choices of the list are also shown as round buttons (the list stays in the form and keeps the value).
-document.querySelectorAll('select[data-chips]').forEach(sel => {
-  const box = document.createElement('div'); box.className = 'an-chips'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', sel.getAttribute('aria-label') || '');
-  const paint = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === sel.value)));
-  [...sel.options].forEach(o => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'an-chip'; b.setAttribute('role', 'radio'); b.dataset.v = o.value; b.textContent = o.textContent; b.disabled = o.disabled;
-    b.addEventListener('click', () => { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); paint(); });
-    box.appendChild(b);
-  });
-  sel.addEventListener('change', paint); paint();
-  const wrap = sel.closest('.an-sel') || sel; wrap.classList.add('has-chips'); wrap.after(box);
+
+// While a message number is being typed, the phone keyboard's arrows must not jump to a dropdown or date field and pop it open.
+document.querySelectorAll('input[name=volume_custom]').forEach(n => {
+  const hold = (on) => document.querySelectorAll('select[name=period], select[name=volume], input[name=period_start], input[name=period_end]').forEach(el => { el.inert = on; });
+  n.addEventListener('focus', () => hold(true)); n.addEventListener('blur', () => hold(false));
 });
