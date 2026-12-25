@@ -94,6 +94,7 @@ def rename(aid, rid, name: str) -> str:
         c.execute('UPDATE recordings SET name=? WHERE analysis_id=? AND id=?', (new, aid, rid))
         c.execute("UPDATE communication_units SET source_label=? WHERE analysis_id=? AND source_label=? AND source_type='UPLOAD'", (new, aid, old['name']))
         c.execute("UPDATE sources SET label=? WHERE analysis_id=? AND label=? AND source_type='upload_units'", (new, aid, old['name']))
+        store._reskip(c, aid, old['name'], 'UPLOAD', new)
     return new
 
 

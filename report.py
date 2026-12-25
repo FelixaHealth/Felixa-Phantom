@@ -29,14 +29,14 @@ def build(aid):
     rated_n = metrics[0]['n'] if metrics else 0
     units_n = store.count_units(aid)
     period = store.period_coverage(a)
-    scope_n = period['kept'] if period else units_n        # the units a run reads: those inside the review period, if one is set
+    scope_n = period['kept'] if period else store.count_chosen(aid)        # the units a run reads: those inside the review period, if one is set
     rated_total = (a['rated_units_total'] or scope_n) if metrics else scope_n       # the units there were when the signals were rated
     ctx = {
         'aid': aid, 'a': a, 'metrics': metrics, 'guidance': guidance, 'vibe': vibe, 'vibe_notice': notice, 'alongside': alongside.view(aid, vibe), 'felixa_flags': flags.build(aid, vibe) if metrics else None,
         'units_n': units_n, 'scope_n': scope_n, 'rated_n': rated_n, 'rated_total': rated_total,
         'sampled': bool(metrics) and rated_n < rated_total, 'added_since': max(0, scope_n - rated_total) if metrics else 0,
         'period': period, 'period_text': period_text(period),
-        'evidence': store.evidence_by_source(aid), 'families': bei_charts.family_summary(metrics),
+        'evidence': chosen_evidence(a), 'families': bei_charts.family_summary(metrics),
         'goals': [g for g in json.loads(a['goals_json'] or '[]') if g],
         'pathway': analysis.pathway(a), 'facts': [x for x in (a['subject_type'], a['person_role'], a['channel']) if x],
         'generated': datetime.date.today().isoformat(),
@@ -80,6 +80,13 @@ def period_text(period) -> str:
     if period['undated']:
         text += f' Kept: {units(period["undated"])} with no readable date.'
     return text
+
+
+def chosen_evidence(a) -> list:
+    """The sources the report's check reads: the ticked ones."""
+    listed = store.evidence_by_source(a['id'])
+    skip = store.skipped_sources(a)
+    return [e for e in listed if (e['source_label'], e['source_type']) not in skip] or listed
 
 
 def has_results(metrics, vibe) -> bool:

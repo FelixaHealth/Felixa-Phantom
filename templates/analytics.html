@@ -13,7 +13,7 @@
 {% set volume_label = (volume_options | selectattr(0, 'equalto', volume_now) | map(attribute=1) | first) or 'All messages' %}
 {% set sens_label = (sens_options | selectattr(0, 'equalto', sensitivity) | map(attribute=1) | first) or '' %}
 {% set engine_label_ = (engines | selectattr('name', 'equalto', engine) | map(attribute='label') | first) or '' %}
-{% set source_sum = (('{:,}'.format(units_n) ~ ' message' ~ ('' if units_n == 1 else 's') ~ ' from ' ~ evidence|length ~ ' source' ~ ('' if evidence|length == 1 else 's')) if units_n else 'No messages yet') %}
+{% set source_sum = (('{:,}'.format(units_n) ~ ' message' ~ ('' if units_n == 1 else 's') ~ ' from ' ~ evidence|selectattr('on')|list|length ~ ' source' ~ ('' if evidence|selectattr('on')|list|length == 1 else 's')) if units_n else 'No messages yet') %}
 <div class="an-board an-flow" data-an-board data-aid="{{ a.id }}" data-has-source="{{ 1 if units_n else 0 }}" data-ran="{{ 1 if ran_before else 0 }}" data-step="1">
 <form class="an-main" id="an-form" method="post" action="/analysis/{{ a.id }}/analytics">
 <div class="an-fts" role="tablist" aria-label="Set up the analysis">{{ ftab(1, 'source', 'Source') }}{{ ftab(2, 'time', 'Timeframe and volume', 'Timeframe') }}{{ ftab(3, 'sens', 'Sensitivity') }}{{ ftab(4, 'engine', 'Engine') }}{{ ftab(5, 'run', 'Run') }}</div>
@@ -23,7 +23,7 @@
 <div class="an-sub"><span>Or choose dates</span><label>From<input type="date" name="period_start" value="{{ period_form.start[0] }}"{% if date_min %} min="{{ date_min }}" max="{{ date_max }}"{% endif %}></label><label>To<input type="date" name="period_end" value="{{ period_form.end[0] }}"{% if date_min %} min="{{ date_min }}" max="{{ date_max }}"{% endif %}></label></div>
 {% endcall %}
 {% call win('win-volume', 'volume', 'chat', 'Volume', 'Choose how much data to analyze.' ~ (' This source has ' ~ '{:,}'.format(units_n) ~ ' messages, so that is the most you can pick.' if units_n else '')) %}
-<div class="an-c">{% if volume_options|length == 1 %}<p class="an-one">{{ volume_options[0][1] }}</p>{% endif %}<label class="an-sel"{% if volume_options|length == 1 %} hidden{% endif %}><select name="volume" aria-label="Volume">{% for v, l in volume_options %}<option value="{{ v }}"{% if v == volume_now %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label></div>
+<div class="an-c"><p class="an-one"{% if volume_options|length != 1 %} hidden{% endif %}>{{ volume_options[-1][1] }}</p><label class="an-sel"{% if volume_options|length == 1 %} hidden{% endif %}><select name="volume" aria-label="Volume">{% for v, l in volume_options %}<option value="{{ v }}"{% if v == volume_now %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label></div>
 <div class="an-sub"><span>{{ 'Or' if volume_options|length == 1 else 'Or type a number' }}</span><label><input type="number" name="volume_custom" min="{{ volume_min }}" max="{{ volume_max }}" inputmode="numeric" placeholder="{{ '1 to ' ~ '{:,}'.format(units_n) if units_n else 'e.g. 250' }}"></label><small class="an-vol-note" data-vol-note role="status"></small></div>
 {% endcall %}
 {% call win('win-sens', 'sens', 'gauge', 'Sensitivity', 'Set how strict the check is.') %}
@@ -53,6 +53,7 @@
 
 {% call win('win-source', 'source', 'upload', 'Source', 'Drop files, record or paste. Chats, spreadsheets, Word, PDF, text, subtitles, zip archives and voice recordings.') %}
 {% for name, tip in channel_tips %}<div class="notice channel-tip"><strong>Adding {{ name }} messages.</strong> {{ tip }}</div>{% endfor %}
+{% if evidence|length > 1 %}<fieldset class="an-use" data-use><legend>Analyze these</legend><input type="hidden" name="source_list" value="1" form="an-form">{% for e in evidence %}<label><input type="checkbox" name="use_source" form="an-form" value="{{ [e.source_label, e.source_type]|tojson|forceescape }}" data-n="{{ e.n }}"{% if e.on %} checked{% endif %}><span>{{ e.source_label }}</span><small>{{ '{:,}'.format(e.n) }}</small></label>{% endfor %}</fieldset>{% endif %}
 {% include "_sources.html" %}
 <form class="members-box" method="post" action="/analysis/{{ a.id }}/members"><label class="field">Members <small>(optional)</small><input name="members" inputmode="numeric" value="{{ a.members or '' }}" maxlength="12" placeholder="e.g. 250"></label>
 <details class="mb-i"><summary aria-label="About the number of members">i</summary><p>Each check keeps the number of members it was made with, so the report can follow how the group grows or shrinks next to its health.</p></details><button data-act="save" class="btn">Save</button></form>
