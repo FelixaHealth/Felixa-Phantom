@@ -2023,9 +2023,9 @@ def check_context(a, step):
     timed = any(x.time() != datetime.time.min for x in stamps)
     label = lambda x: f'{x:%Y-%m-%d %H:%M}' if timed else f'{x:%Y-%m-%d}'      # noqa: E731
     ctx = {'a': a, 'step': step, 'steps': workplace.CHECK_STEPS, 'last': CHECK_LAST, 'units_n': units_n, 'in_scope': in_scope, 'evidence': evidence,
-           'volumes': [v for v in workplace.VOLUMES if v < units_n], 'volume': volume, 'volume_min': workplace.VOLUME_MIN, 'volume_max': config.max_units(),
+           'volumes': [v for v in workplace.VOLUMES if v < units_n], 'volume': volume, 'volume_min': workplace.VOLUME_MIN, 'volume_max': min(config.max_units(), units_n) if units_n else config.max_units(),
            'custom': a['check_volume'] if a['check_volume'] and a['check_volume'] not in workplace.VOLUMES else '', 'discord_url': workplace.DISCORD_BOT_URL,
-           'dates': (label(stamps[0]), label(stamps[-1])) if stamps else None, 'period_form': period_form(a), 'presets': [(k, l) for k, l, _d in PRESETS], 'period_text': report.period_text(period),
+           'dates': (label(stamps[0]), label(stamps[-1])) if stamps else None, 'date_min': stamps[0].strftime('%Y-%m-%d') if stamps else '', 'date_max': stamps[-1].strftime('%Y-%m-%d') if stamps else '', 'period_form': period_form(a), 'presets': [(k, l) for k, l, _d in PRESETS], 'period_text': report.period_text(period),
            'sens_options': [(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
            'sensitivity': a['vibe_sensitivity'] or 'medium', 'extensions': ', '.join(config.UPLOAD_EXTENSIONS),
            'voice_ok': voice.available(), 'audio': ', '.join(voice.AUDIO_EXTENSIONS), 'discord': 'Discord' in workplace.split_channels(a['channel'])[0], 'channel_tips': workplace.channel_tips(a['channel']),
@@ -2228,10 +2228,12 @@ async def analytics_run(request: Request, aid: AnalysisId):
     fields['vibe_sensitivity'] = sens
     vol = str(form.get('volume', ''))
     typed = str(form.get('volume_custom', '')).strip().replace(',', '')
+    have = store.count_units(aid)
     if typed:
-        top = config.max_units()
-        if not (typed.isdigit() and workplace.VOLUME_MIN <= int(typed) <= top):
-            return redirect(here, f'Type a whole number of messages from {workplace.VOLUME_MIN} to {top:,}.')
+        top = min(config.max_units(), have) if have else config.max_units()
+        low = min(workplace.VOLUME_MIN, top)
+        if not (typed.isdigit() and low <= int(typed) <= top):
+            return redirect(here, f'Type a whole number of messages from {low} to {top:,}: that is all this source has.' if have else f'Type a whole number of messages from {low} to {top:,}.')
         fields['check_volume'] = int(typed)
     elif vol == 'all':
         fields['check_volume'] = 0
@@ -2249,6 +2251,11 @@ async def analytics_run(request: Request, aid: AnalysisId):
         start, end = utc_bound(d1, None, 0, False), utc_bound(d2, None, 0, True)
         if start and end and store.period_of({'period_start': start, 'period_end': end}) == (None, None):
             return redirect(here, 'The end cannot be before the start.')
+        have_span = store.timestamp_span(aid)
+        if have_span:
+            first, last = have_span[0].date(), have_span[1].date()
+            if (d1 and d1 < first) or (d2 and d2 > last) or (d1 and d1 > last) or (d2 and d2 < first):
+                return redirect(here, f'Choose dates from {first.strftime("%d %b %Y")} to {last.strftime("%d %b %Y")}: that is what this source covers.')
         fields.update(period_start=start, period_end=end, period_tz=0)
     elif period == 'all':
         fields.update(period_start='', period_end='', period_tz=None)
