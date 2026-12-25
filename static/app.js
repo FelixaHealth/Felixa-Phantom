@@ -615,6 +615,9 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === cur)); t.tabIndex = k === cur ? 0 : -1; });
     back.disabled = cur === 0; next.hidden = cur === STEPS.length - 1;
     if (hint) hint.textContent = cur === 0 && board.dataset.hasSource !== '1' ? 'Add messages first.' : '';
+    const at = document.querySelector('.an-status [data-at]'), doing = document.querySelector('.an-status [data-doing]');
+    if (at) at.textContent = (cur + 1) + '/' + STEPS.length;
+    if (doing) doing.textContent = ['Choose your chat', 'Set time window', 'Check the level', 'Pick an engine', 'Ready to run'][cur];
     refresh();
     if (focus) tabs[cur].focus({ preventScroll: true });
   };

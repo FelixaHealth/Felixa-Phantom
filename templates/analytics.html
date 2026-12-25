@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_icons.html" import icon, dropzone %}{% block title %}Felixa Phantom — Analytics{% endblock %}
 {% block content %}
 <div class="stage analytics">
-<section class="an-head"><span class="an-ic">{{ icon('chart') }}</span><div><h1>Analytics</h1><p>Set up a new analysis.</p></div></section>
+<section class="an-head"><span class="an-ic">{{ icon('chart') }}</span><div><h1>New analysis</h1><p class="an-status">Phantom · <span data-at>1/5</span> · <b data-doing>Choose your chat</b></p></div></section>
 {% include "_file_check.html" %}
 <script src="/static/voice-browser.js?v={{ asset_v }}" defer></script>
 {% macro win(id, c, ic, title, lead) %}<dialog class="an-win" id="{{ id }}" data-c="{{ c }}" data-key="{{ c }}" aria-labelledby="{{ id }}-t">
@@ -45,9 +45,9 @@
 {% endcall %}
 <section class="an-rpanel" id="an-run-step" data-run-step hidden aria-label="Run">
 <dl class="an-sum"><dt>Source</dt><dd data-sum="source">{{ source_sum }}</dd><dt>Timeframe</dt><dd data-sum="time">{{ period_label }}</dd><dt>Volume</dt><dd data-sum="volume">{{ volume_label }}</dd><dt>Engine</dt><dd data-sum="engine">{{ engine_label_ }}</dd><dt>Sensitivity</dt><dd data-sum="sens">{{ sens_label }}</dd><dt>Looks for</dt><dd data-sum="health">{{ evaluate|length ~ ' of ' ~ evaluate|length ~ ' chosen' }}</dd></dl>
-<div class="an-actions">{% if busy %}<button data-act="clock" class="an-run" disabled>{{ icon('play') }} A check is running…</button>{% else %}<button data-act="run" class="an-run" {% if not units_n %}disabled{% endif %}>{{ icon('play') }} Run Analysis</button>{% endif %}{% if not units_n %}<span class="an-hint">Add messages first.</span>{% endif %}</div>
+
 </section>
-<div class="an-nav"><button type="button" class="an-nb" data-nav="back">Back</button><button type="button" class="an-nb pri" data-nav="next">Next</button><span class="an-nh" data-nav-hint role="status"></span></div>
+<div class="an-nav"><button type="button" class="an-nb" data-nav="back">Back</button><button type="button" class="an-nb pri" data-nav="next">Next</button><div class="an-actions">{% if busy %}<button class="an-run" disabled>{{ icon('play') }} A check is running…</button>{% else %}<button class="an-run" {% if not units_n %}disabled{% endif %}>{{ icon('play') }} Run Analysis</button>{% endif %}{% if not units_n %}<span class="an-hint">Add messages first.</span>{% endif %}</div><span class="an-nh" data-nav-hint role="status"></span></div>
 </form>
 
 
