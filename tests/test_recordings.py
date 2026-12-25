@@ -46,6 +46,20 @@ class Kept(AppCase):
         with store.db() as c:
             return c.execute('SELECT COUNT(DISTINCT u.id) n FROM unit_ratings r JOIN communication_units u ON u.id=r.unit_id WHERE u.analysis_id=? AND u.source_label=?', (aid, name)).fetchone()['n']
 
+    def test_the_recordings_folder_is_made_once_and_offered_first(self):
+        aid = self.community()
+        page = self.client.get(f'/analysis/{aid}/analytics').text
+        self.assertIn('<option value="recordings">Recordings</option>', page)
+        self.keep(aid, folder='recordings')
+        answer = self.keep(aid, name='Second call', folder='recordings', digest='b' * 64).json()
+        made = [r for r in store.folder_rows(aid) if r['name'] == 'Recordings']
+        self.assertEqual(len(made), 1)
+        self.assertEqual({r['folder_id'] for r in recordings.listing(aid)}, {made[0]['id']})
+        for url in (f'/analysis/{aid}/analytics', answer['url']):
+            page = self.client.get(url).text
+            self.assertIn(f'<option value="{made[0]["id"]}"', page)
+            self.assertNotIn('value="recordings"', page)
+
     def test_a_saved_recording_has_its_name_folder_sound_and_transcript(self):
         aid = self.community()
         fid = store.add_folder(aid, 'Calls')

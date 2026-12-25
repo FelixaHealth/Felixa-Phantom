@@ -56,7 +56,7 @@ class RecordingWindow(AppCase):
         import voice
         self.assertEqual(page.count('class="an-btn an-ibtn'), 2 if voice.available() else 1)      # choose a recording / record audio (only where speech to text is installed): icons, not big buttons
         self.assertIn('id="rec-win"', page)
-        for hook in ('data-rec-stop', 'data-rec-save', 'data-rec-open', 'data-rec-clear', 'data-rec-go'):
+        for hook in ('data-rec-stop', 'data-rec-save', 'data-rec-cancel', 'data-rec-clear', 'data-rec-go'):
             self.assertIn(hook, page, hook)
         self.assertIn('/static/recorder.js?v=', page)
         script = self.client.get('/static/recorder.js').text

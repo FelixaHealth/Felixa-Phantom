@@ -14,7 +14,7 @@
   const el = { time: $('.rec-time'), wave: $('.rec-wave'), dot: $('.rec-dot'), state: $('[data-rec-state]'), help: $('[data-rec-help]'), bar: $('[data-rec-bar]'), tr: $('[data-rec-tr]'),
     lang: $('[data-rec-lang]'), model: $('[data-rec-model]'), name: $('[data-rec-name]'), folder: $('[data-rec-folder]'), where: $('[data-rec-where]'), file: $('[data-rec-file]'),
     pause: $('[data-rec-pause]'), stop: $('[data-rec-stop]'), retry: $('[data-rec-retry]'), clear: $('[data-rec-clear]'), pick: $('[data-rec-pick]'), play: $('[data-rec-play]'),
-    read: $('[data-rec-read]'), people: $('[data-rec-people]'), save: $('[data-rec-save]'), open: $('[data-rec-open]'), go: $('[data-rec-go]') };
+    read: $('[data-rec-read]'), people: $('[data-rec-people]'), save: $('[data-rec-save]'), go: $('[data-rec-go]'), cancel: $('[data-rec-cancel]') };
   const open = (d) => { d.hidden = false; if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } };
   const shut = (d) => { if (d.close) { try { d.close(); } catch (e) {} } d.removeAttribute('open'); d.hidden = true; };
 
@@ -81,6 +81,7 @@
   function drop() {
     stopPlay();
     const old = S; S = null;          // first, so a recording that ends now is ignored
+    if (old && old.busy && window.PhantomVoice) window.PhantomVoice.stop();
     if (old && old.mr && old.mr.state !== 'inactive') { try { old.mr.stop(); } catch (e) {} }
     release(old);
   }
@@ -200,11 +201,10 @@
     const take = S; if (!take || !take.pcm || take.busy) return;
     const V = window.PhantomVoice;
     take.busy = true; stopPlay();
-    const idle = (off) => { [el.read, el.play, el.clear, el.pick].forEach((b) => { b.disabled = off; }); el.lang.disabled = off; el.model.disabled = off; };
     const minutes = Math.round(take.seconds / 60);
     const busy = () => { el.bar.hidden = true; big('Turning it into text\u2026', 'This happens on this device and can take ' + (minutes > 15 ? 'as long as the recording or longer. Plug the device in and keep' : 'a few minutes. Keep') + ' this window open.'); };
     const bar = (done, all) => { el.bar.max = all || 1; el.bar.value = done; el.bar.hidden = false; };
-    idle(true); el.clear.disabled = false; say(''); busy(); awake(true);
+    stage('working'); say(''); busy(); awake(true);
     try {
       const done = await V.run(floats(take, 0, take.pcm.length), el.model.value, el.lang.value, (kind, m) => {
         if (S !== take) return;
@@ -220,12 +220,18 @@
     } catch (e) {
       take.busy = false; awake(false);
       if (S !== take) return;
-      idle(false); el.bar.hidden = true; big('The speech model could not run here.', (e.message || e) + ' Try the Fast model, or another browser.');
+      stage('review'); el.bar.hidden = true; big('The speech model could not run here.', (e.message || e) + ' Try the Fast model, or another browser.');
       return;
     }
-    take.busy = false; awake(false); idle(false); el.bar.hidden = true;
-    if (!take.lines.length) { big('No speech was heard.', 'Press Record again.'); return; }
+    take.busy = false; awake(false); el.bar.hidden = true;
+    if (!take.lines.length) { stage('review'); big('No speech was heard.', 'Press Record again.'); return; }
     words(take);
+  }
+
+  // Stops the text being made; the recording stays, to be listened to or tried again.
+  function cancel() {
+    const take = S; if (!take || !take.busy) return;
+    window.PhantomVoice.stop(); take.busy = false; awake(false); review(take);
   }
 
   // ---- step 4: who is speaking, then Save --------------------------------------------
@@ -245,8 +251,8 @@
     });
     el.tr.scrollTop = 0;
     el.people.parentNode.hidden = take.lines.filter((l) => l.print).length < 2; el.people.disabled = false;
-    el.name.value = take.name; el.name.readOnly = false; el.folder.disabled = false;
-    el.save.disabled = false; el.open.disabled = true; el.go.disabled = false; say(UNSAVED);
+    el.name.value = take.name; el.name.readOnly = false; el.folder.disabled = false; el.folder.selectedIndex = 0;
+    el.save.disabled = false; el.go.disabled = false; say(UNSAVED);
   }
 
   // Told how many people spoke (or asked to work it out again), the lines are grouped again by their voices; nothing is transcribed twice.
@@ -285,16 +291,11 @@
         recorded: V.localStamp(take.endedAt || Date.now()), seconds: String(Math.round(take.seconds * 10) / 10), digest }, take.blob, take.filename);
       take.saved = true;
       if (S !== take) return true;      // the window has moved on to another recording
-      el.open.disabled = false; el.name.value = take.kept.name; el.name.readOnly = true; el.folder.disabled = true;
+      el.name.value = take.kept.name; el.name.readOnly = true; el.folder.disabled = true;
       el.tr.querySelectorAll('.rec-who').forEach((s) => { s.disabled = true; }); el.people.disabled = true;
       say(take.kept.note);
     } catch (e) { if (S === take) { el.save.disabled = false; say('Could not save: ' + (e.message || e)); } }
     return take.saved;
-  }
-
-  // the saved recording with its transcript, in its folder
-  function openFolder() {
-    if (S && S.kept) location.href = appPath(S.kept.url);
   }
 
   async function goOn() {
@@ -341,12 +342,12 @@
   el.pause.addEventListener('click', pause); el.stop.addEventListener('click', stopRecording); el.retry.addEventListener('click', start);
   el.clear.addEventListener('click', again); el.play.addEventListener('click', playAll); el.read.addEventListener('click', read);
   el.people.addEventListener('change', regroup);
-  el.save.addEventListener('click', save); el.open.addEventListener('click', openFolder); el.go.addEventListener('click', goOn);
+  el.save.addEventListener('click', save); el.go.addEventListener('click', goOn); el.cancel.addEventListener('click', cancel);
   el.pick.addEventListener('click', () => el.file.click());
   el.file.addEventListener('change', () => { const f = el.file.files[0]; el.file.value = ''; choose(f); });
   $('[data-rec-x]').addEventListener('click', close);
   win.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  window.PhantomRec = { open: () => { open(win); if (!S || !S.blob && !(S.mr && S.mr.state !== 'inactive')) start(); } };
+  window.PhantomRec = { open: () => { open(win); if (!S || S.saved || !S.blob && !(S.mr && S.mr.state !== 'inactive')) start(); } };
 
   // The microphone at the top of every page. On this page it opens the window; from any other it leads here with ?record=1, which opens it once.
   document.querySelectorAll('[data-quick-rec]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.PhantomRec.open(); }));

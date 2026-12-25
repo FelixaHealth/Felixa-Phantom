@@ -2648,6 +2648,15 @@ def into_check(aid, rec) -> str:
     return run_again(aid)
 
 
+def recording_folder(aid, folder_id: str):
+    """The folder a recording goes into. "recordings" is the top folder named Recordings, made the first time it is needed."""
+    rows = store.folder_rows(aid)
+    if folder_id == 'recordings':
+        home = next((r['id'] for r in rows if r['name'] == 'Recordings' and not r['parent_id']), None)
+        return home or store.add_folder(aid, 'Recordings')
+    return int(folder_id) if folder_id.isdigit() and int(folder_id) in {r['id'] for r in rows} else None
+
+
 @app.post('/analysis/{aid}/recordings')
 def recording_save(aid: AnalysisId, sentences: str = Form('[]'), name: str = Form(''), folder_id: str = Form(''), recorded: str = Form(''),
                    seconds: str = Form(''), digest: str = Form(''), audio: UploadFile = File(None)):
@@ -2661,11 +2670,11 @@ def recording_save(aid: AnalysisId, sentences: str = Form('[]'), name: str = For
     digest = digest.lower()
     if not isinstance(listed, list) or not re.fullmatch(r'[0-9a-f]{64}', digest):
         return JSONResponse({'error': 'The recording could not be read.'}, status_code=400)
-    folder = int(folder_id) if folder_id.isdigit() and int(folder_id) in {r['id'] for r in store.folder_rows(aid)} else None
     old = recordings.find(aid, digest)
     if old:
         url = f'/analysis/{aid}/recordings/{old["id"]}'
         return JSONResponse({'name': old['name'], 'url': url, 'next': url, 'note': 'This recording is already saved.'})
+    folder = recording_folder(aid, folder_id)
     title = recordings.unique_name(aid, file_label(name.strip() or 'Recording'))
     sound = audio.file.read(recordings.MAX_AUDIO_BYTES + 1) if audio is not None else b''
     mime = (audio.content_type or '').split(';')[0].strip().lower() if audio is not None else ''
@@ -2733,7 +2742,7 @@ def recording_edit(aid: AnalysisId, rid: int, name: str = Form(''), folder_id: s
         return redirect(here, 'Wait for the current task to finish before changing the recording.')
     if name.strip() and file_label(name.strip()) != rec['name']:
         recordings.rename(aid, rid, file_label(name.strip()))
-    recordings.move(aid, rid, int(folder_id) if folder_id.isdigit() and int(folder_id) in {r['id'] for r in store.folder_rows(aid)} else None)
+    recordings.move(aid, rid, recording_folder(aid, folder_id))
     return redirect(here, 'Saved.')
 
 

@@ -61,6 +61,8 @@
     });
   }
 
+  const stop = () => { if (worker) { worker.terminate(); worker = null; } };      // the next run starts a new one
+
   // Keeps one recording inside the app: its sound, name, folder and sentences. Resolves with the app's answer {name, url, next, note}.
   async function keep(fields, sound, filename) {
     const body = new FormData();
@@ -76,7 +78,7 @@
     return answer;
   }
 
-  window.PhantomVoice = { run, samples, pick, lang, toHex, localStamp, form, keep };      // the recording window uses the same speech worker and settings
+  window.PhantomVoice = { run, stop, samples, pick, lang, toHex, localStamp, form, keep };      // the recording window uses the same speech worker and settings
 
   input.addEventListener('change', async () => {
     const files = [...input.files];
