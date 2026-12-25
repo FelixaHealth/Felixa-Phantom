@@ -2590,3 +2590,11 @@ body:has(.stage.analytics) main.page{padding-top:0}
 :root:not([data-theme="dark"]) .stage .an-win .an-chip[aria-checked=true]{background:#fbeec6;border:2px solid #1b2619;color:#22160f}
 :root:not([data-theme="dark"]) .stage .an-flow .sp-big{background:var(--hud);border:1px solid #e0b354}}
 @media print{.stage .an-flow .an-nav{display:none}}
+/* Timeframe and Volume: every choice shows at once, nothing runs off the side */
+.stage .an-flow .an-win .an-wbody,.stage .an-flow .an-win .an-wbody>*{min-width:0;max-width:100%}
+.stage .an-flow .an-win .an-chips,.stage .an-flow .an-win .an-sub{flex-wrap:wrap!important;overflow:visible;min-width:0;max-width:100%}
+.stage .an-flow .an-win .an-sub label{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:8px}
+.stage .an-flow .an-win .an-sub label input[type=date]{flex:1 1 0;min-width:0;width:100%;-webkit-appearance:none;appearance:none}
+.stage .an-flow .an-win .an-sub>label:has(input[type=number]){flex:0 1 auto}
+/* the floating logo in the menu is round */
+.sidebar .sx-logo{border-radius:50%}
