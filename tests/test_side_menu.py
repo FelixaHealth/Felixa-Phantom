@@ -1,4 +1,4 @@
-"""The bottom of the side menu: Settings, Help, the dark-mode switch and Logout. Run with:
+"""The bottom of the side menu: Settings and Logout, and the dark-mode button in the top bar. Run with:
 
     python3 -m unittest tests.test_side_menu -v
 """
@@ -55,7 +55,7 @@ class SideMenu(AppCase):
         self.assertIn('id="wl-logo"', page)                           # the Welcome screen plays the supplied animation
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
         foot = re.search(r'html body \.sidebar \.side-foot\{[^}]*\}', css).group(0)
-        self.assertIn('margin-top:auto', foot)                        # the footer (Settings, Help, Dark mode, Logout) sits at the end of the menu and never lies over the menu items
+        self.assertIn('margin-top:auto', foot)                        # the footer (Logout) sits at the end of the menu and never lies over the menu items
         sidebar = re.search(r'\.sidebar\{position:sticky;top:0;height:100vh;[^}]*\}', css).group(0)
         self.assertIn('overflow-y:auto', sidebar)                     # a window shorter than the menu scrolls it instead of cutting the footer off
         self.assertNotIn('overflow:hidden', sidebar)
@@ -119,8 +119,16 @@ class SideMenu(AppCase):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
         self.assertNotIn('<span>All results</span>', menu)
-        self.assertEqual(menu.count('class="sx-g sx-grow'), 1)
-        order = [menu.index(x) for x in ('Organization', 'Database', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', 'Settings', 'Help')]
+        self.assertEqual(menu.count('class="sx-g sx-grow'), 2)      # Results and Settings fold
+        for label in ('Insights', 'How a new check starts', 'About', 'Danger zone', 'New community +'):
+            self.assertIn(f'<span>{label}</span>', menu, label)
+        self.assertNotIn('<span>Help</span>', menu)
+        self.assertNotIn('data-theme-switch', menu)             # light and dark sits in the top bar
+        top = self.client.get('/').text.split('<header', 1)[1].split('</header>', 1)[0]
+        self.assertLess(top.index('data-theme-switch'), top.index('class="top-mic"'))     # the microphone stays on the right
+        about = self.client.get('/settings').text
+        self.assertIn('Where your messages go', about)          # the words that were under Help
+        order = [menu.index(x) for x in ('Organization', 'Database', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', '<span>Settings</span>')]
         self.assertEqual(order, sorted(order))                 # the order of the design
         self.assertEqual(menu.count('/report"'), 1)                      # one Report link, no Full report, no second link
         for gone in ('Full report', 'Reports', 'Overview', 'Track', 'Trends', 'Conflict', 'De-escalation'):

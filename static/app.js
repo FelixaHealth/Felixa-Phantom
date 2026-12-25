@@ -13,10 +13,6 @@
   });
   paint();
 
-  const help = document.getElementById('help-dialog');
-  document.querySelectorAll('[data-help-open]').forEach(b => b.addEventListener('click', () => { if (help && help.showModal) help.showModal(); }));
-  document.querySelectorAll('[data-help-close]').forEach(b => b.addEventListener('click', () => help && help.close()));
-  if (help) help.addEventListener('click', e => { if (e.target === help) help.close(); });
 
   document.querySelectorAll('.dropzone').forEach(zone => {
     const input = zone.querySelector('input[type=file]'), picked = zone.querySelector('.dz-picked');
@@ -283,6 +279,8 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('/sw.js').catch(() => {});
   let offer = null;
   const buttons = document.querySelectorAll('[data-install]');
+  // "Install app" in the menu opens the browser's own install question when it has one, and the steps in Settings otherwise.
+  document.querySelectorAll('[data-install-link]').forEach((a) => a.addEventListener('click', async (e) => { if (!offer) return; e.preventDefault(); offer.prompt(); await offer.userChoice.catch(() => {}); offer = null; }));
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; buttons.forEach((b) => { b.hidden = false; }); });
   window.addEventListener('appinstalled', () => { offer = null; buttons.forEach((b) => { b.hidden = true; }); });
   buttons.forEach((b) => b.addEventListener('click', async () => { if (!offer) return; offer.prompt(); await offer.userChoice.catch(() => {}); offer = null; b.hidden = true; }));
@@ -291,9 +289,9 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
 // Side menu: switch between light and dark mode (the choice is kept in this browser, as on the Settings page).
 (() => {
   const btn = document.querySelector('[data-theme-switch]'); if (!btn) return;
-  const root = document.documentElement, label = btn.querySelector('.ts-label');
+  const root = document.documentElement;
   const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const paint = () => { btn.setAttribute('aria-pressed', dark() ? 'true' : 'false'); if (label) label.textContent = dark() ? 'Light mode' : 'Dark mode'; };
+  const paint = () => { const name = dark() ? 'Light mode' : 'Dark mode'; btn.setAttribute('aria-pressed', dark() ? 'true' : 'false'); btn.setAttribute('aria-label', name); btn.title = name; };
   btn.addEventListener('click', () => {
     const next = dark() ? 'light' : 'dark';
     root.dataset.theme = next;
@@ -303,14 +301,18 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   paint();
 })();
 
-// Side menu: Results folds and opens (its heading and "Collapse all" / "Expand all" do the same thing), and the floating Felixa logo plays or pauses (paused when the person asks the browser for less motion).
+// Side menu: Results and Settings fold and open ("Collapse all" / "Expand all" does both), and the floating Felixa logo plays or pauses (paused when the person asks the browser for less motion).
 (() => {
-  const side = document.getElementById('side'), all = document.getElementById('sx-all'), res = document.getElementById('g-res'); if (!side || !all || !res) return;
-  const body = document.getElementById(res.getAttribute('aria-controls'));
-  const setOpen = (open) => { res.setAttribute('aria-expanded', String(open)); if (body) body.hidden = !open; all.textContent = open ? 'Collapse all' : 'Expand all'; all.setAttribute('data-act', open ? 'collapse' : 'expand'); };
-  res.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
-  all.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
-  setOpen(res.getAttribute('aria-expanded') === 'true');
+  const side = document.getElementById('side'), all = document.getElementById('sx-all'); if (!side || !all) return;
+  const heads = [...side.querySelectorAll('.sx-gt')];
+  const isOpen = (h) => h.getAttribute('aria-expanded') === 'true';
+  const paintAll = () => { const open = heads.some(isOpen); all.textContent = open ? 'Collapse all' : 'Expand all'; all.setAttribute('data-act', open ? 'collapse' : 'expand'); };
+  const setOpen = (h, open) => { h.setAttribute('aria-expanded', String(open)); const body = document.getElementById(h.getAttribute('aria-controls')); if (body) body.hidden = !open; paintAll(); };
+  heads.forEach((h) => h.addEventListener('click', () => setOpen(h, !isOpen(h))));
+  all.addEventListener('click', () => { const open = !heads.some(isOpen); heads.forEach((h) => setOpen(h, open)); });
+  paintAll();
+  // On a phone the menu lies over the page: a jump to a part of the Settings page you are already on closes it.
+  side.querySelectorAll('a[href^="/settings#"]').forEach((a) => a.addEventListener('click', (e) => { if (!e.defaultPrevented && location.pathname === '/settings' && innerWidth <= 900) { const s = document.querySelector('[data-menu-close]'); if (s) s.click(); } }));
   const v = document.getElementById('sx-logo');
   if (v && v.tagName === 'VIDEO') {
     const label = () => v.setAttribute('aria-label', v.paused ? 'Felixa Phantom. Press to play.' : 'Felixa Phantom. Press to pause.');
