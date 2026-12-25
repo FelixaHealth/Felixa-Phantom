@@ -2675,3 +2675,9 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 /* a short step keeps the buttons right under it, in reach of the thumb */
 @media screen and (max-width:720px){.stage .an-flow.nav-under .an-nav{position:static!important;margin:4px 0 0!important;border:1px solid #e3c983!important;border-radius:14px!important;padding:8px!important}
 .stage.analytics:has(.an-flow.nav-under){padding-bottom:0}}
+/* no spare room between the parts of a step */
+.stage .an-flow .an-win .an-wbody{gap:6px!important}
+.stage .an-flow .an-win .an-sub{margin:0!important}
+.stage .an-flow #win-volume .an-wbody:has(.an-one){display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap}
+.stage .an-flow #win-volume .an-wbody:has(.an-one) .an-c{flex:0 0 auto}.stage .an-flow #win-volume .an-wbody:has(.an-one) .an-sub{flex:1 1 150px}
+.rec-win .rec-words{gap:2px!important}.rec-win .rec-hint{margin:0!important}.rec-win .rec-h{line-height:1.2}
