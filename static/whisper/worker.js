@@ -2,6 +2,7 @@
 // The model files come from this app's own address (/whisper-models/), once per device; the browser keeps them afterwards.
 import { pipeline, AutoModel, AutoProcessor, env } from './transformers.js';
 import { groupVoices, labelSpeakers, splitSentences } from './speakers.js';
+import { heard } from './heard.js';
 
 env.allowLocalModels = false;
 // Next to this file's own folder (<base>/static/whisper/), so it also works behind the website, where the app lives under /phantom/app and not at the site root.
@@ -93,21 +94,23 @@ async function load(model) {
 self.onmessage = async (event) => {
   const { id, model, language, audio } = event.data;
   try {
+    const seconds = audio.length / 16000;
+    const round = (n) => Math.round(n * 10) / 10;
+    const { spoken, at } = heard(audio);        // the model never hears the long silences; all that follows works on what is left
+    if (!spoken.length) { postMessage({ id, type: 'done', seconds: round(seconds), sentences: [], prints: [] }); return; }
     const asr = await load(model);
     postMessage({ id, type: 'ready' });
-    const seconds = audio.length / 16000;
-    const phrases = await transcribe(asr, audio, language || 'english', (done) => postMessage({ id, type: 'progress', stage: 'words', done, total: seconds }));
+    const phrases = await transcribe(asr, spoken, language || 'english', (done) => postMessage({ id, type: 'progress', stage: 'words', done: at(done, true), total: seconds }));
     const parts = splitSentences(phrases);
     let who = null, prints = null;
     try {
-      prints = await voicePrints(audio, parts, (done) => postMessage({ id, type: 'progress', stage: 'voices', done, total: parts.length }));
+      prints = await voicePrints(spoken, parts, (done) => postMessage({ id, type: 'progress', stage: 'voices', done, total: parts.length }));
       who = groupVoices(prints, parts.map((p) => p.end - p.start));
     } catch (e) {                                                              // no voice model: the simpler guess from the sound; the phrases are kept either way
       prints = null;
-      try { who = labelSpeakers(audio, parts); } catch (again) { who = null; }
+      try { who = labelSpeakers(spoken, parts); } catch (again) { who = null; }
     }
-    const round = (n) => Math.round(n * 10) / 10;
-    postMessage({ id, type: 'done', seconds: round(seconds), sentences: parts.map((p, i) => ({ text: p.text, start: round(p.start), end: round(p.end), speaker: who ? who[i] + 1 : null })), prints });      // the recording window groups the prints again when told how many people spoke
+    postMessage({ id, type: 'done', seconds: round(seconds), sentences: parts.map((p, i) => ({ text: p.text, start: round(at(p.start)), end: round(at(p.end, true)), speaker: who ? who[i] + 1 : null })), prints });      // the recording window groups the prints again when told how many people spoke
   } catch (error) {
     postMessage({ id, type: 'error', message: String((error && error.message) || error) });
   }
