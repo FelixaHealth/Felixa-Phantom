@@ -2540,3 +2540,53 @@ html body .sidebar .side-nav>.side-link.sx-insights.on{background:var(--sx-activ
 .appbar .top-mode~.top-mic{margin-left:0}
 @media screen{:root[data-theme="dark"] .appbar .top-mode{color:#e6c878}}
 .about-read{margin-top:14px}.about-read h3{margin:14px 0 4px;font-size:16px}
+
+/* New analysis: the control-room look (header, step tabs, control bar). Looks only; the controls are the ones above. */
+.an-status{display:none}
+.stage.analytics{--hv:#1b2619;--hv2:#2c3b28;--gold:#e0b354;--soft:#f1f4e8;--hud:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px),radial-gradient(130% 150% at 25% 0,var(--hv2),var(--hv) 70%);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.stage.analytics .an-head{margin:0;padding:10px 14px;gap:12px;background:var(--hud);border-radius:14px 14px 0 0}
+.stage.analytics .an-head>div{display:block}
+.stage.analytics .an-ic{width:36px;height:36px;border-radius:8px;background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.stage.analytics .an-head h1{margin:0;font:800 17px/1.25 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.stage.analytics .an-head .an-status{display:block;margin:2px 0 0;font:600 10.5px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#c9c2ae}
+.stage.analytics .an-status b{color:var(--gold)}
+.stage .an-flow{gap:0}
+.stage .an-flow .an-fts{padding:0 10px 8px;background:var(--hv);border-bottom:2px solid var(--gold);border-radius:0 0 14px 14px;margin-bottom:8px}
+.stage .an-flow .an-ft{font-family:var(--mono);background:rgba(255,255,255,.05);border-color:rgba(224,179,84,.45);color:#d8d1bd}
+.stage .an-flow .an-ft.done{background:rgba(224,179,84,.16);border-color:var(--gold);color:var(--gold)}
+.stage .an-flow .an-ft .an-fn{background:transparent;color:inherit;border:1px solid currentColor}
+.stage .an-flow .an-ft[aria-selected=true]{background:var(--gold)!important;border-color:var(--gold);box-shadow:none;color:#17120a!important;text-transform:uppercase;letter-spacing:.1em}
+.stage .an-flow .an-ft:focus-visible{outline:2px solid var(--soft);outline-offset:1px}
+.stage .an-flow .an-nav{position:sticky;bottom:0;box-sizing:border-box;z-index:70;margin-top:10px;padding:10px 12px;gap:10px;background:var(--hud);border-top:2px solid var(--gold);border-radius:0 0 14px 14px}
+.stage .an-flow .an-nb{height:44px;padding:0 18px;border:1px solid rgba(224,179,84,.6);border-radius:10px;background:transparent;color:var(--soft);font-weight:700}
+.stage .an-flow .an-nh{color:#d8d1bd;line-height:1.3}
+.stage .an-flow .an-nav .an-actions{padding:0;gap:10px;grid-column:auto}
+.stage .an-flow:not([data-step="5"]) .an-nav .an-actions{display:none}
+.stage .an-flow .an-nav .an-hint{color:#d8d1bd;font-size:13px}
+.stage .an-flow .an-nav .an-run{min-height:44px;padding:0 20px;gap:8px;border-radius:10px;font-size:15px;white-space:nowrap}
+.stage .an-flow .an-nb.pri:not([disabled]),.stage .an-flow .an-nav .an-run:not([disabled]),.stage .an-flow[data-has-source="0"] .sp-choose{background:#ffc341;border:2px solid #7a5608;color:#17120a;animation:an-blink 1.2s ease-in-out infinite}
+.stage .an-flow .an-nav .an-run[disabled]{background:transparent;border:1px solid rgba(224,179,84,.25);color:#8d877a}
+@keyframes an-blink{0%,100%{box-shadow:0 0 0 0 rgba(255,170,0,.9)}50%{box-shadow:0 0 0 7px rgba(255,170,0,.14)}}
+@media(prefers-reduced-motion:reduce){.stage .an-flow .an-nb.pri,.stage .an-flow .an-run,.stage .an-flow .sp-choose{animation:none!important}}
+body:has(.stage.analytics) .help-fab{bottom:84px;z-index:70}
+body:has(.stage.analytics) .appbar .wp-pick .ic{color:#e0b354}
+.stage .an-flow[data-has-source="0"][data-step="1"] .an-nb.pri:not([disabled]){animation:none;background:transparent;border:1px solid rgba(224,179,84,.6);color:#f1f4e8}
+body:has(.stage.analytics) .appbar{background:#1b2619;border-color:#1b2619}
+body:has(.stage.analytics) .appbar .menu-btn,body:has(.stage.analytics) .appbar .top-mode,body:has(.stage.analytics) .appbar .top-mic,body:has(.stage.analytics) .appbar .wp-pick label{background:transparent;border:1px solid #e0b354;color:#e0b354;box-shadow:none}
+body:has(.stage.analytics) .appbar .wp-pick select{background:transparent;color:#f1f4e8}
+body:has(.stage.analytics) .appbar .wp-pick option{color:#242e22;background:#fff}
+body:has(.stage.analytics) .appbar .top-mic::after{box-shadow:0 0 0 2px #1b2619}
+@media(max-width:720px){
+.stage .an-flow .an-nav{position:fixed;left:0;right:0;margin:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.stage.analytics{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body:has(.stage.analytics) main.page{padding-top:0}
+.stage.analytics .an-head,.stage .an-flow .an-fts{border-radius:0;margin-inline:calc(50% - 50vw)}
+.stage .an-flow .an-nav{border-radius:0}
+}
+@media screen{:root:not([data-theme="dark"]) body:has(.stage.analytics){background:#f4efe1}
+:root:not([data-theme="dark"]) .stage .an-flow{--sc:#e3d3a8!important;--scd:#7a5608!important}
+:root:not([data-theme="dark"]) .stage .an-flow .an-win,:root:not([data-theme="dark"]) .stage .an-flow .an-rpanel{background:#fffdf8}
+:root:not([data-theme="dark"]) .stage .an-flow .an-wt h2{font-family:var(--mono);letter-spacing:.12em}
+:root:not([data-theme="dark"]) .stage .an-win .an-chip[aria-checked=true]{background:#fbeec6;border:2px solid #1b2619;color:#22160f}
+:root:not([data-theme="dark"]) .stage .an-flow .sp-big{background:var(--hud);border:1px solid #e0b354}}
+@media print{.stage .an-flow .an-nav{display:none}}
