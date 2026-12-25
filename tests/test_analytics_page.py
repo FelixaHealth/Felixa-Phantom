@@ -30,19 +30,16 @@ class Analytics(AppCase):
         self.assertIn('Word rules', page.text, 'every engine shows with its time and price')
         self.assertEqual(self.client.get('/analysis/9999/analytics').status_code, 404)
 
-    def test_what_was_added_is_listed_last_as_folders_with_a_link_to_each_folder(self):
+    def test_what_was_added_is_listed_once_with_a_tick_box_and_a_way_to_remove_it(self):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         start = page.index('id="win-source"')
         popup_end = page.index('</dialog>', start)                                       # the Source window holds the popup, which is a dialog too
         win = page[start:page.index('</dialog>', popup_end + 1)]
-        self.assertNotIn('Added so far</h3>', win)
-        self.assertIn('class="an-added an-folders"', win)
-        self.assertGreater(win.index('class="an-added an-folders"'), win.index('class="members-box"'), 'the folders come at the end')
-        self.assertGreater(win.index('class="an-added an-folders"'), win.index('data-sp-panel'))
-        self.assertIn(f'href="/database?open={aid}"', win)
-        self.assertIn('Open folder', win)
-        self.assertIn('/source/remove', win, 'each folder can still be removed')
+        self.assertNotIn('an-folders', win)                                              # one list, not a second box of folders
+        self.assertIn('Analyze these', win)
+        self.assertIn('name="use_source"', win)
+        self.assertIn('/source/remove', win, 'each source can still be removed')
 
     def test_the_source_window_has_filters_a_card_per_source_and_one_panel_for_every_way_to_add(self):
         aid = self.with_chat()
