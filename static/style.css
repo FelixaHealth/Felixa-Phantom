@@ -2699,3 +2699,41 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 .an-ur{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.an-ur>label{flex:1;min-width:0}
 .an-ur>.an-rm{flex:0 0 auto;margin:0}.an-ur>.an-rm[open]{flex:1 1 100%;text-align:right}.an-ur>.an-rm[open] p{margin:2px 0 6px;font-size:12.5px;text-align:left}
 .an-use:has(.an-rm[open]){max-height:none}.an-ur>.an-rm[open] form{margin:0 0 6px}
+/* one row for one thing, no spare room */
+.an-use:has(.an-rm[open]){max-height:168px}
+.an-ur{flex-wrap:nowrap}
+.an-ur>.an-rm[open]{display:flex;flex-direction:row-reverse;align-items:center;gap:6px;flex:0 0 auto;text-align:left}
+.an-ur>.an-rm[open] form{display:block;margin:0;padding:0;border:0;background:none}
+.an-ur>.an-rm[open] .btn{width:auto;min-height:32px;height:32px;margin:0;padding:0 10px;font-size:13px;white-space:nowrap}
+.an-ur>label{min-height:34px}
+@media screen and (max-width:720px){
+.stage .an-flow .sp{display:flex!important;flex-wrap:wrap;gap:6px!important}
+.stage .an-flow .sp>*{flex:1 1 100%;min-width:0}
+.stage .an-flow .sp>.sp-quick{flex:2 1 0;gap:6px}
+.stage .an-flow .sp>.sp-add{flex:1 1 0}
+.stage .an-flow .sp .sp-dz{display:block;position:relative;padding:0;border:0;background:none;box-shadow:none}
+.stage .an-flow .sp .sp-dz .dz-icon,.stage .an-flow .sp .sp-dz strong{display:none}
+.stage .an-flow .sp .sp-choose{display:flex;justify-content:center;width:100%;height:36px!important;min-height:36px!important;padding:0 4px;border-radius:9px;white-space:nowrap}
+.stage .an-flow .sp .sp-way,.stage .an-flow .sp .sp-way h3{margin:0;padding:0;border:0;background:none;box-shadow:none}
+.stage .an-flow .sp-head{margin:0}
+.stage .an-flow .sp-group{row-gap:0;margin:0}
+.stage .an-flow .sp-group::before,.stage .an-flow .sp-more::before{display:none}
+.stage .an-flow .sp-group h4{padding:6px 4px 2px;margin:0}
+.stage .an-flow .sp-card{height:38px;min-height:38px}
+.stage .an-flow .sp-card .sp-q{width:30px;height:30px;min-height:30px}
+.stage .an-flow .members-box{margin:6px 0 0;display:flex;align-items:center;gap:8px}
+.stage .an-flow .members-box .field{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0;flex:1}
+.stage .an-flow .members-box input{min-height:34px;height:34px;width:90px}
+}
+/* an engine takes one line; its price and time open under the one you pick */
+.stage .an-flow .an-eg{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.stage .an-flow .an-eg b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stage .an-flow .an-eg small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.stage .an-flow .an-tags{margin:0 0 0 auto;flex-wrap:nowrap;flex:none}.stage .an-flow .an-tags em{font-size:10.5px;padding:1px 6px;white-space:nowrap}
+.stage .an-flow .an-eng{min-height:36px}
+.stage .an-flow .an-eng .an-ec{grid-column:2}
+/* the engine's name is always whole; the provider and the second label give way first */
+.stage .an-flow .an-eg b{flex:0 0 auto;overflow:visible}
+.stage .an-flow .an-eg small{flex:0 1000 auto}
+.stage .an-flow .an-tags:has(.no) em:not(.no),.stage .an-flow .an-tags:has(.rec) em:not(.rec):not(.no){display:none}
+.stage .an-flow .sp .sp-dz input[type=file]{position:absolute;inset:0;width:100%;height:100%}
