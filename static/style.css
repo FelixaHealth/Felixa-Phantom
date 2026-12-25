@@ -2681,7 +2681,7 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 .stage .an-flow .an-win .an-sub{margin:0!important}
 .stage .an-flow #win-volume .an-wbody:has(.an-one){display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap}
 .stage .an-flow #win-volume .an-wbody:has(.an-one) .an-c{flex:0 0 auto}.stage .an-flow #win-volume .an-wbody:has(.an-one) .an-sub{flex:1 1 150px}
-.rec-win .rec-words{gap:2px!important}.rec-win .rec-hint{margin:0!important}.rec-win .rec-h{line-height:1.2}
+.rec-win .rec-words{gap:2px!important}.rec-win .rec-h{line-height:1.2}
 /* Database is reached from the Organization page, not from the side menu */
 .orx-db{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px 8px 12px;border-radius:18px;border:1px solid #efe4c8;background:linear-gradient(180deg,#fffdf8,#f9f3e6);color:#16251d;text-decoration:none;font-size:16px}
 .orx-db b{flex:1;font-weight:650}.orx-db:hover{border-color:#d9a441}.orx-db>svg{color:#a86a1c}
