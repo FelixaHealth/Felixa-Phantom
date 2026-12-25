@@ -187,7 +187,6 @@
     if (take.seconds < 0.6) { big('The recording is empty.', 'Press Record again.'); return; }
     big(take.chosen ? take.name : 'Recording ready', clock(take.seconds) + ' long. ' + (take.seconds >= MAX_SECONDS - 1 && !take.chosen ? 'That is the 60 minute limit. ' : '') + 'Listen to it, then turn it into text.');
     el.read.disabled = false; el.play.disabled = false;
-    say('The sound stays on this device until you press Save.');
   }
 
   function playAll() {

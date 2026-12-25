@@ -2180,7 +2180,7 @@ body.an-lock{overflow:hidden}
 .rec-win[data-stage=listen] .rec-mic{background:#b3392a;color:#fff}
 .rec-big b{font-size:18px;overflow-wrap:anywhere}.rec-big p{margin:0;max-width:40ch;font-size:14px;color:#6b6046}.rec-big progress{width:min(320px,100%);margin:0}.rec-big [hidden]{display:none}
 .rec-win .rec-words{display:none;flex-direction:column;gap:4px;min-height:0}.rec-win[data-stage=words] .rec-words{display:flex}.rec-win[data-stage=words] .rec-big{display:none}
-.rec-h{margin:0;font:800 16px var(--sans)}.rec-hint{margin:0 0 4px;font-size:12px;color:#6b6046}
+.rec-h{margin:0;font:800 16px var(--sans)}
 .rec-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.rec-win .rec-people{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0;font:700 13px var(--sans)}.rec-win .rec-people[hidden]{display:none}.rec-win .rec-people select{width:auto;margin:0;min-height:0;padding:3px 8px;font:600 13px var(--sans);border:1px solid #d9d0b4;border-radius:8px;background:#fff;color:#2f2a1a}
 .rec-tr{list-style:none;margin:0;padding:2px 12px;background:#fff;border:1px solid #e8dfc4;border-radius:16px;max-height:min(300px,36dvh);overflow:auto}
 .rec-ln{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid #f0e8d0;font-size:14px;line-height:1.35}.rec-ln:last-child{border:0}.rec-ln>span{padding-top:3px;overflow-wrap:anywhere}
@@ -2200,7 +2200,7 @@ body.an-lock{overflow:hidden}
 .rec-ib svg{width:22px;height:22px}.rec-ib.stop{background:#b3392a;border-color:#b3392a;color:#fff}.rec-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}.rec-act.on .rec-ib{background:#f3ead2}
 .rec-act:focus-visible .rec-ib,.rec-dd:focus-within,.rec-win .rec-ts:focus-visible,.rec-win .rec-who:focus-visible{outline:3px solid #f3d77a;outline-offset:2px}
 @media(max-width:560px){.rec-win{width:100vw;max-width:none;max-height:100dvh;border-radius:0 0 24px 24px;margin:0;top:0}.rec-tr{max-height:min(360px,40dvh)}}
-@media screen{:root[data-theme="dark"] .rec-win{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f;color:#f1ede2}:root[data-theme="dark"] .rec-dd,:root[data-theme="dark"] .rec-dd select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}:root[data-theme="dark"] .rec-tr,:root[data-theme="dark"] .rec-big{background:#1f271f;border-color:#34402f}:root[data-theme="dark"] .rec-big p,:root[data-theme="dark"] .rec-hint{color:#c2bda9}:root[data-theme="dark"] .rec-ln{border-color:#2d382d}:root[data-theme="dark"] .rec-win .rec-people select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}:root[data-theme="dark"] .rec-act{color:#f1ede2}:root[data-theme="dark"] .rec-ib{background:#2a342b;color:#f1ede2}:root[data-theme="dark"] .rec-ib.stop,:root[data-theme="dark"] .rec-ib.pri{color:#fff}:root[data-theme="dark"] .rec-ib.stop{background:#b3392a}:root[data-theme="dark"] .rec-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a)}:root[data-theme="dark"] .rec-path{background:#223024;border-color:#34502f;color:#b9d6b0}:root[data-theme="dark"] .rec-win .rec-ts{color:#c9b57a;border-color:#3b4a38}}
+@media screen{:root[data-theme="dark"] .rec-win{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f;color:#f1ede2}:root[data-theme="dark"] .rec-dd,:root[data-theme="dark"] .rec-dd select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}:root[data-theme="dark"] .rec-tr,:root[data-theme="dark"] .rec-big{background:#1f271f;border-color:#34402f}:root[data-theme="dark"] .rec-big p{color:#c2bda9}:root[data-theme="dark"] .rec-ln{border-color:#2d382d}:root[data-theme="dark"] .rec-win .rec-people select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}:root[data-theme="dark"] .rec-act{color:#f1ede2}:root[data-theme="dark"] .rec-ib{background:#2a342b;color:#f1ede2}:root[data-theme="dark"] .rec-ib.stop,:root[data-theme="dark"] .rec-ib.pri{color:#fff}:root[data-theme="dark"] .rec-ib.stop{background:#b3392a}:root[data-theme="dark"] .rec-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a)}:root[data-theme="dark"] .rec-path{background:#223024;border-color:#34502f;color:#b9d6b0}:root[data-theme="dark"] .rec-win .rec-ts{color:#c9b57a;border-color:#3b4a38}}
 /* ===== Database: every folder is one slim line, the folders you make look like the community folders ===== */
 .dbx{gap:10px}.dbx-folders{gap:6px}
 .dbx-f{border-radius:18px;box-shadow:0 6px 14px -12px rgba(36,46,34,.4),inset 0 1px 0 #fff}
@@ -2374,6 +2374,7 @@ summary.ia::-webkit-details-marker{display:none}
 .rec-keep{display:grid;grid-template-columns:3fr 2fr;gap:8px}
 .rec-keep label{display:flex;align-items:center;gap:6px;min-width:0;margin:0;font:700 13px var(--sans)}
 .rec-keep input,.rec-keep select{flex:1;min-width:0;width:100%;height:34px;margin:0;padding:0 8px;border-radius:10px;border:1px solid #e1d6b8;background:#fff;color:#16251d;font:600 13px var(--sans)}
+@media(pointer:coarse){.rec-keep input,.rec-keep select{font-size:16px}}
 .dbx-rec{display:block;padding:0}
 .dbx-rec>a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:10px 14px;color:inherit;text-decoration:none}
 .dbx-rec .dbx-rt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dbx-rec .dbx-rt{min-width:0}
@@ -2680,7 +2681,7 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 .stage .an-flow .an-win .an-sub{margin:0!important}
 .stage .an-flow #win-volume .an-wbody:has(.an-one){display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap}
 .stage .an-flow #win-volume .an-wbody:has(.an-one) .an-c{flex:0 0 auto}.stage .an-flow #win-volume .an-wbody:has(.an-one) .an-sub{flex:1 1 150px}
-.rec-win .rec-words{gap:2px!important}.rec-win .rec-hint{margin:0!important}.rec-win .rec-h{line-height:1.2}
+.rec-win .rec-words{gap:2px!important}.rec-win .rec-h{line-height:1.2}
 /* Database is reached from the Organization page, not from the side menu */
 .orx-db{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px 8px 12px;border-radius:18px;border:1px solid #efe4c8;background:linear-gradient(180deg,#fffdf8,#f9f3e6);color:#16251d;text-decoration:none;font-size:16px}
 .orx-db b{flex:1;font-weight:650}.orx-db:hover{border-color:#d9a441}.orx-db>svg{color:#a86a1c}
