@@ -2014,10 +2014,15 @@ def engine_label(engine) -> str:
 def check_context(a, step):
     aid = a['id']
     period = store.period_coverage(a)
-    units_n = store.count_units(aid)
+    units_n = store.count_chosen(aid)                        # what the ticked sources hold
     in_scope = period['kept'] if period else units_n
     avg_chars = store.average_chars(aid, in_period=bool(period))
     evidence = store.evidence_by_source(aid)
+    skip = store.skipped_sources(a)
+    if all((e['source_label'], e['source_type']) in skip for e in evidence):
+        skip = set()
+    for e in evidence:
+        e['on'] = (e['source_label'], e['source_type']) not in skip
     volume = a['check_volume'] if a['check_volume'] is not None else workplace.DEFAULT_VOLUME
     stamps = sorted(x for x in (parse_ts(e[k]) for e in evidence for k in ('first_ts', 'last_ts') if e[k]) if x)
     timed = any(x.time() != datetime.time.min for x in stamps)
@@ -2228,7 +2233,23 @@ async def analytics_run(request: Request, aid: AnalysisId):
     fields['vibe_sensitivity'] = sens
     vol = str(form.get('volume', ''))
     typed = str(form.get('volume_custom', '')).strip().replace(',', '')
-    have = store.count_units(aid)
+    skip = store.skipped_sources(a)
+    have = store.count_chosen(aid)
+    if form.get('source_list'):                  # the page lists the sources with tick boxes: keep the ones left unticked
+        ticked = set()
+        for value in form.getlist('use_source'):
+            try:
+                label, kind = json.loads(str(value))
+            except (ValueError, TypeError):
+                continue
+            ticked.add((str(label), str(kind)))
+        listed = store.evidence_by_source(aid)
+        on = [e for e in listed if (e['source_label'], e['source_type']) in ticked]
+        if listed and not on:
+            return redirect(here, 'Tick at least one source to analyze.')
+        skip = {(e['source_label'], e['source_type']) for e in listed} - ticked
+        fields['skip_sources'] = json.dumps(sorted(skip)) if skip else ''
+        have = sum(e['n'] for e in on)
     if typed:
         top = min(config.max_units(), have) if have else config.max_units()
         low = min(workplace.VOLUME_MIN, top)
@@ -2251,7 +2272,7 @@ async def analytics_run(request: Request, aid: AnalysisId):
         start, end = utc_bound(d1, None, 0, False), utc_bound(d2, None, 0, True)
         if start and end and store.period_of({'period_start': start, 'period_end': end}) == (None, None):
             return redirect(here, 'The end cannot be before the start.')
-        have_span = store.timestamp_span(aid)
+        have_span = store.timestamp_span(aid, skip)
         if have_span:
             first, last = have_span[0].date(), have_span[1].date()
             if (d1 and d1 < first) or (d2 and d2 > last) or (d1 and d1 > last) or (d2 and d2 < first):
@@ -2261,7 +2282,7 @@ async def analytics_run(request: Request, aid: AnalysisId):
         fields.update(period_start='', period_end='', period_tz=None)
     elif period != 'custom':
         chosen = next((delta for key, _l, delta in PRESETS if key == period), None)
-        span = store.timestamp_span(aid)
+        span = store.timestamp_span(aid, skip)
         if chosen is None or span is None:
             return redirect(here, 'None of your messages has a readable date, so that time frame cannot be worked out. Choose all dates.')
         stamp = '%Y-%m-%dT%H:%M'

@@ -2679,9 +2679,17 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 /* no spare room between the parts of a step */
 .stage .an-flow .an-win .an-wbody{gap:6px!important}
 .stage .an-flow .an-win .an-sub{margin:0!important}
-.stage .an-flow #win-volume .an-wbody:has(.an-one){display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap}
-.stage .an-flow #win-volume .an-wbody:has(.an-one) .an-c{flex:0 0 auto}.stage .an-flow #win-volume .an-wbody:has(.an-one) .an-sub{flex:1 1 150px}
+.stage .an-flow #win-volume .an-wbody:has(.an-one:not([hidden])){display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap}
+.stage .an-flow #win-volume .an-wbody:has(.an-one:not([hidden])) .an-c{flex:0 0 auto}.stage .an-flow #win-volume .an-wbody:has(.an-one:not([hidden])) .an-sub{flex:1 1 150px}
 .rec-win .rec-words{gap:2px!important}.rec-win .rec-h{line-height:1.2}
+/* which sources a check reads: one tick box each */
+.an-use{margin:0 0 6px;padding:4px 8px;border:1px solid #e6dcc0;border-radius:9px;max-height:168px;overflow-y:auto}
+.an-use legend{padding:0 4px;font:700 12px var(--sans)}
+.an-use label{display:flex;align-items:center;gap:8px;min-height:36px;font-size:13.5px;cursor:pointer}
+.an-use input{width:20px;height:20px;margin:0;flex:none;accent-color:#2f7d55}
+.an-use span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.an-use small{color:var(--muted)}
+.an-one[hidden]{display:none}
 /* Database is reached from the Organization page, not from the side menu */
 .orx-db{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px 8px 12px;border-radius:18px;border:1px solid #efe4c8;background:linear-gradient(180deg,#fffdf8,#f9f3e6);color:#16251d;text-decoration:none;font-size:16px}
 .orx-db b{flex:1;font-weight:650}.orx-db:hover{border-color:#d9a441}.orx-db>svg{color:#a86a1c}

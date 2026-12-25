@@ -198,7 +198,7 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'), ('ollama_alongside', 'INTEGER'),
-                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'")], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('skip_sources', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'")], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
                  'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
 
@@ -404,6 +404,32 @@ def outside_period(timestamp, period) -> bool:
     return stamp is not None and bool((start and stamp < _starts(start)) or (end and stamp >= _ends(end)))
 
 
+def skipped_sources(a) -> set:
+    """The (label, type) of every source the person left unticked for this analysis. Empty means all of them are read."""
+    try:
+        kept = a['skip_sources'] if a else None
+        return {(str(label), str(kind)) for label, kind in json.loads(kept)} if kept else set()
+    except (ValueError, TypeError, KeyError, IndexError):
+        return set()
+
+
+def chosen_only(units, a, skip=None) -> list:
+    """`units` without the unticked sources. A choice that would leave nothing (the ticked ones were removed since) counts as no choice."""
+    skip = skipped_sources(a) if skip is None else skip
+    if not skip:
+        return units
+    left = [u for u in units if (u['source_label'], u['source_type']) not in skip]
+    return left or units
+
+
+def count_chosen(aid) -> int:
+    """How many messages the ticked sources hold."""
+    a = get_analysis(aid)
+    if not skipped_sources(a):
+        return count_units(aid)
+    return len(chosen_only(units_for(aid), a))
+
+
 def period_coverage(a):
     """How the review period of analysis `a` splits its units: {'start', 'end', 'total', 'outside', 'undated', 'kept'}, or None when no
     period is set. `kept` is what an analysis reads: the units dated inside the period plus the undated ones."""
@@ -411,7 +437,8 @@ def period_coverage(a):
     if not any(period):
         return None
     with db() as c:
-        stamps = [r['timestamp'] for r in c.execute('SELECT timestamp FROM communication_units WHERE analysis_id=?', (a['id'],))]
+        rows = [dict(r) for r in c.execute('SELECT timestamp, source_label, source_type FROM communication_units WHERE analysis_id=?', (a['id'],))]
+    stamps = [r['timestamp'] for r in chosen_only(rows, a)]
     outside = sum(outside_period(s, period) for s in stamps)
     return {'start': period[0], 'end': period[1], 'total': len(stamps), 'outside': outside,
             'undated': sum(parse_ts(s) is None for s in stamps), 'kept': len(stamps) - outside}
@@ -422,20 +449,24 @@ UPLOAD_LOCK = threading.Lock()      # held while an uploaded file is checked aga
 
 
 def units_for(aid, in_period=False) -> list:
-    """The communication units of an analysis, oldest first. `in_period` leaves out those dated outside its review period."""
+    """The communication units of an analysis, oldest first. `in_period` leaves out what a check does not read: unticked sources and
+    messages dated outside its review period."""
     with db() as c:
         units = [dict(r) for r in c.execute('SELECT * FROM communication_units WHERE analysis_id=? ORDER BY id', (aid,))]
     if in_period:
-        period = period_of(get_analysis(aid))
+        a = get_analysis(aid)
+        units = chosen_only(units, a)
+        period = period_of(a)
         if any(period):
             units = [u for u in units if not outside_period(u['timestamp'], period)]
     return units
 
 
-def timestamp_span(aid):
-    """(oldest, newest) of the dated messages of an analysis as UTC datetimes, or None when none has a readable date."""
+def timestamp_span(aid, skip=None):
+    """(oldest, newest) of the dated messages of the ticked sources as UTC datetimes, or None when none has a readable date."""
     with db() as c:
-        stamps = [parse_ts(r['timestamp']) for r in c.execute('SELECT timestamp FROM communication_units WHERE analysis_id=?', (aid,))]
+        rows = [dict(r) for r in c.execute('SELECT timestamp, source_label, source_type FROM communication_units WHERE analysis_id=?', (aid,))]
+    stamps = [parse_ts(r['timestamp']) for r in chosen_only(rows, get_analysis(aid), skip)]
     stamps = [x for x in stamps if x]
     return (min(stamps), max(stamps)) if stamps else None
 
@@ -633,6 +664,17 @@ def clear_evidence(aid, recordings=True):
     empty_log()
 
 
+def _reskip(c, aid, label, source_type, new):
+    """Keeps the unticked list true when a source is renamed (`new`) or removed (None)."""
+    row = c.execute('SELECT skip_sources FROM analyses WHERE id=?', (aid,)).fetchone()
+    skip = skipped_sources(row)
+    if (label, source_type) in skip:
+        skip.discard((label, source_type))
+        if new:
+            skip.add((new, source_type))
+        c.execute('UPDATE analyses SET skip_sources=? WHERE id=?', (json.dumps(sorted(skip)) if skip else '', aid))
+
+
 def remove_source(aid, label, source_type) -> int:
     """Takes one uploaded file, pasted text or recording out of the analysis: its messages, and the record of the file, so it can be added again.
     Every result quotes the messages it was made from, so the results of this check go too (the numbers of earlier checks stay). Returns how many
@@ -646,6 +688,7 @@ def remove_source(aid, label, source_type) -> int:
         c.execute(f'DELETE FROM unit_tracks WHERE unit_id IN ({marks})', ids)
         c.execute(f'DELETE FROM communication_units WHERE id IN ({marks})', ids)
         c.execute("DELETE FROM sources WHERE analysis_id=? AND label=? AND source_type IN ('raw_csv','upload_units')", (aid, label))
+        _reskip(c, aid, label, source_type, None)                    # a source added later under the same name starts ticked
         for table in ('behavior_metrics', 'findings', 'vibe_runs', 'alongside_runs'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute("DELETE FROM jobs WHERE analysis_id=? AND status NOT IN ('queued','running')", (aid,))
@@ -690,7 +733,7 @@ def new_check(aid):
     """Starts a check from nothing: the messages and results of the last one go, its settings reset. The workplace and the numbers of earlier checks
     (scores and counts, never messages, names or file names; see `clear_evidence`) stay."""
     clear_evidence(aid, recordings=False)                            # the recordings stay in their folders until a person deletes them
-    update_analysis(aid, check_volume=None, engine=None, cloud_ok=0, ollama_alongside=None, period_start='', period_end='', period_tz=None)
+    update_analysis(aid, check_volume=None, engine=None, cloud_ok=0, ollama_alongside=None, skip_sources='', period_start='', period_end='', period_tz=None)
 
 
 # ---- jobs ------------------------------------------------------------------------
