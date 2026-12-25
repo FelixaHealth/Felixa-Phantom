@@ -650,3 +650,17 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   const hold = (on) => document.querySelectorAll('select[name=period], select[name=volume], input[name=period_start], input[name=period_end]').forEach(el => { el.inert = on; });
   n.addEventListener('focus', () => hold(true)); n.addEventListener('blur', () => hold(false));
 });
+
+// New analysis on a phone: when a step is short, Back and Next sit right under it; when it is long, they stay fixed at the bottom.
+(() => {
+  const flow = document.querySelector('.stage .an-flow'), nav = flow && flow.querySelector('.an-nav'); if (!nav || !window.ResizeObserver) return;
+  const place = () => {
+    let end = 0;
+    flow.querySelectorAll('.an-win[open], .an-rpanel:not([hidden])').forEach(e => { const r = e.getBoundingClientRect(); if (r.height) end = Math.max(end, r.bottom + window.scrollY); });
+    flow.classList.toggle('nav-under', end > 0 && end + nav.offsetHeight + 24 < window.innerHeight);
+  };
+  const soon = () => requestAnimationFrame(place);
+  const watch = new ResizeObserver(soon); flow.querySelectorAll('.an-win, .an-rpanel').forEach(e => watch.observe(e));
+  new MutationObserver(soon).observe(flow, { attributes: true, attributeFilter: ['data-step'] });
+  window.addEventListener('resize', soon); soon();
+})();
