@@ -2526,3 +2526,17 @@ summary.ia::-webkit-details-marker{display:none}
 .an-flow .an-win .an-sub label{white-space:nowrap}
 .an-flow .an-win .an-sub label{flex:1 1 150px;min-width:0}.an-flow .an-win .an-sub input[type=date]{flex:1;min-width:0;width:100%}
 .an-flow .an-win .an-sub>label:has(input[type=number]){flex:0 0 auto}
+
+/* Side menu: Settings folds like Results; the community in use sits under Organization; Insights has its own colour. */
+#g-set-row{--c:#e6b85c;background:rgba(0,0,0,.28)!important;margin-top:14px}#g-set-row::before{display:none!important}#g-set-row .sx-gear{width:19px;height:19px;flex:none}
+#g-set[aria-expanded=true] .chev{transform:rotate(45deg)}
+html body .sidebar .side-nav>.side-link.sx-insights{background:rgba(52,44,10,.62);font-weight:700}.sidebar .side-nav>.sx-insights{--c:#f2d06b}
+html body .sidebar .side-nav>.side-link.sx-insights.on{background:var(--sx-active)!important;color:var(--sx-gold)!important}
+.sx-org .side-link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Light and dark: a round button beside the microphone, which stays at the far right. */
+.appbar .top-mode{margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;background:var(--panel);color:#14572b;border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer}
+.appbar .top-mode .ic{width:20px;height:20px}.appbar .top-mode .ts-sun,.appbar .top-mode[aria-pressed=true] .ts-moon{display:none}.appbar .top-mode[aria-pressed=true] .ts-sun{display:inline}
+.appbar .top-mode span{line-height:0}.appbar .top-mode:hover{border-color:#c9a24a}.appbar .top-mode:focus-visible{outline:3px solid #8a5a08;outline-offset:2px}
+.appbar .top-mode~.top-mic{margin-left:0}
+@media screen{:root[data-theme="dark"] .appbar .top-mode{color:#e6c878}}
+.about-read{margin-top:14px}.about-read h3{margin:14px 0 4px;font-size:16px}
