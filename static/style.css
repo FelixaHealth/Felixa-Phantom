@@ -2696,3 +2696,17 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 .orx-db-ic{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;color:#a86a1c;background:rgba(217,164,65,.16)}
 .dbx-back{display:inline-flex;align-items:center;gap:4px;justify-self:start;min-height:32px;padding:2px 12px 2px 6px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}
 @media screen{:root[data-theme="dark"] .orx-db{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f;color:#f1ede2}}
+
+/* Side menu: Database, Live and the small "new" / "soon" tags. */
+.sx-database{--c:#5fb6d9}.sx-database .ic{color:var(--c)}
+#g-live-row{--c:#e58a7b;background:rgba(0,0,0,.28)!important}#g-live-row::before{display:none!important}
+#g-live-row .sx-gl .ic{width:19px;height:19px;flex:none;color:var(--c)}
+#g-live[aria-expanded=true] .chev{transform:rotate(45deg)}
+.sx-tag{flex:none;font-style:normal;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;background:#e9e2ff;color:#3f2a8c}
+.sx-tag.soon{background:#f3ead4;color:#6d4a07}
+.sidebar .sx-gl .sx-tag+.sx-tag,.sidebar .sx-gi .sx-tag+.sx-tag{margin-left:-3px}
+html body .sidebar .sx-gi>.side-link.sub>.side-arrow{margin-right:14px}
+#g-set-row{box-shadow:0 -8px 0 -7px var(--sx-line)}
+html body .sidebar .sx-gi.sx-org>.side-link.sub{gap:4px;padding-left:8px;padding-right:0;margin-left:45px;width:calc(100% - 45px)}
+html body .sidebar .sx-gi.sx-org>.side-link.sub>.side-arrow{margin-right:8px}
+html body .sidebar .sx-gi>.side-link.sub:has(.sx-tag){gap:4px;margin-left:45px;width:calc(100% - 45px);padding-left:8px;padding-right:0;white-space:nowrap}

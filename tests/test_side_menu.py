@@ -119,11 +119,11 @@ class SideMenu(AppCase):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
         self.assertNotIn('<span>All results</span>', menu)
-        self.assertEqual(menu.count('class="sx-g sx-grow'), 2)      # Results and Settings fold
-        for label in ('Insights', 'How a new check starts', 'About', 'Danger zone', 'New community +'):
+        self.assertEqual(menu.count('class="sx-g sx-grow'), 3)      # Results, Live and Settings fold
+        for label in ('Insights', 'How a new check starts', 'About', 'Danger zone', 'New community', 'Database', 'Live', 'Connect', 'Radar', 'Predictive analytics', 'Decipher'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertNotIn('<span>Help</span>', menu)
-        self.assertNotIn('<span>Database</span>', menu)         # Database is a tile on the Organization page
+        self.assertNotIn(' +</span>', menu)                     # arrows, not "+"
         self.assertIn('class="orx-db" href="/database"', self.client.get('/organization').text)
         self.assertNotIn('data-theme-switch', menu)             # light and dark sits in the top bar
         top = self.client.get('/').text.split('<header', 1)[1].split('</header>', 1)[0]
@@ -138,6 +138,13 @@ class SideMenu(AppCase):
         cards = re.findall(r'<a class="hcard[^"]*" href="([^"]+)"', self.client.get(f'/?w={aid}').text)
         self.assertIn(f'/analysis/{aid}/results/health', cards)       # with results, each card opens its own screen
         self.assertNotIn(f'/analysis/{aid}/analytics', cards)
+
+    def test_what_is_not_built_yet_says_so(self):
+        for what in ('predictive', 'live', 'live-connect', 'live-radar', 'decipher'):
+            page = self.client.get(f'/soon/{what}')
+            self.assertEqual(page.status_code, 200, what)
+            self.assertIn('Coming soon', page.text)
+        self.assertEqual(self.client.get('/soon/nothing').status_code, 404)
 
     def test_the_dark_mode_switch_is_always_there_and_logout_only_where_there_is_a_sign_in(self):
         page = self.client.get('/').text

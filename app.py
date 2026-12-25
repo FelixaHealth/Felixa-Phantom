@@ -960,6 +960,17 @@ LICENCE_FEATURES = ((re.compile(r'^/analysis/[^/]+/(run-ai|run-vibe)$'), 'analys
                     (re.compile(r'^/analysis/[^/]+/share\.json$'), 'teach'))
 
 
+def licence_view():
+    """This visit's licence as Settings shows it (plain status only), or None when the app runs without one."""
+    gate = CURRENT_GATE.get()
+    if gate is None:
+        return None
+    st = licence.summary(gate.st)
+    until = st.get('paid_until') or st.get('trial_ends')
+    st['until'] = time.strftime('%Y-%m-%d', time.gmtime(until)) if isinstance(until, (int, float)) else ''
+    return st
+
+
 def licence_feature(method: str, path: str):
     """The option of the master's setup a request needs, or None."""
     for pattern, key in LICENCE_FEATURES:
@@ -1008,7 +1019,7 @@ templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.filters['long'] = lambda d: _long_date(d.isoformat())
 templates.env.globals.update(
     communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
-    org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
+    org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, licence_view=licence_view, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     unit_limit=config.max_units, max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
     asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'device-read.js', 'chatdb.js', 'flatten.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js'))).hexdigest()[:8])
 
@@ -1273,6 +1284,21 @@ def organization_response(request):
     score, change = organization.organization_score(items)
     return render(request, 'organization.html', org=organization.organization(), cards=items, score=score, change=change, total_messages=sum(c['messages'] for c in items),
                   total_folders=sum(c['folders'] for c in items), min_history=organization.MIN_HISTORY)
+
+
+# Menu entries that are announced but not built. Each opens a page that says so, so no link pretends to work.
+SOON = {'predictive': ('Predictive analytics', 'A forecast of where a community\u2019s conversation is heading.'),
+        'live': ('Live', 'Felixa Phantom will read new messages as they arrive.'),
+        'live-connect': ('Connect', 'Link a chat that is happening now, so new messages arrive by themselves.'),
+        'live-radar': ('Radar', 'See what needs attention in a live chat.'),
+        'decipher': ('Decipher', 'A helper for bringing in your Mac\u2019s Messages history.')}
+
+
+@app.get('/soon/{what}', response_class=HTMLResponse)
+def soon_page(request: Request, what: str):
+    if what not in SOON:
+        raise StarletteHTTPException(404)
+    return render(request, 'soon.html', title=SOON[what][0], about=SOON[what][1], rail={'steps': [], 'foot': None, 'setup': False})
 
 
 @app.get('/organization', response_class=HTMLResponse)

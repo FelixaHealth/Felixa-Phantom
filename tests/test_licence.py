@@ -119,6 +119,12 @@ class Licence(VaultCase):
         names = re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', second.get('/').text)
         self.assertEqual(names, before)                                                          # the same two workplaces, not two more
 
+    def test_the_menu_and_settings_show_the_licence(self):
+        client = self.signed_in()
+        page = client.get('/settings').text
+        self.assertIn('href="/settings#licence"', page)
+        self.assertIn('id="licence"', page)
+
     def test_settings_offer_the_passkey_lock_and_signing_out_of_the_device(self):
         client = self.signed_in()
         self.assertIn('data-passkey', client.get('/settings').text)
