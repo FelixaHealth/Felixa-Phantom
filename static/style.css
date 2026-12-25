@@ -2649,8 +2649,8 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 .stage .an-flow .sp-big svg{width:17px!important;height:17px!important;color:#fff!important}
 .stage .an-flow .sp-choose{height:32px!important;min-height:32px!important;font-size:13px!important;background:#2f7d55!important;color:#fff!important;border:0!important;box-shadow:none!important;animation:none!important}
 .stage .an-flow .an-nav{background:#f7ecc9!important;border:0!important;border-top:1px solid #e3c983!important;border-radius:0!important;padding:8px 12px!important;box-shadow:none!important}
-.stage .an-flow .an-nb,.stage .an-flow .an-nav .an-run{height:38px!important;min-height:38px!important;padding:0 18px!important;border:1px solid #d3b35a!important;border-radius:9px!important;background:#fffdf6!important;color:#24301f!important;font-size:14px;box-shadow:none!important;animation:none!important}
-.stage .an-flow .an-nb.pri:not([disabled]),.stage .an-flow .an-nav .an-run:not([disabled]){background:#2f7d55!important;border-color:#2f7d55!important;color:#fff!important;min-width:120px;justify-content:center}
+.stage .an-flow .an-nb,.stage .an-flow .an-nav .an-run{height:50px!important;min-height:50px!important;padding:0 22px!important;border:1px solid #d3b35a!important;border-radius:9px!important;background:#fffdf6!important;color:#24301f!important;font-size:16px;box-shadow:none!important;animation:none!important}
+.stage .an-flow .an-nb.pri:not([disabled]),.stage .an-flow .an-nav .an-run:not([disabled]){background:#2f7d55!important;border-color:#2f7d55!important;color:#fff!important;min-width:170px;justify-content:center}
 .stage .an-flow[data-has-source="0"][data-step="1"] .an-nb.pri:not([disabled]){background:#fffdf6!important;border-color:#d3b35a!important;color:#24301f!important}
 .stage .an-flow .an-nb[disabled]{opacity:.5}
 .stage .an-flow .an-nh,.stage .an-flow .an-nav .an-hint{color:#2b2406!important}
@@ -2663,3 +2663,15 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 :root[data-theme="dark"] .stage .an-flow .an-win,:root[data-theme="dark"] .stage .an-flow .an-rpanel{border-color:#4a4a2c!important}
 }
 @media screen and (max-width:720px){.stage.analytics{padding-bottom:calc(64px + env(safe-area-inset-bottom))}body:has(.stage.analytics) main.page{padding-top:6px}}
+/* Back on the left, Next on the far right; Next blinks when the step is ready */
+.stage .an-flow .an-nav{display:flex!important;justify-content:space-between}
+.stage .an-flow .an-nb[data-nav=back]{order:0;margin-right:auto;min-width:96px}
+.stage .an-flow .an-nb[data-nav=next],.stage .an-flow .an-nav .an-actions{order:2;margin-left:auto}
+.stage .an-flow .an-nb.pri:not([disabled]),.stage .an-flow .an-nav .an-run:not([disabled]){animation:an-ready 1.2s ease-in-out infinite!important}
+.stage .an-flow[data-has-source="0"][data-step="1"] .an-nb.pri:not([disabled]){animation:none!important}
+@keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(47,125,85,.0)}50%{box-shadow:0 0 0 6px rgba(47,125,85,.45);filter:brightness(1.18)}}
+@media(prefers-reduced-motion:reduce){.stage .an-flow .an-nb,.stage .an-flow .an-run{animation:none!important}}
+.an-sel[hidden]{display:none!important}.an-one{margin:0;padding:9px 12px;border:1px solid #e6dcc0;border-radius:9px;font-weight:700;font-size:14px}
+/* a short step keeps the buttons right under it, in reach of the thumb */
+@media screen and (max-width:720px){.stage .an-flow.nav-under .an-nav{position:static!important;margin:4px 0 0!important;border:1px solid #e3c983!important;border-radius:14px!important;padding:8px!important}
+.stage.analytics:has(.an-flow.nav-under){padding-bottom:0}}

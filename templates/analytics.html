@@ -23,7 +23,7 @@
 <div class="an-sub"><span>Or choose dates</span><label>From<input type="date" name="period_start" value="{{ period_form.start[0] }}"{% if date_min %} min="{{ date_min }}" max="{{ date_max }}"{% endif %}></label><label>To<input type="date" name="period_end" value="{{ period_form.end[0] }}"{% if date_min %} min="{{ date_min }}" max="{{ date_max }}"{% endif %}></label></div>
 {% endcall %}
 {% call win('win-volume', 'volume', 'chat', 'Volume', 'Choose how much data to analyze.' ~ (' This source has ' ~ '{:,}'.format(units_n) ~ ' messages, so that is the most you can pick.' if units_n else '')) %}
-<div class="an-c"><label class="an-sel"><select name="volume" aria-label="Volume">{% for v, l in volume_options %}<option value="{{ v }}"{% if v == volume_now %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label></div>
+<div class="an-c">{% if volume_options|length == 1 %}<p class="an-one">{{ volume_options[0][1] }}</p>{% endif %}<label class="an-sel"{% if volume_options|length == 1 %} hidden{% endif %}><select name="volume" aria-label="Volume">{% for v, l in volume_options %}<option value="{{ v }}"{% if v == volume_now %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label></div>
 <div class="an-sub"><span>Or type a number</span><label><input type="number" name="volume_custom" min="{{ volume_min }}" max="{{ volume_max }}" inputmode="numeric" placeholder="{{ '1 to ' ~ '{:,}'.format(units_n) if units_n else 'e.g. 250' }}"></label><small class="an-vol-note" data-vol-note role="status"></small></div>
 {% endcall %}
 {% call win('win-sens', 'sens', 'gauge', 'Sensitivity', 'Set how strict the check is.') %}
