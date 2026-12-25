@@ -32,7 +32,7 @@
   const working = () => !!(S && ((S.mr && S.mr.state !== 'inactive') || S.busy));
 
   const fresh = () => ({ stream: null, mr: null, ctx: null, tick: null, ran: 0, since: 0, blobs: [], blob: null, filename: '', name: '', chosen: false, endedAt: 0,
-    pcm: null, seconds: 0, lines: null, busy: false, saving: false, saved: false, kept: null });
+    pcm: null, seconds: 0, lines: null, busy: false, saving: null, saved: false, kept: null });
   const say = (t) => { el.where.textContent = t; };
   const big = (state, help) => { el.state.textContent = state; el.help.textContent = help || ''; el.help.hidden = !help; };
   const time = (sec) => { el.time.textContent = clock(sec); };
@@ -267,23 +267,29 @@
 
   const sentences = (take) => take.lines.map((l) => ({ text: l.text, start: Math.round(l.start * 10) / 10, end: Math.round(l.end * 10) / 10, speaker: l.who }));
 
-  // Keeps the recording in the app. True once it is there.
-  async function save() {
+  // Keeps the recording in the app. True once it is there. A press while it is still on its way waits for that same save.
+  function save() {
     const take = S, V = window.PhantomVoice;
-    if (!take || !take.lines || !V) return false;
-    if (take.saved) return true;
-    if (take.saving) return false;
-    take.saving = true; el.save.disabled = true; say('Saving in the app\u2026');
+    if (!take || !take.lines || !V) return Promise.resolve(false);
+    if (take.saved) return Promise.resolve(true);
+    if (!take.saving) take.saving = send(take, V).finally(() => { take.saving = null; });
+    return take.saving;
+  }
+
+  async function send(take, V) {
+    const name = el.name.value.trim() || take.name, folder = el.folder.value;      // as they were at the press
+    el.save.disabled = true; say('Saving in the app\u2026');
     try {
       const bytes = await take.blob.arrayBuffer();
       const digest = V.toHex(await crypto.subtle.digest('SHA-256', bytes));
-      take.kept = await V.keep({ name: el.name.value.trim() || take.name, folder_id: el.folder.value, sentences: JSON.stringify(sentences(take)),
+      take.kept = await V.keep({ name, folder_id: folder, sentences: JSON.stringify(sentences(take)),
         recorded: V.localStamp(take.endedAt || Date.now()), seconds: String(Math.round(take.seconds * 10) / 10), digest }, take.blob, take.filename);
-      take.saved = true; el.open.disabled = false; el.name.value = take.kept.name; el.name.readOnly = true; el.folder.disabled = true;
+      take.saved = true;
+      if (S !== take) return true;      // the window has moved on to another recording
+      el.open.disabled = false; el.name.value = take.kept.name; el.name.readOnly = true; el.folder.disabled = true;
       el.tr.querySelectorAll('.rec-who').forEach((s) => { s.disabled = true; }); el.people.disabled = true;
       say(take.kept.note);
-    } catch (e) { el.save.disabled = false; say('Could not save: ' + (e.message || e)); }
-    take.saving = false;
+    } catch (e) { if (S === take) { el.save.disabled = false; say('Could not save: ' + (e.message || e)); } }
     return take.saved;
   }
 
@@ -293,7 +299,8 @@
   }
 
   async function goOn() {
-    if (await save()) location.href = appPath(S.kept.next);
+    const take = S;
+    if (await save() && S === take) location.href = appPath(take.kept.next);
   }
 
   const unsaved = () => S && !S.saved && (S.mr && S.mr.state !== 'inactive' || S.lines || (S.blob && !S.chosen && S.seconds > 1));

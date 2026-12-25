@@ -150,7 +150,7 @@ class Transcript(AppCase):
     def test_the_worker_labels_speakers_and_keeps_the_phrase_times(self):
         worker = (STATIC / 'whisper' / 'worker.js').read_text()
         self.assertIn("from './speakers.js'", worker)
-        for needle in ('labelSpeakers(audio, parts)', 'start:', 'end:', 'speaker:'):
+        for needle in ('labelSpeakers(spoken, parts)', 'start:', 'end:', 'speaker:'):
             self.assertIn(needle, worker)
         self.assertTrue((STATIC / 'whisper' / 'speakers.js').exists())
         page = (STATIC / 'voice-browser.js').read_text()
