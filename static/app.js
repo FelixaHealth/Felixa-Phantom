@@ -612,7 +612,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     board.dataset.step = String(cur + 1); board.dataset.many = want.length > 1 ? '1' : '0';
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === cur)); t.tabIndex = k === cur ? 0 : -1; });
     back.disabled = cur === 0; next.hidden = cur === STEPS.length - 1;
-    if (hint) hint.textContent = cur === 0 && board.dataset.hasSource !== '1' ? 'Add messages to begin.' : '';
+    if (hint) hint.textContent = cur === 0 && board.dataset.hasSource !== '1' ? 'Add messages first.' : '';
     refresh();
     if (focus) tabs[cur].focus({ preventScroll: true });
   };
