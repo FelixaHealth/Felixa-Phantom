@@ -46,6 +46,10 @@
 
 // Typing a number for the volume chooses that option.
 document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventListener('input', () => {
+  const top = Number(n.max), note = n.closest('.an-sub') && n.closest('.an-sub').querySelector('[data-vol-note]');   // never more than the source holds
+  const over = top > 0 && Number(n.value) > top;
+  if (over) n.value = String(top);
+  if (note) note.textContent = over ? 'You have ' + top.toLocaleString() + ' messages, so ' + top.toLocaleString() + ' is the most.' : '';
   const radio = document.querySelector('input[name=volume][value=custom]'); if (radio) radio.checked = true;
 }));
 
@@ -651,4 +655,5 @@ document.querySelectorAll('select[data-chips]').forEach(sel => {
   });
   sel.addEventListener('change', paint); paint();
   const wrap = sel.closest('.an-sel') || sel; wrap.classList.add('has-chips'); wrap.after(box);
+  wrap.inert = true;                         // the hidden list keeps the value, but a phone can no longer jump to it and pop it open
 });

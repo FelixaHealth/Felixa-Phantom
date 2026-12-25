@@ -2461,7 +2461,7 @@ summary.ia::-webkit-details-marker{display:none}
 .along-list blockquote{margin:0;overflow-wrap:anywhere}.along-list small{color:var(--muted)}.along-note{font-weight:600}
 
 /* Timeframe and Volume: round choices in the colour of the window, one big number field, calm cards */
-.an-sel.has-chips{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.an-sel.has-chips{visibility:hidden;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .an-win .an-chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border:1px solid #efe7d6;border-radius:14px;background:#fffefb}
 .an-win .an-chip{min-height:40px;padding:0 16px;border:1.5px solid color-mix(in srgb,var(--wc,#dc9114) 40%,#fff);border-radius:999px;background:var(--wcs,#fff3d1);color:var(--wcd,#7a4a00);font:inherit;font-size:15px;font-weight:650;cursor:pointer;transition:background .15s,border-color .15s}
 .an-win .an-chip:hover:not(:disabled){border-color:var(--wc,#dc9114)}
@@ -2555,7 +2555,7 @@ html body .sidebar .side-nav>.side-link.sx-insights.on{background:var(--sx-activ
 .stage .an-flow .an-ft{font-family:var(--mono);background:rgba(255,255,255,.05);border-color:rgba(224,179,84,.45);color:#d8d1bd}
 .stage .an-flow .an-ft.done{background:rgba(224,179,84,.16);border-color:var(--gold);color:var(--gold)}
 .stage .an-flow .an-ft .an-fn{background:transparent;color:inherit;border:1px solid currentColor}
-.stage .an-flow .an-ft[aria-selected=true]{background:var(--gold)!important;border-color:var(--gold);box-shadow:none;color:#17120a!important;text-transform:uppercase;letter-spacing:.1em}
+.stage .an-flow .an-ft[aria-selected=true]{background:var(--gold)!important;border-color:var(--gold);box-shadow:none;color:#17120a!important;text-transform:uppercase;letter-spacing:.02em}
 .stage .an-flow .an-ft:focus-visible{outline:2px solid var(--soft);outline-offset:1px}
 .stage .an-flow .an-nav{position:sticky;bottom:0;box-sizing:border-box;z-index:70;margin-top:10px;padding:10px 12px;gap:10px;background:var(--hud);border-top:2px solid var(--gold);border-radius:0 0 14px 14px}
 .stage .an-flow .an-nb{height:44px;padding:0 18px;border:1px solid rgba(224,179,84,.6);border-radius:10px;background:transparent;color:var(--soft);font-weight:700}
@@ -2569,18 +2569,11 @@ html body .sidebar .side-nav>.side-link.sx-insights.on{background:var(--sx-activ
 @keyframes an-blink{0%,100%{box-shadow:0 0 0 0 rgba(255,170,0,.9)}50%{box-shadow:0 0 0 7px rgba(255,170,0,.14)}}
 @media(prefers-reduced-motion:reduce){.stage .an-flow .an-nb.pri,.stage .an-flow .an-run,.stage .an-flow .sp-choose{animation:none!important}}
 body:has(.stage.analytics) .help-fab{bottom:84px;z-index:70}
-body:has(.stage.analytics) .appbar .wp-pick .ic{color:#e0b354}
 .stage .an-flow[data-has-source="0"][data-step="1"] .an-nb.pri:not([disabled]){animation:none;background:transparent;border:1px solid rgba(224,179,84,.6);color:#f1f4e8}
-body:has(.stage.analytics) .appbar{background:#1b2619;border-color:#1b2619}
-body:has(.stage.analytics) .appbar .menu-btn,body:has(.stage.analytics) .appbar .top-mode,body:has(.stage.analytics) .appbar .top-mic,body:has(.stage.analytics) .appbar .wp-pick label{background:transparent;border:1px solid #e0b354;color:#e0b354;box-shadow:none}
-body:has(.stage.analytics) .appbar .wp-pick select{background:transparent;color:#f1f4e8}
-body:has(.stage.analytics) .appbar .wp-pick option{color:#242e22;background:#fff}
-body:has(.stage.analytics) .appbar .top-mic::after{box-shadow:0 0 0 2px #1b2619}
 @media(max-width:720px){
 .stage .an-flow .an-nav{position:fixed;left:0;right:0;margin:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .stage.analytics{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-body:has(.stage.analytics) main.page{padding-top:0}
-.stage.analytics .an-head,.stage .an-flow .an-fts{border-radius:0;margin-inline:calc(50% - 50vw)}
+body:has(.stage.analytics) main.page{padding-top:10px}
 .stage .an-flow .an-nav{border-radius:0}
 }
 @media screen{:root:not([data-theme="dark"]) body:has(.stage.analytics){background:#f4efe1}
@@ -2598,3 +2591,10 @@ body:has(.stage.analytics) main.page{padding-top:0}
 .stage .an-flow .an-win .an-sub>label:has(input[type=number]){flex:0 1 auto}
 /* the floating logo in the menu is round */
 .sidebar .sx-logo{border-radius:50%}
+.stage .an-flow .an-vol-note{flex:1 1 100%;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--scd)}.stage .an-flow .an-vol-note:empty{display:none}
+@media screen{:root[data-theme="dark"] .stage .an-flow .an-vol-note{color:#e6c878}}
+/* step names fit whole on phones: the open step's number and name; done steps keep their gold tint */
+@media(max-width:720px){.stage .an-flow .an-ft{font-size:12.5px;gap:4px}.stage .an-flow .an-ft[aria-selected=true]{letter-spacing:0;padding:0 6px}.stage .an-flow .an-ft[aria-selected=true] .an-fs{display:none}.stage .an-flow .an-ft:not([aria-selected=true]){padding:0 6px}}
+@media(max-width:420px){.stage .an-flow .an-ft .an-fs{display:none}}
+/* the menu: an arrow says "this opens a page" */
+html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;height:7px;flex:none;border:solid var(--sx-muted);border-width:0 1.8px 1.8px 0;transform:rotate(-45deg)}
