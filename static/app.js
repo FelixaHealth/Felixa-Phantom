@@ -305,7 +305,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   paint();
 })();
 
-// Side menu: Results and Settings fold and open ("Collapse all" / "Expand all" does both), and the floating Felixa logo plays or pauses (paused when the person asks the browser for less motion).
+// Side menu: Results, Live and Settings fold and open ("Collapse all" / "Expand all" does both), and the floating Felixa logo plays or pauses (paused when the person asks the browser for less motion).
 (() => {
   const side = document.getElementById('side'), all = document.getElementById('sx-all'); if (!side || !all) return;
   const heads = [...side.querySelectorAll('.sx-gt')];
