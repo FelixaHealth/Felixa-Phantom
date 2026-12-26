@@ -72,7 +72,7 @@ SENSITIVITY_PROMPTS = {
 - Flag: any profanity, mild insults, rude dismissals, negative tone
 - Very strict — when in doubt, mark as unfriendly""",
 }
-SENSITIVITY_LABELS = {'low': 'Low (adult / gaming)', 'medium': 'Medium (general)', 'high': 'High (kids / family)'}
+SENSITIVITY_LABELS = {'low': 'Relaxed', 'medium': 'Normal', 'high': 'Strict'}
 
 TOX_KEYS = ('insults', 'harassment', 'threats', 'hate_speech', 'bullying', 'profanity', 'spam')
 FLAG_TYPES = ('insult', 'harassment', 'threat', 'hate_speech', 'bullying', 'profanity', 'spam', 'other')

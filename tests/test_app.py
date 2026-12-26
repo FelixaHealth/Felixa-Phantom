@@ -4318,7 +4318,7 @@ class Workplaces(AppCase):
         self.assertEqual(self.post(aid, 'check/5', vibe_sensitivity='extreme').headers['location'], f'/analysis/{aid}/check/5')
         self.assertEqual(self.store.get_analysis(aid)['vibe_sensitivity'], 'high')
         summary = self.client.get(f'/analysis/{aid}/check/6').text
-        for needle in ('All of them', 'Names replaced', '2026-03-02 to 2026-03-05', 'High (kids / family)', '76 added'):
+        for needle in ('All of them', 'Names replaced', '2026-03-02 to 2026-03-05', 'Strict', '76 added'):
             self.assertIn(needle, summary)
 
     def test_a_number_the_person_types_is_the_volume(self):

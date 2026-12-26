@@ -4,6 +4,8 @@ import pathlib
 import sys
 import unittest
 
+import workplace
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tests'))
@@ -248,6 +250,18 @@ class Analytics(AppCase):
         self.assertIn(f'data-results-url="/analysis/{aid}/results"', page)
         js = (self.app.BASE_DIR / 'static' / 'run.js').read_text()
         self.assertIn('location.href = results', js)
+
+
+class Audience(unittest.TestCase):
+    """The level an audience calls for: the same rule as Hermit."""
+
+    def test_the_level_follows_the_age_group_and_the_environment(self):
+        for age, env, level in (('ad', 'games', 'medium'), ('t', 'games', 'high'), ('u13', 'creative', 'high'), ('ad', 'creative', 'low'),
+                                ('ad', 'learn', 'high'), ('unk', 'creative', 'high')):
+            self.assertEqual(workplace.recommend(age, env), level, (age, env))
+        self.assertEqual(workplace.default_env('Gaming', 'Online community'), 'games')
+        self.assertEqual(workplace.default_env('', 'Team'), 'work')
+        self.assertEqual(workplace.default_env('Something typed', 'Chat'), 'social')
 
 
 if __name__ == '__main__':
