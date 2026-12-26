@@ -3,11 +3,14 @@
 // The same file is served by Felixa Hermit (engine/server/ptb_app/voice_report.js).
 
 const KINDS = [
-  ['Threat', 5, /\b(i( will|'ll) (find|kill|hurt) you|you('re| are) dead|watch your back|you('ll| will) regret|kill yourself|kys)\b/i],
-  ['Insult', 3, /\b(idiots?|stupid|dumb|morons?|loser|trash|garbage|useless|clown|noob|pathetic|worthless|jerk|asshole|bitch|waste of space|nobody likes you|everyone hates you|you('re| are) a joke)\b/i],
-  ['Hostile words', 2, /\b(shut up|get lost|piss off|screw you|fuck you|hate you|fight me|how dare you|you should be ashamed|what('s| is) wrong with you)\b/i],
-  ['Blaming', 1, /\b(you always|you never|your fault|because of you)\b/i],
-  ['Swearing', 1, /\b(fuck(ing)?|bullshit|wtf)\b/i],
+  // the word lists of Phantom's reader (rules.py, taunts.py) joined with the first live list
+  ['Threat', 5, /\b(i( will|'ll) (find|kill|hurt|destroy|crush) you|you('re| are) dead|watch your back|you('ll| will) regret|kill yourself|kys)\b/i],
+  ['Insult', 3, /\b(idiot(s|ic)?|stupid|dumb(ass)?|morons?|losers?|trash|garbage|useless|clowns?|noobs?|pathetic|worthless|jerks?|assholes?|bitch|disgusting|subhuman|vermin|uninstall|waste of space|you('re| are) a joke|you('re| are) the problem)\b/i],
+  ['Hostile words', 2, /\b(shut up|get lost|go away(?! (for|on|next|this|to|from|with)\b)|back off|piss off|screw you|fuck you|hate you|fight me|how dare you|you should be ashamed|shame on you|what('s| is) wrong with you|nobody likes you|no one likes you|everyone hates you|nobody wants you|you have no friends|everyone laughs at you|leave (this|the) (server|team|group)|go back to your country|report you|nobody asked|who asked|stop talking)\b/i],
+  ['Blaming', 1, /\b(you always|you never|your fault|because of you|you people)\b/i],
+  ['Put-down', 1, /\b(whatever you say|typical|ridiculous|what a genius|good job,? genius|nice going|thanks for nothing|wow,? so helpful|do you even (care|listen)|you('re| are) being (a child|childish)|not my problem|who cares|i don'?t care|i know better|someone had to say it|must be nice)\b/i],
+  ['Frustration', 1, /\b(sick of|fed up|furious|i('m| am) (so )?(angry|mad|done)|so annoying|driving me (crazy|mad)|losing my (mind|temper)|can'?t believe|for god'?s? sake)\b/i],
+  ['Swearing', 1, /\b(fuck(ing|ed)?|bullshit|shit(ty)?|wtf|damn(ed)?|crap|hell no|piss(ed)?|sucks?)\b/i],
 ];
 const CALM = [
   ['Apology', /\b(i('m| am) (so )?sorry|i apologi[sz]e|my bad|my fault|forgive me)\b/i],
