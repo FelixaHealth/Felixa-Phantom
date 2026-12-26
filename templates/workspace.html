@@ -1,10 +1,10 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_look.html" import chip, picker %}{% block title %}Felixa Phantom — {{ a.person_name or 'Community' }}{% endblock %}
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_look.html" import chip, picker %}{% block title %}Felixa Phantom — {{ a.person_name or 'Environment' }}{% endblock %}
 {% block content %}
 {% set busy = job and job.status in ['queued','running'] %}
 <div class="shell"><div class="stage">
-<section class="wp-head wp-one"><span class="wp-ic lk-big">{{ chip(a.icon, a.color) }}</span><div><div class="wp-title"><h1>{{ a.person_name or 'Community' }}</h1><button type="button" class="ib ia" data-dialog="wp-look" aria-label="Change the name, icon and colour" title="Change the name, icon and colour">{{ icon('pen') }}</button></div><p class="og-crumbs"><a href="/organization">{{ org_name() or 'Organization' }}</a><span aria-hidden="true"> › </span>{% if a.platform %}{{ pf_tile(a.platform, 20) }} {{ communities.get(a.platform).label }}{% else %}Community{% endif %}</p></div>
+<section class="wp-head wp-one"><span class="wp-ic lk-big">{{ chip(a.icon, a.color) }}</span><div><div class="wp-title"><h1>{{ a.person_name or 'Environment' }}</h1><button type="button" class="ib ia" data-dialog="wp-look" aria-label="Change the name, icon and colour" title="Change the name, icon and colour">{{ icon('pen') }}</button></div><p class="og-crumbs"><a href="/organization">{{ org_name() or 'Organization' }}</a><span aria-hidden="true"> › </span>{% if a.platform %}{{ pf_tile(a.platform, 20) }} {{ communities.get(a.platform).label }}{% else %}Environment{% endif %}</p></div>
 </section>
-<nav class="tabs wp-tabs" role="tablist" aria-label="Parts of the community" data-tabs>
+<nav class="tabs wp-tabs" role="tablist" aria-label="Parts of the environment" data-tabs>
 <a class="tab on" role="tab" href="#tab-overview"><span>Overview</span></a><a class="tab" role="tab" href="#tab-data"><span>Data</span></a></nav>
 
 {% if job and not (job.status == 'complete' and not job.message.startswith(with_problems)) %}{% set partial = job.status == 'complete' and job.message.startswith(with_problems) %}{% set problem = partial or job.status == 'failed' %}<section class="panel{% if problem %} job-problem{% endif %}" role="status" aria-live="polite"><div class="eyebrow">{{ 'Vibe Check' if job.kind=='vibe' else 'Analysis' }} · <span id="job-state">{{ 'Partly complete' if partial else job.status|title }}</span></div>{% if problem %}<h2>{{ with_problems if partial else 'This task did not finish' }}</h2><p id="job-message">{{ (job.message[with_problems|length + 1:] if partial else job.message)|trim }}</p>{% else %}<h2 id="job-message">{{ job.message }}</h2>{% if job.status == 'complete' %}<p><a data-act="chart" class="btn primary" href="/analysis/{{ a.id }}/results">{{ icon('chart') }} Open the results</a></p>{% endif %}{% endif %}{% if busy %}<p>You can leave this page and return later. Progress updates automatically.</p><form method="post" action="/analysis/{{ a.id }}/cancel"><button class="btn" data-act="x">Cancel this task</button></form><p><button data-act="eye" class="btn" type="button" data-run-show>Show the progress window</button></p>{% endif %}</section>{% endif %}
@@ -13,7 +13,7 @@
 
 <div class="tabpanel" id="tab-overview" role="tabpanel">
 <div class="wp-grid">
-<section class="hcard wp-org"><h2>{{ a.person_name or 'Untitled community' }}</h2><p class="wp-sub">{{ [a.subject_type, a.person_role, a.channel]|select|join(' · ') or 'No details yet' }}</p>
+<section class="hcard wp-org"><h2>{{ a.person_name or 'Untitled environment' }}</h2><p class="wp-sub">{{ [a.subject_type, a.person_role, a.channel]|select|join(' · ') or 'No details yet' }}</p>
 <dl class="wp-rows">
 <div><dt>{{ icon('users') }}<span>People</span></dt><dd>{{ a.members or 'Not set' }}</dd></div>
 {% if a.time_zone %}<div><dt>{{ icon('clock') }}<span>Time zone</span></dt><dd>{{ a.time_zone }}</dd></div>{% endif %}
@@ -25,7 +25,7 @@
 <a class="hcard wp-latest" href="{{ '/analysis/%d/results'|format(a.id) if has_results else '#new' }}"><span class="hc-ic big">{{ icon('chart') }}</span><div><h2>Latest Analysis</h2><small>{{ last_when or ('Messages loaded, not analysed yet' if units_n else 'Nothing analysed yet') }}</small></div>
 <span class="chip-lvl {{ 'tone-good' if has_results else ('tone-warn' if busy else 'tone-warn') }}">{% if busy %}Running{% elif has_results %}{{ icon('check') }} Completed{% else %}Not run{% endif %}</span><span class="bd-go">{{ icon('chevron') }}</span></a>
 </div></div>
-<section class="panel inline-edit-panel" id="edit"><details class="edit-fold" id="edit-details"{% if edit_open %} open{% endif %}><summary data-act="gear" class="btn">{{ icon('target') }} Community settings</summary>{% include "_edit_form.html" %}</details></section>
+<section class="panel inline-edit-panel" id="edit"><details class="edit-fold" id="edit-details"{% if edit_open %} open{% endif %}><summary data-act="gear" class="btn">{{ icon('target') }} Environment settings</summary>{% include "_edit_form.html" %}</details></section>
 
 </div>
 <div class="tabpanel" id="tab-data" role="tabpanel" hidden>
@@ -35,7 +35,7 @@
 <form method="post" action="/analysis/{{ a.id }}/check/new" class="nr-ask"><p>Replace messages and report?</p>
 <button type="button" class="ib nr-info" data-dialog="keep-info" aria-label="What stays" title="What stays">i</button>
 <button data-act="check" class="btn primary">Yes, start new analytics</button></form>
-<dialog class="wp-dialog" id="keep-info" aria-labelledby="keep-info-h"><div class="nr-help"><h2 id="keep-info-h">What stays</h2><p>New analytics replaces the messages and the report you have now. Download the PDF or CSV first if you need a copy. The community details and the numbers of earlier checks (scores and counts, never messages, names or file names) stay, so the trend carries on.</p>
+<dialog class="wp-dialog" id="keep-info" aria-labelledby="keep-info-h"><div class="nr-help"><h2 id="keep-info-h">What stays</h2><p>New analytics replaces the messages and the report you have now. Download the PDF or CSV first if you need a copy. The environment details and the numbers of earlier checks (scores and counts, never messages, names or file names) stay, so the trend carries on.</p>
 <div class="wd-act"><button type="button" class="btn" data-close data-act="x">Close</button></div></div></dialog></details>
 {% else %}<form method="post" action="/analysis/{{ a.id }}/check/new"><button data-act="plus" class="btn primary large">{{ icon('plus') }} New</button></form>{% endif %}</section>
 

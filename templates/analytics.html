@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_icons.html" import icon, dropzone %}{% block title %}Felixa Phantom — Analytics{% endblock %}
 {% block content %}
 <div class="stage analytics">
-<section class="an-head"><span class="an-ic">{{ icon('chart') }}</span><div><h1>New analysis</h1><p class="an-status">Phantom · <span data-at>1/5</span> · <b data-doing>Choose your chat</b></p></div></section>
+<section class="an-head"><span class="an-ic">{{ icon('chart') }}</span><div><h1>New analysis</h1><p class="an-status"><span class="an-app">Phantom · </span><span data-at>1/5</span> · <b data-doing>Choose your chat</b></p></div></section>
 {% include "_file_check.html" %}
 <script src="/static/voice-browser.js?v={{ asset_v }}" defer></script>
 {% macro win(id, c, ic, title, lead) %}<dialog class="an-win" id="{{ id }}" data-c="{{ c }}" data-key="{{ c }}" aria-labelledby="{{ id }}-t">

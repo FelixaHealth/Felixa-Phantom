@@ -5,19 +5,19 @@
 {% block content %}
 {{ assets|safe }}
 <div class="shell"><div class="stage og vc">
-<section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ lu('git-compare', 26) }}</span></span><div><div class="wp-title"><h1>Competitive analysis</h1></div><p>Put communities side by side, or one timeframe against another. Each score is also read against that community's own usual level.</p></div></section>
+<section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ lu('git-compare', 26) }}</span></span><div><div class="wp-title"><h1>Competitive analysis</h1></div><p>Put environments side by side, or one timeframe against another. Each score is also read against that environment's own usual level.</p></div></section>
 
 
 <nav class="cm-bar" aria-label="What to compare">
-<div class="cm-grp"><span>Compare</span><div class="cm-seg"><a href="{{ link(mode='communities') }}"{% if mode == 'communities' %} class="on" aria-current="page"{% endif %}>Communities</a><a href="{{ link(mode='timeframes') }}"{% if mode == 'timeframes' %} class="on" aria-current="page"{% endif %}>Timeframes</a></div></div>
+<div class="cm-grp"><span>Compare</span><div class="cm-seg"><a href="{{ link(mode='communities') }}"{% if mode == 'communities' %} class="on" aria-current="page"{% endif %}>Environments</a><a href="{{ link(mode='timeframes') }}"{% if mode == 'timeframes' %} class="on" aria-current="page"{% endif %}>Timeframes</a></div></div>
 <div class="cm-grp"><span>Timeframe</span><div class="cm-seg">{% for d, lab in periods %}<a href="{{ link(days=d) }}"{% if days == d %} class="on" aria-current="true"{% endif %}>{{ lab }}</a>{% endfor %}</div></div>
 <div class="cm-grp"><span>Against</span><div class="cm-seg"><a href="{{ link(against='previous') }}"{% if against == 'previous' %} class="on" aria-current="true"{% endif %}>Previous period</a><a href="{{ link(against='year') }}"{% if against == 'year' %} class="on" aria-current="true"{% endif %}>Same period last year</a></div></div>
 </nav>
 
-{% if not cards %}<section class="panel"><p>There are no communities to compare yet.</p><a class="btn primary" href="/communities/new" data-act="plus">Add a community</a></section>
+{% if not cards %}<section class="panel"><p>There are no environments to compare yet.</p><a class="btn primary" href="/communities/new" data-act="plus">Add an environment</a></section>
 {% elif mode == 'communities' %}
-{% if t3d %}<section class="hcard cm-card"><h2>Health score, this period against the one before</h2><p class="small-note">One pair of bars for each community.</p>{{ bars3d(t3d, 'Health score of each community, now and in the period before', ['Period before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
-<section class="hcard cm-card"><div class="table-wrap cm-wide"><table class="cm-table"><caption class="sr-only">The last {{ days }} days of each community, with the change against the period before</caption>
+{% if t3d %}<section class="hcard cm-card"><h2>Health score, this period against the one before</h2><p class="small-note">One pair of bars for each environment.</p>{{ bars3d(t3d, 'Health score of each environment, now and in the period before', ['Period before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
+<section class="hcard cm-card"><div class="table-wrap cm-wide"><table class="cm-table"><caption class="sr-only">The last {{ days }} days of each environment, with the change against the period before</caption>
 <thead><tr><th scope="col">Last {{ days }} days<br><small>change against the {{ 'same dates a year earlier' if against == 'year' else 'period before' }}</small></th>{% for c in comp %}<th scope="col"><span class="cm-head">{{ pf_tile(c.platform, 28)|safe }}<a href="/analysis/{{ c.aid }}/results">{{ c.name }}</a></span><a class="cm-db" href="/database?open={{ c.aid }}">{{ lu('database', 13) }}In the database</a></th>{% endfor %}</tr></thead>
 <tbody>{% for key, label, ic, up, dec, suf in measures %}<tr><th scope="row"><span class="cm-m">{{ lu(ic, 20) }}{{ label }}</span></th>{% for c in comp %}<td>{{ num(key, c.now[key], dec, suf) }}<div>{{ dv(key, c.diff[key]) }}</div></td>{% endfor %}</tr>{% endfor %}
 <tr class="cm-usual"><th scope="row"><span class="cm-m">{{ lu('scale', 20) }}Against its own usual<br><small>Health score</small></span></th>{% for c in comp %}<td>{{ usual(c) }}</td>{% endfor %}</tr></tbody></table></div>
@@ -25,7 +25,7 @@
 <ul>{% for key, label, ic, up, dec, suf in measures %}<li><span class="cmt-ic sm">{{ lu(ic, 18) }}</span><b class="cmc-lab">{{ label }}</b><span class="cmc-v">{{ num(key, c.now[key], dec, suf) }}</span><span class="cmt-d">{{ dv(key, c.diff[key]) }}</span></li>{% endfor %}
 <li class="cmc-usual"><span class="cmt-ic sm">{{ lu('scale', 18) }}</span><b class="cmc-lab">Against its own usual</b><span class="cmc-u">{{ usual(c) }}</span></li></ul></article>{% endfor %}</div>
 {% if not any_data %}<p class="small-note">No check fell inside the last {{ days }} days. Run a check, or choose a longer timeframe.</p>{% endif %}</section>
-<section class="hcard cm-card"><h2>Health score over time</h2><p class="small-note">One line for each community, one point for each check.</p>{{ chart|safe }}</section>
+<section class="hcard cm-card"><h2>Health score over time</h2><p class="small-note">One line for each environment, one point for each check.</p>{{ chart|safe }}</section>
 {% else %}
 {% if t3d %}<section class="hcard cm-card"><h2>The two timeframes in 3D</h2><p class="small-note">Each bar is a share of its own scale: the health score out of 100, the Vibe Check out of 10.</p>{{ bars3d(t3d, 'Health score and Vibe Check in the two timeframes', ['Before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
 <section class="hcard cm-card"><form method="get" action="/compare" class="cm-pick"><input type="hidden" name="mode" value="timeframes"><input type="hidden" name="days" value="{{ days }}"><input type="hidden" name="against" value="{{ against }}">

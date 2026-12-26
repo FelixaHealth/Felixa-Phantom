@@ -13,13 +13,13 @@
 .bad{color:#ffb3a8}button[disabled]{opacity:.5;cursor:wait}
 `;
   var CATALOGUE = [
-['Vibe Check','A snapshot of the overall mood of your community\u2019s conversations.'],
+['Vibe Check','A snapshot of the overall mood of your environment\u2019s conversations.'],
 ['Sentiment','A breakdown of messages by positive, neutral and negative tone.'],
 ['Heated language','Exchanges flagged for increasingly intense or hostile language.'],
 ['Empathy','Examples of replies that acknowledge someone\u2019s feelings or offer support.'],
 ['Badges & Alerts','Badges highlighting positive interactions and alerts for exchanges that may need attention.'],
 ['High Risk','Messages flagged for possible serious concerns, such as threats or discriminatory language, for you to review.'],
-['Report','A community report summarizing key findings from the conversations reviewed.']];
+['Report','An environment report summarizing key findings from the conversations reviewed.']];
   var KEYS = { 'Vibe Check': 'vibe', 'Sentiment': 'sentiment', 'Heated language': 'heated', 'Empathy': 'empathy', 'Badges & Alerts': 'badges', 'High Risk': 'highrisk', 'Report': 'pdf' };
   var GOALS = ['Trust & Safety', 'Gaming', 'Online community', 'Research', 'Relationships', 'Other'];
   var host = null;
@@ -37,13 +37,13 @@
 <label class=field>E-mail address <b>*</b><input name=email autocomplete=off type=email required pattern=".+@.+\\..+"></label>
 <hr><h2>What are your goals?</h2><p>Select all that apply.</p><div class=goals id=goals></div>
 <label hidden id=extra style="margin-top:16px">Tell us about your goal<textarea name=detail rows=3 disabled></textarea></label>
-<hr><h2 id="sizeQ">How many people are in your group or community?</h2>
+<hr><h2 id="sizeQ">How many people are in your group or environment?</h2>
 <div class="goals sizes" role="radiogroup" aria-labelledby="sizeQ"><label class="pick"><input type="radio" name="size" value="0\u20135">0\u20135</label><label class="pick"><input type="radio" name="size" value="6\u201320">6\u201320</label><label class="pick"><input type="radio" name="size" value="21\u2013100">21\u2013100</label><label class="pick"><input type="radio" name="size" value="101+">101+</label></div>
-<label class="field" id="exact" hidden>Estimated number of people <small>Optional for larger communities</small><input disabled type="number" min="101" step="1" name="estimate" inputmode="numeric" placeholder="e.g. 1,000"></label>
+<label class="field" id="exact" hidden>Estimated number of people <small>Optional for larger environments</small><input disabled type="number" min="101" step="1" name="estimate" inputmode="numeric" placeholder="e.g. 1,000"></label>
 <hr><h2>Admin access</h2>
 <label class="field">How many people will use Phantom as admins?<input name="admins" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 2"></label>
 <label class="field">How many devices will they use in total?<input name="devices" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 3"></label></section>
-<section><div class=row><h2>What would you like to receive?</h2><output id=count aria-live=polite></output></div><p>Choose each feature you want to request.</p><div id=list></div><aside><b>Community privacy</b><br>Please leave member names, user IDs and private messages out of this request.</aside></section>
+<section><div class=row><h2>What would you like to receive?</h2><output id=count aria-live=polite></output></div><p>Choose each feature you want to request.</p><div id=list></div><aside><b>Environment privacy</b><br>Please leave member names, user IDs and private messages out of this request.</aside></section>
 <footer><small role="status" id="statusText"></small><button type="submit">Send</button></footer></form>` + '</div></div>';
     document.body.appendChild(host); document.documentElement.style.overflow = 'hidden';
     var $ = function (q) { return root.querySelector(q); };

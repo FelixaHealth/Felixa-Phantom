@@ -756,3 +756,9 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
   scan();
 })();
+
+/* which environment this analysis is for: the picker sits in the title row */
+(function () {
+  const head = document.querySelector('.stage.analytics .an-head'), pick = document.querySelector('.appbar .wp-pick');
+  if (head && pick) head.append(pick);
+})();

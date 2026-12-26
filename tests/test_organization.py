@@ -125,7 +125,7 @@ class Pages(AppCase):
         for p in communities.PLATFORMS:
             self.assertIn(f'value="{p["key"]}"', page)
         self.assertIn('action="/communities/new"', page)
-        self.assertIn('Public communities', page)
+        self.assertIn('Public environments', page)
         self.assertIn('Customer conversations', page)
         self.assertIn('checked', self.client.get('/communities/new?platform=reddit').text.split('value="reddit"')[1][:40])
 
@@ -147,7 +147,7 @@ class Pages(AppCase):
         a = self.store.create_community('Felixa server', 'discord')
         b = self.store.create_community('Felixa subreddit', 'reddit')
         page = self.client.get('/organization').text
-        for needle in ('Felixa server', 'Felixa subreddit', 'Communities', 'Add community', 'Messages', 'Folders'):
+        for needle in ('Felixa server', 'Felixa subreddit', 'Environments', 'Add environment', 'Messages', 'Folders'):
             self.assertIn(needle, page, needle)
         self.assertIn(f'/analysis/{a}/workspace#edit', page)      # each row opens into its details (the arrow)
         self.assertIn(f'/analysis/{b}/workspace#edit', page)
@@ -221,7 +221,7 @@ class Pages(AppCase):
         for w in self.store.workplace_names(limit=500):
             self.store.delete_analysis(w['id'])
         page = self.client.get('/compare').text
-        self.assertIn('There are no communities to compare yet.', page)
+        self.assertIn('There are no environments to compare yet.', page)
 
     def test_the_side_menu_leads_to_the_organization_the_community_and_the_comparison(self):
         self.new_analysis(name='Menu test')

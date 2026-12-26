@@ -2876,3 +2876,15 @@ html body .dcp h1{color:#fff;margin:6px 0 8px;font-size:30px;line-height:1.15}ht
   .stage .au .au-row:first-child .pick:nth-of-type(2){flex:1 1 0;width:0}
 }
 @media(max-width:720px){.stage .an-flow .pick button{font-size:13px!important}.stage .an-flow .sp-head h3{white-space:nowrap;flex:none}.stage .an-flow .sp-head .pick{flex:1 1 0}}
+/* the title row carries the environment */
+.stage.analytics .an-head>div{min-width:0}
+.stage.analytics .an-head .wp-pick{margin:0 0 0 auto;min-width:0;flex:0 1 auto}
+.stage.analytics .an-head .wp-pick label{display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 12px;border:1px solid #d7ccb4;border-radius:999px;background:#fffdf6;color:#2b2406}
+.stage.analytics .an-head .wp-pick .ic{width:18px;height:18px;flex:none}
+.stage.analytics .an-head .wp-pick select{width:100%;max-width:240px;min-width:0;height:34px;min-height:34px;margin:0;padding:0 22px 0 0;border:0;background-color:transparent;box-shadow:none;color:inherit;font:700 14px/1 var(--sans);text-overflow:ellipsis}
+@media screen{:root[data-theme="dark"] .stage.analytics .an-head .wp-pick label{background:#1f1d10;border-color:#6d5d2a;color:#f6e9bd}}
+@media(max-width:700px){.stage.analytics .an-head .wp-pick label{max-width:132px;padding:0 2px 0 8px;gap:5px}.stage.analytics .an-head .wp-pick select{font-size:13px}.stage.analytics .an-app{display:none}}
+@media(max-width:700px){.stage.analytics .an-head .wp-pick label{max-width:150px!important}.stage.analytics .an-head .wp-pick .ic{display:none}}
+@media(max-width:700px){.stage.analytics .an-head .an-status{white-space:nowrap}.stage.analytics .an-head>div{flex:1 0 auto}.stage.analytics .an-head .wp-pick{flex:1 1 0!important;width:0}.stage.analytics .an-head .wp-pick label{width:100%}}
+/* phones: the line under the title repeats the open tab, so the environment gets that room */
+@media(max-width:700px){.stage.analytics .an-head .an-status{display:none!important}.stage.analytics .an-head>div{flex:0 0 auto}.stage.analytics .an-head .wp-pick{flex:1 1 0!important}.stage.analytics .an-head .wp-pick label{max-width:none!important;margin-left:auto}}

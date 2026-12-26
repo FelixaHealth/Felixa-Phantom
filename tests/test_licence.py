@@ -262,7 +262,7 @@ class Licence(VaultCase):
             client.post('/vault/signup', json={'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU', 'profile': 'x'})
         self.assertNotIn('profile', call.call_args[0][0])                                  # only an object passes
         js = client.get('/static/felixa-form.js')
-        self.assertEqual(js.status_code, 200); self.assertIn('Free trial', js.text); self.assertIn('Request access', js.text); self.assertIn('Community privacy', js.text)
+        self.assertEqual(js.status_code, 200); self.assertIn('Free trial', js.text); self.assertIn('Request access', js.text); self.assertIn('Environment privacy', js.text)
         self.assertIn('/static/felixa-form.js', client.get('/vault/open').text)
 
     def test_a_trial_gets_a_code_from_the_master_and_the_first_login_is_made_with_the_device_token(self):
