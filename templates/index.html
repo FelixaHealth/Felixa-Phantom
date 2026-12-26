@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Home{% endblock %}
 {% macro chip(m) %}<span class="chip-lvl tone-{{ m.tone }}">{{ m.chip }}</span>{% endmacro %}
 {% block content %}
-<div class="home">
+<div class="home{% if cur %} results-hub{% endif %}">
 <div class="home-top">{% if cur %}<div><h1>{{ cur.name }}</h1><p>Your communication health at a glance.</p></div>{% else %}<div><h1>Welcome to Felixa</h1><p>See how people really communicate.</p></div>{% endif %}
 <div class="home-actions">
 <a data-act="plus" class="btn-gold" href="{% if cur %}{{ '/analysis/%d/analytics'|format(cur.id) }}{% else %}/new{% endif %}">{{ icon('plus') }}<span>New Analysis</span></a>

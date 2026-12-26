@@ -1,7 +1,7 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Ask Felixa{% endblock %}
+{% extends "base.html" %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Ask Felixa{% endblock %}
 {% block content %}
 <div class="stage ask-stage"><section class="dash-head"><div class="eyebrow">Ask Felixa{% if a %} · {{ a.person_name or 'Community' }}{% endif %}</div><h1>What would you like to understand?</h1>
-<p class="lead">Ask about your results in your own words. Felixa explains the numbers, the alerts and the next step, using only what this community's results show. It does not know who anyone is, and it never gives a verdict on a person.</p></section>
+{% call more() %}<p class="lead">Ask about your results in your own words. Felixa explains the numbers, the alerts and the next step, using only what this community's results show. It does not know who anyone is, and it never gives a verdict on a person.</p>{% endcall %}</section>
 {% if a and ready %}
 <section class="panel ask-box" data-ask data-aid="{{ aid }}">
 <div class="ask-log" id="ask-log" role="log" aria-live="polite" aria-label="Conversation with Felixa"></div>
