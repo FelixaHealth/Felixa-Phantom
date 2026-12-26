@@ -1,7 +1,7 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Add a community{% endblock %}
+{% extends "base.html" %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Add a community{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage og">
-<section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ icon('plus') }}</span></span><div><div class="wp-title"><h1>Add a community</h1></div><p>A community is any group of people who talk together. Three quick answers, then you bring in their conversations.</p></div></section>
+<section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ icon('plus') }}</span></span><div><div class="wp-title"><h1>Add a community</h1></div>{% call more() %}<p>A community is any group of people who talk together. Three quick answers, then you bring in their conversations.</p>{% endcall %}</div></section>
 <form method="post" action="/communities/new" class="np-form">
 <section class="hcard np-name"><h2 class="np-h"><b>1</b>What is it called?</h2><label class="field"><span class="sr-only">Name of the community</span><input name="name" value="{{ typed or '' }}" maxlength="200" placeholder="For example: Felixa server (leave empty to use the platform's name)" autocomplete="off"></label></section>
 <section class="hcard np-type"><h2 class="np-h" id="np-where"><b>2</b>Where do they talk?</h2><p class="np-err" id="np-err" role="alert" hidden>Pick where this community talks, then press Create community.</p>
@@ -11,7 +11,7 @@
 <section class="hcard np-conn"><h2 class="np-h"><b>3</b>How do the messages arrive?</h2><div class="np-two">
 <label class="np-opt"><input type="radio" name="connection" value="upload" checked><span class="np-box np-big"><span class="np-bic">{{ lu('file-up', 26) }}</span><span class="np-t"><b>Upload</b><small>Bring an export, paste a conversation or add a voice recording. Works for every community today.</small></span><span class="np-ck">{{ icon('check') }}</span></span></label>
 <label class="np-opt"><input type="radio" name="connection" value="live"><span class="np-box np-big"><span class="np-bic">{{ lu('radio', 26) }}</span><span class="np-t"><b>Live <em class="np-soon">Coming soon</em></b><small>Phantom reads new messages as they arrive. Discord and YouTube come first. Until then, uploading keeps working.</small></span><span class="np-ck">{{ icon('check') }}</span></span></label></div>
-<p class="small-note">Phantom replaces names with P1, P2… before anything is stored. After you create the community, open Source to expand the sources.</p>
+{% call more() %}<p class="small-note">Phantom replaces names with P1, P2… before anything is stored. After you create the community, open Source to expand the sources.</p>{% endcall %}
 <div class="actions np-act"><a class="btn" href="/organization" data-act="x">Cancel</a><button data-act="plus" class="btn primary large">{{ icon('plus') }} Create community</button></div></section>
 </form>
 </div></div>

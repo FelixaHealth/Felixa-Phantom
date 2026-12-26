@@ -428,7 +428,8 @@ class Journey(AppCase):
         report_folds.feed(page)
         self.assertEqual(len(report_folds.folds), page.count('<details'))                  # the parser saw every one
         self.assertIn('vc-table', [cls for cls, inside in report_folds.folds])             # the table twins are folds too
-        self.assertEqual([cls for cls, inside in report_folds.folds if not inside], [])    # every one is inside a .vc, where the script looks for it
+        self.assertEqual([cls for cls, inside in report_folds.folds if not inside and not str(cls).startswith('more')], [])    # every one is inside a .vc, where the script looks for it
+        self.assertIn("querySelectorAll('details.more:not([open])')", self.client.get('/static/app.js').text)    # and app.js opens the small "i" folds for paper
         self.assertEqual(page.count("addEventListener('beforeprint'"), 1)
         self.assertEqual(page.count('.vc details::details-content'), 1)
 

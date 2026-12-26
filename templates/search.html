@@ -1,8 +1,8 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Search{% endblock %}
+{% extends "base.html" %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Search{% endblock %}
 {% block content %}
 <div class="stage search-page">
 <section class="dash-head"><div class="eyebrow">Search</div><h1>{% if q %}Results for “{{ q }}”{% else %}Search{% endif %}</h1>
-<p class="lead">Communities, their reports and the messages stored for them. Everything is searched on this computer.</p></section>
+{% call more() %}<p class="lead">Communities, their reports and the messages stored for them. Everything is searched on this computer.</p>{% endcall %}</section>
 {% if not q %}<section class="panel"><p>Type a word in the box at the top and press Enter.</p></section>
 {% else %}
 <section class="panel"><div class="eyebrow">Communities and reports</div>
