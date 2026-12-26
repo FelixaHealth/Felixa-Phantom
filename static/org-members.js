@@ -34,7 +34,7 @@
       var rm = el('button', 'om-b del'); rm.type = 'button'; rm.setAttribute('aria-label', (waiting ? 'Cancel the invitation of ' : 'Remove ') + (m.name || m.email)); rm.appendChild(icon('trash'));
       rm.addEventListener('click', function () { if (window.confirm((waiting ? 'Cancel the invitation of ' : 'Remove ') + (m.name || m.email) + '?')) { change('remove', { email: m.email }); } });
       acts.appendChild(ed); acts.appendChild(rm);
-      var sw = el('div', 'sw-del'), yes = el('button', '', 'Remove'); yes.type = 'button'; yes.setAttribute('aria-label', 'Yes, ' + rm.getAttribute('aria-label')); yes.addEventListener('click', function () { change('remove', { email: m.email }); }); sw.appendChild(yes); li.appendChild(sw);
+      var sw = el('div', 'sw-form sw-org'), yes = el('button', 'sw-rm'); yes.type = 'button'; yes.hidden = true; yes.setAttribute('aria-label', rm.getAttribute('aria-label')); yes.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>'; yes.appendChild(document.createTextNode('Remove')); yes.addEventListener('click', function () { change('remove', { email: m.email }); }); sw.appendChild(yes); li.appendChild(sw);
     }
     li.appendChild(acts); return li;
   }
