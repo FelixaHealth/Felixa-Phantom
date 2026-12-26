@@ -3713,6 +3713,21 @@ body.app .an-rpanel .an-outside{display:flex;align-items:center;gap:8px;margin:0
 @media screen{:root[data-theme="dark"] .stage .an-flow .an-rpanel .an-sum :is(dt,dd).an-need{color:#ff6b5e!important}}
 /* Terms and Logout share one row */
 .side-row{display:flex;gap:4px}.sidebar .side-foot .side-row>*{flex:1 1 0;min-width:0}.side-row .side-form{display:flex}
+
+/* phones: the analysis lines up, as in Hermit. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
+@media screen and (max-width:700px){
+ body .stage .an-flow .an-nav{display:flex;align-items:center;gap:8px}
+ body .stage .an-flow .an-nav .an-nb[data-nav=back],body .stage .an-flow .an-nav .an-nb[data-nav=next],body .stage .an-flow .an-nav .an-actions{flex:0 0 auto;width:auto;min-width:104px!important}
+ body .stage .an-flow .an-nav .an-nb[data-nav=next],body .stage .an-flow .an-nav .an-actions{margin-left:auto!important}
+ body .stage .an-flow .an-nav .an-actions .an-run{flex:0 0 auto;width:auto;min-width:104px!important}
+ body .stage .an-flow .an-nav [hidden]{display:none}
+ body .stage .sp-card .sp-qa{display:grid;grid-template-columns:repeat(5,30px);gap:4px}
+ body .stage .sp-card .sp-qa>[data-way=u]{grid-column:1;grid-row:1}
+ body .stage .sp-card .sp-qa>[data-way=p]{grid-column:2;grid-row:1}
+ body .stage .sp-card .sp-qa>[data-way=t]{grid-column:3;grid-row:1}
+ body .stage .sp-card .sp-qa>[data-way=s]{grid-column:4;grid-row:1}
+ body .stage .sp-card .sp-qa>[data-way=c]{grid-column:5;grid-row:1}
+}
 .rec-heard{flex:none;align-self:stretch;margin:0;font-size:14px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;min-height:21px}
 .rec-heard b{margin-right:8px;padding:1px 8px;border-radius:999px;background:#2f8f57;color:#fff;font-size:13px}
 #vr-win .rec-calm[data-k=yellow]{background:#ffd21f;color:#2a2100;animation:none}#vr-win .rec-calm[data-k=yellow] b{color:#2a2100!important}#vr-win .rec-calm[data-k=red]{background:#c0392b;color:#fff;animation:vr-blink .8s ease-in-out infinite}
