@@ -1,4 +1,5 @@
-"""What the Radar screen draws: every message with its writer and how hot it is. Nothing new is read by a model; the levels come from the readings the other screens use."""
+"""What the Radar screen draws: for every message, which things were detected in it. The chat's own order is the time axis. Nothing new is read by a model;
+the readings are the ones the other screens use."""
 from __future__ import annotations
 
 import hermit_safety
@@ -6,7 +7,8 @@ import measures
 import safety_module
 import store
 
-LEVELS = ('Calm', 'Heated', 'Very heated', 'Toxic', 'High Risk')
+# name, and whether an analysis (the model's ratings) is needed to detect it
+KINDS = (('Heated', True), ('Conflict', True), ('Passive', True), ('Toxic', False), ('High Risk', False), ('Empathy', True))
 MAX_TEXT = 240
 
 
@@ -21,26 +23,16 @@ def _toxic_uids(units) -> set:
 
 
 def build(aid) -> dict:
-    """{'people': [names, busiest first], 'messages': [[person index, level 0..4, time, text]], 'rated': bool}."""
+    """{'kinds': [names], 'messages': [[found (one bit per kind), when, who, text]], 'rated': bool}."""
     units = store.units_for(aid) or []
-    ratings = {u['id']: u['ratings'] for u in store.rated_text_units(aid)}
+    rated = {u['id']: u for u in store.rated_units(aid)}
     flagged = safety_module.flagged_uids(aid) if units else set()
     toxic = _toxic_uids(units)
-    names = [str(u.get('sender') or u.get('actor_role') or 'speaker') for u in units]
-    count: dict = {}
-    for n in names:
-        count[n] = count.get(n, 0) + 1
-    people = sorted(count, key=lambda n: (-count[n], n))
-    place = {n: i for i, n in enumerate(people)}
     messages = []
-    for u, name in zip(units, names):
-        r = ratings.get(u['id'])
-        level = 0
-        if r and measures.message_flags(r)['heated']:
-            level = 2 if max((r.get(a) or 0) for a in (*measures.OVERT, 'Agitated')) >= 3 else 1
-        if u['id'] in toxic:
-            level = 3
-        if u['id'] in flagged:
-            level = 4
-        messages.append([place[name], level, str(u.get('timestamp') or '')[11:16], ' '.join(str(u.get('text') or '').split())[:MAX_TEXT]])
-    return {'people': people, 'messages': messages, 'rated': bool(ratings)}
+    for u in units:
+        r = rated.get(u['id'])
+        f = measures.message_flags(r['ratings'], r.get('tracks')) if r else {}
+        found = (f.get('heated'), f.get('hostile'), f.get('dig'), u['id'] in toxic, u['id'] in flagged, f.get('care'))
+        messages.append([sum(1 << i for i, x in enumerate(found) if x), str(u.get('timestamp') or '')[:16].replace('T', ' '),
+                         str(u.get('sender') or u.get('actor_role') or ''), ' '.join(str(u.get('text') or '').split())[:MAX_TEXT]])
+    return {'kinds': [name for name, _ in KINDS], 'messages': messages, 'rated': bool(rated)}
