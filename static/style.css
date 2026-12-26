@@ -3074,3 +3074,45 @@ body.app .stage #alerts .ab-table td{padding-top:1px;padding-bottom:1px}
 html[data-theme="dark"] body.app .award.award-clear{background:var(--tile)}}
 @media screen{body.app .stage .hr-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}body.app .stage .hr-kpis>div{min-width:0}}
 @media screen{body.app .results-hub .home-row.r3.links,body.app .results-hub .home-row.r4.mods3{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Compare, High Risk and the track pages: tight on every screen, nothing on top of anything */
+@media screen{
+body.app .stage .t3d{margin:0}body.app .stage .t3d-ctl{margin-top:4px}
+body.app .stage .cm-bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px}body.app .stage .cm-grp{display:flex;align-items:center;gap:6px;margin:0}
+body.app .stage .cm-table{table-layout:fixed;width:100%}
+body.app .stage .cm-table th,body.app .stage .cm-table td{padding:5px 8px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;text-transform:none;letter-spacing:0}
+body.app .stage .cm-table th:first-child{width:24%}
+body.app .stage .cm-table td b{font-size:17px}body.app .stage .cm-table td>div{display:inline-block;margin:0 0 0 8px}
+body.app .stage .cm-table .cm-head{display:flex;align-items:center;gap:6px;font-size:13px}body.app .stage .cm-table thead .cm-db{margin:0;font-size:11px}
+body.app .stage .cm-table .cm-usual br,body.app .stage .cm-table thead th br{display:none}body.app .stage .cm-table thead th:first-child small{display:block}
+body.app .stage .cm-table .cm-usual small{font-size:11.5px}body.app .stage .cm-table .cm-m{display:flex;align-items:center;gap:6px;font-size:13px}
+body.app .stage .hr-cards{display:grid;gap:6px;margin:8px 0 0}body.app .stage .hr-icard{margin:0;padding:0 10px}body.app .stage .hr-icard>summary{padding:7px 0;min-height:0}
+body.app .stage .hr-icard>summary b{font-size:15px}
+body.app .stage .hr-v{margin:4px 0}body.app .stage .hr-leg{margin:4px 0;gap:6px}
+body.app .stage .hr-facts{margin:4px 0}
+body.app .stage .frame-pick{margin:0}.stage .frame-pick .tf-slider{margin:4px 0}.stage .frame-pick .frame-off{margin:2px 0;font-size:12.5px}
+body.app .stage .msg-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}body.app .stage .msg-row h2{margin:0;flex:1}body.app .stage .msg-row p{margin:0}
+body.app .stage .msg-row>details.more:not(.why){position:relative;right:auto;top:auto}
+body.app .stage .wp-head p{display:none}
+}
+@media screen{
+body.app .stage .results-head{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0 0 8px}body.app .stage .results-head .eyebrow{display:none}
+body.app .stage .results-head .rh-main{display:flex;align-items:center;gap:8px}body.app .stage .results-head h1{margin:0;font-size:24px}
+body.app .stage .results-head details.more:not(.why){position:relative;right:auto;top:auto}body.app .stage .results-head .head-actions{margin:0;flex:none}
+body.app .appbar .crumbs{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.app .appbar .wp-head{display:flex;align-items:center;margin:0;padding:0;min-width:0;border:0;background:none;box-shadow:none}
+body.app .appbar .wp-head .wp-title{display:flex;align-items:center;gap:8px}body.app .appbar .wp-head h1{margin:0;font-size:19px;line-height:1.15}
+body.app .appbar .wp-head p,body.app .appbar .wp-head .wp-title>span:first-child:not(:only-child),body.app .appbar .wp-head .eyebrow{display:none}
+body.app .appbar .wp-head details.more:not(.why){position:relative;right:auto;top:auto}
+body.app .stage .cm-card .t3d-view{height:300px!important}
+body.app .stage .cm-bar .cm-grp>span{white-space:nowrap;min-width:74px}body.app .stage .cm-bar .cm-seg{flex-wrap:nowrap}body.app .stage .cm-bar .cm-seg a{white-space:nowrap}
+}
+@media screen and (max-width:720px){body.app .stage .cm-bar{gap:6px;padding:8px}body.app .stage .cm-bar .cm-seg a{padding:0 9px;font-size:13px;min-height:34px;display:inline-flex;align-items:center}body.app .stage .cm-bar .cm-grp>span{min-width:66px;font-size:12px}
+body.app .stage .hr-over text{font-size:17px}}
+@media screen{body.app .stage .cm-card .t3d-fit{top:100px}
+body.app .appbar .wp-head .wp-title{flex-direction:row!important;flex-wrap:nowrap}body.app .appbar .wp-head .wp-title>div{display:flex;flex-direction:row;align-items:center;gap:8px}body.app .appbar .wp-head details.more:not(.why){margin:0;flex:none}}
+@media screen and (max-width:720px){body.app .appbar .wp-head .wp-title>:not(:has(h1)):not(h1):not(details){display:none}body.app .appbar .wp-head h1{font-size:15px}
+body.app .stage.og{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}body.app .stage .cm-bar,body.app .stage .cm-card{min-width:0;max-width:100%}
+body.app .stage .cm-bar .cm-grp{width:100%;min-width:0}body.app .stage .cm-bar .cm-seg{flex:1;min-width:0}body.app .stage .cm-bar .cm-seg a{flex:1;justify-content:center;padding:0 4px;font-size:12px;text-align:center}
+body.app .stage .cm-bar .cm-grp>span{min-width:58px;font-size:11.5px}}
+@media screen and (min-width:721px){body.app .stage .cm-bar{gap:6px 10px}body.app .stage .cm-bar .cm-grp>span{min-width:0;font-size:12.5px}body.app .stage .cm-bar .cm-seg a{padding:0 10px;font-size:13px;min-height:34px;display:inline-flex;align-items:center}}
