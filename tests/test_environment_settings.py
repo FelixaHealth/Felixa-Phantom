@@ -117,5 +117,16 @@ class Card(AppCase):
         self.assertEqual(self.view(aid)['languages'], ['Polish'])
 
 
+class RowButtons(AppCase):
+    def test_each_row_has_folder_edit_and_an_inline_remove(self):
+        aid = self.new_analysis()
+        page = self.client.get('/organization').text
+        for bit in (f'href="/database?open={aid}"', f'aria-label="Edit ', f'action="/analysis/{aid}/delete" class="cm-ask"'):
+            self.assertIn(bit, page)
+        self.assertNotIn('Open folder</a>', page)                                         # shown once, on the row
+        self.client.post(f'/analysis/{aid}/delete')
+        self.assertIsNone(self.store.get_analysis(aid))
+
+
 if __name__ == '__main__':
     unittest.main()
