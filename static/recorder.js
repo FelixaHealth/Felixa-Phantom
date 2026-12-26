@@ -102,13 +102,29 @@
   }
   function calm() { win.classList.remove('alert'); }
 
+  // ---- the live tension line: the last two minutes, under the radar ----
+  function tensionLine(take, row, colour) {
+    let box = win.querySelector('.rec-heat');
+    if (!box) { box = document.createElement('div'); box.className = 'rec-heat'; box.setAttribute('role', 'img'); box.appendChild(document.createElement('canvas')); box.appendChild(document.createElement('b')); row.after(box); }
+    box.hidden = !take.heatOn; if (box.hidden) return;
+    const now = performance.now(), v = take.tension || 0;
+    if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
+    const word = v >= 5 ? 'Heated' : v >= 2 ? 'Tense' : 'Calm', ink = v >= 5 ? '#c0392b' : v >= 2 ? '#e0701a' : colour;
+    const c = box.firstChild, g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = 68, y = (n) => h - 4 - (n / 10) * (h - 8);
+    g.strokeStyle = 'rgba(128,128,128,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y(2)); g.lineTo(w, y(2)); g.stroke();
+    const past = take.levels.concat(v), dx = w / 120;
+    g.strokeStyle = ink; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
+    past.forEach((n, i) => { const x = w - (past.length - 1 - i) * dx; if (i) g.lineTo(x, y(n)); else g.moveTo(x, y(n)); }); g.stroke();
+    box.lastChild.textContent = word; box.lastChild.style.color = ink; box.setAttribute('aria-label', 'Tension: ' + word);
+  }
+
   function follow(take, sound) {
     if (!window.Worker || !take.ctx.createScriptProcessor) return;
     try {
       take.live = new Worker(new URL('whisper/live.js' + new URL(here).search, here), { type: 'module' });
       take.live.onmessage = (e) => { if (S === take) dots(e.data.count, e.data.who); };
       take.heat = new Worker(new URL('whisper/alert.js' + new URL(here).search, here), { type: 'module' });
-      take.heat.onmessage = (e) => { if (S === take && e.data.kind) alarm(take, e.data.kind); };
+      take.heat.onmessage = (e) => { if (S !== take) return; if (e.data.ready) { take.heatOn = true; take.levels = []; } if (typeof e.data.level === 'number') take.tension = e.data.level; if (e.data.kind) alarm(take, e.data.kind); };
       take.tap = take.ctx.createScriptProcessor(4096, 1, 1);
       take.tap.onaudioprocess = (e) => { if (!take.since || !take.live || performance.now() < (take.deaf || 0)) return;
         const msg = { pcm: new Float32Array(e.inputBuffer.getChannelData(0)), rate: take.ctx.sampleRate };
@@ -176,6 +192,7 @@
   async function start() {
     drop();
     const take = S = fresh();
+    const old = win.querySelector('.rec-heat'); if (old) old.hidden = true;
     stage('wait'); dots(0); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
     if (!window.PhantomVoice) { blocked('Speech to text does not work in this browser.', 'Close this window and add the recording file with the upload button, or use another browser.'); el.retry.hidden = true; el.pick.hidden = true; return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
@@ -202,6 +219,7 @@
         if (!hot) calm();
         if (!hot && el.state.textContent !== said) el.state.textContent = said;
       }
+      tensionLine(take, $('[data-rec-heard]'), '#2f8f57');
       if (sec >= MAX_SECONDS) stopRecording();
     }, 200);
     awake(true);

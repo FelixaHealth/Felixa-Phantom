@@ -3457,3 +3457,6 @@ summary.es-row{cursor:pointer;flex-wrap:nowrap}summary.es-row::-webkit-details-m
 .dbx-rec,.live-recs li{touch-action:pan-y}.dbx-rec{display:flex!important;align-items:center;gap:6px}.dbx-rec>a{flex:1;min-width:0}.sw-form{margin:0;flex:none}
 .sw-rm{height:32px;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:#b3392a;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.sw-rm[hidden]{display:none}
 .dbx-rec:has(.sw-rm:not([hidden])) .dbx-rt small,.dbx-rec:has(.sw-rm:not([hidden]))>a>svg{display:none}.dbx-rec:has(.sw-rm:not([hidden])){padding-right:6px}
+
+/* the live tension line in the recording window: one row under the radar */
+.rec-heat{display:flex;align-self:stretch;width:100%;box-sizing:border-box;align-items:center;gap:8px;padding:0 8px;min-width:0}.rec-heat[hidden]{display:none}.rec-heat canvas{flex:1;min-width:0;width:0;height:34px}.rec-heat b{flex:none;width:52px;text-align:right;font-size:13px}.rec-win:not([data-stage=listen]) .rec-heat{display:none}

@@ -1,6 +1,7 @@
 // Heated moments while the recording runs. The speech is turned into text on this device, a few seconds at a time, and read with the word rules (the
 // same kind of list as rules.py: English, no context); a voice that turns much louder than it has been counts too. Nothing is sent anywhere, and the
 // text is not kept. A signal to look, not a verdict: a word can be misheard, quoted or joked.
+import { step } from '../report.js?live=1';
 import { pipeline, env } from './transformers.js';
 
 env.allowLocalModels = false;
@@ -22,6 +23,8 @@ const LONGEST = 6, LEAST = 0.8, GAP = 0.6;
 
 let parts = [], have = 0, quiet = 0, floor, waiting = 0, chain = Promise.resolve();
 let levels = [], loudFor = 0, loudSaid = -99, clock = 0;
+let tension = 0, sent = 0, sentAt = 0;      // the live line: the same scoring as the report
+function level(v) { tension = v; if (Math.abs(v - sent) >= 0.05 || (!v && sent)) { sent = v; sentAt = clock; postMessage({ level: v }); } }
 const asr = pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', { dtype: 'q8', device: 'wasm' });
 asr.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
 
@@ -29,6 +32,7 @@ export const read = (text) => { const t = text.replace(/’/g, "'").replace(ABOU
 
 async function words(audio) {
   const out = await (await asr)(audio, { language: 'english', task: 'transcribe' });
+  level(step(tension, out.text, false).tension);
   const kind = read(out.text || '');
   if (kind) postMessage({ kind });
 }
@@ -49,7 +53,7 @@ function loudness(rms, seconds) {
   if (levels.length > 60) {
     const middle = [...levels].sort((a, b) => a - b)[levels.length >> 1];
     loudFor = rms > Math.max(0.1, middle * 2.2) ? loudFor + seconds : 0;
-    if (loudFor > 0.7 && clock - loudSaid > 8) { loudSaid = clock; loudFor = 0; postMessage({ kind: 'Raised voice' }); }
+    if (loudFor > 0.7 && clock - loudSaid > 8) { loudSaid = clock; loudFor = 0; level(Math.min(10, tension + 2)); postMessage({ kind: 'Raised voice' }); }
   }
   if (!loudFor) { levels.push(rms); if (levels.length > 600) levels.shift(); }
 }
@@ -60,5 +64,6 @@ self.onmessage = ({ data: { pcm, rate } }) => {
   clock += seconds;
   floor = floor === undefined ? Math.min(rms, 0.01) : rms < floor ? rms : floor * 1.005 + 0.00002;
   if (rms > Math.max(0.02, floor * 3)) { parts.push(pcm); have += pcm.length; quiet = 0; loudness(rms, seconds); } else quiet += seconds;
+  if (quiet > 10 && tension && clock - sentAt >= 1) level(tension < 0.2 ? 0 : tension * 0.97);      // a long silence cools it slowly
   if (have >= LONGEST * rate || (quiet >= GAP && have)) flush(rate);
 };
