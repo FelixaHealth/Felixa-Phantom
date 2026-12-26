@@ -96,7 +96,7 @@ class Kept(AppCase):
 
     def test_before_any_check_it_waits_for_run_analysis(self):
         aid = self.community()
-        self.assertIn('Press Run Analysis', self.keep(aid).json()['note'])
+        self.assertIn('Press Go', self.keep(aid).json()['note'])
         self.assertFalse(store.active_job(aid))
         self.run_check(aid)
         self.assertEqual(self.rated(aid, 'Team call'), 2)
