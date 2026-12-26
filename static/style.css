@@ -2751,3 +2751,7 @@ html body .sidebar .sx-gi>.side-link.sub:has(.sx-tag){gap:4px;margin-left:45px;w
 .stage .an-flow .an-eg small{flex:0 1000 auto}
 .stage .an-flow .an-tags:has(.no) em:not(.no),.stage .an-flow .an-tags:has(.rec) em:not(.rec):not(.no){display:none}
 .stage .an-flow .sp .sp-dz input[type=file]{position:absolute;inset:0;width:100%;height:100%}
+.dec-acts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.dec-steps{margin:0;padding:0;list-style:none;counter-reset:d}
+.dec-steps li{counter-increment:d;display:flex;align-items:center;gap:8px;min-height:36px;border-top:1px solid var(--line,#8883);font-size:14.5px}
+.dec-steps li::before{content:counter(d);flex:none;width:20px;font-weight:700;color:var(--ink2,inherit)}

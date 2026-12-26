@@ -1290,8 +1290,12 @@ def organization_response(request):
 SOON = {'predictive': ('Predictive analytics', 'A forecast of where a community\u2019s conversation is heading.'),
         'live': ('Live', 'Felixa Phantom will read new messages as they arrive.'),
         'live-connect': ('Connect', 'Link a chat that is happening now, so new messages arrive by themselves.'),
-        'live-radar': ('Radar', 'See what needs attention in a live chat.'),
-        'decipher': ('Decipher', 'A helper for bringing in your Mac\u2019s Messages history.')}
+        'live-radar': ('Radar', 'See what needs attention in a live chat.')}
+
+
+@app.get('/decipher', response_class=HTMLResponse)
+def decipher_page(request: Request):
+    return render(request, 'decipher.html', rail={'steps': [], 'foot': None, 'setup': False})
 
 
 @app.get('/soon/{what}', response_class=HTMLResponse)

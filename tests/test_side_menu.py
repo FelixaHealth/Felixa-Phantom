@@ -140,11 +140,28 @@ class SideMenu(AppCase):
         self.assertNotIn(f'/analysis/{aid}/analytics', cards)
 
     def test_what_is_not_built_yet_says_so(self):
-        for what in ('predictive', 'live', 'live-connect', 'live-radar', 'decipher'):
+        for what in ('predictive', 'live', 'live-connect', 'live-radar'):
             page = self.client.get(f'/soon/{what}')
             self.assertEqual(page.status_code, 200, what)
             self.assertIn('Coming soon', page.text)
         self.assertEqual(self.client.get('/soon/nothing').status_code, 404)
+
+    def test_decipher_offers_the_helper_and_the_way_to_add_its_file(self):
+        page = self.client.get('/decipher').text
+        self.assertIn('https://www.felixahealth.com/hermit/deciphier/', page)
+        self.assertIn('Download JSON', page)
+        self.assertIn('href="/decipher"', menu_of(page))
+
+    def test_a_decipher_file_keeps_who_said_what(self):
+        import json
+        rows = [{'sequence': i + 1, 'sender_alias': 'Person-00%d' % (1 + i % 2), 'text': t, 'seconds_since_start': i * 40} for i, t in enumerate(['shall we meet', 'yes let us', 'good'])]
+        aid = self.new_analysis(name='From Decipher')
+        self.client.post(f'/analysis/{aid}/upload', files={'files': ('chat.json', json.dumps({'messages': rows}).encode())})
+        senders = [u['sender'] for u in self.store.units_for(aid)]
+        self.assertEqual(len(senders), 3)
+        self.assertTrue(all(senders), senders)
+        self.assertEqual(senders[0], senders[2])
+        self.assertNotEqual(senders[0], senders[1])
 
     def test_the_dark_mode_switch_is_always_there_and_logout_only_where_there_is_a_sign_in(self):
         page = self.client.get('/').text
