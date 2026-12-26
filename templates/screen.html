@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — {{ title }}{% endblock %}
+{% extends "base.html" %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — {{ title }}{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage results-screen">
 {{ assets|safe }}
@@ -17,7 +17,7 @@
 {% elif screen == 'alerts' %}
 <div class="act-top">{% if act %}{% include "_act_dashboard.html" %}{% endif %}{% if measures %}{% include "_alerts.html" %}{% include "_badges.html" %}{% endif %}</div>
 {% elif screen == 'questions' %}
-<section class="ins-hero"><span class="ins-ic">{{ icon('check') }}</span><div><h2>Insights</h2><p>Your questions, answered from the numbers, and the guidance for what to do next.</p></div></section>
+<section class="ins-hero"><span class="ins-ic">{{ icon('check') }}</span><div><h2>Insights</h2>{% call more() %}<p>Your questions, answered from the numbers, and the guidance for what to do next.</p>{% endcall %}</div></section>
 {% include "_answers.html" %}
 {% for title, reason in gaps %}<section class="panel"><div class="eyebrow">Not available</div><h2>{{ title }}</h2><p>{{ reason }}</p></section>{% endfor %}
 {% if guidance %}{% set guidance_eyebrow = 'Guidance' %}{% set guidance_title = 'Where to go from here' %}{% include "_guidance.html" %}{% endif %}

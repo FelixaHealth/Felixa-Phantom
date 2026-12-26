@@ -1,0 +1,2 @@
+{# An explanation behind a small "i": the screen shows the figures, the words are one press away. Printing opens it. #}
+{% macro more() %}<details class="more"><summary aria-label="About this"></summary><div>{{ caller() }}</div></details>{% endmacro %}

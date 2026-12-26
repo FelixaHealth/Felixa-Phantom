@@ -69,8 +69,32 @@
   }
 
   // ---- step 1: listening --------------------------------------------------------------
+  // ---- a dot per speaker, while listening ------------------------------------------------
+  function dots(count, who) {
+    const row = $('[data-rec-heard]');
+    row.hidden = !count;
+    if (!count) { row.textContent = ''; return; }
+    while (row.querySelectorAll('i').length < count) { const d = document.createElement('i'); d.style.background = d.style.color = COLORS[row.querySelectorAll('i').length]; row.insertBefore(d, row.querySelector('span')); }
+    let name = row.querySelector('span'); if (!name) { name = document.createElement('span'); row.appendChild(name); }
+    [...row.querySelectorAll('i')].forEach((d, i) => d.classList.toggle('now', i === who));
+    name.textContent = 'Speaker ' + (who + 1);
+  }
+
+  function follow(take, sound) {
+    if (!window.Worker || !take.ctx.createScriptProcessor) return;
+    try {
+      take.live = new Worker(new URL('whisper/live.js' + new URL(here).search, here), { type: 'module' });
+      take.live.onmessage = (e) => { if (S === take) dots(e.data.count, e.data.who); };
+      take.tap = take.ctx.createScriptProcessor(4096, 1, 1);
+      take.tap.onaudioprocess = (e) => { if (take.since && take.live) take.live.postMessage({ pcm: new Float32Array(e.inputBuffer.getChannelData(0)), rate: take.ctx.sampleRate }); };
+      sound.connect(take.tap); take.tap.connect(take.ctx.destination);
+    } catch (e) { /* no dots on this device; the recording goes on */ }
+  }
+
   function release(take) {
     if (!take) return;
+    if (take.tap) { take.tap.onaudioprocess = null; take.tap.disconnect(); take.tap = null; }
+    if (take.live) { take.live.terminate(); take.live = null; }
     awake(false);
     clearInterval(take.tick);
     if (take.stream) take.stream.getTracks().forEach((t) => t.stop());
@@ -88,13 +112,23 @@
 
   const elapsed = (take) => (take.ran + (take.since ? performance.now() - take.since : 0)) / 1000;
 
-  function paintWave(an, seen) {
+  // a voice is a sound well above the room's own steady noise; it is shown for a moment after the last word, so the line does not flicker between words
+  function hears(take, an) {
+    const buf = new Uint8Array(an.fftSize); an.getByteTimeDomainData(buf);
+    let sum = 0; for (const v of buf) sum += ((v - 128) / 128) ** 2;
+    const rms = Math.sqrt(sum / buf.length);
+    take.floor = take.floor === undefined ? Math.min(rms, 0.01) : rms < take.floor ? rms : take.floor * 1.005 + 0.00002;
+    if (rms > Math.max(0.02, take.floor * 3)) take.heard = performance.now();
+    return !!take.heard && performance.now() - take.heard < 900;
+  }
+
+  function paintWave(an, seen, voice) {
     const c = el.wave, g = c.getContext('2d'), w = c.width, h = c.height, buf = new Uint8Array(an.fftSize);
     an.getByteTimeDomainData(buf);
     let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v - 128) / 128);
-    seen.push(peak); if (seen.length > 48) seen.shift();
-    g.clearRect(0, 0, w, h); g.fillStyle = '#7bd08f';
-    seen.forEach((v, i) => { const bh = Math.max(3, v * h * 1.6), x = i * (w / 48); g.fillRect(x, (h - bh) / 2, Math.max(2, w / 48 - 2), bh); });
+    seen.push([peak, voice]); if (seen.length > 48) seen.shift();
+    g.clearRect(0, 0, w, h);
+    seen.forEach(([v, on], i) => { const bh = Math.max(3, v * h * 1.6), x = i * (w / 48); g.fillStyle = on ? '#7bd08f' : '#8b867c'; g.fillRect(x, (h - bh) / 2, Math.max(2, w / 48 - 2), bh); });
   }
 
   const why = (e) => {
@@ -113,7 +147,7 @@
   async function start() {
     drop();
     const take = S = fresh();
-    stage('wait'); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
+    stage('wait'); dots(0); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
     if (!window.PhantomVoice) { blocked('Speech to text does not work in this browser.', 'Close this window and add the recording file with the upload button, or use another browser.'); el.retry.hidden = true; el.pick.hidden = true; return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
     let stream;
@@ -128,23 +162,27 @@
     } catch (e) { release(take); blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
     take.since = performance.now();
     let an = null; const seen = [];
-    try { take.ctx = new AC(); if (take.ctx.resume) take.ctx.resume(); an = take.ctx.createAnalyser(); an.fftSize = 512; take.ctx.createMediaStreamSource(stream).connect(an); } catch (e) { an = null; }     // the moving line only
+    try { take.ctx = new AC(); if (take.ctx.resume) take.ctx.resume(); an = take.ctx.createAnalyser(); an.fftSize = 2048; const sound = take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take, sound); } catch (e) { an = null; }     // the moving line only
     take.tick = setInterval(() => {
       if (S !== take) return;
       const sec = elapsed(take); time(sec); el.bar.value = sec;
-      if (an && take.since) paintWave(an, seen);
+      if (an && take.since && take.ctx.state === 'running') {
+        const voice = hears(take, an), said = voice ? '\u25cf Voice detected' : 'Listening, no voice';
+        paintWave(an, seen, voice); win.classList.toggle('voice', voice);
+        if (el.state.textContent !== said) el.state.textContent = said;
+      }
       if (sec >= MAX_SECONDS) stopRecording();
     }, 200);
     awake(true);
     stage('listen'); el.dot.classList.add('on'); el.bar.max = MAX_SECONDS; el.bar.value = 0; el.bar.hidden = false;
     button(el.pause, 'Pause'); el.pause.classList.remove('on'); el.stop.disabled = false;
-    big('\u25cf Listening', 'Up to 60 minutes. Keep this window open. Press Stop and review when you are done.');
+    big('\u25cf Listening', 'Up to 60 minutes. Keep this window open.');
   }
 
   function pause() {
     const take = S; if (!take || !take.mr) return;
     if (take.mr.state === 'recording') {
-      take.mr.pause(); take.ran += performance.now() - take.since; take.since = 0;
+      take.mr.pause(); win.classList.remove('voice'); take.ran += performance.now() - take.since; take.since = 0;
       el.dot.classList.remove('on'); el.pause.classList.add('on'); button(el.pause, 'Resume'); big('Paused', 'Press Resume to go on.');
     } else if (take.mr.state === 'paused') {
       take.mr.resume(); take.since = performance.now();
@@ -154,7 +192,7 @@
 
   function stopRecording() {
     const take = S; if (!take || !take.mr || take.mr.state === 'inactive') return;
-    take.ran = elapsed(take) * 1000; take.since = 0; el.stop.disabled = true;
+    take.ran = elapsed(take) * 1000; take.since = 0; el.stop.disabled = true; win.classList.remove('voice');
     take.mr.stop();
   }
 

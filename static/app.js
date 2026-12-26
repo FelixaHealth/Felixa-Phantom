@@ -793,3 +793,6 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
   scan();
 })();
+/* The words behind the small "i" are part of the page: open them for print and close them after. */
+addEventListener('beforeprint',()=>document.querySelectorAll('details.more:not([open])').forEach(d=>{d.open=true;d.dataset.print='1'}));
+addEventListener('afterprint',()=>document.querySelectorAll('details.more[data-print]').forEach(d=>{d.open=false;delete d.dataset.print}));

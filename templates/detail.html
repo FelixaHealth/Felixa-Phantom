@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_info.html" import info %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — {{ title }}{% endblock %}
+{% extends "base.html" %}{% from "_info.html" import info %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — {{ title }}{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage">
 {{ assets|safe }}
@@ -10,7 +10,7 @@
 <section class="panel vc"><div class="eyebrow">Over time</div><h2>How often it shows up</h2>
 {% if figure_html %}{% if legend %}<ul class="dash-legend" aria-label="Tones">{% for name, role in legend %}<li><i class="{{ role }}"></i>{{ name }}</li>{% endfor %}</ul>{% endif %}{{ figure_html|safe }}{% else %}<p class="small-note">{{ figure_note }}</p>{% endif %}</section>
 <section class="panel" id="messages"><div class="eyebrow">Messages</div><h2>{{ '{:,}'.format(total) }} message{{ '' if total == 1 else 's' }} that show {{ title.lower() }}</h2>
-<p class="small-note">Strongest first. A tone is rated from 1 (a little) to 3 (strongly). Only messages rated 1 or more are listed. The ratings describe the wording, never the person.</p>
+{% call more() %}<p class="small-note">Strongest first. A tone is rated from 1 (a little) to 3 (strongly). Only messages rated 1 or more are listed. The ratings describe the wording, never the person.</p>{% endcall %}
 {% if rows %}<ol class="comment-list {{ tone_class }}">{% for r in rows %}<li class="comment lv{{ r.top }}"><p>{{ r.text }}</p><div class="comment-meta">{% for name, rating in r.tones %}<span class="tone-pill lv{{ rating }}">{{ name }} {{ rating }}/3</span>{% endfor %}{% if r.when %}<span>{{ r.when }}</span>{% endif %}{% if r.source %}<span>{{ r.source }}</span>{% endif %}</div></li>{% endfor %}</ol>
 {% if pages > 1 %}<nav class="pager" aria-label="Pages of messages">{% if page > 1 %}<a data-act="back" class="btn" href="?page={{ page - 1 }}#messages">{{ icon('back') }} Previous</a>{% endif %}<span>Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a data-act="next" class="btn" href="?page={{ page + 1 }}#messages">Next {{ icon('arrow') }}</a>{% endif %}</nav>{% endif %}
 {% else %}<p>No message was rated 1 or more for this.</p>{% endif %}</section>
