@@ -2268,11 +2268,11 @@ body.an-lock{overflow:hidden}
 .sp-group{display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:8px;align-items:start}
 .sp-group::before,.sp-more::before{content:"\2727";grid-column:1/-1;flex-basis:100%;height:14px;line-height:14px;font-size:12px;text-align:center;color:#b8933f;background:linear-gradient(90deg,#d8c595 calc(50% - 16px),transparent 0 calc(50% + 16px),#d8c595 0) center/100% 1px no-repeat}
 .sp-group h4{margin:0;padding-top:13px;font-size:15px;font-weight:750}
-.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:14px}
-.sp-card{display:flex;align-items:center;gap:6px;min-width:0;min-height:46px;border-bottom:1px solid var(--line);padding-right:7px}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:14px}
+.sp-card{display:flex;align-items:center;gap:6px;min-width:0;min-height:46px;border-bottom:1px solid var(--line);padding-right:2px}
 .sp-card.active{background:var(--soft);box-shadow:inset 3px 0 #dc9114}
-.sp-src{flex:1;min-width:0;display:flex;align-items:center;gap:9px;min-height:44px;padding:3px 4px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:650;line-height:1.25;text-align:left;cursor:pointer}
-.sp-nm{min-width:0}
+.sp-src{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 2px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:650;line-height:1.25;text-align:left;cursor:pointer}
+.sp-nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-card .src-lg,.sp-line .src-lg{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center}
 .sp-card .src-lg .ic,.sp-line .src-lg .ic{width:22px;height:22px;color:var(--muted)}
 .sp-card .src-logo{display:block;width:24px;height:24px;background:var(--brand);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
@@ -2683,12 +2683,6 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 .stage .an-flow #win-volume .an-wbody:has(.an-one:not([hidden])) .an-c{flex:0 0 auto}.stage .an-flow #win-volume .an-wbody:has(.an-one:not([hidden])) .an-sub{flex:1 1 150px}
 .rec-win .rec-words{gap:2px!important}.rec-win .rec-h{line-height:1.2}
 /* which sources a check reads: one tick box each */
-.an-use{margin:0 0 6px;padding:4px 8px;border:1px solid #e6dcc0;border-radius:9px;max-height:168px;overflow-y:auto}
-.an-use legend{padding:0 4px;font:700 12px var(--sans)}
-.an-use label{display:flex;align-items:center;gap:8px;min-height:36px;font-size:13.5px;cursor:pointer}
-.an-use input{width:20px;height:20px;margin:0;flex:none;accent-color:#2f7d55}
-.an-use span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.an-use small{color:var(--muted)}
 .an-one[hidden]{display:none}
 /* Database is reached from the Organization page, not from the side menu */
 .orx-db{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px 8px 12px;border-radius:18px;border:1px solid #efe4c8;background:linear-gradient(180deg,#fffdf8,#f9f3e6);color:#16251d;text-decoration:none;font-size:16px}
@@ -2705,16 +2699,7 @@ html body .sidebar .sx-gi>.side-link.sub>.side-arrow{margin-right:14px}
 #g-set-row{box-shadow:0 -8px 0 -7px var(--sx-line)}
 html body .sidebar .sx-gi.sx-org>.side-link.sub{gap:4px;padding-left:8px;padding-right:0;margin-left:45px;width:calc(100% - 45px)}
 html body .sidebar .sx-gi.sx-org>.side-link.sub>.side-arrow{margin-right:8px}
-.an-ur{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.an-ur>label{flex:1;min-width:0}
-.an-ur>.an-rm{flex:0 0 auto;margin:0}.an-ur>.an-rm[open]{flex:1 1 100%;text-align:right}.an-ur>.an-rm[open] p{margin:2px 0 6px;font-size:12.5px;text-align:left}
-.an-use:has(.an-rm[open]){max-height:none}.an-ur>.an-rm[open] form{margin:0 0 6px}
 /* one row for one thing, no spare room */
-.an-use:has(.an-rm[open]){max-height:168px}
-.an-ur{flex-wrap:nowrap}
-.an-ur>.an-rm[open]{display:flex;flex-direction:row-reverse;align-items:center;gap:6px;flex:0 0 auto;text-align:left}
-.an-ur>.an-rm[open] form{display:block;margin:0;padding:0;border:0;background:none}
-.an-ur>.an-rm[open] .btn{width:auto;min-height:32px;height:32px;margin:0;padding:0 10px;font-size:13px;white-space:nowrap}
-.an-ur>label{min-height:34px}
 @media screen and (max-width:720px){
 .stage .an-flow .sp{display:flex!important;flex-wrap:wrap;gap:6px!important}
 .stage .an-flow .sp>*{flex:1 1 100%;min-width:0}

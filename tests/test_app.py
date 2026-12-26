@@ -1206,7 +1206,7 @@ class Uploads(AppCase):
         r = self.client.post(f'/analysis/{aid}/upload', data={'back': 'check'}, files=[('files', ('chat.txt', b'Alice: hi\nBob: hello\nAlice: ok', 'text/plain'))])
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/check/1')
         self.assertEqual(self.store.count_units(aid), 3)
-        self.assertIn('chat.txt', self.client.get(f'/analysis/{aid}/analytics').text)
+        self.assertIn('3 messages from 1 source<', self.client.get(f'/analysis/{aid}/analytics').text)
         r = self.client.post(f'/analysis/{aid}/upload', files=[('files', ('more.txt', b'Carl: yes\nDana: no', 'text/plain'))])
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/workspace')                    # without `back` the person stays on the workplace page
         r = self.client.post(f'/analysis/{aid}/upload', data={'back': 'https://evil.example/'}, files=[('files', ('x.txt', b'Eve: hi', 'text/plain'))])

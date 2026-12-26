@@ -2051,15 +2051,10 @@ def engine_label(engine) -> str:
 def check_context(a, step):
     aid = a['id']
     period = store.period_coverage(a)
-    units_n = store.count_chosen(aid)                        # what the ticked sources hold
+    units_n = store.count_chosen(aid) if store.skipped_sources(a) else store.count_units(aid)
     in_scope = period['kept'] if period else units_n
     avg_chars = store.average_chars(aid, in_period=bool(period))
     evidence = store.evidence_by_source(aid)
-    skip = store.skipped_sources(a)
-    if all((e['source_label'], e['source_type']) in skip for e in evidence):
-        skip = set()
-    for e in evidence:
-        e['on'] = (e['source_label'], e['source_type']) not in skip
     volume = a['check_volume'] if a['check_volume'] is not None else workplace.DEFAULT_VOLUME
     stamps = sorted(x for x in (parse_ts(e[k]) for e in evidence for k in ('first_ts', 'last_ts') if e[k]) if x)
     timed = any(x.time() != datetime.time.min for x in stamps)
@@ -2230,6 +2225,7 @@ def analytics_page(request: Request, aid: AnalysisId):
     a = store.get_analysis(aid)
     if not a or a['status'] == 'draft':
         return not_found()
+    a = {**dict(a), 'skip_sources': ''}          # a new analysis reads every source that is loaded
     ctx = check_context(a, CHECK_LAST)
     volume_now = 'all' if a['check_volume'] == 0 else str(a['check_volume']) if a['check_volume'] else ('all' if ctx['volume'] >= ctx['units_n'] and ctx['units_n'] else str(ctx['volume']))
     ctx['volume_now'] = volume_now
@@ -2238,7 +2234,7 @@ def analytics_page(request: Request, aid: AnalysisId):
         ctx['volume_options'].insert(0, (str(ctx['custom']), f'{int(ctx["custom"]):,} messages'))
         ctx['volume_now'] = str(ctx['custom'])
     start, end = a['period_start'] or '', a['period_end'] or ''
-    now, span = 'all', store.timestamp_span(aid)
+    now, span = 'all', store.timestamp_span(aid, set())
     if start or end:
         now = 'custom'
         for key, _l, delta in PRESETS:
@@ -2270,23 +2266,8 @@ async def analytics_run(request: Request, aid: AnalysisId):
     fields['vibe_sensitivity'] = sens
     vol = str(form.get('volume', ''))
     typed = str(form.get('volume_custom', '')).strip().replace(',', '')
-    skip = store.skipped_sources(a)
-    have = store.count_chosen(aid)
-    if form.get('source_list'):                  # the page lists the sources with tick boxes: keep the ones left unticked
-        ticked = set()
-        for value in form.getlist('use_source'):
-            try:
-                label, kind = json.loads(str(value))
-            except (ValueError, TypeError):
-                continue
-            ticked.add((str(label), str(kind)))
-        listed = store.evidence_by_source(aid)
-        on = [e for e in listed if (e['source_label'], e['source_type']) in ticked]
-        if listed and not on:
-            return redirect(here, 'Tick at least one source to analyze.')
-        skip = {(e['source_label'], e['source_type']) for e in listed} - ticked
-        fields['skip_sources'] = json.dumps(sorted(skip)) if skip else ''
-        have = sum(e['n'] for e in on)
+    skip, fields['skip_sources'] = set(), ''     # a new analysis reads every source that is loaded
+    have = store.count_units(aid)
     if typed:
         top = min(config.max_units(), have) if have else config.max_units()
         low = min(workplace.VOLUME_MIN, top)

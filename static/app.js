@@ -665,29 +665,3 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   new MutationObserver(soon).observe(flow, { attributes: true, attributeFilter: ['data-step'] });
   window.addEventListener('resize', soon); soon();
 })();
-
-// New analysis: ticking sources changes how many messages there are to read, so the number box, the list and the summary follow.
-(() => {
-  const set = document.querySelector('[data-use]'); if (!set) return;
-  const boxes = [...set.querySelectorAll('input[type=checkbox]')];
-  const sel = document.querySelector('select[name=volume]'), num = document.querySelector('input[name=volume_custom]');
-  const one = document.querySelector('#win-volume .an-one'), or = document.querySelector('#win-volume .an-sub > span');
-  const all = sel && sel.querySelector('option[value=all]');
-  const paint = () => {
-    const on = boxes.filter(b => b.checked), n = on.reduce((t, b) => t + Number(b.dataset.n), 0);
-    const src = document.querySelector('[data-sum=source]');
-    if (src) src.textContent = n.toLocaleString() + (n === 1 ? ' message' : ' messages') + ' from ' + on.length + (on.length === 1 ? ' source' : ' sources');
-    if (all) all.textContent = 'All messages (' + n.toLocaleString() + ')';
-    if (sel) {
-      [...sel.options].forEach(o => { if (o.value !== 'all') { o.hidden = o.disabled = Number(o.value) >= n; if (o.disabled && o.selected) sel.value = 'all'; } });
-      const only = [...sel.options].every(o => o.value === 'all' || o.disabled);
-      if (one) { one.hidden = !only; one.textContent = all.textContent; }
-      sel.closest('.an-sel').hidden = only;
-      if (or) or.textContent = only ? 'Or' : 'Or type a number';
-    }
-    if (num) { num.max = String(n); num.min = String(Math.min(Number(num.min) || 1, n)); num.placeholder = '1 to ' + n.toLocaleString(); if (Number(num.value) > n) num.value = String(n); }
-    if (sel) sel.dispatchEvent(new Event('change', { bubbles: true }));
-  };
-  boxes.forEach(b => b.addEventListener('change', () => { if (!boxes.some(x => x.checked)) b.checked = true; paint(); }));   // at least one stays ticked
-  if (boxes.some(b => !b.checked)) paint();
-})();
