@@ -3175,3 +3175,22 @@ body.app .stage .cm-bar .cm-grp>span{min-width:58px;font-size:11.5px}}
 
 /* no language or quality pickers in the recording window: it follows the saved choice (English and the device default until one is saved) */
 .rec-win .rec-flt{display:none!important}
+
+/* The rows of choices above a page read as buttons: raised, gold-edged, the chosen one deep green */
+@media screen{
+body.app .stage .rnav{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 8px!important;gap:8px!important}
+body.app .stage .rnav>a,body.app .stage .rnav .rn-more>summary,body.app .stage .views a,body.app .stage .hr-tabs a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;box-sizing:border-box;padding:0 14px!important;border-radius:12px;background:var(--panel,#fffefb);border:1px solid color-mix(in srgb,var(--gold,#c9a14a) 65%,transparent);color:var(--ink);font-size:14px;font-weight:700;line-height:1.15;text-align:center;text-decoration:none;box-shadow:0 2px 5px rgba(36,46,34,.12)}
+body.app .stage .rnav>a .ic,body.app .stage .rnav .rn-more>summary .ic{color:var(--gold,#c9a14a);width:18px;height:18px;flex:none}
+body.app .stage .rnav>a:hover,body.app .stage .views a:hover,body.app .stage .hr-tabs a:hover{border-color:var(--gold,#c9a14a);transform:translateY(-1px)}
+body.app .stage .rnav>a.on,body.app .stage .rnav .rn-more.on>summary,body.app .stage .views a.on,body.app .stage .hr-tabs a.on{background:linear-gradient(180deg,#33402f,#242e22)!important;color:#fff!important;border-color:#242e22}
+body.app .stage .views,body.app .stage .hr-tabs{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 8px}
+body.app .stage .views a,body.app .stage .hr-tabs a{flex:0 1 auto;min-width:120px}
+body.app .stage .hr-tabs b{background:var(--gold,#c9a14a);color:#1d251b}
+body.app .stage .results-head .head-actions a.ia-back{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--panel,#fffefb);border:1px solid color-mix(in srgb,var(--gold,#c9a14a) 65%,transparent);color:var(--ink);box-shadow:0 2px 5px rgba(36,46,34,.12)}
+body.app .stage .results-head .head-actions a.ia-back .ic{width:19px;height:19px}
+}
+@media screen and (max-width:720px){body.app .stage .rnav{display:flex!important;flex-wrap:wrap!important}body.app .stage .rnav>a,body.app .stage .rnav>.rn-more{flex:1 1 0;min-width:0;width:auto!important;justify-content:center!important}
+body.app .stage .views a,body.app .stage .hr-tabs a{flex:1 1 0;min-width:0;padding:0 6px!important;font-size:13px}}
+@media screen and (max-width:720px){body.app .appbar .crumbs{display:block;font-size:13px}body.app .appbar .crumbs>span{display:none}body.app .appbar .crumbs>a{display:block;overflow:hidden;text-overflow:ellipsis}
+body.app .stage .views a{white-space:nowrap;font-size:12.5px}body.app .stage .views a:first-child{flex:1.35 1 0}}
+@media screen{html body.app .stage .results-head .head-actions a.ia.ia-back{width:40px!important;height:40px!important;min-height:40px!important;border-radius:50%!important;background:var(--panel,#fffefb)!important;border:1px solid color-mix(in srgb,var(--gold,#c9a14a) 65%,transparent)!important;box-shadow:0 2px 5px rgba(36,46,34,.12)!important}}
