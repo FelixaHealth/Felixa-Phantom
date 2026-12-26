@@ -29,10 +29,9 @@
 <a class="side-link sub{% if path.endswith('/radar') %} on{% endif %}" href="{{ go('/radar') }}"><span>Radar</span></a>
 </div>
 <div class="sx-g sx-grow sx-set{% if path.startswith('/settings') %} on{% endif %}" id="g-set-row"><a class="sx-gl" href="/settings"{% if path.startswith('/settings') %} aria-current="page"{% endif %}><img class="sx-gear" alt="" src="/static/phantom-gear.svg" width="19" height="19"><span>Settings</span></a><button class="sx-gt" type="button" id="g-set" aria-expanded="true" aria-controls="gi-set" aria-label="Show or hide the pages of Settings" title="Show or hide the pages of Settings"><i class="chev" aria-hidden="true"></i></button></div><div class="sx-gi" id="gi-set">
-<a class="side-link sub" href="/settings#set-check"><span>How a new check starts</span></a>
 <a class="side-link sub" href="/settings#organization"><span>Organization</span></a>
-{% if vault_on() %}<a class="side-link sub" href="/settings#workspace"><span>Your workspace</span></a>
-{% endif %}{% if members_on() %}<a class="side-link sub" href="/settings#licence"><span>Licence</span></a>
+<a class="side-link sub" href="/settings#set-check"><span>Sensitivity Level</span></a>
+{% if members_on() %}<a class="side-link sub" href="/settings#licence"><span>Licence</span></a>
 {% endif %}<a class="side-link sub{% if path == '/decipher' %} on{% endif %}" href="/decipher"><span>Decipher</span></a>
 {% if contrib_master() %}<a class="side-link sub" href="/settings#sharing"><span>Sharing for training</span></a>
 {% endif %}<a class="side-link sub" href="/settings#install" data-install-link><span>Install app</span></a>
