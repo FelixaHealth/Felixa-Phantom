@@ -199,7 +199,8 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'), ('ollama_alongside', 'INTEGER'),
                               ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('skip_sources', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'"), ('age_group', 'TEXT'), ('env_type', 'TEXT'), ('sens_reason', 'TEXT'),
-                              ('policies_json', 'TEXT'), ('setup_json', 'TEXT'), ('research_json', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                              ('policies_json', 'TEXT'), ('setup_json', 'TEXT'), ('research_json', 'TEXT'),
+                              ('run_json', 'TEXT'), ('verdicts_json', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
                  'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
 
@@ -338,6 +339,20 @@ def update_analysis(aid, **fields):
     keys = list(fields)
     with db() as c:
         c.execute('UPDATE analyses SET ' + ','.join(f'{k}=?' for k in keys) + ' WHERE id=?', [fields[k] for k in keys] + [aid])
+
+
+def run_record(a) -> dict | None:
+    """The settings the last check of `a` ran with (see runsettings), or None for a check made before they were kept."""
+    try:
+        rec = json.loads(a['run_json'] or 'null') if a else None
+    except (ValueError, TypeError, IndexError, KeyError):
+        return None
+    return rec if isinstance(rec, dict) and isinstance(rec.get('policies'), dict) else None
+
+
+def run_level(a) -> str:
+    """The sensitivity the tone ratings on show were read with: the record of their check, else the level set now."""
+    return (run_record(a) or {}).get('tones_level') or (a['vibe_sensitivity'] if a else None) or 'medium'
 
 
 def workplace_names(limit=50) -> list:
@@ -661,7 +676,7 @@ def clear_evidence(aid, recordings=True):
         c.execute("DELETE FROM jobs WHERE analysis_id=? AND status NOT IN ('queued','running')", (aid,))
         if recordings:
             c.execute('DELETE FROM recordings WHERE analysis_id=?', (aid,))
-    update_analysis(aid, ai_summary=None, ai_recommendations=None, rated_units_total=None, status='ready')
+    update_analysis(aid, ai_summary=None, ai_recommendations=None, rated_units_total=None, status='ready', run_json=None, verdicts_json=None)
     empty_log()
 
 

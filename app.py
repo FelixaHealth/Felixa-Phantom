@@ -63,6 +63,7 @@ import timeframes
 import ask
 import demo_data
 import envsetup
+import runsettings
 import pipeline
 import prices
 import track
@@ -1147,6 +1148,17 @@ def report_context(aid, what):
     return ctx
 
 
+def run_extras(aid, a=None) -> dict:
+    """What the result pages and exports add: the "breaks policy" matches (none when the plan has no High Risk) and the settings the last check used."""
+    a = a or store.get_analysis(aid)
+    gate = licence_gate()
+    record = store.run_record(a)
+    engine = engine_label(record['engine'] or None) if record else ''
+    allowed = gate is None or gate.allows('highrisk')                        # a check that kept no matches (an older one) is not matched on these pages: Policies does it
+    kept = allowed and record is not None and 'found' in record
+    return {'marks': envsetup.marks(aid) if kept else None, 'used': runsettings.used(a, engine), 'unmatched': allowed and not kept}
+
+
 # ---- creating a workplace ----------------------------------------------------------------
 ENV_NAMES = [name for name, _ in workplace.ENVIRONMENTS]
 SETUP_LAST = len(workplace.SETUP_STEPS)
@@ -1554,8 +1566,9 @@ async def save_written_rules(aid, form) -> list:
     if go == 'detect':
         if not text:
             return wrong + ['Add the text of the rules first.']
-        answer, error = await run_in_threadpool(setup_ask, store.get_analysis(aid), envsetup.RULES_PROMPT, text, form.get('cloud_ok') == '1')
-        found = [] if error else envsetup.parse_rules(answer, text)
+        sent = runsettings.scrubber(aid)(text)                       # names become P numbers before any engine reads it
+        answer, error = await run_in_threadpool(setup_ask, store.get_analysis(aid), envsetup.RULES_PROMPT, sent, form.get('cloud_ok') == '1')
+        found = [] if error else envsetup.parse_rules(answer, sent)
         if error or not found:
             return wrong + [error or 'No rule was found that quotes the text. Add rules by hand.']
         names = {r['rule'].lower() for r in found}
@@ -1606,6 +1619,8 @@ async def run_research(aid, form) -> list:
                             'name': words(form, f'src_name_{i}', 80), 'text': text[:envsetup.SOURCE_MAX]})
     if not sources:
         return ['Paste the text of a source first.']
+    clean = runsettings.scrubber(aid, [x['text'] for x in sources if x['family'] in envsetup.ITEM_FAMILIES])               # names become P numbers before any engine reads them
+    sources = [{**x, 'name': clean(x['name']), 'text': clean(x['text'])} for x in sources]
     body = '\n\n'.join(f'[{x["id"]}] {x["family"]}: {x["name"]}\n{x["text"]}' for x in sources)
     answer, error = await run_in_threadpool(setup_ask, a, envsetup.research_prompt(a['person_name']), body, form.get('cloud_ok') == '1')
     if error:
@@ -1690,6 +1705,19 @@ async def policies_post(request: Request, aid: AnalysisId):
         wrong = envsetup.put_policy(aid, code, form.getlist('categories'), form.get('enabled') == '1', old=code if do == 'edit' else '')
         return redirect(here, wrong or f'{code.strip()} saved.')
     return redirect(here)
+
+
+@app.post('/analysis/{aid}/verdict')
+async def verdict_post(request: Request, aid: AnalysisId):
+    """A person's answer to one "breaks policy" candidate: confirmed, dismissed, or taken back."""
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    key, back = str(form.get('key', ''))[:80], str(form.get('back', ''))
+    back = back if back in ('results', 'report', 'policies') else 'results'
+    envsetup.set_verdict(aid, key, str(form.get('verdict', '')))
+    where = f'open={quote(key.split("|")[0])}' if back == 'policies' else 'open=marks#marks'
+    return redirect(f'/analysis/{aid}/{back}?{where}')
 
 
 @app.post('/analysis/{aid}/setting')
@@ -3551,7 +3579,7 @@ def report_page(request: Request, aid: AnalysisId):
     if built and not built['has_results']:          # nothing analysed yet: the Results page says so and leads to the first analysis
         return redirect(f'/analysis/{aid}/results')
     ctx = report_context(aid, 'report')
-    return render(request, 'report.html', **ctx)
+    return render(request, 'report.html', **ctx, **run_extras(aid))
 
 
 def track_views(ms, only=None, de=None, black=None, green=None, conflict=True):
@@ -3626,7 +3654,7 @@ def results_page(request: Request, aid: AnalysisId):
         return render(request, 'results.html', home=home, rid=aid, aid=aid, a=a, rnav=[], assets='', flagged_n=0, answers_n=0, units_n=store.count_units(aid))
     ctx = results_context(aid)
     flagged_n = len((ctx['vibe'] or {}).get('flagged') or []) if ctx.get('vibe') and ctx['vibe'].get('status') == 'ok' else 0
-    return render(request, 'results.html', home=home, rid=aid, flagged_n=flagged_n, answers_n=len(ctx.get('answers') or []), rnav=results_nav(aid, ctx, 'overview'), scope=store.scope(aid), **ctx)
+    return render(request, 'results.html', home=home, rid=aid, flagged_n=flagged_n, answers_n=len(ctx.get('answers') or []), rnav=results_nav(aid, ctx, 'overview'), scope=store.scope(aid), **ctx, **run_extras(aid, a))
 
 
 @app.get('/analysis/{aid}/results/{screen}', response_class=HTMLResponse)
@@ -3830,7 +3858,7 @@ async def progress_add(aid: AnalysisId, request: Request):
 
 @app.get('/analysis/{aid}/report.pdf')
 def report_pdf(aid: AnalysisId):
-    ctx = report_context(aid, 'report')
+    ctx = {**report_context(aid, 'report'), **run_extras(aid)}
     data = report_export.pdf(ctx, BASE_DIR)
     return StreamingResponse(io.BytesIO(data), media_type='application/pdf',
                              headers={'Content-Disposition': f'attachment; filename="FelixaPhantom_Report_{aid}.pdf"'})
@@ -3859,7 +3887,7 @@ def flagged_csv(aid: AnalysisId, kind: str = '', level: str = '', source: str = 
 
 @app.get('/analysis/{aid}/export')
 def export(aid: AnalysisId):
-    ctx = report_context(aid, 'export')
+    ctx = {**report_context(aid, 'export'), **run_extras(aid)}
     out = io.StringIO()
     csv.writer(out).writerows(report.csv_rows(ctx))
     return StreamingResponse(io.BytesIO(out.getvalue().encode('utf-8-sig')), media_type='text/csv; charset=utf-8',

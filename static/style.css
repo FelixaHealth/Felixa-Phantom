@@ -3594,3 +3594,34 @@ body.app .stage .soon-row>details.more>div{left:auto;right:0;transform:none}}
 .dbx-rec,.live-recs li{touch-action:pan-y}.dbx-rec{display:flex!important;align-items:center;gap:6px}.dbx-rec>a{flex:1;min-width:0}.sw-form{margin:0;flex:none}
 .sw-rm{height:32px;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:#b3392a;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.sw-rm[hidden]{display:none}
 .dbx-rec:has(.sw-rm:not([hidden])) .dbx-rt small,.dbx-rec:has(.sw-rm:not([hidden]))>a>svg{display:none}.dbx-rec:has(.sw-rm:not([hidden])){padding-right:6px}
+
+/* "Breaks policy" matches and the settings a check used: one row each, opened by a tap */
+.pm{border:1px solid var(--line);background:var(--panel);border-radius:12px;margin:0 0 8px;min-width:0}
+.pm>summary{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;white-space:nowrap;list-style:none;min-width:0}.pm>summary::-webkit-details-marker{display:none}
+.pm>summary .ic,.pm>summary svg{flex:none;color:var(--green)}.pm>summary small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;margin-left:auto}.pm-n{font-weight:700}
+.pm>summary small.pm-stale{color:var(--accent)}
+.pm-list{list-style:none;margin:0;padding:0 12px 6px;max-height:60vh;overflow:auto}
+.pm-list li,.pl-found li[class]{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:5px 0}
+.pm-list li p{flex:1;margin:0;min-width:0;overflow-wrap:anywhere;font-size:14px}.pm-list li.dismissed p,.pl-found li.dismissed p{opacity:.5;text-decoration:line-through}
+.pl-found li[class]>div{flex:1;min-width:0}
+.pm-act{display:flex;gap:4px;margin:0;flex:none}.pm-act button{display:grid;place-items:center;width:30px;height:30px;min-height:0;padding:0;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer}
+.pm-act button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.pm dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;padding:0 12px 10px;font-size:14px}.pm dt{color:var(--muted);white-space:nowrap}.pm dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.pm>p{margin:0;padding:0 12px 10px;font-size:13.5px;color:var(--muted)}
+a.pm-link{display:flex;align-items:center;gap:8px;padding:9px 12px;color:var(--ink);text-decoration:none}a.pm-link svg{color:var(--green)}
+.pl-rerun{font-size:13px;color:var(--accent);white-space:nowrap}
+
+/* Phone: a set of choices is one row, swiped sideways when it is longer than the screen, and no button label takes two lines */
+@media screen and (max-width:600px){
+  fieldset.su-row,.vc .vc-links,.chips,.inc-card .chips,.ask-chips,.presets,.rows .presets,body.app .appbar .crumbs,.crumbs{position:relative;display:flex;flex-wrap:nowrap;overflow-x:auto;min-width:0;max-width:100%;scrollbar-width:none;overscroll-behavior-x:contain}
+  fieldset.su-row::-webkit-scrollbar,.vc .vc-links::-webkit-scrollbar,.chips::-webkit-scrollbar,.ask-chips::-webkit-scrollbar,.presets::-webkit-scrollbar,.crumbs::-webkit-scrollbar{display:none}
+  fieldset.su-row>*,.vc .vc-links>*,.chips>*,.ask-chips>*,.presets>*,body.app .appbar .crumbs>a,.crumbs>*{flex:0 0 auto;white-space:nowrap;overflow:visible}
+  fieldset.su-row>.su-wide{flex-basis:220px}
+  .pl-chip{position:relative}
+  body.app .stage .msg-row>p:last-child{flex-wrap:nowrap;overflow-x:auto;min-width:0;width:100%;scrollbar-width:none}body.app .stage .msg-row>p>*{flex:0 0 auto;white-space:nowrap}
+  .su,.su-form{grid-template-columns:minmax(0,1fr);min-width:0}
+  body.app .appbar .crumbs>a+a::before{content:"/";margin-right:8px;color:var(--muted)}
+  .dbx-ft{display:grid;gap:0}
+  .dbx-ft b,.dbx-ft small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  .dbx-ft b{font-size:15px}
+}

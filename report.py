@@ -211,6 +211,7 @@ def csv_rows(ctx) -> list:
         rows += measures_export.csv_rows(ctx['measures'])
     for title, reason in ctx['gaps']:
         rows += [[title], ['Not available', reason], []]
+    rows += extra_rows(ctx)
     if vibe and vibe.get('status') == 'ok':
         mix = vibe['sentiment']
         rows.append(['Vibe Check'])
@@ -236,6 +237,22 @@ def csv_rows(ctx) -> list:
     elif vibe:
         rows += [['Vibe Check'], ['Not run', vibe.get('reason', '')]]
     return [[csv_safe(c) for c in row] for row in rows]
+
+
+def extra_rows(ctx) -> list:
+    """The settings the check used and the policy matches, for the CSV."""
+    rows = []
+    used, marks = ctx.get('used'), ctx.get('marks')
+    if used:
+        rows += [['Settings used'], *[[label, value] for label, value in used['rows']], *[['About these settings', note] for note in used['notes']]]
+        if used['stale']:
+            rows.append(['About these settings', 'Changed since this check. Run it again to apply them.'])
+        rows.append([])
+    if marks and marks['items']:
+        rows += [['Breaks policy (candidates)', marks['count']], ['Policy', 'Answer', 'Message']]
+        rows += [[x['code'], x['state'] or 'not reviewed', x['text']] for x in marks['items']]
+        rows.append([])
+    return rows
 
 
 def summary_line(ctx) -> str:

@@ -42,7 +42,8 @@ class _Stopped(BaseException):
 class Reading:
     """One reading alongside one check, on a thread of its own. It never touches the database: `finish` hands its result to the worker, which saves it."""
 
-    def __init__(self, units, sensitivity, size, name):
+    def __init__(self, units, sensitivity, size, name, context=''):
+        self.context = context
         self.units, self.sensitivity, self.size, self.model = units, sensitivity, size, name
         self.result = {'status': 'failed', 'model': name}
         self._stop = threading.Event()
@@ -53,6 +54,8 @@ class Reading:
     def _call(self, instructions, input_text, schema=None):
         if self._stop.is_set():
             raise _Stopped
+        if self.context:                                              # the environment's settings, names replaced (runsettings)
+            instructions = f'{instructions}\n\n{self.context}'
         return model.local_model_call(instructions, input_text, model=self.model, schema=schema)
 
     def _read(self):
@@ -85,9 +88,9 @@ class Reading:
         self._stop.set()
 
 
-def start(units, sensitivity, size) -> Reading:
+def start(units, sensitivity, size, context='') -> Reading:
     """Starts Ollama on `units`. When Ollama is not there, the reading is already over and says that it did not finish."""
-    return Reading(units, sensitivity, size, reader_model(model.local_models()))
+    return Reading(units, sensitivity, size, reader_model(model.local_models()), context)
 
 
 def marked_by_main(aid, vibe) -> set:
