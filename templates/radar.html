@@ -5,12 +5,13 @@
 {% if not data.messages %}<p>No messages yet. <a class="btn" href="/analysis/{{ aid }}/analytics">Add messages</a></p>
 {% else %}{% if not data.rated %}<p class="rdr-note">Only Toxic and High Risk are read so far. <a href="/analysis/{{ aid }}/analytics">Run an analysis</a> for the rest.</p>{% endif %}
 <div class="rdr-card">
-<div class="rdr-when" id="rdr-when"></div>
-<svg id="rdr-svg" viewBox="0 0 700 560" role="img" aria-label="Radar of what was detected in the latest messages: one spoke for each kind"></svg>
+<div class="rdr-hud"><span id="rdr-when"></span><span id="rdr-count"></span></div>
+<canvas id="rdr-globe" role="img" aria-label="Turning globe: each flashing point is a person with a detection. Drag to turn it."></canvas>
+<div class="rdr-lock" id="rdr-lock" aria-live="polite"></div>
 <div class="rdr-bar"><button type="button" id="rdr-play" aria-label="Pause">❚❚</button><input id="rdr-at" type="range" min="1" max="{{ data.messages|length }}" value="1" aria-label="Message in the chat"><select id="rdr-speed" aria-label="Speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="10">10×</option></select></div>
 </div>
 <h2 class="rdr-h">Through the chat</h2>
-<svg id="rdr-tl" viewBox="0 0 700 228" role="img" aria-label="Timeline of what was detected: press to jump"></svg>
+<svg id="rdr-tl" viewBox="0 0 700 114" role="img" aria-label="Timeline of what was detected: press to jump"></svg>
 <h2 class="rdr-h">Detected</h2>
 <div id="rdr-found" class="rdr-list"></div>
 <p class="rdr-note">Each detection is something for a person to check, not a verdict.</p>

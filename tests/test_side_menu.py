@@ -177,8 +177,8 @@ class SideMenu(AppCase):
         data = radar.build(aid)
         self.assertEqual(len(data['messages']), self.store.count_units(aid))
         self.assertTrue(data['rated'])
-        self.assertEqual(data['kinds'], ['Heated', 'Conflict', 'Passive', 'Toxic', 'High Risk', 'Empathy'])
-        for name in ('Heated', 'Conflict', 'Toxic', 'High Risk', 'Empathy'):          # each is found somewhere in the demo chat
+        self.assertEqual(data['kinds'], ['Heated', 'Toxic', 'High Risk'])
+        for name in ('Heated', 'Toxic', 'High Risk'):          # each is found somewhere in the demo chat
             i = data['kinds'].index(name)
             self.assertTrue(any(m[0] >> i & 1 for m in data['messages']), name)
         empty = self.new_analysis(name='Nothing yet')

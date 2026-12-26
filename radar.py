@@ -8,7 +8,7 @@ import safety_module
 import store
 
 # name, and whether an analysis (the model's ratings) is needed to detect it
-KINDS = (('Heated', True), ('Conflict', True), ('Passive', True), ('Toxic', False), ('High Risk', False), ('Empathy', True))
+KINDS = (('Heated', True), ('Toxic', False), ('High Risk', False))
 MAX_TEXT = 240
 
 
@@ -32,7 +32,7 @@ def build(aid) -> dict:
     for u in units:
         r = rated.get(u['id'])
         f = measures.message_flags(r['ratings'], r.get('tracks')) if r else {}
-        found = (f.get('heated'), f.get('hostile'), f.get('dig'), u['id'] in toxic, u['id'] in flagged, f.get('care'))
+        found = (f.get('heated'), u['id'] in toxic, u['id'] in flagged)
         messages.append([sum(1 << i for i, x in enumerate(found) if x), str(u.get('timestamp') or '')[:16].replace('T', ' '),
                          str(u.get('sender') or u.get('actor_role') or ''), ' '.join(str(u.get('text') or '').split())[:MAX_TEXT]])
     return {'kinds': [name for name, _ in KINDS], 'messages': messages, 'rated': bool(rated)}
