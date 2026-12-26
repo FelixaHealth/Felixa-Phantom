@@ -120,7 +120,7 @@ class SideMenu(AppCase):
         self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
         self.assertNotIn('<span>All results</span>', menu)
         self.assertEqual(menu.count('class="sx-g sx-grow'), 3)      # Results, Live and Settings fold
-        for label in ('Insights', 'How a new check starts', 'About', 'Danger zone', 'New community', 'Live', 'Connect', 'Radar', 'Predictive analytics', 'Decipher'):
+        for label in ('Insights', 'Sensitivity Level', 'About', 'Danger zone', 'New community', 'Live', 'Connect', 'Radar', 'Predictive analytics', 'Decipher'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertNotIn('<span>Help</span>', menu)
         self.assertNotIn(' +</span>', menu)                     # arrows, not "+"
@@ -132,7 +132,7 @@ class SideMenu(AppCase):
         top = self.client.get('/').text.split('<header', 1)[1].split('</header>', 1)[0]
         self.assertLess(top.index('data-theme-switch'), top.index('class="top-mic"'))     # the microphone stays on the right
         about = self.client.get('/settings').text
-        self.assertIn('Where your messages go', about)          # the words that were under Help
+        self.assertIn('href="https://www.felixahealth.com/phantom/"', about)          # what was under Help is on the website
         order = [menu.index(x) for x in ('Organization', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', '<span>Settings</span>')]
         self.assertEqual(order, sorted(order))                 # the order of the design
         self.assertEqual(menu.count('/report"'), 1)                      # one Report link, no Full report, no second link

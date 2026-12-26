@@ -19,7 +19,7 @@ class Settings(AppCase):
         top = self.client.get('/').text.split('</header>', 1)[0]
         self.assertIn('href="/settings"', top)
         page = self.client.get('/settings').text
-        for needle in ('Settings for the whole app', 'How a new check starts', 'Appearance', 'About this app', 'Danger zone', 'name="default_sensitivity"', 'Names are always hidden', 'name="theme-choice"', 'Save settings'):
+        for needle in ('Settings for the whole app', 'Sensitivity Level', 'data-install-now', 'Appearance', 'About this app', 'Danger zone', 'name="default_sensitivity"', 'Names are always hidden', 'name="theme-choice"', 'Save settings'):
             self.assertIn(needle, page, needle)
         self.assertIn('aria-current="page"', page.split('</header>', 1)[0])
 
@@ -28,8 +28,7 @@ class Settings(AppCase):
         for gone in ('Your Claude login', 'Claude and OpenAI switches', 'action="/settings/switches"', 'name="switch_', 'name="default_engine"', 'Engine on this computer',
                      'name="retention_days"', 'Keep messages for'):
             self.assertNotIn(gone, page, gone)
-        for kept in ('Version', 'Communities', 'Your data is kept in'):                      # the rest of the About card stays
-            self.assertIn(f'<dt>{kept}</dt>', page)
+        self.assertIn('href="https://www.felixahealth.com/phantom/"', page)          # About is one row that opens the website
 
     def test_saved_defaults_come_back_and_are_used_by_new_workplaces_and_new_checks(self):
         r = self.client.post('/settings', data={'default_engine': 'rules:words', 'default_sensitivity': 'low'})          # a Settings page from before the engine list left it

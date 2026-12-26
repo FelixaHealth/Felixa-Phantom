@@ -146,10 +146,10 @@ class Vault(VaultCase):
         self.make_workplace(a, 'No trace')
         self.assertEqual(set(os.listdir(self.tmp)), before, 'nothing appears in the data folder of the server')
 
-    def test_the_pages_load_the_vault_script_and_settings_offers_a_backup(self):
+    def test_the_pages_load_the_vault_script_and_settings_has_no_workspace_card(self):
         a = self.visit()
         self.assertIn('/static/vault.js', a.get('/settings').text)
-        self.assertIn('/vault/export?download=1', a.get('/settings').text)
+        self.assertNotIn('id="workspace"', a.get('/settings').text)
         self.assertEqual(a.get('/static/vault.js').status_code, 200)
         self.assertIn('data-vault-open', a.get('/vault/open').text)
 
