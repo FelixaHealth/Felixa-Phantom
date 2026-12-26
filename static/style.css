@@ -3457,3 +3457,13 @@ summary.es-row{cursor:pointer;flex-wrap:nowrap}summary.es-row::-webkit-details-m
 .dbx-rec,.live-recs li{touch-action:pan-y}.dbx-rec{display:flex!important;align-items:center;gap:6px}.dbx-rec>a{flex:1;min-width:0}.sw-form{margin:0;flex:none}
 .sw-rm{height:32px;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:#b3392a;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.sw-rm[hidden]{display:none}
 .dbx-rec:has(.sw-rm:not([hidden])) .dbx-rt small,.dbx-rec:has(.sw-rm:not([hidden]))>a>svg{display:none}.dbx-rec:has(.sw-rm:not([hidden])){padding-right:6px}
+
+/* Organization: swipe a row left to remove it. Touch screens drop the minus; a mouse keeps it. */
+.sw-del{display:none}
+@media screen and (pointer:coarse){
+ .stage.orx .cm-tools .cm-x,.stage.orx .om-row .om-b.del{display:none}
+ .stage.orx .cm-list>li,.stage.orx .om-list>li.om-row{position:relative;touch-action:pan-y}
+ .stage.orx .sw-del{display:flex;position:absolute;top:0;right:0;height:70px;width:96px;margin:0;z-index:3;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .15s,transform .15s}
+ .stage.orx .sw-del button{flex:1;border:0;border-radius:14px;background:#b3392a;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:-8px 0 14px -10px rgba(36,46,34,.55)}
+ .stage.orx .sw-open>.sw-del,.stage.orx .sw-del:focus-within{opacity:1;pointer-events:auto;transform:none}
+}

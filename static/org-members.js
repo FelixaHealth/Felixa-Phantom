@@ -34,6 +34,7 @@
       var rm = el('button', 'om-b del'); rm.type = 'button'; rm.setAttribute('aria-label', (waiting ? 'Cancel the invitation of ' : 'Remove ') + (m.name || m.email)); rm.appendChild(icon('trash'));
       rm.addEventListener('click', function () { if (window.confirm((waiting ? 'Cancel the invitation of ' : 'Remove ') + (m.name || m.email) + '?')) { change('remove', { email: m.email }); } });
       acts.appendChild(ed); acts.appendChild(rm);
+      var sw = el('div', 'sw-del'), yes = el('button', '', 'Remove'); yes.type = 'button'; yes.setAttribute('aria-label', 'Yes, ' + rm.getAttribute('aria-label')); yes.addEventListener('click', function () { change('remove', { email: m.email }); }); sw.appendChild(yes); li.appendChild(sw);
     }
     li.appendChild(acts); return li;
   }

@@ -831,3 +831,20 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
     b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => { b.hidden = true; }, 5000);
   }, { passive: true });
 })();
+
+// Organization on a phone: a swipe to the left on an environment or a member shows its red button. The swipe alone removes nothing; a swipe right or a tap elsewhere puts it away.
+(() => {
+  let x = 0, y = 0, row = null;
+  const rows = '.orx .cm-list > li, .orx .om-list > li.om-row';
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0]; row = e.touches.length === 1 && e.target.closest ? e.target.closest(rows) : null;
+    document.querySelectorAll('.sw-open').forEach((n) => { if (n !== row) n.classList.remove('sw-open'); });
+    if (row) { x = t.clientX; y = t.clientY; }
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0], li = row; row = null;
+    if (!li || !t || Math.abs(t.clientY - y) > 35) return;
+    if (t.clientX - x < -60 && li.querySelector(':scope > .sw-del')) li.classList.add('sw-open');
+    else if (t.clientX - x > 40) li.classList.remove('sw-open');
+  }, { passive: true });
+})();
