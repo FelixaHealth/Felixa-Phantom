@@ -3205,3 +3205,25 @@ body .np-form.rows .np-box{flex-direction:row!important;align-items:center!impor
 .orx-use span{flex:1;font-weight:600}.orx-use b{font-size:18px}.orx-use i{font-style:normal;font-size:12px;color:var(--muted)}
 .stage.orx .orx-h .orx-plus{margin-left:auto!important;border-radius:12px!important}
 @media screen{:root[data-theme="dark"] .orx-sw a.on{background:#2f7a42}}
+
+/* Organization on phones: Hermit's sizes, so both apps measure the same */
+@media(max-width:700px){
+ body .appbar .wp-pick.icon-only label{height:40px;min-height:40px}
+ .stage.orx .orx-sw a{padding:5px 8px;font-size:13px;line-height:20px}
+ .stage.orx .orx-top{height:71px;box-sizing:border-box}
+ .stage.orx .orx-db{width:40px;height:40px}
+ .stage.orx .orx-h h2{font-size:19.5px!important}
+ .stage.orx .orx-plus{width:36px!important;height:36px!important;min-height:36px!important;border-radius:12px!important}
+ .stage.orx summary.cm-row,.stage.orx .orx-card.om .om-list .om-row{height:70px!important;min-height:70px!important;box-sizing:border-box;border-radius:14px!important;overflow:hidden}
+ .stage.orx .cm-name{font-size:14.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;min-width:0}
+ .stage.orx .cm-row>*{min-width:0}
+ .stage.orx .om-row .om-name{font-size:14.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .stage.orx .om-row .om-av{width:44px!important;height:44px!important}
+ .stage.orx .om-row .om-b{width:32px!important;height:32px!important;min-height:32px!important}
+}
+@media(max-width:700px){
+ .stage.orx summary.cm-row{display:grid!important;grid-template-columns:44px auto auto minmax(0,1fr) auto!important;grid-template-areas:'t n n n c' 't m g . c'!important;align-content:center;align-items:center;gap:3px 10px!important;padding:0 12px 0 8px!important}
+ .stage.orx summary.cm-row .cm-name{grid-area:n}
+ .stage.orx summary.cm-row .cm-av{grid-area:t;align-self:center}
+ .stage.orx summary.cm-row .pf-tile{border-radius:13px!important;margin:0!important}
+}
