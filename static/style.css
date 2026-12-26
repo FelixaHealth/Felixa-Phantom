@@ -2291,7 +2291,8 @@ body.an-lock{overflow:hidden}
 .sp-plus{flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:linear-gradient(180deg,#f6c453,#dc9114);color:#2a1d03;cursor:pointer}.sp-plus .ic{width:20px;height:20px}
 .sp-reqb{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#0f4a2e;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.sp-reqb:hover{background:#17603c}
 .sp-src:focus-visible,.sp-q:focus-visible,.sp-line button:focus-visible,.sp-line input:focus-visible,.sp-flt:focus-visible,.sp-go button:focus-visible{outline:3px solid var(--gold-hi,#f6c453);outline-offset:2px}
-.sp-note p{margin:0;font-size:14px;line-height:1.45}
+.sp-note p{margin:0;font-size:14px;line-height:1.45}.sp-note p:empty{display:none}
+.sp-rqrow{display:flex;gap:8px;min-width:0}.sp-rqrow input{flex:1;width:0}.sp-rqrow .sp-link{flex:none;border:0;font-family:inherit;cursor:pointer}.sp-rqrow .sp-link:disabled{opacity:.7;cursor:default}
 .sp-go{display:flex;flex-wrap:wrap;gap:8px}.sp-go .sp-link{border:0;font-family:inherit;cursor:pointer}
 .sp-warn{margin:0;font-size:13.5px;line-height:1.4;font-weight:600;color:#8a4b1e}
 @media(max-width:700px){.sp-group{grid-template-columns:minmax(0,1fr)}.sp-group h4{padding:2px 0}.sp-grid{grid-template-columns:minmax(0,1fr)}.sp-live,.sp-line[data-key=link]{flex:1 1 40%}.sp-line>button:only-child{width:100%}.sp-other{flex:1 1 100%;gap:6px;padding:4px 6px}.sp-other .src-lg{display:none}.sp-other input{flex-basis:0;padding:6px 9px}.sp-reqb{padding:0 10px}}
