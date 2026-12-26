@@ -2259,7 +2259,7 @@ class Print(AppCase):
         """Chained keep-together rules (heading, count, caveat, first alert) pushed a whole panel to the next page and left the one before it half empty (page 1
         47% blank, page 2 41%). Only a heading is kept with the first paragraph after it; a table row and a rule of the badges are not cut in two."""
         chains, screen, paper = self.report()
-        paragraphs = [c for c in chains if c[-1][0] == 'p' and len(c) > 1 and 'vc' in c[-2][1] and bool({'vc-caveat', 'vc-trendline', 'vc-note'} & set(c[-1][1]))]
+        paragraphs = [c for c in chains if c[-1][0] == 'p' and len(c) > 1 and bool({'vc', 'vc-box'} & set(c[-2][1])) and bool({'vc-caveat', 'vc-trendline', 'vc-note'} & set(c[-1][1]))]
         self.assertGreaterEqual(len(paragraphs), 6)
         for chain in paragraphs:
             self.assertNotEqual(paper.get(chain, 'break-after'), 'avoid', chain[-1])
