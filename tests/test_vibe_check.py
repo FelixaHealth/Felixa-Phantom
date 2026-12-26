@@ -2067,7 +2067,7 @@ class CapsAndStyling(unittest.TestCase):
 
 class SafetySentence(unittest.TestCase):
     """The flagged messages say what to do when one of them describes a real risk, but only when one of them is a threat or hate speech."""
-    SAFETY = "A model can be wrong. If a message describes a real risk to someone, follow your community's safety process or contact local emergency services."
+    SAFETY = "A model can be wrong. If a message describes a real risk to someone, follow your environment's safety process or contact local emergency services."
 
     def flag(self, kind, severity=9):
         return {'message': 'you will regret this', 'type': kind, 'severity': severity, 'source': 'chat.csv', 'role': None, 'timestamp': None}

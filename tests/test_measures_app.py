@@ -1338,7 +1338,7 @@ class SeriousFlags(MeasuresCase):
         self.assertEqual(ms['badges_earned'], 0)
         self.assert_everywhere(aid)
 
-    SAFETY = "A model can be wrong. If a message describes a real risk to someone, follow your community's safety process or contact local emergency services."
+    SAFETY = "A model can be wrong. If a message describes a real risk to someone, follow your environment's safety process or contact local emergency services."
 
     def hate_speech(self, texts):
         """A check whose Vibe Check calls every threat hate speech (the keyword stub has no rule for hate speech)."""
@@ -1591,7 +1591,7 @@ class Checks(MeasuresCase):
         ms = self.assert_everywhere(aid, 'other sensitivity')
         why = ms['since']['why']
         self.assertFalse(ms['since']['comparable'])
-        self.assert_says(why, 'different sensitivity', 'not from the community')
+        self.assert_says(why, 'different sensitivity', 'not from the environment')
         self.assertEqual([r['verdict'] for r in ms['since']['rows']], [''] * 5)
         self.assertEqual(([(n['key'], n['about']) for n in ms['notes']], ms['alerts']), ([('low_sensitivity', 'measures')], []))   # the reason two checks are not alike is no note; no Better or Worse, so no good news and no slipping mood
         for what in ('results', 'report'):
@@ -1621,7 +1621,7 @@ class Checks(MeasuresCase):
         ms = self.assert_everywhere(aid, 'other model')
         self.assertEqual([r['model'] for r in ms['trail']], ['qwen2.5:7b', 'qwen2.5:7b', 'tiny:1b'])
         self.assertFalse(ms['since']['comparable'])
-        self.assert_says(ms['since']['why'], 'different model', 'not from the community')
+        self.assert_says(ms['since']['why'], 'different model', 'not from the environment')
         self.assertEqual(len(self.store.measure_history(aid)), 3)
 
     def test_two_checks_made_with_a_long_model_name_are_compared(self):
@@ -1672,7 +1672,7 @@ class Checks(MeasuresCase):
         self.assertEqual(len({r['model_key'] for r in history}), 2)                                         # ... and the two fingerprints differ
         ms = self.assert_everywhere(aid, 'two long names')
         self.assertFalse(ms['since']['comparable'])
-        self.assert_says(ms['since']['why'], 'different model', 'not from the community')
+        self.assert_says(ms['since']['why'], 'different model', 'not from the environment')
         self.assertEqual([r['verdict'] for r in ms['since']['rows']], [''] * 5)
         self.assertEqual(ms['alerts'], [])                                                                 # no Better or Worse, so no good news and no slipping mood
 

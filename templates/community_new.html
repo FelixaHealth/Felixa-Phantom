@@ -1,17 +1,17 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_info.html" import info %}{% block title %}Felixa Phantom — Add a community{% endblock %}
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_info.html" import info %}{% block title %}Felixa Phantom — Add an environment{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage og">
-<div class="t-row"><h1>Add a community</h1>{% call info('adding a community') %}<p>A community is any group of people who talk together. Three quick answers, then you bring in their conversations.</p><p>Phantom replaces names with P1, P2… before anything is stored. After you create the community, open Source to expand the sources.</p>{% endcall %}</div>
+<div class="t-row"><h1>Add an environment</h1>{% call info('adding an environment') %}<p>An environment is any group of people who talk together. Three quick answers, then you bring in their conversations.</p><p>Phantom replaces names with P1, P2… before anything is stored. After you create the environment, open Source to expand the sources.</p>{% endcall %}</div>
 <form method="post" action="/communities/new" class="np-form rows">
 <section class="hcard np-name"><label class="field"><span>Name</span><input name="name" value="{{ typed or '' }}" maxlength="200" placeholder="Optional: the platform's name" autocomplete="off"></label></section>
-<section class="hcard np-type"><h2 class="np-h" id="np-where">Where do they talk?</h2><p class="np-err" id="np-err" role="alert" hidden>Pick where this community talks, then press Create community.</p>
+<section class="hcard np-type"><h2 class="np-h" id="np-where">Where do they talk?</h2><p class="np-err" id="np-err" role="alert" hidden>Pick where this environment talks, then press Create environment.</p>
 {% for gkey, gtitle, gdesc, items in groups %}<fieldset class="np-group"><legend class="sr-only">{{ gtitle }}</legend><div class="np-grid"><span class="np-gt" aria-hidden="true" title="{{ gdesc }}">{{ gtitle }}</span>
 {% for p in items %}<label class="np-opt" title="{{ p.note }}"><input type="radio" name="platform" value="{{ p.key }}"{% if chosen == p.key %} checked{% endif %}>
 <span class="np-box">{{ pf_tile(p.key, 22)|safe }}<b>{{ p.label }}</b></span></label>{% endfor %}</div></fieldset>{% endfor %}</section>
 <section class="hcard np-conn"><h2 class="np-h" title="How the messages arrive">Arrive by</h2><div class="np-grid">
 <label class="np-opt" title="Bring an export, paste a conversation or add a voice recording"><input type="radio" name="connection" value="upload" checked><span class="np-box">{{ lu('file-up', 18) }}<b>Upload</b></span></label>
-<label class="np-opt" title="Discord and YouTube come first"><input type="radio" name="connection" value="live"><span class="np-box">{{ lu('radio', 18) }}<b>Live</b><em class="np-soon" title="Coming soon">Soon</em></span></label></div>{% call info('how messages arrive') %}<p><b>Upload:</b> bring an export, paste a conversation or add a voice recording. Works for every community today.</p><p><b>Live (coming soon):</b> Phantom reads new messages as they arrive. Discord and YouTube come first. Until then, uploading keeps working.</p>{% endcall %}</section>
-<div class="actions np-act"><a class="btn" href="/organization" data-act="x">Cancel</a><button data-act="plus" class="btn primary">{{ icon('plus') }} Create community</button></div>
+<label class="np-opt" title="Discord and YouTube come first"><input type="radio" name="connection" value="live"><span class="np-box">{{ lu('radio', 18) }}<b>Live</b><em class="np-soon" title="Coming soon">Soon</em></span></label></div>{% call info('how messages arrive') %}<p><b>Upload:</b> bring an export, paste a conversation or add a voice recording. Works for every environment today.</p><p><b>Live (coming soon):</b> Phantom reads new messages as they arrive. Discord and YouTube come first. Until then, uploading keeps working.</p>{% endcall %}</section>
+<div class="actions np-act"><a class="btn" href="/organization" data-act="x">Cancel</a><button data-act="plus" class="btn primary">{{ icon('plus') }} Create environment</button></div>
 </form>
 </div></div>
 {% endblock %}

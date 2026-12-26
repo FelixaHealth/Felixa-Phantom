@@ -195,7 +195,7 @@ def _sev_role(severity: int) -> str:
 
 # ---- sections --------------------------------------------------------------------
 # Printed under the heading of the flagged messages when any of them is a threat or hate speech: the page, the PDF and the alert that points here say the same thing.
-SAFETY_NOTE = "A model can be wrong. If a message describes a real risk to someone, follow your community's safety process or contact local emergency services."
+SAFETY_NOTE = "A model can be wrong. If a message describes a real risk to someone, follow your environment's safety process or contact local emergency services."
 SAFETY_TYPES = ('threat', 'hate_speech')
 
 
@@ -227,12 +227,12 @@ FORECAST_HEAD = '<h3>Behaviour forecast and recommendations</h3>'
 
 def _forecast_html(fc) -> str:
     bar = _fig(lambda w: charts.forecast_bar(fc['improve'], fc['worsen'], width=w))
-    tab = _table(['Measure', 'Value'], [['Chance the community improves', f'{fc["improve"]}%'],
+    tab = _table(['Measure', 'Value'], [['Chance the environment improves', f'{fc["improve"]}%'],
                                        ['Chance toxicity increases', f'{fc["worsen"]}%'],
                                        ['Confidence', f'{fc["confidence"]} ({fc["n_reports"]} reports)']])
     factors = ''.join(f'<li>{E(f)}</li>' for f in fc['factors'])
     return (_keep(FORECAST_HEAD, '<h4>Probability forecast</h4>',
-                  f'<div class="vc-kpis">{_tile(str(fc["improve"]) + "%", "chance the community improves")}'
+                  f'<div class="vc-kpis">{_tile(str(fc["improve"]) + "%", "chance the environment improves")}'
                   f'{_tile(str(fc["worsen"]) + "%", "chance toxicity increases")}'
                   f'{_tile(fc["confidence"], "confidence, from " + str(fc["n_reports"]) + " reports")}</div>',
                   _info(f'<p class="vc-caveat">{E(fc["caveat"])}</p>'), bar)
@@ -349,7 +349,7 @@ def render_html(vibe: dict | None, *, assets: bool = True, notice: str = '') -> 
     out += [_keep('<h3>Sentiment mix</h3>', _fig(lambda w: charts.sentiment_bar(mix['friendly'], mix['neutral'], mix['unfriendly'], width=w))), sent_tab,
             '<div class="vc-cols">']
     if vibe.get('strengths'):
-        out.append(f'<div class="vc-card"><h3>Community strengths</h3><p>{E(vibe["strengths"])}</p></div>')
+        out.append(f'<div class="vc-card"><h3>Environment strengths</h3><p>{E(vibe["strengths"])}</p></div>')
     if vibe.get('recommendation'):
         out.append(f'<div class="vc-card"><h3>Recommendations</h3><p>{E(vibe["recommendation"])}</p></div>')
     out.append('</div>')
@@ -424,7 +424,7 @@ def pdf_flowables(vibe: dict | None, *, fonts=('Helvetica', 'Helvetica-Bold'), w
     story.append(P(f'Friendly {fmt_int(mix["friendly"])} ({mix["pct"]["friendly"]}%) | Neutral {fmt_int(mix["neutral"])} '
                    f'({mix["pct"]["neutral"]}%) | Unfriendly {fmt_int(mix["unfriendly"])} ({mix["pct"]["unfriendly"]}%)', 'small'))
     if vibe.get('strengths'):
-        story += [P('Community strengths', 'sub'), P(vibe['strengths'])]
+        story += [P('Environment strengths', 'sub'), P(vibe['strengths'])]
     if vibe.get('recommendation'):
         story += [P('Recommendations', 'sub'), P(vibe['recommendation'])]
 
@@ -468,7 +468,7 @@ def pdf_flowables(vibe: dict | None, *, fonts=('Helvetica', 'Helvetica-Bold'), w
             # The heading goes inside the KeepTogether with its bar: reportlab does not keep a paragraph with a container that follows it, so a heading placed
             # before a KeepTogether was left alone at the bottom of a page.
             story += [KeepTogether([P('Behaviour forecast', 'sub'), drawing(charts.forecast_bar(fc['improve'], fc['worsen']))]),
-                      P(f'{fc["improve"]}% chance the community improves | {fc["worsen"]}% chance toxicity increases | '
+                      P(f'{fc["improve"]}% chance the environment improves | {fc["worsen"]}% chance toxicity increases | '
                         f'confidence {fc["confidence"]} ({fc["n_reports"]} reports)'),
                       P(fc['caveat'], 'small')]
             story += [P('- ' + f, 'small') for f in fc['factors']]

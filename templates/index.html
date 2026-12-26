@@ -8,7 +8,7 @@
 <a data-act="folder" class="btn-soft" href="{% if cur %}{{ '/analysis/%d/results'|format(cur.id) if cur.has_results else '/analysis/%d/workspace'|format(cur.id) }}{% else %}/new{% endif %}">{{ icon('folder') }}<span>Open Analysis</span></a>
 </div></div>
 {% if not cur %}
-<section class="hcard home-empty"><h2>See how people really communicate.</h2><p>Describe your community or community once, add messages, and get a clear picture of how healthy the conversation is and what to try next.</p><div class="home-actions"><a data-act="plus" class="btn-gold" href="/new">{{ icon('plus') }}<span>Create your first community</span></a></div></section>
+<section class="hcard home-empty"><h2>See how people really communicate.</h2><p>Describe your environment once, add messages, and get a clear picture of how healthy the conversation is and what to try next.</p><div class="home-actions"><a data-act="plus" class="btn-gold" href="/new">{{ icon('plus') }}<span>Create your first environment</span></a></div></section>
 {% else %}
 {% set rid = cur.id %}{% include "_scope.html" %}{% include "_result_cards.html" %}
 {% if home.empty %}<section class="hcard home-cta"><div><h2>{{ cur.name }} has no results yet.</h2><p>Add messages and run your first analysis. Vibe Check, the health score and the four modules fill in here.</p></div><a data-act="run" class="btn-gold" href="{{ '/analysis/%d/analytics'|format(cur.id) if not cur.units else '/analysis/%d/workspace#new'|format(cur.id) }}">{{ icon('plus') }}<span>Run your first analysis</span></a></section>{% endif %}

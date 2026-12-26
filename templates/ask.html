@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% from "_info.html" import info %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Ask Felixa{% endblock %}
 {% block content %}
-<div class="stage ask-stage"><section class="dash-head"><div class="eyebrow">Ask Felixa{% if a %} · {{ a.person_name or 'Community' }}{% endif %}</div><div class="t-row"><h1>What would you like to understand?</h1>{% call info('this page') %}<p>Ask about your results in your own words. Felixa explains the numbers, the alerts and the next step, using only what this community's results show. It does not know who anyone is, and it never gives a verdict on a person.</p>{% endcall %}</div></section>
+<div class="stage ask-stage"><section class="dash-head"><div class="eyebrow">Ask Felixa{% if a %} · {{ a.person_name or 'Environment' }}{% endif %}</div><div class="t-row"><h1>What would you like to understand?</h1>{% call info('this page') %}<p>Ask about your results in your own words. Felixa explains the numbers, the alerts and the next step, using only what this environment's results show. It does not know who anyone is, and it never gives a verdict on a person.</p>{% endcall %}</div></section>
 {% if a and ready %}
 <section class="panel ask-box" data-ask data-aid="{{ aid }}">
 <div class="ask-log" id="ask-log" role="log" aria-live="polite" aria-label="Conversation with Felixa"></div>
@@ -9,11 +9,11 @@
 <p class="small-note">Nothing you type here is kept. Felixa forgets the conversation when you leave this page.</p>
 </section>
 {% elif a %}
-<section class="panel"><h2>No results yet</h2><p>Run the first analysis of {{ a.person_name or 'this community' }} and Felixa can explain what it shows.</p>
+<section class="panel"><h2>No results yet</h2><p>Run the first analysis of {{ a.person_name or 'this environment' }} and Felixa can explain what it shows.</p>
 <p><a data-act="run" class="btn primary" href="/analysis/{{ aid }}/analytics">{{ icon('plussq') }} Start the analysis</a></p></section>
 {% else %}
-<section class="panel"><h2>Create a community first</h2><p>Ask Felixa explains the results of a community, so it needs one.</p>
-<p><a class="btn primary" href="/communities/new" data-act="plus">Add a community</a></p></section>
+<section class="panel"><h2>Create an environment first</h2><p>Ask Felixa explains the results of an environment, so it needs one.</p>
+<p><a class="btn primary" href="/communities/new" data-act="plus">Add an environment</a></p></section>
 {% endif %}
 </div>
 <script src="/static/ask.js?v={{ asset_v }}" defer></script>{% endblock %}

@@ -110,4 +110,4 @@ def insight(kpis, strengths, alerts):
         text = 'Mixed. Better: ' + ', '.join(better) + '. Worse: ' + ', '.join(worse) + '.'
     else:
         text = 'Nothing moved by a full point since the earlier check.'
-    return text + ' This compares two checks of the same community and does not say why the numbers moved.'
+    return text + ' This compares two checks of the same environment and does not say why the numbers moved.'

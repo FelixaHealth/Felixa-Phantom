@@ -147,7 +147,7 @@ class Pages(AppCase):
         a = self.store.create_community('Felixa server', 'discord')
         b = self.store.create_community('Felixa subreddit', 'reddit')
         page = self.client.get('/organization').text
-        for needle in ('Felixa server', 'Felixa subreddit', 'Communities', 'Add community', 'Messages', 'Folders'):
+        for needle in ('Felixa server', 'Felixa subreddit', 'Environments', 'Add environment', 'Messages', 'Folders'):
             self.assertIn(needle, page, needle)
         self.assertIn(f'/analysis/{a}/workspace#edit', page)      # each row opens into its details (the arrow)
         self.assertIn(f'/analysis/{b}/workspace#edit', page)
@@ -221,7 +221,7 @@ class Pages(AppCase):
         for w in self.store.workplace_names(limit=500):
             self.store.delete_analysis(w['id'])
         page = self.client.get('/compare').text
-        self.assertIn('There are no communities to compare yet.', page)
+        self.assertIn('There are no environments to compare yet.', page)
 
     def test_the_side_menu_leads_to_the_organization_the_community_and_the_comparison(self):
         self.new_analysis(name='Menu test')
@@ -342,3 +342,26 @@ class OrganizationLogo(unittest.TestCase):
         self.assertEqual(organization.clean_logo(png), png)
         for bad in ('', 'javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:image/png;base64,' + base64.b64encode(b'GIF89a').decode(), 'data:image/png;base64,!!!'):
             self.assertEqual(organization.clean_logo(bad), '', bad)
+
+
+class OrganizationUsageTab(AppCase):
+    """Overview | Usage is there only when a licence counted analyses; the figures are the licence's own."""
+    def setUp(self):
+        self.g = self.app.templates.env.globals
+        self.saved = self.g['licence_view'], self.app.licence_view
+
+    def tearDown(self):
+        self.g['licence_view'], self.app.licence_view = self.saved
+
+    def test_no_switch_without_a_licence(self):
+        page = self.client.get('/organization?tab=usage').text
+        self.assertNotIn('orx-sw', page)
+        self.assertIn('orx-top', page)
+
+    def test_the_usage_tab_shows_the_counted_analyses(self):
+        view = lambda: {'used': {'week': 2}, 'limits': {'week': 7}, 'org_name': 'Acme'}
+        self.g['licence_view'] = self.app.licence_view = view
+        self.assertIn('orx-sw', self.client.get('/organization').text)
+        page = self.client.get('/organization?tab=usage').text
+        self.assertIn('<b>2 / 7</b>', page)
+        self.assertNotIn('orx-top', page)

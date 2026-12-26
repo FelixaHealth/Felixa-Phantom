@@ -68,7 +68,7 @@ class Dashboard(DashboardCase):
         self.assertEqual(ctx['checks_n'] >= 5, True)
         tiles = {k['label']: k for k in ctx['kpis']}
         self.assertGreaterEqual(int(tiles['Analytics']['value'].replace(',', '')), 5)
-        for label in ('Communities', 'Comments analysed', 'Vibe Check', 'Health score', 'Sentiment'):
+        for label in ('Environments', 'Comments analysed', 'Vibe Check', 'Health score', 'Sentiment'):
             self.assertIn(label, tiles)
         self.assertIn('<h2>Sentiment</h2>', page)
         self.assertLess(page.index('id="compare"'), page.index('How people spoke'), 'the overview comes first')

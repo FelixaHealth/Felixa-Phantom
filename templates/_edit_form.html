@@ -2,7 +2,7 @@
 {% from "_info.html" import info %}
 {% from "_fields.html" import choice, choice_grid, channel_grid, members_field, age_field, zone_field with context %}
 <div class="edit-inline rows">
-<div class="t-row"><h2 class="mini-h">Community settings</h2>{% call info('community settings') %}<p>Change any detail and save. Earlier checks keep the numbers they were made with.</p><h3>Kinds of place</h3>{% for name, about in environments %}<p><b>{{ name }}:</b> {{ about }}</p>{% endfor %}{% endcall %}</div>
+<div class="t-row"><h2 class="mini-h">Environment settings</h2>{% call info('environment settings') %}<p>Change any detail and save. Earlier checks keep the numbers they were made with.</p><h3>Kinds of place</h3>{% for name, about in environments %}<p><b>{{ name }}:</b> {{ about }}</p>{% endfor %}{% endcall %}</div>
 {% if errors %}<div class="notice warn" role="alert"><strong>Please fix this:</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 <form method="post" action="/analysis/{{ a.id }}/edit" class="edit-form">
 <h2 class="mini-h">About the place</h2>
@@ -16,7 +16,7 @@
 <label class="field">Your name<input name="user_name" value="{{ fv.user_name or '' }}" required maxlength="120"></label>
 {{ choice('user_role', roles, role, role_other, 'Your role', 'Choose your role') }}
 <h2 class="mini-h">What you want to find out</h2>
-<fieldset class="group"><legend class="sr-only">What you want to find out</legend><div class="option-grid">{% for g in goal_options %}<label class="option"><input type="checkbox" name="goals" value="{{ g }}" {% if g in form_goals %}checked{% endif %}><span>{{ g }}</span></label>{% endfor %}
+<fieldset class="group"><legend class="sr-only">What you want to find out</legend><div class="option-grid">{% for g in goal_options %}<label class="option"><input type="checkbox" name="goals" value="{{ g }}" {% if g in form_goals %}checked{% endif %}><span>{{ g|shown_goal }}</span></label>{% endfor %}
 <label class="option"><input type="checkbox" name="goals" value="Other" data-other="goal_other" {% if goal_other %}checked{% endif %}><span>Other</span></label></div></fieldset>
 <label class="field other-field" id="goal_other_wrap" {% if not goal_other %}hidden{% endif %}>Tell us what you want to find out <textarea name="goal_other" maxlength="480" placeholder="Describe it in your own words">{{ goal_other }}</textarea></label>
 <div class="actions"><button class="btn" type="button" data-edit-close data-act="x">Cancel</button><button data-act="save" class="btn primary"{% if busy %} disabled{% endif %}>Save changes</button></div>
