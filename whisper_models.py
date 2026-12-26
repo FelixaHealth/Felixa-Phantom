@@ -19,13 +19,15 @@ FILES = ('config.json', 'generation_config.json', 'preprocessor_config.json', 't
 # The voice model that tells the speakers of a recording apart (WeSpeaker ResNet34, CC BY 4.0; 6.7 MB). Used by static/whisper/voices.js.
 SPEAKER_MODEL = 'onnx-community/wespeaker-voxceleb-resnet34-LM'
 SPEAKER_FILES = ('config.json', 'preprocessor_config.json', 'onnx/model_quantized.onnx')
+# Hears two people talking at once (pyannote segmentation 3.0, MIT; 1.5 MB). Used by static/whisper/live.js.
+OVERLAP_MODEL = 'onnx-community/pyannote-segmentation-3.0'
 
 
 def _files_of(models, files):
     return r'(?:' + '|'.join(re.escape(m) for m in models) + r')/resolve/main/(?:' + '|'.join(re.escape(f) for f in files) + r')'
 
 
-WANTED = re.compile(_files_of(MODELS, FILES) + '|' + _files_of((SPEAKER_MODEL,), SPEAKER_FILES))
+WANTED = re.compile(_files_of(MODELS, FILES) + '|' + _files_of((SPEAKER_MODEL, OVERLAP_MODEL), SPEAKER_FILES))
 
 
 def folder() -> Path:
