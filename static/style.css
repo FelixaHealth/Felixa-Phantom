@@ -2178,6 +2178,7 @@ body.an-lock{overflow:hidden}
 .rec-big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:min(250px,36dvh);padding:22px 16px;text-align:center;background:#fff;border:1px solid #e8dfc4;border-radius:16px}
 .rec-mic{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:#f3ead2;color:#8a5a00;flex:none}.rec-mic svg{width:32px;height:32px}
 .rec-win[data-stage=listen] .rec-mic{background:#b3392a;color:#fff}
+.rec-win.voice[data-stage=listen] .rec-mic{background:#14572b;color:#fff;box-shadow:0 0 0 6px rgba(43,157,85,.3)}
 .rec-big b{font-size:18px;overflow-wrap:anywhere}.rec-big p{margin:0;max-width:40ch;font-size:14px;color:#6b6046}.rec-big progress{width:min(320px,100%);margin:0}.rec-big [hidden]{display:none}
 .rec-win .rec-words{display:none;flex-direction:column;gap:4px;min-height:0}.rec-win[data-stage=words] .rec-words{display:flex}.rec-win[data-stage=words] .rec-big{display:none}
 .rec-h{margin:0;font:800 16px var(--sans)}
