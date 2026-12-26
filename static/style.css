@@ -3649,3 +3649,8 @@ body.app .stage .soon-row>details.more>div{left:auto;right:0;transform:none}}
 .stage .an-flow .an-fold .more{flex:none;margin:0}
 :root[data-theme="dark"] .stage .an-flow .an-fold{border-color:#3a3f26}
 }
+
+/* The Run step: what is not set up yet is red */
+.stage .an-flow .an-rpanel .an-sum :is(dt,dd).an-need{color:#b3261e!important;font-weight:700;cursor:pointer}
+.stage .an-flow .an-rpanel .an-sum dd.an-need{text-decoration:underline}
+@media screen{:root[data-theme="dark"] .stage .an-flow .an-rpanel .an-sum :is(dt,dd).an-need{color:#ff6b5e!important}}

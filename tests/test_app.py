@@ -619,7 +619,6 @@ class Journey(AppCase):
     def test_new_check_controls_lock_while_a_task_runs_and_the_run_button_is_off_without_messages(self):
         """The server refuses evidence edits during a job, and the pages say so instead of offering a button that will be refused."""
         bare = self.new_analysis()
-        self.assertIn('Add messages first.', self.client.get(f'/analysis/{bare}/analytics').text)
         self.assertRegex(self.client.get(f'/analysis/{bare}/analytics').text, r'class="an-run" disabled>')
         aid = self.with_chat()
         self.assertNotRegex(self.client.get(f'/analysis/{aid}/analytics').text, r'class="an-run" disabled>')
@@ -4834,7 +4833,7 @@ class Workplaces(AppCase):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         for needle in (f'action="/analysis/{aid}/upload"', f'action="/analysis/{aid}/add-text"', f'action="/analysis/{aid}/add-voice"', f'action="/analysis/{aid}/add-link"',
-                       'Quick choice', 'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"', 'Add messages first.'):
+                       'Quick choice', 'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"'):
             self.assertIn(needle, page)
         self.assertEqual(page.count('name="back" value="analytics"'), 5)           # the four ways in the popup, and the upload box at the top
 

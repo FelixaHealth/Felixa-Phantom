@@ -600,7 +600,26 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const refresh = () => {
     STEPS.forEach((st, i) => { const m = board.querySelector('[data-st="' + st.c + '"]'); if (m) m.textContent = stepOn(i) ? '\u2713' : ''; tabs[i].classList.toggle('done', stepOn(i)); });
     Object.keys(sums).forEach(k => board.querySelectorAll('[data-sum="' + k + '"]').forEach(s => { const t = sums[k](); if (t) s.textContent = t; }));
+    markNeeds();
   };
+  // What is not set up yet is red on its own row of the Run step; one tap on it goes there.
+  const NEED = {
+    source: [0, () => board.dataset.hasSource !== '1'], volume: [1, () => board.dataset.hasSource !== '1'],
+    sens: [2, () => !lowAllowed()], engine: [3, () => !form.querySelector('input[name=engine]:checked:not(:disabled)')],
+  };
+  const markNeeds = () => {
+    Object.keys(NEED).forEach(k => board.querySelectorAll('.an-sum [data-sum="' + k + '"]').forEach(d => {
+      const miss = NEED[k][1]();
+      [d, d.previousElementSibling].forEach(x => { x.classList.toggle('an-need', miss); x.title = miss ? 'Not set up yet. Tap to set it.' : ''; });
+    }));
+    const boxes = [...form.querySelectorAll('input[name=evaluate]')], head = boxes.length && boxes[0].closest('dd');
+    if (head) [head.previousElementSibling].forEach(x => x.classList.toggle('an-need', !boxes.some(b => b.checked)));
+  };
+  board.querySelector('.an-sum')?.addEventListener('click', e => {
+    const x = e.target.closest('.an-need'); if (!x) return;
+    const d = x.matches('dt') ? x.nextElementSibling : x, n = NEED[d.dataset.sum];
+    if (n) go(n[0], true);
+  });
   const touch = el => { const w = el.closest('.an-win'); if (w && w.dataset.key && w.dataset.key !== 'source') { ok.add(w.dataset.key); save(); } refresh(); };
   // The engine window: a quick choice ticks its engine in the list, and "Ollama reads alongside" follows whether the chosen engine is Ollama itself.
   const along = form.querySelector('[data-along]');
