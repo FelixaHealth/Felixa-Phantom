@@ -3580,10 +3580,13 @@ body.app .stage .rep-add input{min-width:0;flex:1}
 @media screen and (max-width:720px){body.app .stage .dash-kpis .dash-kpi{padding:4px 4px 4px 9px!important}}
 /* an explanation at the right end of a row opens towards the left */
 @media screen{body.app .stage :is(.flag-row,.hr-footrow) details.more>div{left:auto!important;right:0;transform:none}}
-@media screen{body.app .stage :is(.frame-pick,.ins-hero>div)>details.more>div{left:0!important;right:auto;transform:none}
+@media screen{body.app .stage :is(.frame-pick .tf-head,.ins-hero>div)>details.more>div{left:0!important;right:auto;transform:none}
 body.app .stage .soon-row>details.more>div{left:auto;right:0;transform:none}}
 @media screen{body.app .stage .ins-hero>div>details.more>div{width:min(260px,68vw)}}
 /* the 3D bars: the tallest label stays inside the frame, and a phone does not show an empty frame around them */
 @media screen{body.app .stage.og .tf3d .t3d-fit{--k:.95!important}}
 @media screen and (max-width:720px){body.app .stage.og .cm-card .t3d-view{height:240px!important}body.app .stage.og .cm-card .t3d-fit{top:70px}body.app .stage.og .tf3d .t3d-fit{--k:.72!important}}
 @media screen and (max-width:720px){body.app .stage.og .tf3d .t3d-fit{top:88px}}
+
+/* the explanation shares a row: with the chosen timeframe, or after the buttons */
+.tf-head{display:flex;align-items:center;gap:8px}.tf-head>details.more{margin:0 0 0 auto;flex:none}.tf-head>.hr-mode{flex:1;min-width:0}
