@@ -3002,3 +3002,4 @@ body.app .stage #alerts .ab-table td{padding-top:1px;padding-bottom:1px}
 @media screen{body.app .vc .vc-summary-kpis .vc-kpi{display:block!important;text-align:left}body.app .vc .vc-summary-kpis .vc-kpi strong{display:block;white-space:nowrap}}
 @media screen{body.app .vc .vc-kpis.vc-summary-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}body.app .stage .demo-note>details.more{position:relative!important;right:auto;top:auto}body.app .stage .demo-note>details.more>div{left:0;right:auto}
 html[data-theme="dark"] body.app .award.award-clear{background:var(--tile)}}
+@media screen{body.app .stage .hr-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}body.app .stage .hr-kpis>div{min-width:0}}
