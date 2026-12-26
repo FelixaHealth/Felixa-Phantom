@@ -191,7 +191,7 @@
     let sum = 0; for (const v of buf) sum += ((v - 128) / 128) ** 2;
     const rms = Math.sqrt(sum / buf.length);
     take.floor = take.floor === undefined ? Math.min(rms, 0.01) : rms < take.floor ? rms : take.floor * 1.005 + 0.00002;
-    if (rms > Math.max(0.02, take.floor * 3)) take.heard = performance.now();
+    if (rms > Math.max(0.006, take.floor * 2.5)) take.heard = performance.now();
     return !!take.heard && performance.now() - take.heard < 900;
   }
 
