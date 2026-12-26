@@ -3649,9 +3649,6 @@ def results_screen(request: Request, aid: AnalysisId, screen: str, compare: str 
         if view == 'passive' and not ctx.get('measures'):
             view = 'overview'
         extra['sview'] = view
-        fam = ctx.get('families') or []
-        extra['family_figure'] = vibe_check.figure(lambda w: dashboard.hbars([(f['name'], f['avg_fas'], {'Positive': 'green', 'Tense': 'warn', 'Toxic': 'crit'}.get(f['name'], 'pos'), f"{f['avg_fas']:.1f} · strongest {f['top']}") for f in fam],
-                                                                          title='Average FAS', desc='The average strength (FAS, 0 to 100) of the tones in each family: Positive, Tense and Toxic.', width=w, sort=False)) if fam else ''
         if view == 'phases':
             ph = sentiment_phases.build(store.rated_text_units(aid))
             extra['ph'] = ph
