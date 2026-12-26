@@ -762,3 +762,6 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   const head = document.querySelector('.stage.analytics .an-head'), pick = document.querySelector('.appbar .wp-pick');
   if (head && pick) head.append(pick);
 })();
+/* The words behind the small "i" are part of the page: open them for print and close them after. */
+addEventListener('beforeprint',()=>document.querySelectorAll('details.more:not([open])').forEach(d=>{d.open=true;d.dataset.print='1'}));
+addEventListener('afterprint',()=>document.querySelectorAll('details.more[data-print]').forEach(d=>{d.open=false;delete d.dataset.print}));
