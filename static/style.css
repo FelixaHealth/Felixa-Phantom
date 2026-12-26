@@ -3465,9 +3465,11 @@ summary.es-row{cursor:pointer;flex-wrap:nowrap}summary.es-row::-webkit-details-m
 .stage .an-flow .an-rpanel .an-sum :is(dt:first-of-type,dd:first-of-type){border-top:0}
 :root[data-theme="dark"] .stage .an-flow .an-rpanel .an-sum :is(dt,dd){border-color:#3a3f26}
 }
-.stage .an-flow .an-sum .an-mtr{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.stage .an-flow .an-sum .an-mtr li{display:flex;align-items:center;gap:8px;margin:0;line-height:1.3}.stage .an-flow .an-sum .an-mtr li[hidden]{display:none}
-.stage .an-flow .an-sum .an-mtr i{display:flex;flex:none;width:16px;height:16px;color:#2f7d55}.stage .an-flow .an-sum .an-mtr :is(svg,.ic){width:16px;height:16px}
+.stage .an-flow .an-sum .an-mtr{display:grid;gap:2px}
+.stage .an-flow .an-sum .an-mk{display:flex;align-items:center;gap:8px;min-height:28px;margin:0;cursor:pointer;line-height:1.3}
+.stage .an-flow .an-sum .an-mk input{flex:none;width:18px;height:18px;margin:0;accent-color:#2f7d55}
+.stage .an-flow .an-sum .an-mk>span{display:flex;align-items:center;gap:8px;min-width:0}.stage .an-flow .an-sum .an-mk strong{font-size:14px;font-weight:600}
+.stage .an-flow .an-sum .an-mk i{display:flex;flex:none;width:16px;height:16px;color:#2f7d55}.stage .an-flow .an-sum .an-mk .ic{width:16px;height:16px}
 
 /* Run step: the folder of the run, one row, as in Hermit */
 @media screen{

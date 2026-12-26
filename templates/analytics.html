@@ -34,9 +34,6 @@
 <div class="au-row au-why" data-au-reason{% if sensitivity != 'low' %} hidden{% endif %}><input type="text" name="sens_reason" value="{{ audience.reason }}" maxlength="300" autocomplete="off" aria-label="Reason for Relaxed (required)" placeholder="Reason for Relaxed (required)"><button type="button" class="au-save" data-au-save>Save</button></div>
 </div>
 {% endcall %}
-{% call win('win-health', 'health', 'pulse', 'Health Metrics', 'Tick one or more. Each thing you leave out saves time and cost.') %}
-<div class="an-evals" role="group" aria-label="Health Metrics"><input type="hidden" name="evaluate_sent" value="1">{% for key, label, help in evaluate %}<label class="an-ev"><input type="checkbox" name="evaluate" value="{{ key }}" checked><span><i class="an-evi">{{ icon('ev_' ~ key) }}</i><strong>{{ label }}</strong><small>{{ help }}</small></span></label>{% endfor %}</div>
-{% endcall %}
 {% call win('win-engine', 'engine', 'cpu', 'Engine', 'Choose the analysis engine. Time and price are for ' ~ '{:,}'.format(estimate_n) ~ ' messages.') %}
 <input type="hidden" name="engine_list" value="1">
 <div class="an-quick" role="group" aria-label="Quick choice">{% for p in picks %}<button type="button" class="an-q" data-pick="{{ p.value }}" aria-pressed="{{ 'true' if p.value == engine else 'false' }}"{% if not p.value or engine_locked %} disabled{% endif %}>{{ icon({'cheap': 'coin', 'balanced': 'ev_sentiment', 'best': 'award'}[p.key]) }}<span><b>{{ p.label }}</b><small>{{ p.engine }}</small></span></button>{% endfor %}</div>
@@ -49,7 +46,7 @@
 {% from "_more.html" import more %}{% call more() %}<p class="an-note">{{ price_note }}</p>{% endcall %}</div>
 {% endcall %}
 <section class="an-rpanel" id="an-run-step" data-run-step hidden aria-label="Run">
-<dl class="an-sum"><dt>Source</dt><dd data-sum="source">{{ source_sum }}</dd><dt>Timeframe</dt><dd data-sum="time">{{ period_label }}</dd><dt>Volume</dt><dd data-sum="volume">{{ volume_label }}</dd><dt>Sensitivity</dt><dd data-sum="sens">{{ sens_label }}</dd><dt>Engine</dt><dd data-sum="engine">{{ engine_label_ }}</dd><dt>Metrics</dt><dd data-sum="health"><ul class="an-mtr">{% for key, label, help in evaluate %}<li data-m="{{ key }}"><i aria-hidden="true">{{ icon('ev_' ~ key) }}</i><span>{{ label }}</span></li>{% endfor %}</ul></dd></dl>
+<dl class="an-sum"><dt>Source</dt><dd data-sum="source">{{ source_sum }}</dd><dt>Timeframe</dt><dd data-sum="time">{{ period_label }}</dd><dt>Volume</dt><dd data-sum="volume">{{ volume_label }}</dd><dt>Sensitivity</dt><dd data-sum="sens">{{ sens_label }}</dd><dt>Engine</dt><dd data-sum="engine">{{ engine_label_ }}</dd><dt>Metrics</dt><dd><div class="an-mtr" role="group" aria-label="Metrics"><input type="hidden" name="evaluate_sent" value="1">{% for key, label, help in evaluate %}<label class="an-mk" title="{{ help }}"><input type="checkbox" name="evaluate" value="{{ key }}" checked><span><i class="an-evi">{{ icon('ev_' ~ key) }}</i><strong>{{ label }}</strong></span></label>{% endfor %}</div></dd></dl>
 <div class="an-fold"><span>Store in folder</span><select name="run_folder" aria-label="Folder for this run"><option value="new">A new folder for this run</option>{% for f in rec_folders %}<option value="{{ f.id }}"{% if f.id == a.run_folder %} selected{% endif %}>{{ f.name }}</option>{% endfor %}</select><input type="text" name="run_folder_name" maxlength="60" placeholder="Folder name" aria-label="Name of the new folder" hidden><button type="button" class="an-plus" data-fold-add aria-label="New folder: choose its name" aria-pressed="false">+</button>{% from "_more.html" import more %}{% call more() %}<p class="an-note">Every finished run is listed in a folder of this environment on the Database page.</p>{% endcall %}</div>
 
 </section>

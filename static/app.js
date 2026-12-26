@@ -574,7 +574,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const STEPS = [
     { c: 'source', wins: ['win-source'], keys: ['source'] },
     { c: 'time', wins: ['win-time', 'win-volume'], keys: ['time', 'volume'] },
-    { c: 'sens', wins: ['win-sens', 'win-health'], keys: ['sens', 'health'] },
+    { c: 'sens', wins: ['win-sens'], keys: ['sens'] },
     { c: 'engine', wins: ['win-engine'], keys: ['engine'] },
     { c: 'run', wins: [], keys: [] },
   ];
@@ -586,7 +586,6 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     time: () => { const s = val('period'), a = val('period_start'), b = val('period_end'); return (a && a.value) || (b && b.value) ? 'Custom dates' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     volume: () => { const c = val('volume_custom'), s = val('volume'); const n = c && c.value.trim(); return n && /^\d+$/.test(n) ? Number(n).toLocaleString() + ' messages' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     sens: () => { const r = form.querySelector('input[name=vibe_sensitivity]:checked'); return r && r.nextElementSibling ? r.nextElementSibling.textContent.trim() : ''; },
-    health: () => { form.querySelectorAll('input[name=evaluate]').forEach(c => board.querySelectorAll('[data-m="' + c.value + '"]').forEach(li => { li.hidden = !c.checked; })); return ''; },   // the list of metrics shows what is ticked
     engine: () => { const r = form.querySelector('input[name=engine]:checked'); return r ? r.dataset.name : ''; },
   };
   const isOn = k => k === 'source' ? board.dataset.hasSource === '1' : (board.dataset.ran === '1' || ok.has(k));
