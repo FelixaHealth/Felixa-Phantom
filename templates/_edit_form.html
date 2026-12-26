@@ -1,13 +1,13 @@
 {# The workplace form, in place on the workplace page. Needs setup_context(...) values, `a`, `busy`, `errors`. #}
 {% from "_fields.html" import choice, choice_grid, channel_grid, members_field, age_field, zone_field with context %}
 <div class="edit-inline">
-<h2 class="mini-h">Community settings</h2><p class="lead">Change any detail and save. Earlier checks keep the numbers they were made with.</p>
+<h2 class="mini-h">Environment settings</h2><p class="lead">Change any detail and save. Earlier checks keep the numbers they were made with.</p>
 {% if errors %}<div class="notice warn" role="alert"><strong>Please fix this:</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 <form method="post" action="/analysis/{{ a.id }}/edit" class="edit-form">
 <h2 class="mini-h">About the place</h2>
 <fieldset class="group"><legend class="sr-only">What kind of place is this?</legend><div class="option-grid">{% for name, about in environments %}<label class="option"><input type="radio" name="environment" value="{{ name }}" data-other="environment_other" required {% if env == name %}checked{% endif %}><span><b>{{ name }}</b><small>{{ about }}</small></span></label>{% endfor %}</div></fieldset>
 <label class="field other-field" id="environment_other_wrap" {% if env != 'Other' %}hidden{% endif %}>Tell us what kind of place it is <input name="environment_other" value="{{ env_other }}" maxlength="120" placeholder="For example: a school club"></label>
-<label class="field">Name of the community<input name="workplace_name" value="{{ fv.person_name or '' }}" required maxlength="200"></label>
+<label class="field">Name of the environment<input name="workplace_name" value="{{ fv.person_name or '' }}" required maxlength="200"></label>
 {{ age_field(fv.age_group or '', ages) }}{{ members_field(members_text) }}{{ zone_field(fv.time_zone or '', time_zones) }}
 {{ choice('area', areas, area, area_other, 'Area', 'Choose an area') }}
 {{ channel_grid(channels, channels_on, channel_other, 'Where people talk') }}

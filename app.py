@@ -1140,7 +1140,7 @@ def report_context(aid, what):
     if not ctx:
         not_found()
     if not ctx['has_results']:
-        raise PageError(404, 'No results yet', f'Run a check on the community page to create this {what}.',
+        raise PageError(404, 'No results yet', f'Run a check on the environment page to create this {what}.',
                         back=(f'/analysis/{aid}/workspace', 'Open the workspace'))
     return ctx
 
@@ -1155,7 +1155,7 @@ def setup_rows(a):
     goals = [g for g in json.loads(a['goals_json'] or '[]') if g] + ([a['goal_text']] if a['goal_text'] else [])
     you = ', '.join(x for x in (a['user_name'], a['user_role']) if x)
     members = f'{int(a["members"]):,}' if str(a['members'] or '').isdigit() else str(a['members'] or '')
-    return [('users', 'Environment', a['subject_type']), ('target', 'Community', a['person_name']), ('users', 'Members', members), ('clock', 'Time zone', a['time_zone']),
+    return [('users', 'Environment', a['subject_type']), ('target', 'Environment', a['person_name']), ('users', 'Members', members), ('clock', 'Time zone', a['time_zone']),
             ('gauge', 'Area', a['person_role']), ('chat', 'Chat', a['channel']), *([('users', 'Age', next(x[1] for x in workplace.AGES if x[0] == a['age_group']))] if a['age_group'] else []), ('person', 'You', you), ('check', 'Goals', '; '.join(goals))]
 
 
@@ -1171,9 +1171,9 @@ def setup_context(a, step):
             'env': env, 'env_other': env_other, 'area': area, 'area_other': area_other, 'channels_on': channels_on, 'channel_other': channel_other,
             'role': role, 'role_other': role_other, 'goals': goals, 'goal_other': a['goal_text'] or '', 'time_zones': workplace.time_zones(),
             'members_text': a['members'] or '',
-            'summary_title': 'Your community', 'summary_rows': setup_rows(a),
+            'summary_title': 'Your environment', 'summary_rows': setup_rows(a),
             'rail': wizard_rail(a['id'], workplace.SETUP_STEPS, f'/analysis/{a["id"]}/step', step,
-                                foot={'icon': 'eye', 'label': 'Community', 'href': f'/analysis/{a["id"]}/workspace'} if a['status'] != 'draft' else None)}
+                                foot={'icon': 'eye', 'label': 'Environment', 'href': f'/analysis/{a["id"]}/workspace'} if a['status'] != 'draft' else None)}
 
 
 CHIP_WORDS = {'none': 'Low', 'small': 'Low', 'clear': 'Moderate', 'steep': 'High', 'early': 'Early', 'Rare': 'Low', 'Some': 'Moderate', 'Often': 'High'}
@@ -1288,7 +1288,7 @@ def organization_response(request):
 
 
 # Menu entries that are announced but not built. Each opens a page that says so, so no link pretends to work.
-SOON = {'predictive': ('Predictive analytics', 'A forecast of where a community\u2019s conversation is heading.'),
+SOON = {'predictive': ('Predictive analytics', 'A forecast of where an environment\u2019s conversation is heading.'),
         'live': ('Live', 'Felixa Phantom will read new messages as they arrive.'),
         'live-connect': ('Connect', 'Link a chat that is happening now, so new messages arrive by themselves.'),}
 
@@ -1343,7 +1343,7 @@ async def community_create(request: Request):
     form = await request.form()
     key = str(form.get('platform', ''))
     if key not in communities.BY_KEY:
-        return redirect('/communities/new', 'Choose where this community talks.')
+        return redirect('/communities/new', 'Choose where this environment talks.')
     name = ' '.join(str(form.get('name', '')).split())[:200] or communities.get(key)['label']
     connection = 'live' if str(form.get('connection', '')) == 'live' else 'upload'
     aid = store.create_community(name, key, connection=connection)
@@ -1387,7 +1387,7 @@ def compare_page(request: Request, mode: str = 'communities', days: int = 30, ag
             if pts:
                 series.append({'name': names[aid], 'role': roles.get(names[aid], 'cat1'), 'points': pts})
         if series:
-            chart = dashboard.figure(lambda w: dashboard.lines(series[:dashboard.MAX_LINES], title='Health score over time', desc='Health score at each check, out of 100, one line for each community.',
+            chart = dashboard.figure(lambda w: dashboard.lines(series[:dashboard.MAX_LINES], title='Health score over time', desc='Health score at each check, out of 100, one line for each environment.',
                                                                y_max=100, ticks=[0, 25, 50, 75, 100], width=w))
     return render(request, 'compare.html', mode=mode, days=days, against=against, which=which, cards=items, comp=comp, tf=tf, periods=organization.PERIODS, measures=organization.MEASURES,
                   link=link, chart=chart, assets=vibe_check.assets_html(), any_data=any(c['now']['checks'] for c in comp), tone=organization.tone,
@@ -1398,7 +1398,7 @@ def compare_page(request: Request, mode: str = 'communities', days: int = 30, ag
 def remove_demo():
     """Takes the demo workplaces out of the workspace again. Workplaces of the person's own are never touched."""
     gone = demo_data.remove()
-    return redirect('/', 'The demo communities are removed.' if gone else 'There was no demo data to remove.')
+    return redirect('/', 'The demo environments are removed.' if gone else 'There was no demo data to remove.')
 
 
 @app.get('/new')
@@ -1413,7 +1413,7 @@ def onboarding_get(request: Request, aid: AnalysisId, step: int):
     if not a:
         return not_found()
     if not 1 <= step <= SETUP_LAST:
-        raise PageError(404, 'Step not found', f'There is no step {step}. Setting up a community has steps 1 to {SETUP_LAST}.',
+        raise PageError(404, 'Step not found', f'There is no step {step}. Setting up an environment has steps 1 to {SETUP_LAST}.',
                         back=(f'/analysis/{aid}/step/1', 'Go to step 1'))
     return render(request, 'onboarding.html', **setup_context(a, step))
 
@@ -1484,7 +1484,7 @@ async def step2(request: Request, aid: AnalysisId):
     members, e1 = workplace.read_members(form)
     zone, e2 = workplace.read_time_zone(form)
     age, e3 = read_age(form)
-    return setup_saved(aid, 2, ('' if name else 'Give the community a name.') or e3 or e1 or e2, person_name=name, members=members, time_zone=zone or None,
+    return setup_saved(aid, 2, ('' if name else 'Give the environment a name.') or e3 or e1 or e2, person_name=name, members=members, time_zone=zone or None,
                        **({'age_group': age} if age else {}))
 
 
@@ -1693,10 +1693,10 @@ def search_page(request: Request, q: str = ''):
 
 
 @app.get('/go')
-def go(to: str = ''):
+def go(to: str = '', then: str = ''):
     """The workplace picker of the top bar without JavaScript: a workplace id opens its page, anything else opens the comparison of all of them."""
     if to.isdigit() and any(str(w['id']) == to for w in store.workplace_names()):
-        return RedirectResponse(f'/?w={int(to)}', status_code=303)
+        return RedirectResponse(f'/analysis/{int(to)}/analytics' if then == 'analytics' else f'/?w={int(to)}', status_code=303)
     return RedirectResponse('/organization', status_code=303)
 
 
@@ -1807,7 +1807,7 @@ async def settings_save(request: Request):
         if not keep.isdigit() or int(keep) not in store.RETENTION_CHOICES:
             return redirect('/settings', 'Choose how long messages are kept from the list.')
         store.set_setting('retention_days', keep)
-    return redirect('/settings', 'Settings saved. New communities and new checks start with them.')
+    return redirect('/settings', 'Settings saved. New environments and new checks start with them.')
 
 
 @app.post('/settings/delete-selected')
@@ -1818,12 +1818,12 @@ async def settings_delete_selected(request: Request):
     known = {w['id'] for w in store.workplaces(limit=1000)}
     ids = [int(x) for x in form.getlist('ids') if str(x).isdigit() and int(x) in known]
     if not ids:
-        return redirect('/settings#danger', 'Nothing was deleted. Tick the communities to delete.')
+        return redirect('/settings#danger', 'Nothing was deleted. Tick the environments to delete.')
     before = [(r['wid'], r['person_name']) for r in map(store.get_analysis, ids) if r]
     done = sum(1 for aid in ids if store.delete_analysis(aid))
     unshare_workplaces(before)
     left = len(ids) - done
-    return redirect('/settings#danger', f'Deleted {done} {"community" if done == 1 else "communities"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
+    return redirect('/settings#danger', f'Deleted {done} {"environment" if done == 1 else "environments"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
 
 @app.post('/settings/delete-all')
@@ -1834,7 +1834,7 @@ async def settings_delete_all(request: Request):
     before = [(r['wid'], r['person_name']) for r in map(store.get_analysis, [w['id'] for w in store.workplaces(limit=100000)]) if r]
     done, left = store.delete_everything()
     unshare_workplaces(before)
-    return redirect('/settings', f'Deleted {done} {"community" if done == 1 else "communities"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
+    return redirect('/settings', f'Deleted {done} {"environment" if done == 1 else "environments"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
 
 @app.get('/dashboard', response_class=HTMLResponse)
@@ -1869,7 +1869,7 @@ def read_setup(form):
     user = ' '.join(str(form.get('user_name', '')).split())[:120]
     role, e_role = workplace.pick(form, 'user_role', workplace.USER_ROLES, 'your role')
     goals, other, e_goals = workplace.read_goals(form)
-    errors = [e for e in (e_env, '' if name else 'Give the community a name.', e_members, e_zone, e_area, e_channel, '' if user else 'Tell us your name.', e_role, e_goals) if e]
+    errors = [e for e in (e_env, '' if name else 'Give the environment a name.', e_members, e_zone, e_area, e_channel, '' if user else 'Tell us your name.', e_role, e_goals) if e]
     fields = {'subject_type': env, 'person_name': name, 'members': members, 'time_zone': zone or None, 'person_role': area, 'channel': channel, 'user_name': user,
               'user_role': role, 'goals_json': json.dumps(goals), 'goal_text': other}
     return fields, errors
@@ -1902,7 +1902,7 @@ async def edit_post(request: Request, aid: AnalysisId):
     store.update_analysis(aid, **fields)
     follow_audience(aid, a)
     share_workplace(aid)
-    return redirect(f'/analysis/{aid}/workspace', 'Community saved.')
+    return redirect(f'/analysis/{aid}/workspace', 'Environment saved.')
 
 
 @app.post('/analysis/{aid}/look')
@@ -1914,7 +1914,7 @@ async def look_post(request: Request, aid: AnalysisId):
     form = await request.form()
     name = ' '.join(str(form.get('name', '')).split())[:200]
     if not name:
-        return redirect(f'/analysis/{aid}/workspace', 'A community needs a name.')
+        return redirect(f'/analysis/{aid}/workspace', 'An environment needs a name.')
     icon, color = store.look(str(form.get('icon', '')), str(form.get('color', '')))
     store.update_analysis(aid, person_name=name, icon=icon, color=color)
     share_workplace(aid)
@@ -1999,9 +1999,9 @@ def delete_workplace(aid: AnalysisId):
     if not a:
         return not_found()
     if not store.delete_analysis(aid):
-        return redirect(f'/analysis/{aid}/workspace#edit', 'Wait for the current task to finish, or cancel it, before deleting this community.')
+        return redirect(f'/analysis/{aid}/workspace#edit', 'Wait for the current task to finish, or cancel it, before deleting this environment.')
     unshare_workplaces([(a['wid'], a['person_name'])])
-    return redirect('/', f'Deleted {a["person_name"] or "the community"}, with its messages, results and the numbers of its earlier checks.')
+    return redirect('/', f'Deleted {a["person_name"] or "the environment"}, with its messages, results and the numbers of its earlier checks.')
 
 
 @app.get('/analysis/{aid}/workspace', response_class=HTMLResponse)
@@ -2031,7 +2031,7 @@ def workspace_page(request, aid, shown=None, **extra):
         when = ''
     return render(request, 'workspace.html', **ctx, **form, folders=store.folder_tree(aid), goal_items=goals, last_when=when, local_model_ready=local_model_ready(), job=job, job_progress=progress_of(job), model=config.model_name(),
                   local_enabled=config.local_model_enabled(), claude_ready=cloud.available() or cloud.login_available(),
-                  summary_title='Your community', summary_rows=setup_rows(a), **extra)
+                  summary_title='Your environment', summary_rows=setup_rows(a), **extra)
 
 
 # ---- a new check ----------------------------------------------------------------------------
@@ -2108,7 +2108,7 @@ def check_context(a, step):
            'sensitivity': a['vibe_sensitivity'] or 'medium', 'extensions': ', '.join(config.UPLOAD_EXTENSIONS),
            'voice_ok': voice.available(), 'audio': ', '.join(voice.AUDIO_EXTENSIONS), 'discord': 'Discord' in workplace.split_channels(a['channel'])[0], 'channel_tips': workplace.channel_tips(a['channel']),
            'rail': wizard_rail(aid, workplace.CHECK_STEPS, f'/analysis/{aid}/check', step,
-                               foot={'icon': 'eye', 'label': 'Community', 'href': f'/analysis/{aid}/workspace'}),
+                               foot={'icon': 'eye', 'label': 'Environment', 'href': f'/analysis/{aid}/workspace'}),
            'summary_title': 'Your check', 'summary_rows': check_rows(a, units_n, in_scope, max(1, len(evidence)), avg_chars), 'busy': bool(store.active_job(aid))}
     if step == CHECK_LAST:
         local = config.local_model_enabled()
@@ -2747,7 +2747,7 @@ def recording_save(aid: AnalysisId, sentences: str = Form('[]'), name: str = For
                    seconds: str = Form(''), digest: str = Form(''), audio: UploadFile = File(None)):
     """Keeps one recording in the app (its sound, name, folder and transcript) and adds its messages to the check. Answers the page's script with JSON."""
     if not store.get_analysis(aid):
-        return JSONResponse({'error': 'That community was not found.'}, status_code=404)
+        return JSONResponse({'error': 'That environment was not found.'}, status_code=404)
     try:
         listed = json.loads(sentences)
     except ValueError:
@@ -3341,7 +3341,7 @@ def detail_page(request, aid, page, *, attrs, title, kind, blurb, parent=None):
         not_found()
     metrics = [m for m in analysis.metrics_for(aid) if m['attribute'] in attrs]
     if not metrics:
-        raise PageError(404, 'No results yet', 'Run a check on the community page to rate the messages first.', back=(f'/analysis/{aid}/workspace', 'Open the workspace'))
+        raise PageError(404, 'No results yet', 'Run a check on the environment page to rate the messages first.', back=(f'/analysis/{aid}/workspace', 'Open the workspace'))
     rows, total, pages, page = detail.comments(aid, attrs, page)
     figure_html, figure_note = detail.chart(aid, attrs, title)
     rated = metrics[0]['n']

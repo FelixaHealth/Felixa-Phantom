@@ -11,7 +11,7 @@
 {% for week in v.weeks %}<tr>{% for c in week %}<td>{% if c %}{% if c.dots %}<a href="/database?m={{ ym }}&d={{ c.iso }}"{% if c.chosen %} class="on" aria-current="date"{% endif %} aria-label="{{ c.day }}, {{ c.dots }} analytic{{ '' if c.dots == 1 else 's' }}">{{ c.day }}<i></i></a>{% else %}<span{% if c.chosen %} class="on"{% endif %}>{{ c.day }}</span>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}
 </tbody></table>
 </section>
-<section class="dbx-folders" aria-label="Communities">
+<section class="dbx-folders" aria-label="Environments">
 {% for f in v.folders %}{% set p = communities.get(f.platform) %}{% set count = f.analytics|length %}
 {% set gid = f.aid %}{% set uf = none %}{% if count or f.recordings %}<details class="dbx-f"{% if f.aid == v.open %} open{% endif %}><summary>{% include "_dbx_folder.html" %}<span class="dbx-chev" title="Open folder">{{ lu('folder', 28) }}<span class="dbx-xi" title="Close folder">{{ lu('x', 28) }}</span></span></summary>
 <ul class="dbx-rows">{% for r in f.recordings %}{{ recrow(f.aid, r) }}{% endfor %}{% for a in f.analytics %}<li class="dbx-r{% if a.chosen %} on{% endif %}"><span class="dbx-bars g">{% include "_dbx_bars.html" %}</span><span class="dbx-rt"><b>{{ a.when.strftime('%b') }} {{ a.when.day }}, {{ a.when.year }}</b><small>{{ '{:,}'.format(a.n) if a.n else 0 }}<span class="w"> messages</span></small></span>
@@ -24,7 +24,7 @@
 {% if v.folders %}<button type="button" class="dbx-f dbx-newf" data-fo-add data-action="/analysis/{{ v.folders[0].aid }}/folders/add" data-pick data-act="plus">New folder</button>{% endif %}
 </section>
 <dialog class="wp-dialog" id="fo-add" aria-labelledby="fo-add-h"><form method="post" action="/database" class="set-form"><h2 id="fo-add-h">New folder</h2>
-<label class="field">In<select data-fo-pick aria-label="Community">{% for f in v.folders %}<option value="{{ f.aid }}">{{ f.name }}</option>{% endfor %}</select></label>
+<label class="field">In<select data-fo-pick aria-label="Environment">{% for f in v.folders %}<option value="{{ f.aid }}">{{ f.name }}</option>{% endfor %}</select></label>
 <label class="field">Name<input name="name" required maxlength="80" placeholder="For example: Support channels"></label>
 <div class="wd-act"><button type="button" class="btn" data-close data-act="x">Cancel</button><button class="btn primary" data-act="plus">Add folder</button></div></form></dialog>
 </div></div>

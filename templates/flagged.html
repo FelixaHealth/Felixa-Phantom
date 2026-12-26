@@ -23,7 +23,7 @@
 <label class="fl-q">Word<input type="search" name="q" value="{{ f.q }}" placeholder="Find a word in the messages"></label>
 <button data-act="check" class="btn" type="submit">Apply</button>{% if view.filtered %}<a class="btn quiet" href="/analysis/{{ aid }}/flagged" data-act="x">Clear</a>{% endif %}
 </form>
-{% if view.safety %}<p class="small-note">A model can be wrong. If a message describes a real risk to someone, follow your community's safety process or contact local emergency services.</p>{% endif %}
+{% if view.safety %}<p class="small-note">A model can be wrong. If a message describes a real risk to someone, follow your environment's safety process or contact local emergency services.</p>{% endif %}
 <section class="panel"><div class="eyebrow">{{ view.matching }} of {{ view.total }} shown</div>
 {% if view.rows %}<ol class="fl-list">{% for r in view.rows %}<li class="fl lv-{{ r.level }}"><div class="fl-tag"><span class="fl-sev">{{ r.severity }}/10</span><strong>{{ r.kind }}</strong></div><p>“{{ r.message }}”</p>{% if r.meta %}<small>{{ r.meta }}</small>{% endif %}</li>{% endfor %}</ol>
 {% if view.pages > 1 %}<nav class="pager" aria-label="Pages">{% if view.page > 1 %}<a data-act="back" class="btn quiet" href="?{{ (query|dictsort + [('page', view.page - 1)])|urlencode }}">Previous</a>{% endif %}<span>Page {{ view.page }} of {{ view.pages }}</span>{% if view.page < view.pages %}<a data-act="next" class="btn quiet" href="?{{ (query|dictsort + [('page', view.page + 1)])|urlencode }}">Next</a>{% endif %}</nav>{% endif %}

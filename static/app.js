@@ -748,7 +748,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
     const on = row.querySelector('[aria-pressed=true]');
     if (on && row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
   };
-  const scan = () => document.querySelectorAll('.an-flow select').forEach(paint);
+  const scan = () => document.querySelectorAll('.an-flow select:not(.sp-flt)').forEach(paint);
   let waiting = false;
   const later = () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; scan(); }, 0); } };
   document.addEventListener('change', later, true);
@@ -756,6 +756,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
   scan();
 })();
+
 /* The words behind the small "i" are part of the page: open them for print and close them after. */
 addEventListener('beforeprint',()=>document.querySelectorAll('details.more:not([open])').forEach(d=>{d.open=true;d.dataset.print='1'}));
 addEventListener('afterprint',()=>document.querySelectorAll('details.more[data-print]').forEach(d=>{d.open=false;delete d.dataset.print}));

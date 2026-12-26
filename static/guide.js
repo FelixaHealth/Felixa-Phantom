@@ -20,8 +20,8 @@
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
   };
   var steps = [
-    { ic: 'eye', h: 'Welcome to Phantom', p: 'Phantom reads a community chat and shows where the conversation changes, who ends up as the target, and what tends to come next.' },
-    { ic: 'plus', h: 'Set up a workplace', p: 'A workplace is the community or team you look after. Name it once, and every chat you add belongs to it.' },
+    { ic: 'eye', h: 'Welcome to Phantom', p: 'Phantom reads an environment chat and shows where the conversation changes, who ends up as the target, and what tends to come next.' },
+    { ic: 'plus', h: 'Set up a workplace', p: 'A workplace is the environment or team you look after. Name it once, and every chat you add belongs to it.' },
     { ic: 'chat', h: 'Add a conversation', p: 'Paste a chat or upload an export. Phantom reads it on this device and keeps the results here.' },
     { ic: 'wave', h: 'Read the picture', p: 'Phantom marks the moments the tone turns, so you can step in before the conflict hardens.' },
     { ic: 'flag', h: 'Start with your workplace', p: 'Set up your first workplace now, or look around with demo data first.', last: true }

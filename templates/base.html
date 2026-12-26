@@ -46,7 +46,7 @@
 <header class="appbar no-print">
 <button class="menu-btn" type="button" data-menu aria-label="Fold or open the menu" title="Fold or open the menu" aria-expanded="true" aria-controls="side">{{ icon('menu') }}</button>
 <div class="bar-mid">{% block bar %}{% endblock %}</div>
-{% if not top_workplaces %}<a data-act="plus" class="navlink add-wp text" href="/communities/new">{{ icon('plus') }}<span>Add a community</span></a>{% endif %}
+{% if not top_workplaces %}<a data-act="plus" class="navlink add-wp text" href="/communities/new">{{ icon('plus') }}<span>Add an environment</span></a>{% endif %}
 <button class="top-mode" type="button" data-theme-switch aria-pressed="false" aria-label="Dark mode" title="Dark mode"><span class="ts-moon">{{ icon('moon') }}</span><span class="ts-sun">{{ icon('sun') }}</span></button>
 <a class="top-mic" data-quick-rec href="{{ '/analysis/%d/analytics?record=1'|format(cur.id) if cur else '/communities/new' }}" aria-label="Record a conversation, up to 60 minutes" title="Record a conversation (up to 60 minutes)">{{ lu('mic', 20) }}<span>Record</span></a>
 </header>

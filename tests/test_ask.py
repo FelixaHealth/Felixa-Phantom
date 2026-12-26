@@ -169,7 +169,7 @@ class Ask(AppCase):
         self.store.delete_everything()
         empty = self.client.get('/ask')
         self.assertEqual(empty.status_code, 200)
-        self.assertIn('Create a community first', empty.text)
+        self.assertIn('Create an environment first', empty.text)
 
 
 if __name__ == '__main__':

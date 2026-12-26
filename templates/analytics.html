@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_icons.html" import icon, dropzone %}{% block title %}Felixa Phantom — Analytics{% endblock %}
 {% block content %}
 <div class="stage analytics">
-<section class="an-head"><span class="an-ic">{{ icon('chart') }}</span><div><h1>New analysis</h1><p class="an-status">Phantom · <span data-at>1/5</span> · <b data-doing>Choose your chat</b></p></div></section>
+<section class="an-head"><span class="an-ic">{{ icon('chart') }}</span><div><h1>New analysis</h1><p class="an-status"><span class="an-app">Phantom · </span><span data-at>1/5</span> · <b data-doing>Choose your chat</b></p></div>{% if top_workplaces %}<form class="wp-pick" method="get" action="/go"><input type="hidden" name="then" value="analytics"><label>{% set og = org_look() %}{% if og.logo %}<img class="ic org-logo" src="{{ og.logo }}" alt="" width="20" height="20">{% else %}{{ icon(og.icon) }}{% endif %}<span class="sr-only">Environment</span><select name="to" id="wp-pick" data-nav>{% for w in top_workplaces %}<option value="{{ w.id }}"{% if w.id == a.id %} selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></label><noscript><button class="navlink" type="submit">Go</button></noscript></form>{% endif %}</section>
 {% include "_file_check.html" %}
 <script src="/static/voice-browser.js?v={{ asset_v }}" defer></script>
 {% macro win(id, c, ic, title, lead) %}<dialog class="an-win" id="{{ id }}" data-c="{{ c }}" data-key="{{ c }}" aria-labelledby="{{ id }}-t">

@@ -61,14 +61,14 @@ class Dashboard(DashboardCase):
         for gone in ('Most Negative', 'Hostile per 100', '<h2>Health score</h2>', '<h2>Vibe Check</h2>', '<h2>Members</h2>', '<h2>Sentiment mix</h2>'):
             self.assertNotIn(gone, page, gone)
         self.assertGreaterEqual(page.count('<svg'), 6, 'the charts are drawn, in two layouts each')
-        self.assertNotIn('<h2>Latest check of each community</h2>', page)
+        self.assertNotIn('<h2>Latest check of each environment</h2>', page)
         self.assertIn('<details class="vc-table"><summary>All checks (', page)
         self.assertNotIn('<details class="vc-table" open', page)
         ctx = dashboard.build({}, TODAY)
         self.assertEqual(ctx['checks_n'] >= 5, True)
         tiles = {k['label']: k for k in ctx['kpis']}
         self.assertGreaterEqual(int(tiles['Analytics']['value'].replace(',', '')), 5)
-        for label in ('Communities', 'Comments analysed', 'Vibe Check', 'Health score', 'Sentiment'):
+        for label in ('Environments', 'Comments analysed', 'Vibe Check', 'Health score', 'Sentiment'):
             self.assertIn(label, tiles)
         self.assertIn('<h2>Sentiment</h2>', page)
         self.assertLess(page.index('id="compare"'), page.index('How people spoke'), 'the overview comes first')

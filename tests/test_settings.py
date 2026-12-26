@@ -83,11 +83,11 @@ class Settings(AppCase):
         a = self.new_analysis(name='Keep Me')
         b = self.new_analysis(name='Drop Me')
         page = self.client.get('/settings').text
-        self.assertIn('Delete the communities I choose', page)
+        self.assertIn('Delete the environments I choose', page)
         self.assertIn(f'value="{b}"', page)
         self.assertIn('Nothing was deleted', flash(self.client.post('/settings/delete-selected', data={'ids': [str(b)], 'confirm': 'no'})))
         self.assertIn('Nothing was deleted', flash(self.client.post('/settings/delete-selected', data={'confirm': 'delete'})))
-        self.assertIn('Deleted 1 community', flash(self.client.post('/settings/delete-selected', data={'ids': [str(b), '99999'], 'confirm': ' Delete '})))
+        self.assertIn('Deleted 1 environment', flash(self.client.post('/settings/delete-selected', data={'ids': [str(b), '99999'], 'confirm': ' Delete '})))
         names = [w['person_name'] for w in self.store.workplaces()]
         self.assertIn('Keep Me', names)
         self.assertNotIn('Drop Me', names)

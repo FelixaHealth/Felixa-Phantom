@@ -318,7 +318,7 @@ class Journey(AppCase):
         todo = guidance['recommendations'][0]
         self.assertIn(['What to do next', todo['action'], todo['why'], f'Measure: {todo["measure"]}'], rows)
         self.assertIn(['Evidence confidence', guidance['confidence'], guidance['confidence_reason']], rows)
-        for label, key in (('Vibe verdict', 'summary'), ('Community strengths', 'strengths'), ('Recommendations', 'recommendation')):
+        for label, key in (('Vibe verdict', 'summary'), ('Environment strengths', 'strengths'), ('Recommendations', 'recommendation')):
             self.assertIn([label, vibe[key]], rows)
         self.assertNotIn(['Progress over time'], rows)                                         # one run: nothing to compare yet
         self.assertNotIn(['Behaviour forecast'], rows)
@@ -345,7 +345,7 @@ class Journey(AppCase):
         at = rows.index(['Run', 'Score', 'Messages analysed', 'Flagged messages', 'Friendly', 'Neutral', 'Unfriendly', 'Sensitivity'])
         self.assertEqual([r[:2] for r in rows[at + 1:at + 3]], [[r['created_at'], str(r['score'])] for r in prog['reports']])
         fc, mix = prog['forecast'], prog['sentiment']
-        for row in (['Chance the community improves', f'{fc["improve"]}%'], ['Chance toxicity increases', f'{fc["worsen"]}%'],
+        for row in (['Chance the environment improves', f'{fc["improve"]}%'], ['Chance toxicity increases', f'{fc["worsen"]}%'],
                     ['Confidence', f'{fc["confidence"]} ({fc["n_reports"]} reports)'], ['Caveat', fc['caveat']],
                     ['Friendly', str(mix['friendly_first']), str(mix['friendly_last']), str(mix['friendly_delta'])]) + tuple(['Factor', f] for f in fc['factors']):
             self.assertIn(list(row), rows)
@@ -2149,7 +2149,7 @@ class Layout(AppCase):
         page = self.client.get('/').text
         self.assertEqual(page.split('<h1>', 1)[1].split('</h1>', 1)[0], 'Welcome to Felixa')
         self.assertIn('See how people really communicate.', page)
-        self.assertIn('Add a community', page)
+        self.assertIn('Add an environment', page)
         draft = int(self.client.get('/new').headers['location'].split('/')[2])               # started, never given a name: not a workplace yet
         aid = self.with_chat(name='Night <b>Owls</b> & Co')
         listing = self.client.get('/').text
@@ -4982,12 +4982,12 @@ class WorkplaceManagement(AppCase):
         self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace#edit'), 'the old address opens the form in place')
         r = self.client.post(f'/analysis/{aid}/edit', data=self.FORM)
         self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace'))
-        self.assertEqual(flash(r), 'Community saved.')
+        self.assertEqual(flash(r), 'Environment saved.')
         row = self.store.get_analysis(aid)
         self.assertEqual((row['subject_type'], row['person_name'], row['members'], row['time_zone'], row['person_role'], row['channel'], row['user_name'], row['user_role']),
                          ('Team', 'Robotics Club', 1200, 'Europe/London', 'Education', 'Slack', 'Alex Kim', 'Manager'))
         self.assertEqual(json.loads(row['goals_json']), ['Are people engaged?'])
-        self.assertEqual(row['status'], 'ready', 'editing never sends a community back to setup')
+        self.assertEqual(row['status'], 'ready', 'editing never sends an environment back to setup')
         page = self.client.get(f'/analysis/{aid}/workspace').text
         self.assertIn('value="Robotics Club"', page)
         self.assertIn('value="1200"', page)
@@ -5002,7 +5002,7 @@ class WorkplaceManagement(AppCase):
         before = dict(self.store.get_analysis(aid))
         r = self.client.post(f'/analysis/{aid}/edit', data={**self.FORM, 'members': 'lots', 'time_zone': 'Nowhere/Land', 'workplace_name': ''})
         self.assertEqual(r.status_code, 200)
-        for said in ('Give the community a name.', 'whole number', 'Choose a time zone from the list'):
+        for said in ('Give the environment a name.', 'whole number', 'Choose a time zone from the list'):
             self.assertIn(said, r.text)
         self.assertIn('value="lots"', r.text)                                                       # nothing typed has to be typed again
         self.assertIn('value="Alex Kim"', r.text)
@@ -5050,7 +5050,7 @@ class WorkplaceManagement(AppCase):
     def test_the_edit_page_explains_what_deleting_does_before_it_does_it(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertIn('Delete this community…', page)
+        self.assertIn('Delete this environment…', page)
         self.assertIn('every result and the numbers of all its earlier checks', page)
         self.assertIn('It cannot be undone.', page)
         self.assertIn(f'action="/analysis/{aid}/delete"', page)
@@ -5059,24 +5059,24 @@ class WorkplaceManagement(AppCase):
         real, names = self.store.workplaces(), self.store.workplace_names()
         with mock.patch.object(self.store, 'workplaces', return_value=[]), mock.patch.object(self.store, 'workplace_names', return_value=[]):
             home = self.client.get('/').text
-        self.assertIn('Create your first community', home)
-        self.assertIn('Add a community', home.split('</header>', 1)[0], 'the top bar offers it only while there is none')
+        self.assertIn('Create your first environment', home)
+        self.assertIn('Add an environment', home.split('</header>', 1)[0], 'the top bar offers it only while there is none')
         one = self.new_analysis(name='Alpha Team')
         row = next(w for w in self.store.workplaces() if w['id'] == one)
         name_row = next(w for w in self.store.workplace_names() if w['id'] == one)
         with mock.patch.object(self.store, 'workplaces', return_value=[row]), mock.patch.object(self.store, 'workplace_names', return_value=[name_row]):
             home = self.client.get(f'/?w={one}').text
-        self.assertNotIn('Create your first community', home)
+        self.assertNotIn('Create your first environment', home)
         self.assertIn('Alpha Team has no results yet.', home)
         self.assertIn(f'href="/analysis/{one}/analytics"', home, 'no messages yet: New Analysis opens the Analytics page')
         top = home.split('</header>', 1)[0]
-        self.assertNotIn('Add a community', top, 'once a community exists the + button is gone from the top bar; adding sits on the Organization page')
-        self.assertNotIn('Create a community', top)
+        self.assertNotIn('Add an environment', top, 'once an environment exists the + button is gone from the top bar; adding sits on the Organization page')
+        self.assertNotIn('Create an environment', top)
         two = self.with_chat(name='Beta Crew')
         home = self.client.get('/').text
         self.assertIn('<span>Beta Crew</span>', home)
         self.assertIn('<span>Alpha Team</span>', home)
-        self.assertRegex(home, r'href="/analysis/\d+/analytics"', 'New Analysis leads to the current community')
+        self.assertRegex(home, r'href="/analysis/\d+/analytics"', 'New Analysis leads to the current environment')
 
     def test_both_deletions_sit_together_in_a_small_danger_zone_inside_the_workplace_settings(self):
         aid = self.with_chat()
@@ -5085,11 +5085,11 @@ class WorkplaceManagement(AppCase):
         settings = main.index('id="edit-details"')
         zone = main.index('class="danger-panel"')
         self.assertGreater(zone, settings, 'the danger zone is inside the settings panel')
-        self.assertIn('Community settings', main)
+        self.assertIn('Environment settings', main)
         self.assertEqual(main.count('class="danger-panel"'), 1)
         zone_html = main[zone:]
         self.assertIn('Danger zone', zone_html)
-        for needle in ('Delete evidence and results', 'Delete this community', f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
+        for needle in ('Delete evidence and results', 'Delete this environment', f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
             self.assertIn(needle, zone_html, needle)
             self.assertEqual(main.count(needle) >= 1, True)
         self.assertEqual(main.count(f'action="/analysis/{aid}/clear-units"'), 1, 'only in the danger zone')
@@ -5123,7 +5123,7 @@ class WorkplaceManagement(AppCase):
             self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         self.assertNotIn(f'href="/analysis/{first}/step/1"', page)
         for step in range(1, 7):                                                                    # setting up keeps its own steps
-            self.assertIn('Set up your community', self.client.get(f'/analysis/{draft}/step/{step}').text, step)
+            self.assertIn('Set up your environment', self.client.get(f'/analysis/{draft}/step/{step}').text, step)
 
     def test_the_picker_without_javascript_goes_to_the_workplace_or_the_comparison(self):
         aid = self.new_analysis(name='Go There')
@@ -5233,7 +5233,7 @@ class WelcomeScreen(AppCase):
         self.assertIn('id="welcome"', page)
         self.assertIn('id="wl-start"', page)
         self.assertIn('src="/static/welcome.js', page)
-        self.assertIn('Felixa Phantom monitors your community to keep people safe online.', page)
+        self.assertIn('Felixa Phantom monitors your environment to keep people safe online.', page)
         self.assertNotIn('wl-glow', page)
         theme = self.client.get('/static/theme.js').text
         self.assertIn('phantom-welcomed', theme)
