@@ -198,7 +198,8 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'), ('ollama_alongside', 'INTEGER'),
-                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('skip_sources', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'"), ('age_group', 'TEXT'), ('env_type', 'TEXT'), ('sens_reason', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('skip_sources', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'"), ('age_group', 'TEXT'), ('env_type', 'TEXT'), ('sens_reason', 'TEXT'),
+                              ('policies_json', 'TEXT'), ('setup_json', 'TEXT'), ('research_json', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
                  'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
 

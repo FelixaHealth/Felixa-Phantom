@@ -1,0 +1,227 @@
+"""The settings of one environment, the same as in Felixa Hermit: Policies (which kinds of behaviour are a breach), Frame, Languages and the written rules.
+
+What changes an analysis: the sensitivity level only (the column `vibe_sensitivity`), which the age group and the frame move until another level is picked.
+The policies, the frames, the languages and the written rules are kept with the environment and never reach a model during an analysis. Policies are matched
+against findings the app already has, on this computer, and every match is a candidate that nobody has confirmed."""
+import json
+import re
+
+import high_risk
+import safety_module
+import store
+import workplace
+
+# ---- policies ----------------------------------------------------------------------------
+CATEGORIES = [('threats', 'Threats', 'Saying someone will be hurt, or that something bad will happen to them.'),
+              ('harassment', 'Harassment', 'Insults, belittling, or pestering a person again and again.'),
+              ('pressure', 'Pressure', 'Asking again after someone said no, or pushing someone to give in.'),
+              ('provocation', 'Provocation', 'Digs and taunts that are meant to start a fight.'),
+              ('retaliation', 'Retaliation', 'Punishing someone for speaking up or complaining.'),
+              ('spam', 'Spam', 'Flooding the chat with messages.'),
+              ('toxic_wording', 'Toxic wording', 'Words from the Toxic list, such as name-calling or telling someone they are worthless.')]
+CATEGORY_NAMES = {k: n for k, n, _a in CATEGORIES}
+BUILTIN = 'HR-SAFETY'
+CODE = re.compile(r'^[A-Za-z0-9_.:-]{1,40}$')
+UNREAD = ('provocation',)                        # nothing in this app detects it, so a match can never be shown
+
+# the High Risk behaviour of a finding, to the policy category
+BEHAVIOUR_CATEGORY = {'Threats': 'threats', 'Intimidation': 'threats', 'Blackmail': 'threats',
+                      'Harassment': 'harassment', 'Bullying': 'harassment', 'Sexual Harassment': 'harassment', 'Coordinated Attacks': 'harassment',
+                      'Coercion': 'pressure', 'Manipulation': 'pressure', 'Raids and Flooding': 'spam',
+                      'Personal Attacks': 'toxic_wording', 'Profanity': 'toxic_wording', 'Hate Speech': 'toxic_wording', 'Dehumanization': 'toxic_wording', 'Xenophobia': 'toxic_wording'}
+RULE_CATEGORY = {'Punishment for refusal': 'retaliation', 'Shouting and flooding': 'spam'}        # a finding of Hermit's word rules that has its own category
+
+
+def policies(a) -> dict:
+    """{'n': how often the list changed, 'items': [{'id', 'categories', 'enabled'}]} without the built-in one."""
+    try:
+        data = json.loads(a['policies_json'] or '{}')
+        items = [{'id': p['id'], 'categories': [c for c in p['categories'] if c in CATEGORY_NAMES], 'enabled': bool(p.get('enabled', True))}
+                 for p in data.get('items', []) if CODE.match(str(p.get('id', '')))]
+        return {'n': int(data.get('n', 0)), 'items': [p for p in items if p['categories']]}
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return {'n': 0, 'items': []}
+
+
+def save_policies(aid, data, items):
+    store.update_analysis(aid, policies_json=json.dumps({'n': data['n'] + 1, 'items': items}))
+
+
+def version(data) -> str:
+    return f'v{data["n"]}' if data['n'] else 'default'
+
+
+def put_policy(aid, code, categories, enabled, old='') -> str:
+    """Adds a policy, or changes the one whose code is `old`. Returns what is wrong, or ''."""
+    data = policies(store.get_analysis(aid))
+    items = data['items']
+    cats = [k for k, _n, _a in CATEGORIES if k in categories]
+    code = str(old or code).strip()
+    if not old:
+        if not CODE.match(code):
+            return 'Enter a short code with no spaces.'
+        if code.upper() == BUILTIN:
+            return f'{BUILTIN} is the built-in policy. Choose another code.'
+        if any(p['id'].lower() == code.lower() for p in items):
+            return 'That code is taken.'
+    if not cats:
+        return 'Pick at least one kind of behaviour.'
+    new = {'id': code, 'categories': cats, 'enabled': bool(enabled)}
+    if old:
+        if not any(p['id'] == old for p in items):
+            return 'That policy is gone.'
+        items = [new if p['id'] == old else p for p in items]
+    else:
+        items = items + [new]
+    save_policies(aid, data, items)
+    return ''
+
+
+def toggle_policy(aid, code):
+    data = policies(store.get_analysis(aid))
+    save_policies(aid, data, [{**p, 'enabled': not p['enabled']} if p['id'] == code else p for p in data['items']])
+
+
+def remove_policy(aid, code):
+    data = policies(store.get_analysis(aid))
+    save_policies(aid, data, [p for p in data['items'] if p['id'] != code])
+
+
+def findings(aid) -> dict:
+    """Candidates by category: {category: [{'uid', 'text', 'when', 'source'}]} plus 'hr_safety'. One message counts once in a category.
+    Read from what the app already has: the High Risk readers, Vibe Check's spam flags and the held items of the Safety detectors."""
+    units = {u['id']: u for u in store.units_for(aid) or []}
+    out: dict = {}
+
+    def add(cat, uid, text, when='', source=''):
+        out.setdefault(cat, {}).setdefault(uid if uid is not None else text, {'uid': uid, 'text': text, 'when': when, 'source': source})
+
+    if not units:
+        return out
+    safety = safety_module.build(aid) if safety_module.AVAILABLE else safety_module.EMPTY
+    built = high_risk.build(aid, safety=safety)
+    for group in built['categories']:
+        for row in group['behaviours']:
+            cat = BEHAVIOUR_CATEGORY.get(row['name'])
+            if cat:
+                for q in row['quotes']:
+                    add(cat, q['uid'], q['text'], q['when'], q['source'])
+
+    def unit(cat, uid):
+        u = units.get(uid)
+        if u:
+            add(cat, uid, ' '.join(str(u['text'] or '').split()), str(u.get('timestamp') or '')[:10], u.get('source_label') or '')
+
+    for item in safety.get('held', []):
+        for uid in item['uids']:
+            unit('hr_safety', uid)
+    if high_risk.hermit_safety.AVAILABLE:
+        for item in high_risk.hermit_safety.build(aid)['items']:
+            if item['held']:
+                for uid in item['uids']:
+                    unit('hr_safety', uid)
+            if item['name'] in RULE_CATEGORY:
+                for uid in item['uids']:
+                    unit(RULE_CATEGORY[item['name']], uid)
+    vibe = store.latest_vibe(aid) or {}
+    by_text = {}
+    for u in units.values():
+        by_text.setdefault(' '.join(str(u['text'] or '').split()), u['id'])
+    for f in (vibe.get('flagged') or []) if vibe.get('status') == 'ok' else []:
+        if f.get('type') == 'spam':
+            text = ' '.join(str(f.get('message') or '').split())
+            add('spam', by_text.get(text), text, str(f.get('timestamp') or '')[:10], f.get('source') or '')
+    return out
+
+
+def policy_view(aid) -> dict:
+    """What the Policies page shows: the built-in policy first, then the environment's own, each with its candidates."""
+    a = store.get_analysis(aid)
+    data = policies(a)
+    found = findings(aid)
+    read = bool(store.count_units(aid))
+
+    def candidates(cats):
+        seen = {}
+        for c in cats:
+            seen.update(found.get(c, {}))
+        return list(seen.values())
+
+    rows = [{'id': p['id'], 'categories': p['categories'], 'enabled': p['enabled'], 'found': candidates(p['categories']) if p['enabled'] else [],
+             'unread': [CATEGORY_NAMES[c] for c in p['categories'] if c in UNREAD]} for p in data['items']]
+    return {'rows': rows, 'builtin': candidates(['hr_safety']), 'version': version(data), 'read': read}
+
+
+# ---- frame, age and languages ------------------------------------------------------------
+FRAMES = [(e[0], e[1]) for e in workplace.AUDIENCE_ENVS]
+FRAME_NAMES = dict(FRAMES)
+FRAME_KINDS = {
+    'games': ['Gaming', 'Esports', 'Gambling', 'Sports and fan talk', 'Streaming and live chat'],
+    'tech': ['Company chat', 'Customer care', 'Developer community', 'Start-up team'],
+    'work': ['Team chat', 'Remote and hybrid teams', 'Customer-facing teams', 'Leadership and HR'],
+    'research': ['Online communities', 'Social media', 'Games and streaming', 'Comments and reviews'],
+    'learn': ['School or class', 'Youth club', 'Care and support', 'Tutoring'],
+    'talk': ['Debate and politics', 'Hobby forums', 'Questions and answers', 'Fan communities'],
+    'creative': ['Art and writing', 'Role play', 'Music and mods'],
+    'social': ['Friends and family', 'Neighbours', 'Interest groups'],
+    'romantic': ['Dating', 'Partners', 'Married or engaged', 'Ex-partners', 'Long distance'],
+    'sec': ['Emergency services', 'Defence'],
+}
+LANGUAGES = ['English', 'German', 'Polish', 'Spanish', 'Other']
+LEVELS = [('high', 'Strict'), ('medium', 'Normal'), ('low', 'Relaxed')]                       # the order and words of Hermit
+PRESETS = [('gaming', 'Gaming', 'games'), ('business', 'Business', 'tech'), ('workplace', 'Workplace', 'work'), ('research', 'Research', 'research'),
+           ('learning', 'Learning', 'learn'), ('community', 'Community', 'social'), ('romantic', 'Romantic', 'romantic')]
+# the written rules of the Policies step
+POLICY_MODES = ['Upload a file', 'Paste text', 'No written policy', 'Other']
+STANCES = ['Allowed', 'Note only', 'Not allowed']
+DEFAULT_RULES = [('Swearing', 'Allowed'), ('Insults and trash talk', 'Note only'), ('Kill-talk as play', 'Allowed'), ('Friendly teasing', 'Note only')]
+POLICY_TEXT_MAX = 14000
+RULES_MAX = 40
+
+
+def setup(a) -> dict:
+    """The saved answers of the setup that have no column of their own, with their defaults."""
+    try:
+        data = json.loads(a['setup_json'] or '{}')
+        data = data if isinstance(data, dict) else {}
+    except (ValueError, TypeError):
+        data = {}
+    data.setdefault('policy_mode', 'No written policy')
+    data.setdefault('policy_text', '')
+    data.setdefault('rules', [{'rule': r, 'stance': s, 'src': 'Culture'} for r, s in DEFAULT_RULES])
+    data.setdefault('rules_ok', False)
+    return data
+
+
+def save_setup(aid, **changes):
+    a = store.get_analysis(aid)
+    store.update_analysis(aid, setup_json=json.dumps({**setup(a), **changes}))
+
+
+def frames(a) -> list:
+    """The frames of an environment, the strictest one included. The Analytics page sets one frame (`env_type`): it then wins."""
+    saved = [f for f in setup(a).get('frames', []) if f in FRAME_NAMES]
+    one = a['env_type']
+    if one in FRAME_NAMES and one not in saved:
+        return [one]
+    return saved or [one or workplace.default_env(a['person_role'], a['subject_type'])]
+
+
+def strictest(age, chosen) -> str:
+    order = workplace.LEVELS
+    return max(chosen or ['other'], key=lambda f: order.index(workplace.recommend(age or 'ad', f)))
+
+
+def languages(a) -> list:
+    return [x for x in setup(a).get('languages', []) if x in LANGUAGES] or ['English']
+
+
+def view(a) -> dict:
+    """The three rows of the environment card."""
+    s = setup(a)
+    chosen, langs = frames(a), languages(a)
+    name = lambda f: f'{FRAME_NAMES[f]} ({s["frame_other"]})' if f == 'other' and s.get('frame_other') else FRAME_NAMES[f]      # noqa: E731
+    lang = lambda x: s['lang_other'] if x == 'Other' and s.get('lang_other') else x                                             # noqa: E731
+    return {'level': a['vibe_sensitivity'] or 'medium', 'reason': a['sens_reason'] or '', 'frames': chosen, 'frame_text': ', '.join(name(f) for f in chosen),
+            'frame_other': s.get('frame_other', ''), 'languages': langs, 'language_text': ', '.join(lang(x) for x in langs), 'lang_other': s.get('lang_other', ''),
+            'all_frames': FRAMES, 'all_languages': LANGUAGES, 'levels': LEVELS}

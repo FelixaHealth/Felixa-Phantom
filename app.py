@@ -62,6 +62,7 @@ from starlette.concurrency import run_in_threadpool
 import timeframes
 import ask
 import demo_data
+import envsetup
 import pipeline
 import prices
 import track
@@ -1327,6 +1328,45 @@ async def organization_edit(request: Request):
     logo = None if form.get('logo') is None else str(form.get('logo'))
     organization.set_organization(form.get('org_name', ''), str(form.get('icon', '')), str(form.get('color', '')), logo)
     return redirect('/organization', 'Name, icon and colour saved.')
+
+
+# ---- policies of an environment ------------------------------------------------------------
+@app.get('/policies')
+def policies_start(env: str = ''):
+    """The Policies button of the organization: the environment in view, else the first one."""
+    names = store.workplace_names()
+    pick = next((w['id'] for w in names if str(w['id']) == env), None) or (current_workplace(None, names) or {}).get('id')
+    if not pick:
+        return redirect('/organization', 'Add an environment first.')
+    return redirect(f'/analysis/{pick}/policies')
+
+
+@app.get('/analysis/{aid}/policies', response_class=HTMLResponse)
+def policies_page(request: Request, aid: AnalysisId):
+    a = store.get_analysis(aid)
+    if not a:
+        return not_found()
+    return render(request, 'policies.html', a=a, v=envsetup.policy_view(aid), categories=envsetup.CATEGORIES, names=envsetup.CATEGORY_NAMES, typed='',
+                  rail={'steps': [], 'foot': None, 'setup': False})
+
+
+@app.post('/analysis/{aid}/policies')
+async def policies_post(request: Request, aid: AnalysisId):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    do, code = str(form.get('do', '')), str(form.get('id', ''))[:40]
+    here = f'/analysis/{aid}/policies'
+    if do == 'toggle':
+        envsetup.toggle_policy(aid, code)
+        return redirect(here)
+    if do == 'remove':
+        envsetup.remove_policy(aid, code)
+        return redirect(here, f'{code} removed.')
+    if do in ('add', 'edit'):
+        wrong = envsetup.put_policy(aid, code, form.getlist('categories'), form.get('enabled') == '1', old=code if do == 'edit' else '')
+        return redirect(here, wrong or f'{code.strip()} saved.')
+    return redirect(here)
 
 
 @app.get('/communities', response_class=HTMLResponse)
