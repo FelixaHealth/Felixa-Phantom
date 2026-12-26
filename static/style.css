@@ -3186,3 +3186,6 @@ body.app .stage .views a,body.app .stage .hr-tabs a{flex:1 1 0;min-width:0;paddi
 @media screen and (max-width:720px){body.app .appbar .crumbs{display:block;font-size:13px}body.app .appbar .crumbs>span{display:none}body.app .appbar .crumbs>a{display:block;overflow:hidden;text-overflow:ellipsis}
 body.app .stage .views a{white-space:nowrap;font-size:12.5px}body.app .stage .views a:first-child{flex:1.35 1 0}}
 @media screen{html body.app .stage .results-head .head-actions a.ia.ia-back{width:40px!important;height:40px!important;min-height:40px!important;border-radius:50%!important;background:var(--panel,#fffefb)!important;border:1px solid color-mix(in srgb,var(--gold,#c9a14a) 65%,transparent)!important;box-shadow:0 2px 5px rgba(36,46,34,.12)!important}}
+
+/* the report on a recording's page */
+.rcd-report{margin-top:8px}
