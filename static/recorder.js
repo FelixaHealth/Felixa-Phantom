@@ -72,7 +72,7 @@
   // ---- a dot per speaker, while listening ------------------------------------------------
   function dots(count, who) {
     const row = $('[data-rec-heard]');
-    row.hidden = !count;
+    row.hidden = false;      // while listening this is the radar, with or without a voice on it
     if (!count) { row.textContent = ''; return; }
     while (row.querySelectorAll('i').length < count) { const d = document.createElement('i'); d.style.background = d.style.color = COLORS[row.querySelectorAll('i').length]; row.insertBefore(d, row.querySelector('span')); }
     let name = row.querySelector('span'); if (!name) { name = document.createElement('span'); row.appendChild(name); }
@@ -80,13 +80,39 @@
     name.textContent = 'Speaker ' + (who + 1);
   }
 
+  // ---- heated moments: the radar turns red and names it; a beep when the switch is on ----
+  let beeping = false; try { beeping = localStorage.getItem('rec.beep') === '1'; } catch (e) { /* private mode */ }
+  const beepKey = $('[data-rec-beep]');
+  const beepShow = () => { beepKey.classList.toggle('beeping', beeping); beepKey.setAttribute('aria-pressed', String(beeping)); button(beepKey, beeping ? 'Beep on' : 'Beep off'); };
+  function beep(take) {
+    if (!beeping || !take.ctx) return;
+    const at = take.ctx.currentTime, osc = take.ctx.createOscillator(), vol = take.ctx.createGain();
+    osc.frequency.value = 880; vol.gain.setValueAtTime(0.25, at); vol.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
+    osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.25);
+    take.deaf = performance.now() + 400;          // the app does not listen to its own beep
+  }
+  function alarm(take, kind) {
+    const now = performance.now(), again = take.alarmed && now - take.alarmed < 60000;
+    take.alarmed = now; take.alarms = (take.alarms || 0) + 1;
+    take.alarm = (again ? 'Escalating: ' : '') + kind + ' \u00b7 ' + take.alarms;
+    take.alarmUntil = now + 4000;
+    win.classList.remove('alert'); void win.offsetWidth; win.classList.add('alert');
+    el.state.textContent = take.alarm; beep(take);
+  }
+  function calm() { win.classList.remove('alert'); }
+
   function follow(take, sound) {
     if (!window.Worker || !take.ctx.createScriptProcessor) return;
     try {
       take.live = new Worker(new URL('whisper/live.js' + new URL(here).search, here), { type: 'module' });
       take.live.onmessage = (e) => { if (S === take) dots(e.data.count, e.data.who); };
+      take.heat = new Worker(new URL('whisper/alert.js' + new URL(here).search, here), { type: 'module' });
+      take.heat.onmessage = (e) => { if (S === take && e.data.kind) alarm(take, e.data.kind); };
       take.tap = take.ctx.createScriptProcessor(4096, 1, 1);
-      take.tap.onaudioprocess = (e) => { if (take.since && take.live) take.live.postMessage({ pcm: new Float32Array(e.inputBuffer.getChannelData(0)), rate: take.ctx.sampleRate }); };
+      take.tap.onaudioprocess = (e) => { if (!take.since || !take.live || performance.now() < (take.deaf || 0)) return;
+        const msg = { pcm: new Float32Array(e.inputBuffer.getChannelData(0)), rate: take.ctx.sampleRate };
+        take.live.postMessage(msg); take.heat.postMessage(msg);
+      };
       sound.connect(take.tap); take.tap.connect(take.ctx.destination);
     } catch (e) { /* no dots on this device; the recording goes on */ }
   }
@@ -95,6 +121,8 @@
     if (!take) return;
     if (take.tap) { take.tap.onaudioprocess = null; take.tap.disconnect(); take.tap = null; }
     if (take.live) { take.live.terminate(); take.live = null; }
+    if (take.heat) { take.heat.terminate(); take.heat = null; }
+    calm();
     awake(false);
     clearInterval(take.tick);
     if (take.stream) take.stream.getTracks().forEach((t) => t.stop());
@@ -169,7 +197,9 @@
       if (an && take.since && take.ctx.state === 'running') {
         const voice = hears(take, an), said = voice ? '\u25cf Voice detected' : 'Listening, no voice';
         paintWave(an, seen, voice); win.classList.toggle('voice', voice);
-        if (el.state.textContent !== said) el.state.textContent = said;
+        const hot = performance.now() < (take.alarmUntil || 0);
+        if (!hot) calm();
+        if (!hot && el.state.textContent !== said) el.state.textContent = said;
       }
       if (sec >= MAX_SECONDS) stopRecording();
     }, 200);
@@ -385,6 +415,8 @@
   el.file.addEventListener('change', () => { const f = el.file.files[0]; el.file.value = ''; choose(f); });
   $('[data-rec-x]').addEventListener('click', close);
   win.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  beepShow();
+  beepKey.addEventListener('click', () => { beeping = !beeping; try { localStorage.setItem('rec.beep', beeping ? '1' : '0'); } catch (e) { /* private mode */ } beepShow(); if (S) beep(S); });
   window.PhantomRec = { open: () => { open(win); if (!S || S.saved || !S.blob && !(S.mr && S.mr.state !== 'inactive')) start(); } };
 
   // The microphone at the top of every page. On this page it opens the window; from any other it leads here with ?record=1, which opens it once.
