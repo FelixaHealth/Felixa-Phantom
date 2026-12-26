@@ -2760,8 +2760,16 @@ html body .sidebar .sx-gi.sx-org>.side-link.sub>.side-arrow{margin-right:8px}
 .rdr-list>*{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;margin:0;padding:0;border:0;border-top:1px solid var(--line,#8883);background:none;color:inherit;font:inherit;font-size:14px;text-align:left}
 .rdr-list span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rdr-note{font-size:12.5px;opacity:.75;margin:6px 0}
-.dec-acts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .dec-steps{margin:0;padding:0;list-style:none;counter-reset:d}
 .dec-steps li{counter-increment:d;display:flex;align-items:center;gap:8px;min-height:36px;border-top:1px solid var(--line,#8883);font-size:14.5px}
 .dec-steps li::before{content:counter(d);flex:none;width:20px;font-weight:700;color:var(--ink2,inherit)}
-.dec-acts{flex-wrap:nowrap}.dec-acts .btn{flex:1 1 auto;min-width:0;padding:0 6px;font-size:14px;white-space:nowrap}
+.dcp{background:#0f0f11;color:#cfc8b8;border-radius:16px;padding:14px 14px 16px;box-shadow:inset 0 0 0 1px rgba(226,182,73,.35)}
+.dcp-logo{display:block;width:210px;height:auto;max-width:70%}
+html body .dcp h1{color:#fff;margin:6px 0 8px;font-size:30px;line-height:1.15}html body .dcp h1 span{color:#f0b63c}
+.dcp p{margin:0 0 10px;font-size:15px;line-height:1.55;color:#cfc8b8}
+.dcp .dcp-go,.dcp-guide summary{display:flex;align-items:center;justify-content:center;border-radius:999px;text-decoration:none;cursor:pointer;text-align:center}
+.dcp .dcp-go{height:56px;margin:0 0 8px;background:linear-gradient(180deg,#ffe25a,#f2a93b 55%,#d8702a);color:#1a1203;font-size:19px;font-weight:600}
+.dcp-guide summary{min-height:44px;border:1px solid rgba(226,182,73,.35);color:#f4efe2;font-size:15px;list-style:none}.dcp-guide summary::-webkit-details-marker{display:none}
+.dcp .dec-steps li{color:#e8e2d2}.dcp .dec-steps li::before{color:#f0b63c}
+.dcp-price{display:flex;flex-direction:column;margin:12px 0 8px}.dcp-price b{font-size:30px;color:#e9bd52;line-height:1.1}.dcp-price span{font-weight:700;color:#cfc8b8}
+.dcp-more{display:flex;justify-content:space-between;gap:8px}.dcp-more a{color:#f0b63c;font-weight:700;display:flex;align-items:center;gap:4px;min-height:36px}

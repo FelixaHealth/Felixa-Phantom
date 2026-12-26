@@ -1,18 +1,22 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Decipher{% endblock %}
 {% block content %}
-<div class="shell"><div class="stage dec">
-<section class="dash-head"><h1>Decipher</h1><p class="lead">Save one iMessage chat on your Mac, then add the file here.</p></section>
-<p class="dec-acts"><a class="btn primary" href="https://www.felixahealth.com/assets/Felixa-Decipher.dmg?v=2.2.1" download="Felixa-Decipher.dmg">Download for Mac</a>
-<a class="btn" href="https://www.felixahealth.com/hermit/deciphier/" target="_blank" rel="noopener">Get a code</a>
-<a class="btn" href="{{ '/analysis/%d/analytics'|format(cur.id) if cur else '/communities/new' }}">Add the file {{ icon('arrow') }}</a></p>
+<div class="shell"><div class="stage">
+<section class="dcp">
+<img class="dcp-logo" src="/static/decipher-logo.webp" alt="Felixa Decipher" width="210" height="210">
+<h1>Decipher. <span>Your Messages, ready for Phantom.</span></h1>
+<p>Felixa Decipher is a Mac app. It reads your Messages on your Mac, lets you choose one chat, hides names and numbers if you want, and saves it as a file for Phantom. For Apple Silicon Macs (M1 or newer).</p>
+<a class="dcp-go" href="https://www.felixahealth.com/assets/Felixa-Decipher.dmg?v=2.2.1" download="Felixa-Decipher.dmg">Install</a>
+<details class="dcp-guide"><summary>Already downloaded? Open the guide</summary>
 <ol class="dec-steps">
-<li>Download and get a code ($19.99).</li>
 <li>Drag Felixa Decipher to Applications.</li>
 <li>Privacy &amp; Security: press Open Anyway.</li>
 <li>Enter your code.</li>
 <li>Turn on Full Disk Access for Felixa Decipher.</li>
 <li>Choose one chat and press Download JSON.</li>
 <li>Add the file, then delete it: it is not encrypted.</li>
-</ol>
+</ol></details>
+<div class="dcp-price"><b>$19.99 USD</b><span>one time, or free with Hermit</span></div>
+<div class="dcp-more"><a href="https://www.felixahealth.com/hermit/deciphier/" target="_blank" rel="noopener">I need a code</a><a href="{{ '/analysis/%d/analytics'|format(cur.id) if cur else '/communities/new' }}">Add the file {{ icon('arrow') }}</a></div>
+</section>
 </div></div>
 {% endblock %}
