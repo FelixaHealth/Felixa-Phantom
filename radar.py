@@ -3,6 +3,7 @@ the readings are the ones the other screens use."""
 from __future__ import annotations
 
 import hermit_safety
+import high_risk
 import measures
 import safety_module
 import store
@@ -22,11 +23,16 @@ def _toxic_uids(units) -> set:
     return {int(n) for m in (safety.get('toxic') or {}).get('matches', []) for n in (m.get('messages') or [])}
 
 
+def _high_risk_uids(aid) -> set:
+    """The messages the High Risk screen lists, so the two screens always agree."""
+    return set(high_risk.build(aid, safety_module.build(aid) if safety_module.AVAILABLE else None)['uids'])
+
+
 def build(aid) -> dict:
     """{'kinds': [names], 'messages': [[found (one bit per kind), when, who, text]], 'rated': bool}."""
     units = store.units_for(aid) or []
     rated = {u['id']: u for u in store.rated_units(aid)}
-    flagged = safety_module.flagged_uids(aid) if units else set()
+    flagged = _high_risk_uids(aid) if units else set()
     toxic = _toxic_uids(units)
     messages = []
     for u in units:

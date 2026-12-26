@@ -178,6 +178,9 @@ class SideMenu(AppCase):
         self.assertEqual(len(data['messages']), self.store.count_units(aid))
         self.assertTrue(data['rated'])
         self.assertEqual(data['kinds'], ['Heated', 'Toxic', 'High Risk'])
+        import high_risk, safety_module
+        listed = high_risk.build(aid, safety_module.build(aid) if safety_module.AVAILABLE else None)['messages']
+        self.assertEqual(sum(m[0] >> 2 & 1 for m in data['messages']), listed)          # the same messages as the High Risk screen
         for name in ('Heated', 'Toxic', 'High Risk'):          # each is found somewhere in the demo chat
             i = data['kinds'].index(name)
             self.assertTrue(any(m[0] >> i & 1 for m in data['messages']), name)

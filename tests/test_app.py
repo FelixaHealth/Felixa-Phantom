@@ -5135,7 +5135,8 @@ class WorkplaceManagement(AppCase):
         self.assertIsNone(self.store.get_analysis(aid)['members'])
         r = self.post(aid, 'members', members='200')
         self.assertEqual((r.headers['location'], flash(r)), (f'/analysis/{aid}/analytics', 'Members saved.'))
-        self.assertIn('value="200"', self.client.get(f'/analysis/{aid}/analytics').text)
+        self.assertEqual(str(self.store.get_analysis(aid)['members']), '200')
+        self.assertNotIn('members-box', self.client.get(f'/analysis/{aid}/analytics').text)        # the New analysis screen no longer asks for it
         self.run_job(aid)
         first = self.store.measure_history(aid)[-1]
         self.assertEqual(first['members'], 200)

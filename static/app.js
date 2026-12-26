@@ -632,10 +632,11 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
     e.preventDefault(); go((cur + d + STEPS.length) % STEPS.length, true);
   });
-  // ?step=2 opens on Timeframe (Continue after a recording comes this way); the mark is used once, and only when there are messages to work on.
+  // ?step=2 opens on Timeframe (Continue after a recording comes this way) and ?step=4 on Engine (a check whose reader is not allowed); the mark is used once, and only when there are messages to work on.
   const address = new URL(location.href), asked = address.searchParams.get('step');
   if (asked !== null) { address.searchParams.delete('step'); history.replaceState(history.state, '', address.pathname + address.search + address.hash); }
   go(asked === '2' && board.dataset.hasSource === '1' ? 1 : 0);
+  if (asked === '4' && board.dataset.hasSource === '1') go(3);
 })();
 
 // A form with data-confirm asks before it goes.

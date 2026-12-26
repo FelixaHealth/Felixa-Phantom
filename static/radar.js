@@ -22,7 +22,7 @@
   let width = 0;
   const cursor = () => { const x = LX + (n / N) * (width - LX), c = $('rdr-cur'); if (c) { c.setAttribute('x1', x); c.setAttribute('x2', x); } };
   const timeline = () => {          // drawn at the width it has, so the words are the same size on a phone and a computer
-    width = tl.clientWidth || 340; const BW = (width - LX) / BUCKETS;
+    width = (tl.clientWidth || 340) - 20; const BW = (width - LX) / BUCKETS;
     tl.setAttribute('viewBox', `0 0 ${width} ${K.length * LH}`);
     let t = '';
     K.forEach((name, i) => {
@@ -82,10 +82,10 @@
     if (cv.width !== Math.round(size * dpr)) { cv.width = cv.height = Math.round(size * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, size, size);
     const dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
-    if (!drag && lockAt >= 0 && now - lockTime < 1800) {          // swing the newest detection round to the front
+    if (!drag && lockAt >= 0 && now - lockTime < 3500) {          // swing the newest detection round to the front
       const [px, , pz] = spot.get(M[lockAt][2]), want = Math.atan2(-px, pz), d = Math.atan2(Math.sin(want - turn), Math.cos(want - turn));
-      turn += still ? d : d * Math.min(1, dt * 4);
-    } else if (!drag && !still) turn += dt * .35;
+      turn += still ? d : d * Math.min(1, dt * 1.4);
+    } else if (!drag && !still) turn += dt * .1;
     const c = size / 2, R = size * .37, O = size * .485;
 
     // scope: rings, cross hairs, degree ticks
@@ -102,7 +102,7 @@
     g.strokeStyle = 'rgba(246,196,83,.8)'; g.lineWidth = 1.5; g.beginPath(); g.arc(c, c, R * 1.01, 0, 7); g.stroke();
 
     // sweep
-    const sweep = still ? -1 : (now / 1000 * 1.6) % (Math.PI * 2);
+    const sweep = still ? -1 : (now / 1000 * .6) % (Math.PI * 2);
     if (!still && g.createConicGradient) {
       const s = g.createConicGradient(sweep, c, c);
       s.addColorStop(0, 'rgba(246,196,83,0)'); s.addColorStop(.8, 'rgba(246,196,83,0)'); s.addColorStop(1, 'rgba(246,196,83,.42)');
@@ -119,14 +119,14 @@
     hits = [];
     const list = [...points].map(([who, p]) => ({ who, p, at: project(spot.get(who), turn, c, R) })).sort((a, b) => a.at[2] - b.at[2]);
     list.forEach(({ who, p, at: [x, y, z] }) => {
-      const near = z > 0, blink = still ? 1 : .55 + .45 * Math.sin(now / (p.level === 2 ? 110 : p.level === 1 ? 190 : 300) + p.k);
+      const near = z > 0, blink = still ? 1 : .55 + .45 * Math.sin(now / (p.level === 2 ? 260 : p.level === 1 ? 380 : 520) + p.k);
       const fresh = lockAt >= 0 && M[lockAt][2] === who, r = 3 + p.level * 1.6 + Math.min(3, p.times * .6);
       g.globalAlpha = near ? 1 : .35;
       g.shadowColor = COL[p.level]; g.shadowBlur = 6 + 14 * blink; g.fillStyle = COL[p.level];
       g.beginPath(); g.arc(x, y, r * (.8 + .35 * blink), 0, 7); g.fill(); g.shadowBlur = 0;
       if (p.level === 2) { g.strokeStyle = '#ff6b57'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke(); }
       if (fresh && !still) {
-        const age = ((now - lockTime) / 900) % 1;
+        const age = ((now - lockTime) / 2000) % 1;
         g.strokeStyle = COL[p.level]; g.lineWidth = 2; g.globalAlpha *= 1 - age; g.beginPath(); g.arc(x, y, r + age * 26, 0, 7); g.stroke(); g.globalAlpha = near ? 1 : .35;
         g.strokeStyle = '#fbe7a1'; g.lineWidth = 1.5; const b = r + 8;
         [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { g.beginPath(); g.moveTo(x + sx * b, y + sy * (b - 5)); g.lineTo(x + sx * b, y + sy * b); g.lineTo(x + sx * (b - 5), y + sy * b); g.stroke(); });
@@ -148,16 +148,16 @@
 
   const go = (on) => {
     running = on; clearInterval(timer); play.textContent = on ? '❚❚' : '▶'; play.setAttribute('aria-label', on ? 'Pause' : 'Play');
-    if (on) timer = setInterval(() => { if (n >= N) { go(false); return; } n++; draw(); }, 1000 / Number($('rdr-speed').dataset.v));          // stops at the end, so the last picture stays
+    if (on) timer = setInterval(() => { if (n >= N) { go(false); return; } n++; draw(); }, 2000 / Number($('rdr-speed').dataset.v));          // stops at the end, so the last picture stays
   };
   const jump = (k) => { n = Math.max(1, Math.min(N, k)); go(false); draw(); };
   play.addEventListener('click', () => { if (!running && n >= N) n = 1; go(!running); draw(); });
   $('rdr-speed').addEventListener('click', (e) => {          // one press: the next speed
-    const b = e.currentTarget, v = { 1: '3', 3: '10', 10: '1' }[b.dataset.v]; b.dataset.v = v; b.textContent = v + '×'; go(running);
+    const b = e.currentTarget, v = { 1: '2', 2: '4', 4: '1' }[b.dataset.v]; b.dataset.v = v; b.textContent = v + '×'; go(running);
   });
   at.addEventListener('input', () => jump(Number(at.value)));
-  tl.addEventListener('click', (e) => { const r = tl.getBoundingClientRect(), x = e.clientX - r.left; jump(Math.round((x - LX) / (r.width - LX) * N)); });
+  tl.addEventListener('click', (e) => { const r = tl.getBoundingClientRect(), x = e.clientX - r.left - 10; jump(Math.round((x - LX) / (width - LX) * N)); });
   $('rdr-found').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) { jump(Number(b.dataset.k)); cv.scrollIntoView({ block: 'nearest' }); } });
-  window.addEventListener('resize', () => { if (tl.clientWidth && tl.clientWidth !== width) { timeline(); cursor(); } });
+  window.addEventListener('resize', () => { if (tl.clientWidth && tl.clientWidth - 20 !== width) { timeline(); cursor(); } });
   timeline(); n = 1; draw(); go(!still); requestAnimationFrame(frame);
 })();

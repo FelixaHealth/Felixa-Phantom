@@ -3014,7 +3014,7 @@ def start_job(aid, kind):
         wanted = gate.st.get('engine')
         if not licence.engine_allowed(wanted, a['engine']):
             names = {'claude': 'Claude', 'claude_login': 'Claude login', 'openai_login': 'OpenAI login', 'ollama': 'Ollama'}
-            return redirect(destination, 'Your organisation may use: ' + ', '.join(names.get(k, k) for k in sorted(licence.engines_of(wanted))) + '. Choose one of those engines for this check.')
+            return redirect(f'/analysis/{aid}/analytics?step=4', 'Choose ' + ' or '.join(names.get(k, k) for k in sorted(licence.engines_of(wanted))) + ' for this check.')   # straight to the Engine step, where it is chosen
     with JOB_LOCK:
         if store.active_job(aid):
             return redirect(destination, 'A task is already in progress.')
