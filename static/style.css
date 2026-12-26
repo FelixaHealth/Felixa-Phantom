@@ -3116,3 +3116,42 @@ body.app .stage.og{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr
 body.app .stage .cm-bar .cm-grp{width:100%;min-width:0}body.app .stage .cm-bar .cm-seg{flex:1;min-width:0}body.app .stage .cm-bar .cm-seg a{flex:1;justify-content:center;padding:0 4px;font-size:12px;text-align:center}
 body.app .stage .cm-bar .cm-grp>span{min-width:58px;font-size:11.5px}}
 @media screen and (min-width:721px){body.app .stage .cm-bar{gap:6px 10px}body.app .stage .cm-bar .cm-grp>span{min-width:0;font-size:12.5px}body.app .stage .cm-bar .cm-seg a{padding:0 10px;font-size:13px;min-height:34px;display:inline-flex;align-items:center}}
+/* the recording window at its smallest: one row for what it hears, one row of small buttons, no empty space */
+.rec-win .rec-bar{padding:6px 10px;gap:8px}.rec-win .rec-time{font-size:16px}
+.rec-win .rec-big{flex-direction:row;flex-wrap:wrap;gap:6px 10px;padding:8px 10px;border-radius:12px;min-height:0}
+.rec-win .rec-mic{width:30px;height:30px}.rec-win .rec-mic svg{width:16px;height:16px}.rec-win .rec-big b{font-size:15px}
+.rec-win .rec-big p{flex-basis:100%;font-size:13px}.rec-win[data-stage=listen] .rec-big p,.rec-win[data-stage=listen] .rec-big progress{display:none}
+.rec-win.voice[data-stage=listen] .rec-mic{box-shadow:0 0 0 3px rgba(43,157,85,.3)}
+.rec-win .rec-heard{min-height:0;gap:6px;font-size:13px}.rec-win .rec-heard i{width:10px;height:10px}
+.rec-win .rec-act{flex-direction:row;gap:6px;min-width:0;height:32px;padding:0 12px;border:1px solid #d8b64a;border-radius:999px;background:#fff;font-size:13px}
+.rec-win .rec-act[hidden]{display:none}
+.rec-win .rec-ib,.rec-win .rec-ib.stop,.rec-win .rec-ib.pri,.rec-win .rec-act.on .rec-ib{width:16px;height:16px;border:0;background:none;color:inherit}.rec-win .rec-ib svg{width:16px;height:16px}
+.rec-win .rec-act:has(.rec-ib.stop){background:#b3392a;border-color:#b3392a;color:#fff}.rec-win .rec-act:has(.rec-ib.pri){background:#14572b;border-color:#14572b;color:#fff}.rec-win .rec-act.on{background:#f3ead2}
+.rec-win .rec-act:focus-visible{outline:3px solid #f3d77a;outline-offset:2px}
+
+.rec-win .rec-body{padding:8px;gap:6px}.rec-win .rec-row{gap:6px}
+
+/* while listening the status card is a radar: each voice is a point in its own colour, and it flashes while that person talks */
+.rec-win[data-stage=listen] .rec-mic{display:none}
+.rec-win[data-stage=listen] .rec-heard{display:block;position:relative;order:-1;flex:none;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,transparent 0 21%,#4fd07f55 22% 23%,transparent 24% 45%,#4fd07f55 46% 47%,transparent 48% 69%,#4fd07f88 70% 72%,#0b1a10 73%),#0b1a10;overflow:hidden}
+.rec-win[data-stage=listen] .rec-heard::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#4fd07f99,transparent 70deg);animation:rec-sweep 3s linear infinite}
+.rec-win .rec-heard i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;box-sizing:border-box}
+.rec-win .rec-heard i.now{box-shadow:0 0 0 3px currentColor;transform:none}
+.rec-win.voice .rec-heard i.now{animation:rec-flash .7s ease-in-out infinite alternate}
+.rec-win .rec-heard i:nth-of-type(1){left:50%;top:22%}.rec-win .rec-heard i:nth-of-type(2){left:77%;top:40%}.rec-win .rec-heard i:nth-of-type(3){left:70%;top:72%}.rec-win .rec-heard i:nth-of-type(4){left:30%;top:72%}.rec-win .rec-heard i:nth-of-type(5){left:23%;top:40%}.rec-win .rec-heard i:nth-of-type(6){left:50%;top:50%}
+.rec-win .rec-heard span{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:11px;color:#fff}
+.rec-win.voice[data-stage=listen] .rec-heard{box-shadow:0 0 0 3px rgba(43,157,85,.45)}
+@keyframes rec-sweep{to{transform:rotate(360deg)}}@keyframes rec-flash{from{transform:scale(1);box-shadow:0 0 0 2px currentColor}to{transform:scale(1.5);box-shadow:0 0 14px 6px currentColor}}
+@media(prefers-reduced-motion:reduce){.rec-win[data-stage=listen] .rec-heard::before,.rec-win.voice .rec-heard i.now{animation:none}}
+
+/* a thin top and a big radar; a heated moment turns the radar red and names it; the beep is a switch */
+.rec-win .rec-bar{padding:2px 8px;gap:8px}.rec-win .rec-time{font-size:13px}.rec-win .rec-wave{height:16px}.rec-win .rec-x{width:24px;height:24px;min-width:0;min-height:0}
+.rec-win[data-stage=listen] .rec-big{flex-direction:column;gap:4px;padding:6px}
+.rec-win[data-stage=listen] .rec-heard{width:min(232px,62vw);height:min(232px,62vw)}
+.rec-win[data-stage=listen] .rec-big b{font-size:13px;min-height:18px}
+.rec-win[data-stage=listen].alert .rec-heard{background-color:#3a0d0a;box-shadow:0 0 0 4px #e5392b,0 0 22px 6px rgba(229,57,43,.6);animation:rec-alarm .5s ease-in-out 8 alternate}
+.rec-win[data-stage=listen].alert .rec-heard::before{background:conic-gradient(from 0deg,#e5392bcc,transparent 90deg)}
+.rec-win[data-stage=listen].alert .rec-big b{color:#c02418;font-weight:800}
+@keyframes rec-alarm{to{transform:scale(1.05)}}
+.rec-win .rec-act.beeping{background:#f3ead2;color:#16251d}
+@media(prefers-reduced-motion:reduce){.rec-win[data-stage=listen].alert .rec-heard{animation:none}}
