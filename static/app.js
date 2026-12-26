@@ -800,3 +800,10 @@ addEventListener('afterprint',()=>document.querySelectorAll('details.more[data-p
 // One row at the top: the path to the page (or its title) sits beside the round buttons, not on a row of its own.
 {const slot=document.querySelector('.appbar .bar-mid'),head=slot&&!slot.children.length&&(document.querySelector('main .crumbs')||document.querySelector('main .wp-head'));
 if(head){const mark=document.createComment('head');head.before(mark);slot.append(head);addEventListener('beforeprint',()=>mark.after(head));addEventListener('afterprint',()=>slot.append(head))}}
+
+// Relaxed needs a reason: tapping it first shows the box for it, in the same row.
+(() => document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-es-reason]'); if (!b) return;
+  const why = b.form.querySelector('.es-why'); why.hidden = !why.hidden; b.setAttribute('aria-expanded', String(!why.hidden));
+  const i = why.querySelector('input'); i.required = !why.hidden; if (!why.hidden) i.focus();
+}))();

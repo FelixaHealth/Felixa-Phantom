@@ -73,5 +73,49 @@ class Policies(AppCase):
         self.assertEqual((row['person_name'], row['policies_json'], row['setup_json']), ('Kept', None, None))
 
 
+class Card(AppCase):
+    def tap(self, aid, field, value, **extra):
+        return self.client.post(f'/analysis/{aid}/setting', data={'field': field, 'value': value, **extra}, follow_redirects=False)
+
+    def view(self, aid):
+        return envsetup.view(self.store.get_analysis(aid))
+
+    def test_both_places_show_the_three_rows(self):
+        aid = self.new_analysis()
+        for page in ('/organization', f'/analysis/{aid}/workspace'):
+            text = self.client.get(page).text
+            for word in ('Sensitivity', 'Frame', 'Languages', 'Strict', 'Normal', 'Relaxed'):
+                self.assertIn(word, text, page)
+
+    def test_relaxed_needs_a_reason(self):
+        aid = self.new_analysis()
+        self.tap(aid, 'level', 'low')
+        self.assertEqual(self.view(aid)['level'], 'medium')
+        self.tap(aid, 'level', 'low', reason='Adults who asked for it')
+        self.assertEqual((self.view(aid)['level'], self.view(aid)['reason']), ('low', 'Adults who asked for it'))
+
+    def test_frames_keep_at_least_one_and_the_strictest_moves_the_level(self):
+        aid = self.new_analysis()
+        self.store.update_analysis(aid, age_group='ad', vibe_sensitivity='medium', env_type=None)
+        self.assertEqual(self.view(aid)['frames'], ['games'])
+        self.tap(aid, 'frame', 'games')
+        self.assertEqual(self.view(aid)['frames'], ['games'])
+        self.tap(aid, 'frame', 'learn')
+        row = self.store.get_analysis(aid)
+        self.assertEqual((self.view(aid)['frames'], row['env_type'], row['vibe_sensitivity']), (['games', 'learn'], 'learn', 'high'))
+        self.tap(aid, 'frame', 'other')
+        self.assertNotIn('other', self.view(aid)['frames'])
+        self.tap(aid, 'frame', 'other', other='Chess club')
+        self.assertIn('Other (Chess club)', self.view(aid)['frame_text'])
+
+    def test_languages_default_to_english_and_are_kept(self):
+        aid = self.new_analysis()
+        self.assertEqual(self.view(aid)['languages'], ['English'])
+        self.tap(aid, 'language', 'Polish')
+        self.tap(aid, 'language', 'English')
+        self.tap(aid, 'language', 'Polish')
+        self.assertEqual(self.view(aid)['languages'], ['Polish'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_look.html" import chip, picker %}{% block title %}Felixa Phantom — {{ a.person_name or 'Environment' }}{% endblock %}
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% from "_look.html" import chip, picker %}{% import "_envset.html" as envset with context %}{% block title %}Felixa Phantom — {{ a.person_name or 'Environment' }}{% endblock %}
 {% block content %}
 {% set busy = job and job.status in ['queued','running'] %}
 <div class="shell"><div class="stage">
@@ -18,7 +18,7 @@
 <div><dt>{{ icon('users') }}<span>People</span></dt><dd>{{ a.members or 'Not set' }}</dd></div>
 {% if a.time_zone %}<div><dt>{{ icon('clock') }}<span>Time zone</span></dt><dd>{{ a.time_zone }}</dd></div>{% endif %}
 {% if a.user_name %}<div><dt>{{ icon('person') }}<span>Looked after by</span></dt><dd>{{ a.user_name }}{% if a.user_role %}, {{ a.user_role }}{% endif %}</dd></div>{% endif %}
-</dl><a class="wp-edit" href="#edit" data-act="pencil">Edit details</a></section>
+</dl>{{ envset.rows(a.id, 'workspace') }}<a class="wp-edit" href="#edit" data-act="pencil">Edit details</a></section>
 <div class="wp-side">
 <section class="hcard wp-goals"><div class="hc-top"><span class="hc-ic">{{ icon('target') }}</span><h2>Goals</h2></div>
 {% if goal_items %}<ul>{% for g in goal_items %}<li>{{ g|shown_goal }}</li>{% endfor %}</ul>{% else %}<p class="hc-none-l">No goals yet. Add them under Edit details.</p>{% endif %}</section>

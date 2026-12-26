@@ -1021,7 +1021,7 @@ templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.filters['long'] = lambda d: _long_date(d.isoformat())
 templates.env.filters['shown_goal'] = workplace.shown_goal
 templates.env.globals.update(
-    communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
+    env_view=lambda aid: envsetup.view(store.get_analysis(aid)), communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
     org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, shown=store.shown_color, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, licence_view=licence_view, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     unit_limit=config.max_units, max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
     asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'radar.js', 'device-read.js', 'chatdb.js', 'flatten.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js', 'whisper/live.js', 'whisper/alert.js'))).hexdigest()[:8])
@@ -1367,6 +1367,61 @@ async def policies_post(request: Request, aid: AnalysisId):
         wrong = envsetup.put_policy(aid, code, form.getlist('categories'), form.get('enabled') == '1', old=code if do == 'edit' else '')
         return redirect(here, wrong or f'{code.strip()} saved.')
     return redirect(here)
+
+
+@app.post('/analysis/{aid}/setting')
+async def setting_post(request: Request, aid: AnalysisId):
+    """One choice of the environment card: the level, one frame or one language, saved as it is tapped."""
+    a = store.get_analysis(aid)
+    if not a:
+        return not_found()
+    form = await request.form()
+    field, value = str(form.get('field', '')), str(form.get('value', ''))
+    other = ' '.join(str(form.get('other', '')).split())[:120]
+    here = f'/organization?open={aid}' if form.get('back') == 'organization' else f'/analysis/{aid}/workspace?'
+    if field in ('frame', 'language'):
+        here += f'&set={field}'
+    here = here.replace('?&', '?').rstrip('?')
+    if store.active_job(aid):
+        return redirect(here, BUSY_SETTINGS)
+    wrong = ''
+    if field == 'level' and value in workplace.LEVELS:
+        reason = ' '.join(str(form.get('reason', '')).split())[:300] or a['sens_reason']
+        if value == 'low' and not reason:
+            wrong = 'Say why before choosing Relaxed.'
+        else:
+            store.update_analysis(aid, vibe_sensitivity=value, **({'sens_reason': reason} if value == 'low' else {}))
+    elif field == 'frame' and value in envsetup.FRAME_NAMES:
+        chosen = envsetup.frames(a)
+        if value == 'other' and value not in chosen and not other:
+            wrong = 'Say what Other is.'
+        else:
+            chosen = [f for f in chosen if f != value] if value in chosen else chosen + [value]
+            if not chosen:
+                wrong = 'Keep at least one frame.'
+            else:
+                save_frames(aid, chosen, other if value == 'other' else None)
+    elif field == 'language' and value in envsetup.LANGUAGES:
+        chosen = envsetup.languages(a)
+        if value == 'Other' and value not in chosen and not other:
+            wrong = 'Say which language.'
+        else:
+            chosen = [x for x in chosen if x != value] if value in chosen else chosen + [value]
+            if not chosen:
+                wrong = 'Keep at least one language.'
+            else:
+                envsetup.save_setup(aid, languages=[x for x in envsetup.LANGUAGES if x in chosen], **({'lang_other': other} if value == 'Other' and other else {}))
+    share_workplace(aid)
+    return redirect(here, wrong or None)
+
+
+def save_frames(aid, chosen, other=None):
+    """Keeps the frames, and the strictest as the one the level is worked out from; the level moves with it unless another one was picked."""
+    before = store.get_analysis(aid)
+    chosen = [f for f, _n in envsetup.FRAMES if f in chosen]
+    envsetup.save_setup(aid, frames=chosen, **({'frame_other': other} if other else {}))
+    store.update_analysis(aid, env_type=envsetup.strictest(before['age_group'], chosen))
+    follow_audience(aid, before)
 
 
 @app.get('/communities', response_class=HTMLResponse)
