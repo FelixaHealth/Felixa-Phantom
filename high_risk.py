@@ -295,7 +295,7 @@ def over_time(aid, hr, mode='incident', minutes=0) -> dict:
         a += '</g>'
         if d['k'] % lab_step == 0 or d['k'] == n - 1:
             end = d['k'] == n - 1 and n > 3 and mode == 'time'                       # the last long time label would run off the edge
-            a += f'<text x="{(W - 2) if end else d["k"] * bw + bw / 2:.0f}" y="172" text-anchor="{"end" if end else "middle"}">{_E(d["label"])}</text>'
+            a += f'<text x="{(W - 2) if end else d["k"] * bw + bw / 2:.0f}" y="172" text-anchor="{"end" if end else "middle"}">{_E(str(d["k"] + 1) if mode == "incident" and n > 7 else d["label"])}</text>'
     svg_a = f'<svg class="hr-over" viewBox="0 0 {W} {H}" role="img" aria-label="Messages found in each bar, with flags">{a}</svg>'
     type_count = Counter(bname for u in ordered if u['id'] in uids for bname in by_uid.get(u['id'], []))
     rows = [bname for _c, bs in CATEGORIES for bname in bs if type_count.get(bname)]

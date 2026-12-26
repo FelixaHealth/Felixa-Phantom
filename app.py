@@ -1390,7 +1390,7 @@ def compare_page(request: Request, mode: str = 'communities', days: int = 30, ag
             if pts:
                 series.append({'name': names[aid], 'role': roles.get(names[aid], 'cat1'), 'points': pts})
         if series:
-            chart = dashboard.figure(lambda w: dashboard.lines(series[:dashboard.MAX_LINES], title='Health score over time', desc='Health score at each check, out of 100, one line for each community.',
+            chart = dashboard.figure(lambda w: dashboard.lines(series[:dashboard.MAX_LINES], title='Health score over time', desc='Health score at each check, out of 100, one line for each environment.',
                                                                y_max=100, ticks=[0, 25, 50, 75, 100], width=w))
     return render(request, 'compare.html', mode=mode, days=days, against=against, which=which, cards=items, comp=comp, tf=tf, periods=organization.PERIODS, measures=organization.MEASURES,
                   link=link, chart=chart, assets=vibe_check.assets_html(), any_data=any(c['now']['checks'] for c in comp), tone=organization.tone,
@@ -1416,7 +1416,7 @@ def onboarding_get(request: Request, aid: AnalysisId, step: int):
     if not a:
         return not_found()
     if not 1 <= step <= SETUP_LAST:
-        raise PageError(404, 'Step not found', f'There is no step {step}. Setting up a community has steps 1 to {SETUP_LAST}.',
+        raise PageError(404, 'Step not found', f'There is no step {step}. Setting up an environment has steps 1 to {SETUP_LAST}.',
                         back=(f'/analysis/{aid}/step/1', 'Go to step 1'))
     return render(request, 'onboarding.html', **setup_context(a, step))
 
@@ -1696,10 +1696,10 @@ def search_page(request: Request, q: str = ''):
 
 
 @app.get('/go')
-def go(to: str = ''):
+def go(to: str = '', then: str = ''):
     """The workplace picker of the top bar without JavaScript: a workplace id opens its page, anything else opens the comparison of all of them."""
     if to.isdigit() and any(str(w['id']) == to for w in store.workplace_names()):
-        return RedirectResponse(f'/?w={int(to)}', status_code=303)
+        return RedirectResponse(f'/analysis/{int(to)}/analytics' if then == 'analytics' else f'/?w={int(to)}', status_code=303)
     return RedirectResponse('/organization', status_code=303)
 
 

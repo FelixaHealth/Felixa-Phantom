@@ -125,7 +125,7 @@ class Pages(AppCase):
         for p in communities.PLATFORMS:
             self.assertIn(f'value="{p["key"]}"', page)
         self.assertIn('action="/communities/new"', page)
-        self.assertIn('Public communities', page)
+        self.assertIn('Public environments', page)
         self.assertIn('Customer conversations', page)
         self.assertIn('checked', self.client.get('/communities/new?platform=reddit').text.split('value="reddit"')[1][:40])
 

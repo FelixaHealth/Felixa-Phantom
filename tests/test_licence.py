@@ -100,23 +100,23 @@ class Licence(VaultCase):
 
     def test_a_new_trial_workspace_opens_with_the_demo_in_it_and_a_paid_one_opens_empty(self):
         trial = self.signed_in()
-        names = [line for line in re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', trial.get('/').text)]
+        names = [line for line in re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', trial.get('/').text)]
         self.assertIn('Night Owls Community (demo)', names)
         self.assertIn('Harbour Support Team (demo)', names)
         self.assertNotIn('action="/demo"', trial.get('/').text)                                 # there is no button: the demo is simply there
         self.master.status['state'] = 'active'
         paid = self.signed_in()
-        self.assertEqual(re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', paid.get('/').text), [])
+        self.assertEqual(re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', paid.get('/').text), [])
 
     def test_a_trial_workspace_that_comes_back_from_the_device_is_not_given_the_demo_again(self):
         first = self.signed_in()
-        before = re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', first.get('/').text)
+        before = re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', first.get('/').text)
         mine = first.get('/vault/export').content
         self.assertTrue(mine)
         second = self.browser()
         r = second.post('/vault/open', content=mine, headers={'x-phantom-licence': 'T' * 30})
         self.assertEqual(r.status_code, 200)
-        names = re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', second.get('/').text)
+        names = re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', second.get('/').text)
         self.assertEqual(names, before)                                                          # the same two workplaces, not two more
 
     def test_the_menu_and_settings_show_the_licence(self):
@@ -262,7 +262,7 @@ class Licence(VaultCase):
             client.post('/vault/signup', json={'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU', 'profile': 'x'})
         self.assertNotIn('profile', call.call_args[0][0])                                  # only an object passes
         js = client.get('/static/felixa-form.js')
-        self.assertEqual(js.status_code, 200); self.assertIn('Free trial', js.text); self.assertIn('Request access', js.text); self.assertIn('Community privacy', js.text)
+        self.assertEqual(js.status_code, 200); self.assertIn('Free trial', js.text); self.assertIn('Request access', js.text); self.assertIn('Environment privacy', js.text)
         self.assertIn('/static/felixa-form.js', client.get('/vault/open').text)
 
     def test_a_trial_gets_a_code_from_the_master_and_the_first_login_is_made_with_the_device_token(self):

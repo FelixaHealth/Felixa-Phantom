@@ -168,6 +168,7 @@ def lines(series, *, title, desc, y_min=0.0, y_max=100.0, ticks=None, places=0, 
             sc.hit(x - 12, mt, 24, ph, tip, x)
         ends.append([path[-1][1], _fmt(ordered[-1][1], places)])
     ends.sort()
+    ends = [e for i, e in enumerate(ends) if not any(o[1] == e[1] and e[0] - o[0] < 13 for o in ends[:i])]    # lines that end together say their value once
     for i in range(1, len(ends)):                                 # end labels never sit on top of each other
         ends[i][0] = max(ends[i][0], ends[i - 1][0] + 13)
     for y, label in ends:

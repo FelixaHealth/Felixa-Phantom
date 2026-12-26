@@ -61,7 +61,7 @@ class Dashboard(DashboardCase):
         for gone in ('Most Negative', 'Hostile per 100', '<h2>Health score</h2>', '<h2>Vibe Check</h2>', '<h2>Members</h2>', '<h2>Sentiment mix</h2>'):
             self.assertNotIn(gone, page, gone)
         self.assertGreaterEqual(page.count('<svg'), 6, 'the charts are drawn, in two layouts each')
-        self.assertNotIn('<h2>Latest check of each community</h2>', page)
+        self.assertNotIn('<h2>Latest check of each environment</h2>', page)
         self.assertIn('<details class="vc-table"><summary>All checks (', page)
         self.assertNotIn('<details class="vc-table" open', page)
         ctx = dashboard.build({}, TODAY)
@@ -140,7 +140,7 @@ class SideBar(DashboardCase):
         b = self.workplace('Home Second', checks=[(self.day(3), 40.0, {})])
         page = self.client.get(f'/?w={b}').text
         self.assertIn('<h1>Home Second</h1>', page)
-        self.assertIn(f'<option value="{b}" selected>Home Second</option>', page)
+        self.assertIn(f'class="side-link sub on" href="/?w={b}"><span>Home Second</span>', page)
         self.assertIn(f'href="/analysis/{b}/analytics"', page, 'the cards belong to that community: with nothing analysed yet they lead to where its first analysis starts')
         self.assertNotIn(f'href="/analysis/{a}/analytics"', page.split('<main', 1)[1].split('</main>', 1)[0])
         self.assertIn('<h1>Home First</h1>', self.client.get(f'/?w={a}').text)
