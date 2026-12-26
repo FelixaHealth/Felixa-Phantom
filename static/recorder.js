@@ -18,7 +18,7 @@
   const open = (d) => { d.hidden = false; if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } };
   const shut = (d) => { if (d.close) { try { d.close(); } catch (e) {} } d.removeAttribute('open'); d.hidden = true; };
 
-  const UNSAVED = 'Continue saves the recording and its text in the folder above, then goes on to the analysis.';
+  const UNSAVED = 'Continue saves its text in the folder above, then goes on to the analysis.';
   let S = null;                        // the take in the window
   let speaker = null, source = null;   // playing back: the audio output and what is sounding now
   let lock = null;                     // keeps the screen on while recording and while turning into text: a phone that locks stops both
@@ -113,11 +113,32 @@
     osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
     take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
   }
+  function heard(text, tags) { const p = win.querySelector('.rec-heard'); if (!p) return; p.textContent = ''; [].concat(tags || []).forEach((v) => { if (!v) return; const b = document.createElement('b'); b.textContent = v; p.appendChild(b); }); p.appendChild(document.createTextNode(text)); }
+  /* the moment: 1 tension (T), 2 incident (I), 3 escalation (E: hostility answered or repeated), 0 calm; calming words, or a voice slowing or dropping, step it down */
+  function moment(take,x){
+    var k=x.kinds||[], hit=k.some(function(v){ return v==='Insult'||v==='Threat'||v==='Hostile words'; }), was=take.stage||0, now=performance.now(), next=was;
+    if(hit){ next=was>=2?3:2; }
+    else if(x.calm){ next=was>1?1:0; take.eased=now; }
+    else if(was&&(x.quieter||x.slower)&&!k.length&&!x.early){ next=was-1; take.eased=now; }
+    else if(x.early||x.loud||x.fast||x.over||k.length){ next=Math.max(1,was); }
+    else if(was&&(take.still=(take.still||0)+1)>=4){ next=0; take.eased=now; }
+    if(hit||x.early||x.loud||x.fast||x.over||k.length){ take.still=0; take.hitAt=now; }
+    if(next>was) take.eased=0;
+    take.stage=next; take.tension=[0.4,2,3.5,8][next]; x.stage=next; x.hit=hit; x.eased=next<was;
+  }
+  function marks(x){
+    var out=[];
+    (x.kinds||[]).forEach(function(v){ var t=v==='Insult'||v==='Threat'?v:'Heated language'; if(out.indexOf(t)<0) out.push(t); });
+    if(x.early&&!out.length) out.push('Tension');
+    if(x.calm) out.push('Calm move');
+    if(x.loud) out.push('Louder'); if(x.quieter) out.push('Quieter'); if(x.fast) out.push('Faster'); if(x.slower) out.push('Slower');
+    return out;
+  }
   function tensionLine(take, ROW) {
     let box = win.querySelector('.rec-heat');
     if (!box) {
       box = document.createElement('div'); box.className = 'rec-heat';
-      box.innerHTML = '<b class="rec-level" role="status"><\u002fb><div class="rec-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas>';
+      box.innerHTML = '<b class="rec-level" role="status"><\u002fb><div class="rec-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas><p class="rec-heard" role="status"><\u002fp>';
       ROW.after(box);
     }
     box.hidden = false;
@@ -125,15 +146,18 @@
     if (wait) { const l = box.querySelector('.rec-level'); l.hidden = false; l.textContent = wait; l.dataset.at = 'Wait'; box.querySelector('.rec-calm').hidden = true; delete win.dataset.level; return; }
     const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
-    // heated opens half a minute of paced breathing, so it outlasts the pause that follows the shouting
-    if (take.since && v >= 5) { if (!take.calmFrom || now > take.calmUntil) { take.calmFrom = now; take.half = null; } take.calmUntil = now + 30000; }
-    const slow = !!take.since && now < (take.calmUntil || 0), label = box.querySelector('.rec-level'), palm = box.querySelector('.rec-calm');
-    label.hidden = slow; palm.hidden = !slow; label.textContent = word; label.dataset.at = word;
-    if (slow) {
+    /* a stage nobody feeds cools by itself: escalation after half a minute, the rest a little later */
+    if (take.stage && now - (take.hitAt || 0) > (take.stage === 3 ? 30000 : 25000)) { take.stage = take.stage === 3 ? 1 : 0; take.tension = [0.4, 2][take.stage]; take.eased = now; take.hitAt = now; }
+    const st = take.since ? take.stage || 0 : 0, easing = !!take.eased && now - take.eased < 8000 && st < 3, label = box.querySelector('.rec-level'), palm = box.querySelector('.rec-calm');
+    label.hidden = st > 0 && !easing; palm.hidden = !label.hidden; label.textContent = easing ? 'De-escalation' : word; label.dataset.at = easing ? 'Calm' : word;
+    palm.dataset.k = st === 3 ? 'red' : 'yellow';
+    if (st === 3) {                                   // escalation only: paced breathing
+      if (!take.calmFrom || now > take.calmUntil) { take.calmFrom = now; take.half = null; }
+      take.calmUntil = now + 2000;
       const inward = (now - take.calmFrom) % 10000 < 4000;
-      if (take.half !== inward) { take.half = inward; palm.querySelector('b').textContent = inward ? 'Slow down \u00b7 breathe in' : 'Slow down \u00b7 breathe out'; breath(take, inward ? 262 : 392, inward ? 392 : 262); }
-    }
-    win.dataset.level = slow ? 'heated' : word.toLowerCase();
+      if (take.half !== inward) { take.half = inward; palm.querySelector('b').textContent = inward ? 'Escalation \u00b7 breathe in' : 'Escalation \u00b7 breathe out'; breath(take, inward ? 262 : 392, inward ? 392 : 262); }
+    } else { take.calmUntil = 0; take.half = null; if (st) palm.querySelector('b').textContent = st === 2 ? 'Incident' : 'Tension'; }
+    win.dataset.level = label.hidden ? (st === 3 ? 'heated' : 'building') : 'calm';
     const c = box.querySelector('canvas'), g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = c.clientHeight * 2 || 80, y = (n) => h - 4 - (n / 10) * (h - 8);
     g.lineWidth = 2;
     [[0.8, 'rgba(226,172,0,.45)'], [5, 'rgba(192,57,43,.4)']].forEach(([n, col]) => { g.strokeStyle = col; g.beginPath(); g.moveTo(0, y(n)); g.lineTo(w, y(n)); g.stroke(); });
@@ -147,10 +171,11 @@
     if (!window.Worker || !take.ctx.createScriptProcessor) return;
     try {
       take.live = new Worker(new URL('whisper/live.js' + new URL(here).search, here), { type: 'module' });
-      take.live.onmessage = (e) => { if (S === take) dots(e.data.count, e.data.who); };
+      take.live.onmessage = (e) => { if (S !== take) return; if (e.data.overlap) { take.overAt = performance.now(); if (!take.stage) { take.stage = 1; take.tension = 2; } take.hitAt = take.overAt; take.tags = (take.tags || []).filter((v) => v !== 'Speaking at once').concat('Speaking at once'); heard(take.line || '', take.tags); return; } dots(e.data.count, e.data.who); };
       take.heat = new Worker(new URL('whisper/alert.js' + new URL(here).search, here), { type: 'module' });
       take.heat.onerror = () => { take.heatOn = false; take.heatFailed = true; };
-      take.heat.onmessage = (e) => { if (S !== take) return; if (e.data.failed) take.heatFailed = true; if (e.data.ready) { take.heatOn = true; take.levels = []; } if (typeof e.data.level === 'number') take.tension = e.data.level; if (e.data.kind) alarm(take, e.data.kind); };
+      take.heat.onmessage = (e) => { if (S !== take) return; if (e.data.failed) take.heatFailed = true; if (e.data.ready) { take.heatOn = true; take.levels = []; } if (e.data.kind) alarm(take, e.data.kind); if (e.data.error) heard(e.data.error, 'Error');
+        if (e.data.line) { const x = e.data; x.over = performance.now() - (take.overAt || -1e9) < 4000; moment(take, x); take.line = x.line; take.tags = marks(x).concat(x.over ? ['Speaking at once'] : []); heard(take.line, take.tags); } };
       take.tap = take.ctx.createScriptProcessor(4096, 1, 1);
       take.tap.onaudioprocess = (e) => { if (!take.since || !take.live || performance.now() < (take.deaf || 0)) return;
         const msg = { pcm: new Float32Array(e.inputBuffer.getChannelData(0)), rate: take.ctx.sampleRate };
@@ -220,7 +245,7 @@
   async function start() {
     drop();
     const take = S = fresh();
-    const old = win.querySelector('.rec-heat'); if (old) old.hidden = true;
+    const old = win.querySelector('.rec-heat'); if (old) old.hidden = true; if (win.querySelector('.rec-heard')) heard('', '');
     stage('wait'); dots(0); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
     if (!window.PhantomVoice) { blocked('Speech to text does not work in this browser.', 'Close this window and add the recording file with the upload button, or use another browser.'); el.retry.hidden = true; el.pick.hidden = true; return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }

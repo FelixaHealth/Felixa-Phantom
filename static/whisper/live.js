@@ -1,6 +1,6 @@
 // Who is speaking, while the recording is still running: the voice model of worker.js hears a few seconds of speech at a time and says whether
 // that voice was heard before. A live best guess; the labels after Stop are worked out again from the whole recording. Nothing is sent anywhere.
-import { AutoModel, AutoProcessor, env } from './transformers.js';
+import { AutoModel, AutoModelForAudioFrameClassification, AutoProcessor, env } from './transformers.js';
 
 env.allowLocalModels = false;
 env.remoteHost = new URL('../../whisper-models/', import.meta.url).href;
@@ -32,7 +32,21 @@ function assign(print) {
   return null;
 }
 
+// two people talking at once: the segmentation model names, for every short frame, who is speaking, and has names for pairs (classes 4 to 6)
+const OVER = 'onnx-community/pyannote-segmentation-3.0';
+let cutter = null;
+async function overlap(audio) {
+  if (!cutter) cutter = Promise.all([AutoProcessor.from_pretrained(OVER), AutoModelForAudioFrameClassification.from_pretrained(OVER, { dtype: 'q8', device: 'wasm' })]);
+  const [processor, net] = await cutter;
+  const { logits } = await net(await processor(audio));
+  const [, frames, classes] = logits.dims;
+  let both = 0;
+  for (let f = 0; f < frames; f++) { let top = 0; for (let c = 1; c < classes; c++) if (logits.data[f * classes + c] > logits.data[f * classes + top]) top = c; if (top >= 4) both++; }
+  if (both * (audio.length / SR / frames) >= 0.35) postMessage({ overlap: true });
+}
+
 async function listen(audio) {
+  await overlap(audio).catch(() => { cutter = null; });
   if (!model) model = Promise.all([AutoProcessor.from_pretrained(VOICES), AutoModel.from_pretrained(VOICES, { dtype: 'q8', device: 'wasm' })]);
   const [processor, net] = await model;
   const out = await net(await processor(audio));

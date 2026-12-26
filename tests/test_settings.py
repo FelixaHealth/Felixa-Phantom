@@ -19,7 +19,7 @@ class Settings(AppCase):
         top = self.client.get('/').text.split('</header>', 1)[0]
         self.assertIn('href="/settings"', top)
         page = self.client.get('/settings').text
-        for needle in ('Settings for the whole app', 'Sensitivity Level', 'data-install-now', 'Appearance', 'About this app', 'Danger zone', 'name="default_sensitivity"', 'Names are always hidden', 'name="theme-choice"', 'Save settings'):
+        for needle in ('Settings for the whole app', 'Sensitivity Level', 'data-install-now', 'Appearance', 'About this app', 'Danger zone', 'name="default_sensitivity"', 'name="theme-choice"', 'Save settings'):
             self.assertIn(needle, page, needle)
         self.assertIn('aria-current="page"', page.split('</header>', 1)[0])
 

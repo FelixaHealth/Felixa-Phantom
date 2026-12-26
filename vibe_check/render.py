@@ -218,7 +218,7 @@ def _flagged_html(vibe) -> str:
             f'<ul class="vc-flags">{"".join(item(f) for f in rest)}</ul></details>') if rest else ''
     safety = f'<p class="vc-note">{E(SAFETY_NOTE)}</p>' if any(f.get('type') in SAFETY_TYPES for f in flagged) else ''
     return (f'<h3 id="vc-flagged">Flagged messages ({fmt_int(total)})</h3>{safety}'
-            f'{_info("<p>Ordered by severity. Each message is copied from your upload, never paraphrased.</p>")}'
+            f'{_info("<p>Ordered by severity.</p>")}'
             f'<ul class="vc-flags">{head}</ul>{more}')
 
 

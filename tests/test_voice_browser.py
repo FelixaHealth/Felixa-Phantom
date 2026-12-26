@@ -86,8 +86,8 @@ class Page(AppCase):
         self.assertIn('/static/voice-browser.js', page)
         self.assertIn(f'data-transcript="/analysis/{aid}/add-transcript"', page)
         self.assertIn('data-voice', page)
-        self.assertIn('turned into text inside your browser', page)
-        self.assertIn('kept in this app', page)
+        self.assertNotIn('turned into text inside your browser', page)                      # not always true: the server is the fallback
+        self.assertNotIn('kept in this app', page)
 
     def test_the_model_route_refuses_other_files(self):
         self.assertEqual(self.client.get('/whisper-models/other/model/resolve/main/config.json').status_code, 404)

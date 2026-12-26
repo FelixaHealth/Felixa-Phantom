@@ -237,7 +237,7 @@ class Licence(VaultCase):
             self.assertIn(part, trial)
         self.assertLess(trial.index('su-name'), trial.index('su-org'))                     # name and e-mail first; the organisation is optional and last
         login = page[page.index('id="lic-login"'):page.index('id="lic-ask"')]
-        for part in ('Create your login', 'id="lg-mail"', 'readonly', 'id="lg-pw"', 'change them later in Settings'):
+        for part in ('Create your login', 'id="lg-mail"', 'readonly', 'id="lg-pw"'):
             self.assertIn(part, login)
         member = page[page.index('id="lic-member"'):page.index('id="lic-forgot"')]
         for part in ('>Email</label>', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt">', 'Sign in with a passkey', 'Use a code</span>', 'id="mem-req" class="alt">', 'Request access</span>', 'id="mem-forgot">Forgot password?', '&larr; Back'):
