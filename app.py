@@ -240,7 +240,7 @@ def login_page(error=False, wait=0):
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#242e22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#f5efe0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:#242e22}
     main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
@@ -435,7 +435,7 @@ main img.logo{display:none!important}
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="/static/welcome.css"><script src="/static/theme.js"></script>
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#242e22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#f5efe0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:#242e22}
     main{box-sizing:border-box;padding:24px;width:min(400px,92vw);text-align:center}.logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto 10px}
