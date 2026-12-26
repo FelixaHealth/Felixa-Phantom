@@ -35,19 +35,20 @@ export const read = (text) => { const t = text.replace(/’/g, "'").replace(ABOU
 
 function quick(said, seconds) {
   const n = said.split(/\s+/).filter(Boolean).length;
-  if (n < 6 || seconds < 1) return false;
+  if (n < 4 || seconds < 1.5) return 0;
   const usual = [...paces].sort((x, y) => x - y)[paces.length >> 1], pace = n / seconds;
   paces.push(pace); if (paces.length > 40) paces.shift();
-  return paces.length > 3 && pace > Math.max(3.5, usual * 1.3);
+  if (paces.length < 4) return 0;
+  return n >= 6 && pace > Math.max(3.5, usual * 1.3) ? 1 : pace < Math.min(2.2, usual * 0.7) ? -1 : 0;
 }
 
-async function words(audio, raised) {
+async function words(audio, raised, hushed) {
   const out = await (await asr)(audio, { language: 'english', task: 'transcribe' });
   const said = String(out.text || '').replace(/’/g, "'"), next = step(tension, said, false);
-  const fast = quick(said.trim(), audio.length / 16000);
+  const speed = quick(said.trim(), audio.length / 16000), fast = speed > 0;
   level(!next.hits.length && !next.calm.length && (EARLY.test(said) || fast) ? Math.max(next.tension, Math.min(4, tension + 1)) : next.tension);
   if (fast) postMessage({ kind: 'Fast talk' });
-  if (said.trim() && !/^\s*[\[(][^\])]*[\])]\s*$/.test(said)) postMessage({ line: said.trim(), kinds: next.hits.map((h) => h[0]), calm: next.calm.length > 0, early: EARLY.test(said), loud: raised, fast });
+  if (said.trim() && !/^\s*[\[(][^\])]*[\])]\s*$/.test(said)) postMessage({ line: said.trim(), kinds: next.hits.map((h) => h[0]), calm: next.calm.length > 0, early: EARLY.test(said), loud: raised, fast, slower: speed < 0, quieter: hushed });
   const kind = read(out.text || '');
   if (kind) postMessage({ kind });
 }
@@ -61,9 +62,11 @@ function flush(rate) {
   for (let i = 0; i < audio.length; i++) { const a = Math.floor(i * step), b = Math.max(a + 1, Math.floor((i + 1) * step)); let s = 0; for (let j = a; j < b; j++) s += all[j]; audio[i] = s / (b - a); }
   let top = 0; for (const v of audio) top = Math.max(top, Math.abs(v));
   if (top > 0.005 && top < 0.6) for (let i = 0; i < audio.length; i++) audio[i] *= 0.8 / top;
+  let power = 0; for (const v of all) power += v * v;
+  const hushed = levels.length > 40 && Math.sqrt(power / all.length) < [...levels].sort((a, b) => a - b)[levels.length >> 1] * 0.6;
   waiting++;
   const raised = loud; loud = false;
-  chain = chain.then(() => words(audio, raised)).catch((e) => postMessage({ error: String((e && e.message) || e).slice(0, 80) })).then(() => { waiting--; });
+  chain = chain.then(() => words(audio, raised, hushed)).catch((e) => postMessage({ error: String((e && e.message) || e).slice(0, 80) })).then(() => { waiting--; });
 }
 
 // much louder than this conversation has been: more than twice the middle level of the speech so far, for most of a second
