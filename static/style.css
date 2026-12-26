@@ -3420,3 +3420,6 @@ summary.es-row{cursor:pointer;flex-wrap:nowrap}summary.es-row::-webkit-details-m
 @media(max-width:700px){.su-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.su h1{font-size:19px}}
 .su-n{white-space:nowrap;flex:none}.su-fields .field small{display:none}.su .su-row>legend{width:auto}
 .su-form:has(input[name=channel][value=Other]:checked) .su-only-chan,.su-form:has(input[name=channel][value=Discord]:checked) .su-only-discord{display:flex}
+.su-src{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}.su-src>summary{cursor:pointer;list-style:none;border-top:1px solid var(--line)}.su-src>summary::-webkit-details-marker{display:none}
+.su .su-grow{flex:1 1 0;width:auto!important;min-width:0}.su-src select{min-height:34px;border:1px solid var(--line2);border-radius:10px;background:var(--field);color:var(--ink);padding:0 8px}
+.su-drafts li{padding:4px 0}.su-drafts .su-ok span{font-size:13.5px;overflow-wrap:anywhere}.su-drafts small{color:var(--muted)}

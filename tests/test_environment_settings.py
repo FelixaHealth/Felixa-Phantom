@@ -193,5 +193,62 @@ class NineSteps(AppCase):
         self.assertEqual([r['rule'] for r in found], ['Spoilers'])
 
 
+ANSWER = ('{"subject_kind":"place","rows":[{"label":"Platform","value":"Discord server","kind":"fact","source_ids":["S1"],"quote":"We meet on Discord."},'
+          '{"label":"Pace","value":"Fast","kind":"fact","source_ids":["S1"],"quote":"not in the text"},'
+          '{"label":"Community behaviour","value":"Kind to @bob","kind":"interpretation","source_ids":["S1"],"derived_from":["Platform"]}]}')
+
+
+class Research(AppCase):
+    def setUp(self):
+        super().setUp()
+        self.aid = self.new_analysis()
+        self.sent = []
+        import pipeline
+        real = pipeline.engine_call
+
+        def fake(a):
+            def call(instructions, text, **_kw):
+                self.sent.append((a['cloud_ok'], text))
+                return ANSWER, 'fake'
+            return call
+        pipeline.engine_call = fake
+        self.addCleanup(setattr, pipeline, 'engine_call', real)
+
+    def run_step(self, **data):
+        return self.client.post(f'/analysis/{self.aid}/setup/8', data={'go': 'research', 'src_family_0': 'Official page', 'src_text_0': 'We meet on Discord.', **data}, follow_redirects=False)
+
+    def engine(self, name):
+        import app
+        real = app.setup_engine
+        app.setup_engine = lambda a: (name, name, 'Anthropic' if name.startswith('claude') else '', '')
+        self.addCleanup(setattr, app, 'setup_engine', real)
+
+    def test_a_cloud_engine_needs_the_tick(self):
+        self.engine('claude:x')
+        self.run_step()
+        self.assertEqual(self.sent, [])
+        self.run_step(cloud_ok='1')
+        self.assertEqual(len(self.sent), 1)
+        self.assertFalse(self.store.get_analysis(self.aid)['cloud_ok'])             # the consent for this text is not consent for the messages
+
+    def test_drafts_are_checked_and_only_ticked_ones_are_kept(self):
+        self.engine('qwen2.5:7b')
+        self.run_step()
+        drafts = envsetup.setup(self.store.get_analysis(self.aid))['drafts']
+        self.assertEqual([(d['label'], d['kind']) for d in drafts], [('Platform', 'fact'), ('Pace', 'unverified'), ('Community behaviour', 'unverified')])
+        self.assertEqual(self.store.get_analysis(self.aid)['research_json'], '[]')           # nothing is kept before the person says so
+        self.client.post(f'/analysis/{self.aid}/setup/8', data={'go': 'keep', 'keep': ['0']})
+        row = self.store.get_analysis(self.aid)
+        self.assertIn('Discord server', row['research_json'])
+        self.assertNotIn('Pace', row['research_json'])
+        self.assertNotIn('We meet on Discord. ', row['setup_json'])
+        self.client.post(f'/analysis/{self.aid}/setup/8', data={'go': 'del:0', 'value_0': 'Discord server'})
+        self.assertEqual(self.store.get_analysis(self.aid)['research_json'], '[]')
+
+    def test_a_person_is_refused(self):
+        rows, wrong = envsetup.verify_research('{"subject_kind":"person"}', [])
+        self.assertEqual((rows, wrong), ([], envsetup.NOPERSON))
+
+
 if __name__ == '__main__':
     unittest.main()

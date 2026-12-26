@@ -1394,7 +1394,7 @@ def setup_page_context(a, n):
             'environments': workplace.ENVIRONMENTS, 'areas': workplace.AREAS, 'channels': workplace.CHANNELS, 'roles': workplace.USER_ROLES, 'goal_options': workplace.GOAL_OPTIONS,
             'ages': workplace.AGES, 'time_zones': workplace.time_zones(), 'members_text': a['members'] or '', 'discord_url': workplace.DISCORD_BOT_URL,
             'presets': envsetup.PRESETS, 'frame_kinds': envsetup.FRAME_KINDS, 'modes': envsetup.POLICY_MODES, 'stances': envsetup.STANCES, 'recommended': audience_level(a),
-            'research': research_rows(a), 'mine': mine, 'engine': setup_engine(a) if n in (5, 8) else None,
+            'research': research_rows(a), 'mine': mine, 'families': envsetup.FAMILIES, 'slots': range(envsetup.SOURCE_SLOTS), 'drafts': s.get('drafts', []), 'engine': setup_engine(a) if n in (5, 8) else None,
             'rail': wizard_rail(a['id'], SETUP9, f'/analysis/{a["id"]}/setup', n)}
 
 
@@ -1506,6 +1506,8 @@ async def setup_save(aid, n, form) -> str:
             store.update_analysis(aid, vibe_sensitivity=level, **({'sens_reason': reason} if level == 'low' else {}))
     elif n == 8:
         wrong += save_research(aid, form)
+        if form.get('go') == 'research':
+            wrong += await run_research(aid, form)
     follow = store.get_analysis(aid)
     if follow and n == 3:
         follow_audience(aid, a)
@@ -1566,8 +1568,45 @@ def save_research(aid, form) -> list:
     label, value = words(form, 'new_label', 60), words(form, 'new_value', 200)
     if label and value and go in ('add', 'next', 'back'):
         rows.append({'label': label, 'value': value, 'kind': 'by hand', 'quote': '', 'sources': []})
+    drafts = envsetup.setup(store.get_analysis(aid)).get('drafts', [])
+    if go == 'keep':                                          # the drafts that stay ticked are kept; a label kept again takes the new value
+        ticked = {drafts[int(i)]['label']: drafts[int(i)] for i in form.getlist('keep') if i.isdigit() and int(i) < len(drafts)}
+        rows = [r for r in rows if r['label'] not in ticked] + list(ticked.values())
+        envsetup.save_setup(aid, drafts=[])
+    elif go == 'drop':
+        envsetup.save_setup(aid, drafts=[])
     store.update_analysis(aid, research_json=json.dumps(rows[:60]))
     return []
+
+
+async def run_research(aid, form) -> list:
+    """Reads the pasted sources with the engine of the environment. The text is not stored: only the rows, their quotes and the names of the sources."""
+    a = store.get_analysis(aid)
+    if not a['person_name']:
+        return ['Name the environment first.']
+    sources = []
+    for i in range(envsetup.SOURCE_SLOTS):
+        text = str(form.get(f'src_text_{i}', '')).strip()
+        upload = form.get(f'src_file_{i}')
+        if getattr(upload, 'filename', ''):
+            read, error = envsetup.read_rules_text(upload.filename, await upload.read(200_000))
+            if error:
+                return [error]
+            text = (text + '\n' + read).strip()
+        family = str(form.get(f'src_family_{i}', ''))
+        if text:
+            sources.append({'id': f'S{i + 1}', 'family': family if family in envsetup.FAMILIES else envsetup.FAMILIES[0],
+                            'name': words(form, f'src_name_{i}', 80), 'text': text[:envsetup.SOURCE_MAX]})
+    if not sources:
+        return ['Paste the text of a source first.']
+    body = '\n\n'.join(f'[{x["id"]}] {x["family"]}: {x["name"]}\n{x["text"]}' for x in sources)
+    answer, error = await run_in_threadpool(setup_ask, a, envsetup.research_prompt(a['person_name']), body, form.get('cloud_ok') == '1')
+    if error:
+        return [error]
+    drafts, error = envsetup.verify_research(answer, sources)
+    if drafts:
+        envsetup.save_setup(aid, drafts=drafts)
+    return [error] if error else []
 
 
 @app.post('/analysis/{aid}/setup/{n}')
