@@ -748,7 +748,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
     const on = row.querySelector('[aria-pressed=true]');
     if (on && row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
   };
-  const scan = () => document.querySelectorAll('.an-flow select').forEach(paint);
+  const scan = () => document.querySelectorAll('.an-flow select:not(.sp-flt)').forEach(paint);
   let waiting = false;
   const later = () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; scan(); }, 0); } };
   document.addEventListener('change', later, true);

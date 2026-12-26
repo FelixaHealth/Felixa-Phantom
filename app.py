@@ -1693,10 +1693,10 @@ def search_page(request: Request, q: str = ''):
 
 
 @app.get('/go')
-def go(to: str = ''):
+def go(to: str = '', then: str = ''):
     """The workplace picker of the top bar without JavaScript: a workplace id opens its page, anything else opens the comparison of all of them."""
     if to.isdigit() and any(str(w['id']) == to for w in store.workplace_names()):
-        return RedirectResponse(f'/?w={int(to)}', status_code=303)
+        return RedirectResponse(f'/analysis/{int(to)}/analytics' if then == 'analytics' else f'/?w={int(to)}', status_code=303)
     return RedirectResponse('/organization', status_code=303)
 
 
