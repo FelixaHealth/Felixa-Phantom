@@ -1309,7 +1309,14 @@ def decipher_page(request: Request):
 def soon_page(request: Request, what: str):
     if what not in SOON:
         raise StarletteHTTPException(404)
-    return render(request, 'soon.html', title=SOON[what][0], about=SOON[what][1], rail={'steps': [], 'foot': None, 'setup': False})
+    kept = []
+    if what == 'live':                # the recordings made in the app are listed here too, newest first
+        for w in store.workplace_names(limit=500):
+            for r in recordings.listing(w['id']):
+                kept.append({'aid': w['id'], 'community': w['name'], 'id': r['id'], 'name': r['name'], 'created': r['created_at'],
+                             'length': f"{int(r['seconds'] or 0) // 60}:{int(r['seconds'] or 0) % 60:02d}", 'included': recordings.in_analysis(w['id'], r['name']), 'lines': bool(r['lines'])})
+        kept.sort(key=lambda r: r['created'], reverse=True)
+    return render(request, 'soon.html', title=SOON[what][0], about=SOON[what][1], kept=kept, rail={'steps': [], 'foot': None, 'setup': False})
 
 
 @app.get('/organization', response_class=HTMLResponse)
@@ -2832,14 +2839,17 @@ def recording_edit(aid: AnalysisId, rid: int, name: str = Form(''), folder_id: s
 
 
 @app.post('/analysis/{aid}/recordings/{rid}/include')
-def recording_include(aid: AnalysisId, rid: int):
+def recording_include(aid: AnalysisId, rid: int, to: str = Form('')):
     rec = recordings.get(aid, rid) if store.get_analysis(aid) else None
     if not rec:
         return not_found()
     here = f'/analysis/{aid}/recordings/{rid}'
     if store.active_job(aid):
         return redirect(here, 'Wait for the current task to finish before adding it.')
-    return redirect(here, into_check(aid, rec))
+    said = into_check(aid, rec)
+    if to == 'analytics' and recordings.in_analysis(aid, rec['name']):      # "Send to analytics" on the Live page goes on there
+        return redirect(f'/analysis/{aid}/analytics', said)
+    return redirect(here, said)
 
 
 @app.post('/analysis/{aid}/recordings/{rid}/delete')
