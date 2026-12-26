@@ -750,6 +750,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   if (h1 && [...main.querySelectorAll('a.on, a[aria-current="page"], a[aria-current="true"]')].some((a) => a.textContent.trim() === h1.textContent.trim())) h1.classList.add('sr-only');
   // the community's name: the page's own heading keeps it, else the "Chat" line, else the breadcrumb, else the picker at the top
   const pick = document.getElementById('wp-pick'), opt = pick && pick.selectedOptions[0];
+  if (pick) pick.closest('.wp-pick').classList.add('icon-only');   // the top bar shows the building and the arrow on every page
   if (!opt || !/^\d+$/.test(opt.value)) return;
   const name = opt.textContent.trim(), says = (el) => el && el.getClientRects().length && el.textContent.trim() === name;
   const places = [...main.querySelectorAll('h1, h2, .cm-name, .cmc-name')].filter(says);
@@ -757,7 +758,6 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   if (chat) { if (places.length) chat.parentElement.hidden = true; else places.push(chat); }
   if (link) { if (places.length) { link.hidden = true; if (link.nextElementSibling) link.nextElementSibling.hidden = true; } else places.push(link); }
   if (!places.length) return;
-  pick.closest('.wp-pick').classList.add('icon-only');
   document.querySelectorAll('.sx-org .side-link.sub').forEach((a) => { if (a.textContent.trim() === name) a.hidden = true; });
 })();
 /* Phones: a dropdown opens a floating menu over the page, so each one on New analysis shows as one row of buttons instead.
