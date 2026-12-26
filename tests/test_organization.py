@@ -149,8 +149,8 @@ class Pages(AppCase):
         page = self.client.get('/organization').text
         for needle in ('Felixa server', 'Felixa subreddit', 'Environments', 'Add environment', 'Messages', 'Folders'):
             self.assertIn(needle, page, needle)
-        self.assertIn(f'/analysis/{a}/workspace#edit', page)      # the pen on each row
-        self.assertIn(f'/analysis/{b}/workspace#edit', page)
+        self.assertIn(f'/analysis/{a}/setup/1', page)      # the pen on each row
+        self.assertIn(f'/analysis/{b}/setup/1', page)
         self.assertIn('Latest Analysis', page)
         self.assertIn(f'action="/analysis/{a}/delete" class="cm-ask"', page)      # a minus that asks first, in the row
         self.assertIn(f'/database?open={a}', page)      # and a link to its folder

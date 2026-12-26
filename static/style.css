@@ -3390,3 +3390,33 @@ summary.es-row{cursor:pointer;flex-wrap:nowrap}summary.es-row::-webkit-details-m
 .stage.orx .cm-list summary.cm-row,.cm-list summary.cm-row{padding-right:40px!important}
 @media screen and (min-width:701px){.cm-list summary.cm-row,.stage.orx .cm-list summary.cm-row{padding-right:152px!important}.cm-list summary.cm-row .cm-go{justify-self:end;margin-right:-138px}}
 @media(max-width:700px){.cm-tools{top:34px;right:8px}.cm-tools .cm-tb{width:32px!important;height:32px!important}.stage.orx .cm-list summary.cm-row,.cm-list summary.cm-row{padding-right:10px!important}.cm-list summary.cm-row .cm-go{align-self:start;justify-self:end;margin-top:2px}}
+
+/* the nine setup steps */
+.su-n{margin-left:auto;font-weight:700;color:var(--muted);font-size:13px}.su h1{min-width:0}
+.su-form{display:grid;gap:8px;margin:0;min-width:0}.su-default{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.su-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0;border:0;min-width:0}.su-row>legend{float:left;font-weight:700;font-size:13px;margin-right:6px;padding:0;line-height:30px}
+.su-row>input,.su-row>textarea,.su-wide>input,.su-rules input:not([type=hidden]),.su-rules select,.su-fields input,.su-fields select{box-sizing:border-box;min-height:34px;padding:4px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--field);color:var(--ink);font-size:14px;max-width:100%}
+.su-row>input:not([type=file]),.su-row>textarea{width:100%}.su-wide{flex:1 1 100%}.su-wide>input{width:100%}.su-wide[hidden]{display:none}
+.su-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.su-fields .field{margin:0;font-size:12.5px;gap:2px;min-width:0}.su-fields .field input,.su-fields .field select{width:100%;margin:0}.su-fields .field[hidden]{display:none}
+.su .su-only{display:none}
+.su-form:has(input[name=frame][value=other]:checked) .su-only-other,.su-form:has(input[name=frame][value=games]:checked) .su-only-games,.su-form:has(input[name=frame][value=tech]:checked) .su-only-tech,.su-form:has(input[name=frame][value=work]:checked) .su-only-work,.su-form:has(input[name=frame][value=research]:checked) .su-only-research,.su-form:has(input[name=frame][value=learn]:checked) .su-only-learn,.su-form:has(input[name=frame][value=talk]:checked) .su-only-talk,.su-form:has(input[name=frame][value=creative]:checked) .su-only-creative,.su-form:has(input[name=frame][value=social]:checked) .su-only-social,.su-form:has(input[name=frame][value=romantic]:checked) .su-only-romantic,.su-form:has(input[name=frame][value=sec]:checked) .su-only-sec,.su-form:has(input[name=language][value=Other]:checked) .su-only-Other,.su-form:has(input[name=level][value=low]:checked) .su-only-low{display:flex}
+.su-mode{display:none}
+.su-form:has(input[value="Upload a file"]:checked) .su-mode-file,.su-form:has(input[value="Paste text"]:checked) .su-mode-text,.su-form:has(input[value="Upload a file"]:checked) .su-mode-text,.su-form:has(input[name=policy_mode][value="Other"]:checked) .su-mode-other{display:flex}
+.su-form:has(input[value="Upload a file"]:checked) .su-mode-detect,.su-form:has(input[value="Paste text"]:checked) .su-mode-detect{display:flex}
+.su-line{display:flex;align-items:center;gap:8px;min-height:36px;min-width:0;font-size:13.5px}.su-line>svg{flex:none;color:var(--accent)}.su-ok{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.su-line>button{margin-left:auto;flex:none}
+.su-rules{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.su-rules li{display:flex;align-items:center;gap:6px;min-height:40px;border-top:1px solid var(--line);min-width:0;position:relative}
+.su-rules li>span:not(.es-val){flex:1;min-width:0;overflow-wrap:anywhere;font-size:13.5px}.su-rules li>input:not([type=hidden]){flex:1 1 0;min-width:0}.su-rules li>b{flex:none;font-size:13px}.su-rules select{flex:none}
+.su-found li>span:not(.es-val){flex:0 0 34%}.su-found small{display:block;color:var(--muted);font-size:11px}
+.su-x{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;flex:none}.su-x>summary{list-style:none;cursor:pointer}.su-x>summary::-webkit-details-marker{display:none}
+.su-ask{position:absolute;right:38px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;padding:2px 3px 2px 12px;border:1px solid #d8b64a;border-radius:19px;background:var(--panel,#fffefb);font-size:13px;font-weight:700;white-space:nowrap;z-index:3}
+.su-x:not([open]) .su-ask{display:none}
+.su-act{display:flex;align-items:center;gap:8px;margin-top:4px}.su-cancel{position:relative}.su-cancel .su-ask{right:auto;left:calc(100% + 6px)}
+.su-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:18px;border:1px solid #d8b64a;background:var(--field);color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.su-next{margin-left:auto;background:var(--forest,#242e22);color:#fff}
+.su-form:valid .su-next{animation:su-blink 1.3s ease-in-out infinite}
+@keyframes su-blink{50%{box-shadow:0 0 0 4px rgba(216,182,74,.55)}}
+@media(prefers-reduced-motion:reduce){.su-form:valid .su-next{animation:none;box-shadow:0 0 0 3px rgba(216,182,74,.55)}}
+@media(max-width:700px){.su-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.su h1{font-size:19px}}
+.su-n{white-space:nowrap;flex:none}.su-fields .field small{display:none}.su .su-row>legend{width:auto}
+.su-form:has(input[name=channel][value=Other]:checked) .su-only-chan,.su-form:has(input[name=channel][value=Discord]:checked) .su-only-discord{display:flex}

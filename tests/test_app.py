@@ -5012,7 +5012,7 @@ class WorkplaceManagement(AppCase):
 
     def test_a_workplace_not_set_up_yet_goes_to_the_steps_and_a_running_task_blocks_saving(self):
         draft = int(self.client.get('/new').headers['location'].split('/')[2])
-        self.assertEqual(self.client.get(f'/analysis/{draft}/edit').headers['location'], f'/analysis/{draft}/step/1')
+        self.assertEqual(self.client.get(f'/analysis/{draft}/edit').headers['location'], f'/analysis/{draft}/setup/1')
         aid = self.new_analysis()
         busy = self.store.create_job(aid, 'full')
         self.addCleanup(self.store.job_update, busy, 'cancelled', 'done')

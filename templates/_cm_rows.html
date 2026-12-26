@@ -15,7 +15,7 @@
 <label class="field">Name<input name="name" value="{{ c.name }}" required maxlength="200"></label>{{ picker(c.icon, c.color) }}
 <div class="wd-act"><button type="button" class="btn" data-close data-act="x">Cancel</button><button data-act="save" class="btn primary">Save</button></div></form></dialog>
 </details>
-<div class="cm-tools"><a class="cm-tb" href="/database?open={{ c.aid }}" aria-label="Open the folder of {{ c.name }}" title="Folder">{{ lu('folder', 16) }}</a><a class="cm-tb" href="/analysis/{{ c.aid }}/workspace#edit" aria-label="Edit {{ c.name }}" title="Edit">{{ lu('pencil', 16) }}</a>
+<div class="cm-tools"><a class="cm-tb" href="/database?open={{ c.aid }}" aria-label="Open the folder of {{ c.name }}" title="Folder">{{ lu('folder', 16) }}</a><a class="cm-tb" href="/analysis/{{ c.aid }}/setup/1" aria-label="Edit {{ c.name }}" title="Edit">{{ lu('pencil', 16) }}</a>
 <details class="cm-x"><summary class="cm-tb del" aria-label="Remove {{ c.name }}" title="Remove">{{ lu('minus', 16) }}</summary><form method="post" action="/analysis/{{ c.aid }}/delete" class="cm-ask"><span title="All its messages, results and earlier checks are deleted for good.">Delete it all?</span><button class="cm-tb go" aria-label="Yes, remove {{ c.name }} and delete its messages and results" title="Yes, remove">{{ lu('check', 16) }}</button></form></details></div></li>
 {% endfor %}
 </ul>

@@ -128,5 +128,70 @@ class RowButtons(AppCase):
         self.assertIsNone(self.store.get_analysis(aid))
 
 
+class NineSteps(AppCase):
+    def step(self, aid, n, go='next', **data):
+        return self.client.post(f'/analysis/{aid}/setup/{n}', data={'go': go, **data}, follow_redirects=False)
+
+    def start(self):
+        r = self.client.get('/new', follow_redirects=False)
+        self.assertTrue(r.headers['location'].endswith('/setup/1'))
+        return int(r.headers['location'].split('/')[2])
+
+    def test_from_name_to_saved(self):
+        aid = self.start()
+        for n in range(1, 10):
+            self.assertEqual(self.client.get(f'/analysis/{aid}/setup/{n}').status_code, 200, n)
+        self.assertEqual(self.step(aid, 1, workplace_name='x').headers['location'], f'/analysis/{aid}/setup/1')
+        r = self.step(aid, 1, workplace_name='Chess club', preset='learning', environment='Online community', area='Other', area_other='Chess', members='1,200',
+                      user_name='Sam', user_role='Moderator', goals=['Are people engaged?'])
+        self.assertEqual(r.headers['location'], f'/analysis/{aid}/setup/2')
+        self.step(aid, 2, channel=['Discord', 'Other'], channel_other='Mastodon', connection='live')
+        self.step(aid, 3, age_group='other', age_other='Mixed')
+        self.step(aid, 4, frame=['learn', 'games'], kind=['learn:Youth club', 'tech:Company chat'])
+        self.step(aid, 5, policy_mode='Paste text', policy_text='No spoilers.', rule=['Swearing'], stance_0='Not allowed', new_rule='Spoilers')
+        self.step(aid, 6, language=['English', 'Other'], lang_other='Dutch')
+        self.assertEqual(self.step(aid, 7, level='low').headers['location'], f'/analysis/{aid}/setup/7')
+        self.step(aid, 7, level='low', reason='Asked for')
+        self.step(aid, 8, new_label='Audience', new_value='Students')
+        self.assertEqual(self.store.get_analysis(aid)['status'], 'draft')
+        self.assertEqual(self.step(aid, 9).headers['location'], f'/analysis/{aid}/workspace')
+        a = self.store.get_analysis(aid)
+        self.assertEqual((a['status'], a['person_name'], a['members'], a['person_role'], a['channel'], a['connection'], a['platform']),
+                         ('ready', 'Chess club', 1200, 'Chess', 'Discord, Mastodon', 'live', 'discord'))
+        self.assertEqual((a['age_group'], a['env_type'], a['vibe_sensitivity'], a['sens_reason']), ('unk', 'learn', 'low', 'Asked for'))
+        s = envsetup.setup(a)
+        self.assertEqual((s['age_other'], s['frame_kinds'], s['lang_other']), ('Mixed', {'games': [], 'learn': ['Youth club']}, 'Dutch'))
+        self.assertEqual([(r['rule'], r['stance']) for r in s['rules']], [('Swearing', 'Not allowed'), ('Spoilers', 'Note only')])
+        self.assertIn('Students', self.client.get(f'/analysis/{aid}/setup/9').text + self.client.get(f'/analysis/{aid}/setup/8').text)
+
+    def test_a_checklist_is_confirmed_until_it_changes(self):
+        aid = self.start()
+        self.step(aid, 5, go='confirm', rule=['Swearing'], stance_0='Allowed')
+        self.assertTrue(envsetup.setup(self.store.get_analysis(aid))['rules_ok'])
+        self.step(aid, 5, go='del:0', rule=['Swearing'], stance_0='Allowed')
+        s = envsetup.setup(self.store.get_analysis(aid))
+        self.assertEqual((s['rules'], s['rules_ok']), ([], False))
+
+    def test_back_keeps_what_is_right_and_a_draft_can_be_discarded(self):
+        aid = self.start()
+        self.assertEqual(self.step(aid, 4, go='back', frame=['games']).headers['location'], f'/analysis/{aid}/setup/3')
+        self.step(aid, 1, go='discard')
+        self.assertIsNone(self.store.get_analysis(aid))
+        kept = self.new_analysis()
+        self.step(kept, 1, go='discard')
+        self.assertIsNotNone(self.store.get_analysis(kept))
+
+    def test_word_rules_cannot_detect_rules(self):
+        aid = self.start()
+        self.store.update_analysis(aid, engine='rules:words')
+        r = self.step(aid, 5, go='detect', policy_mode='Paste text', policy_text='No spoilers.')
+        self.assertEqual(r.headers['location'], f'/analysis/{aid}/setup/5')
+        self.assertIn('Word rules has no AI', self.client.get(f'/analysis/{aid}/setup/5').text)
+
+    def test_a_rule_without_its_quote_is_dropped(self):
+        found = envsetup.parse_rules('{"rules":[{"rule":"Spoilers","stance":"Not allowed","quote":"no spoilers"},{"rule":"Invented","stance":"Allowed","quote":"be nice"}]}', 'Please: No Spoilers.')
+        self.assertEqual([r['rule'] for r in found], ['Spoilers'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1330,6 +1330,279 @@ async def organization_edit(request: Request):
     return redirect('/organization', 'Name, icon and colour saved.')
 
 
+# ---- the nine steps of setting an environment up, as in Hermit ---------------------------
+SETUP9 = list(enumerate(envsetup.STEPS, 1))
+
+
+def setup_engine(a):
+    """The engine an AI step of the setup would ask: the one a check of this environment starts on. Returns (engine, label, provider or '', what stops it)."""
+    engine = forced_engine(a)
+    gate = licence_gate()
+    why = ''
+    if rules.is_rules(engine):
+        why = 'Word rules has no AI. Choose an AI engine in Settings.'
+    elif gate is not None and not (gate.allows('analysis') and licence.engine_allowed(gate.st.get('engine'), engine)):
+        why = 'Your plan does not include an AI engine for this.'
+    elif cloud.is_cloud(engine) and not cloud.available(engine):
+        why = f'{cloud.provider(engine)} is not set up here. Choose another engine in Settings.'
+    return engine, engine_label(engine), cloud.provider(engine) if cloud.is_cloud(engine) else '', why
+
+
+def setup_ask(a, instructions, text, consented):
+    """Asks the engine of this environment, under the same consent as a check: nothing goes to another company without the ticked box.
+    Returns (answer, what is wrong). A paid read is reported for the bill like any other."""
+    engine, _label, provider, why = setup_engine(a)
+    if why:
+        return '', why
+    if provider and not consented:
+        return '', f'Tick the box to confirm that this text may be sent to {provider}.'
+    call = pipeline.engine_call({'engine': engine, 'cloud_ok': int(consented)})
+    gate = licence_gate()
+    try:
+        with cloud.metered() as used:
+            answer, _model = call(instructions, text)
+    except RuntimeError as e:
+        log.warning('setup AI step failed: %s', e)
+        return '', 'The engine did not answer. Try again, or choose another engine in Settings.'
+    if gate is not None and used:
+        licence.report_usage(gate.token, used)
+    return answer, ''
+
+
+def setup_page_context(a, n):
+    s = envsetup.setup(a)
+    env, env_other = workplace.split_choice(a['subject_type'], ENV_NAMES)
+    area, area_other = workplace.split_choice(a['person_role'], workplace.AREAS)
+    channels_on, channel_other = workplace.split_channels(a['channel'])
+    role, role_other = workplace.split_choice(a['user_role'], workplace.USER_ROLES)
+    age = 'other' if a['age_group'] == 'unk' and s.get('age_other') else a['age_group'] or ''
+    v = envsetup.view(a)
+    mine = envsetup.policies(a)['items']
+    goals = [g for g in json.loads(a['goals_json'] or '[]') if g]
+    ages = {k: l for k, l, _n, _w in workplace.AGES}
+    on = len([p for p in mine if p['enabled']])
+    review = [('Name', a['person_name'] or '', 1), ('Kind', ' · '.join(x for x in (a['subject_type'], a['person_role'], f'{a["members"]} members' if a['members'] else '') if x), 1),
+              ('You', ' · '.join(x for x in (a['user_name'], a['user_role']) if x), 1), ('Goals', '; '.join([workplace.shown_goal(g) for g in goals] + ([a['goal_text']] if a['goal_text'] else [])), 1),
+              ('Connect', ' · '.join(x for x in (a['channel'], 'Live (API)' if a['connection'] == 'live' else 'Upload') if x), 2),
+              ('Age group', s['age_other'] if age == 'other' else ages.get(age, 'Not set'), 3), ('Frame', v['frame_text'], 4),
+              ('Policies', f'HR-SAFETY + {on} on' + (f' · checklist of {len(s["rules"])} ' + ('confirmed' if s['rules_ok'] else 'not confirmed')), 5),
+              ('Languages', v['language_text'], 6), ('Sensitivity', dict(envsetup.LEVELS)[v['level']], 7),
+              ('Research', f'{len(research_rows(a))} kept', 8)]
+    return {'a': a, 'n': n, 'last': len(SETUP9), 'title': envsetup.TITLES[n - 1], 'about': envsetup.ABOUT[n - 1], 's': s, 'v': v,
+            'env': env, 'env_other': env_other, 'area': area, 'area_other': area_other, 'channels_on': channels_on + ([workplace.OTHER] if channel_other else []),
+            'channel_other': channel_other, 'role': role, 'role_other': role_other, 'goals': goals, 'age': age, 'review': review,
+            'environments': workplace.ENVIRONMENTS, 'areas': workplace.AREAS, 'channels': workplace.CHANNELS, 'roles': workplace.USER_ROLES, 'goal_options': workplace.GOAL_OPTIONS,
+            'ages': workplace.AGES, 'time_zones': workplace.time_zones(), 'members_text': a['members'] or '', 'discord_url': workplace.DISCORD_BOT_URL,
+            'presets': envsetup.PRESETS, 'frame_kinds': envsetup.FRAME_KINDS, 'modes': envsetup.POLICY_MODES, 'stances': envsetup.STANCES, 'recommended': audience_level(a),
+            'research': research_rows(a), 'mine': mine, 'engine': setup_engine(a) if n in (5, 8) else None,
+            'rail': wizard_rail(a['id'], SETUP9, f'/analysis/{a["id"]}/setup', n)}
+
+
+def research_rows(a) -> list:
+    try:
+        rows = json.loads(a['research_json'] or '[]')
+        return [r for r in rows if isinstance(r, dict) and r.get('label')]
+    except ValueError:
+        return []
+
+
+@app.get('/analysis/{aid}/setup/{n}', response_class=HTMLResponse)
+def setup_get(request: Request, aid: AnalysisId, n: int):
+    a = store.get_analysis(aid)
+    if not a:
+        return not_found()
+    if not 1 <= n <= len(SETUP9):
+        return redirect(f'/analysis/{aid}/setup/1')
+    return render(request, 'setup.html', **setup_page_context(a, n))
+
+
+def words(form, key, limit=120):
+    return ' '.join(str(form.get(key, '')).split())[:limit]
+
+
+async def setup_save(aid, n, form) -> str:
+    """Saves what one step shows. Returns what is wrong; everything that is right is saved all the same."""
+    a = store.get_analysis(aid)
+    wrong = []
+    if n == 1:
+        fields = {}
+        name = words(form, 'workplace_name', 200)
+        if len(name) >= 2:
+            fields['person_name'] = name
+        else:
+            wrong.append('Name the environment first.')
+        for key, field, options, label in (('environment', 'subject_type', ENV_NAMES, 'what kind of place this is'), ('area', 'person_role', workplace.AREAS, 'the area it works in'),
+                                           ('user_role', 'user_role', workplace.USER_ROLES, 'your role')):
+            if form.get(key):
+                value, error = workplace.pick(form, key, options, label)
+                if error:
+                    wrong.append(error)
+                else:
+                    fields[field] = value
+        members, e1 = workplace.read_members(form)
+        zone, e2 = workplace.read_time_zone(form)
+        wrong += [e for e in (e1, e2) if e]
+        if not e1:
+            fields['members'] = members
+        if not e2:
+            fields['time_zone'] = zone or None
+        fields['user_name'] = words(form, 'user_name')
+        if form.getlist('goals'):
+            goals, other, error = workplace.read_goals(form)
+            if error:
+                wrong.append(error)
+            else:
+                fields.update(goals_json=json.dumps(goals), goal_text=other)
+        else:
+            fields.update(goals_json='[]', goal_text='')
+        store.update_analysis(aid, **fields)
+        preset = next((f for k, _n, f in envsetup.PRESETS if k == form.get('preset')), '')
+        if preset and envsetup.setup(a).get('preset') != form.get('preset'):
+            envsetup.save_setup(aid, preset=str(form.get('preset')))
+            save_frames(aid, [preset])
+    elif n == 2:
+        channel, error = workplace.pick_channels(form)
+        if error and form.getlist('channel'):
+            wrong.append(error)
+        else:
+            store.update_analysis(aid, channel=channel or None)
+        store.update_analysis(aid, connection='live' if form.get('connection') == 'live' else 'upload')
+    elif n == 3:
+        value, other = str(form.get('age_group', '')), words(form, 'age_other')
+        if value == 'other' and not other:
+            wrong.append('Say what "Other" is first.')
+        elif value == 'other' or value in {x[0] for x in workplace.AGES}:
+            store.update_analysis(aid, age_group='unk' if value == 'other' else value)
+            envsetup.save_setup(aid, age_other=other if value == 'other' else '')
+            if a['env_type']:
+                store.update_analysis(aid, env_type=envsetup.strictest('unk' if value == 'other' else value, envsetup.frames(a)))
+        else:
+            wrong.append('Choose the age group of the members.')
+    elif n == 4:
+        chosen, other = [f for f in form.getlist('frame') if f in envsetup.FRAME_NAMES], words(form, 'frame_other')
+        if not chosen:
+            wrong.append('Keep at least one frame.')
+        elif 'other' in chosen and not other:
+            wrong.append('Say what "Other" is first.')
+        else:
+            save_frames(aid, chosen, other if 'other' in chosen else None)
+            picked = form.getlist('kind')
+            envsetup.save_setup(aid, frame_kinds={f: [k for k in envsetup.FRAME_KINDS.get(f, []) if f'{f}:{k}' in picked] for f in chosen})
+    elif n == 5:
+        wrong += await save_written_rules(aid, form)
+    elif n == 6:
+        chosen, other = [x for x in envsetup.LANGUAGES if x in form.getlist('language')], words(form, 'lang_other')
+        if not chosen:
+            wrong.append('Keep at least one language.')
+        elif 'Other' in chosen and not other:
+            wrong.append('Say what "Other" is first.')
+        else:
+            envsetup.save_setup(aid, languages=chosen, lang_other=other if 'Other' in chosen else '')
+    elif n == 7:
+        level, reason = str(form.get('level', '')), words(form, 'reason', 300)
+        if level == 'low' and not reason:
+            wrong.append('Say why before choosing Relaxed.')
+        elif level in workplace.LEVELS:
+            store.update_analysis(aid, vibe_sensitivity=level, **({'sens_reason': reason} if level == 'low' else {}))
+    elif n == 8:
+        wrong += save_research(aid, form)
+    follow = store.get_analysis(aid)
+    if follow and n == 3:
+        follow_audience(aid, a)
+    return wrong[0] if wrong else ''
+
+
+async def save_written_rules(aid, form) -> list:
+    s = envsetup.setup(store.get_analysis(aid))
+    go = str(form.get('go', ''))
+    wrong = []
+    mode = str(form.get('policy_mode', s['policy_mode']))
+    mode = mode if mode in envsetup.POLICY_MODES else 'No written policy'
+    text = str(form.get('policy_text', ''))[:envsetup.POLICY_TEXT_MAX].strip()
+    upload = form.get('policy_file')
+    if mode == 'Upload a file' and getattr(upload, 'filename', ''):
+        read, error = envsetup.read_rules_text(upload.filename, await upload.read(200_000))
+        if error:
+            wrong.append(error)
+        else:
+            text = read
+    drop = go[4:] if go.startswith('del:') else ''
+    rows = []
+    for i in range(min(len(form.getlist('rule')), envsetup.RULES_MAX)):
+        rule = ' '.join(str(form.getlist('rule')[i]).split())[:160]
+        stance = str(form.get(f'stance_{i}', ''))
+        if rule and str(i) != drop:
+            src = next((r['src'] for r in s['rules'] if r['rule'] == rule), 'Added')
+            rows.append({'rule': rule, 'stance': stance if stance in envsetup.STANCES else 'Note only', 'src': src})
+    extra = words(form, 'new_rule', 160)
+    if extra and go in ('add', 'next', 'back'):
+        rows.append({'rule': extra, 'stance': 'Note only', 'src': 'Added'})
+    changed = [(r['rule'], r['stance']) for r in rows] != [(r['rule'], r['stance']) for r in s['rules']]
+    ok = s['rules_ok'] and not changed
+    if go == 'confirm':
+        ok = True
+    envsetup.save_setup(aid, policy_mode=mode, policy_text=text, policy_other=words(form, 'policy_other'), rules=rows, rules_ok=ok)
+    if go == 'detect':
+        if not text:
+            return wrong + ['Add the text of the rules first.']
+        answer, error = await run_in_threadpool(setup_ask, store.get_analysis(aid), envsetup.RULES_PROMPT, text, form.get('cloud_ok') == '1')
+        found = [] if error else envsetup.parse_rules(answer, text)
+        if error or not found:
+            return wrong + [error or 'No rule was found that quotes the text. Add rules by hand.']
+        names = {r['rule'].lower() for r in found}
+        envsetup.save_setup(aid, rules=found + [r for r in rows if r['rule'].lower() not in names], rules_ok=False)
+    return wrong
+
+
+def save_research(aid, form) -> list:
+    """The kept rows of step 8, as edited on the screen; a row added by hand is marked so."""
+    old = research_rows(store.get_analysis(aid))
+    go = str(form.get('go', ''))
+    rows = []
+    for i, r in enumerate(old):
+        value = words(form, f'value_{i}', 200) if f'value_{i}' in form else r['value']
+        if go != f'del:{i}' and value:
+            rows.append({**r, 'value': value})
+    label, value = words(form, 'new_label', 60), words(form, 'new_value', 200)
+    if label and value and go in ('add', 'next', 'back'):
+        rows.append({'label': label, 'value': value, 'kind': 'by hand', 'quote': '', 'sources': []})
+    store.update_analysis(aid, research_json=json.dumps(rows[:60]))
+    return []
+
+
+@app.post('/analysis/{aid}/setup/{n}')
+async def setup_post(request: Request, aid: AnalysisId, n: int):
+    a = store.get_analysis(aid)
+    if not a or not 1 <= n <= len(SETUP9):
+        return not_found()
+    form = await request.form()
+    go = str(form.get('go', 'next'))
+    here = f'/analysis/{aid}/setup/{n}'
+    if go == 'discard':
+        if a['status'] == 'draft':
+            store.delete_analysis(aid)
+        return redirect('/organization')
+    if store.active_job(aid):
+        return redirect(here, BUSY_SETTINGS)
+    wrong = await setup_save(aid, n, form)
+    share_workplace(aid)
+    if go == 'back':
+        return redirect(f'/analysis/{aid}/setup/{max(1, n - 1)}')
+    if wrong:
+        return redirect(here, wrong)
+    if go != 'next':
+        return redirect(here)
+    if n < len(SETUP9):
+        return redirect(f'/analysis/{aid}/setup/{n + 1}')
+    row = store.get_analysis(aid)
+    if not row['person_name']:
+        return redirect(f'/analysis/{aid}/setup/1', 'Name the environment first.')
+    new = row['status'] == 'draft'
+    store.update_analysis(aid, status='ready')
+    share_workplace(aid)
+    return redirect(f'/analysis/{aid}/workspace' if new else f'/organization?open={aid}', 'Environment saved.')
+
+
 # ---- policies of an environment ------------------------------------------------------------
 @app.get('/policies')
 def policies_start(env: str = ''):
@@ -1346,7 +1619,11 @@ def policies_page(request: Request, aid: AnalysisId):
     a = store.get_analysis(aid)
     if not a:
         return not_found()
-    return render(request, 'policies.html', a=a, v=envsetup.policy_view(aid), categories=envsetup.CATEGORIES, names=envsetup.CATEGORY_NAMES, typed='',
+    gate = licence_gate()
+    view = envsetup.policy_view(aid)
+    if gate is not None and not gate.allows('highrisk'):                     # the matches come from High Risk: a plan without it shows the list alone
+        view = {**view, 'read': False, 'builtin': [], 'rows': [{**r, 'found': []} for r in view['rows']]}
+    return render(request, 'policies.html', a=a, v=view, categories=envsetup.CATEGORIES, names=envsetup.CATEGORY_NAMES, typed='',
                   rail={'steps': [], 'foot': None, 'setup': False})
 
 
@@ -1502,7 +1779,7 @@ def remove_demo():
 @app.get('/new')
 def new_workplace():
     """The long setup (six steps). The pages link to /communities/new, which asks only where people talk and what to call it."""
-    return redirect(f'/analysis/{store.create_analysis()}/step/1')
+    return redirect(f'/analysis/{store.create_analysis()}/setup/1')
 
 
 @app.get('/analysis/{aid}/step/{step}', response_class=HTMLResponse)
@@ -1771,7 +2048,7 @@ def upload_message(added, problems):
 def wizard_rail(aid, steps, base, current, foot=None):
     """The left-hand list of steps: each with a state (on, done or todo), and the item below the rule."""
     items = [{'num': n, 'label': label, 'href': f'{base}/{n}', 'state': 'on' if n == current else 'done' if n < current else 'todo'} for n, label in steps]
-    return {'steps': items, 'foot': foot, 'setup': base.endswith('/step')}      # the steps of setting a workplace up (once) do not carry the list of workplaces
+    return {'steps': items, 'foot': foot, 'setup': base.endswith(('/step', '/setup'))}      # the steps of setting a workplace up (once) do not carry the list of workplaces
 
 
 @app.get('/search', response_class=HTMLResponse)
@@ -1978,7 +2255,7 @@ def edit_get(aid: AnalysisId):
     a = store.get_analysis(aid)
     if not a:
         return not_found()
-    return redirect(f'/analysis/{aid}/workspace#edit' if a['status'] != 'draft' else f'/analysis/{aid}/step/1')      # edited in place on the workplace page
+    return redirect(f'/analysis/{aid}/workspace#edit' if a['status'] != 'draft' else f'/analysis/{aid}/setup/1')      # edited in place on the workplace page
 
 
 @app.post('/analysis/{aid}/edit')
