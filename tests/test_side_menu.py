@@ -120,10 +120,13 @@ class SideMenu(AppCase):
         self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
         self.assertNotIn('<span>All results</span>', menu)
         self.assertEqual(menu.count('class="sx-g sx-grow'), 3)      # Results, Live and Settings fold
-        for label in ('Insights', 'How a new check starts', 'About', 'Danger zone', 'New community', 'Database', 'Live', 'Connect', 'Radar', 'Predictive analytics', 'Decipher'):
+        for label in ('Insights', 'How a new check starts', 'About', 'Danger zone', 'New community', 'Live', 'Connect', 'Radar', 'Predictive analytics', 'Decipher'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertNotIn('<span>Help</span>', menu)
         self.assertNotIn(' +</span>', menu)                     # arrows, not "+"
+        self.assertNotIn('<span>Database</span>', menu)         # Database is a tile on the Organization page
+        self.assertIn('class="orx-db" href="/database"', self.client.get('/organization').text)
+        self.assertNotIn('sx-tag', menu)                        # no "new" or "soon" tags
         self.assertIn('class="orx-db" href="/database"', self.client.get('/organization').text)
         self.assertNotIn('data-theme-switch', menu)             # light and dark sits in the top bar
         top = self.client.get('/').text.split('<header', 1)[1].split('</header>', 1)[0]
@@ -140,11 +143,44 @@ class SideMenu(AppCase):
         self.assertNotIn(f'/analysis/{aid}/analytics', cards)
 
     def test_what_is_not_built_yet_says_so(self):
-        for what in ('predictive', 'live', 'live-connect', 'live-radar', 'decipher'):
+        for what in ('predictive', 'live', 'live-connect'):
             page = self.client.get(f'/soon/{what}')
             self.assertEqual(page.status_code, 200, what)
             self.assertIn('Coming soon', page.text)
         self.assertEqual(self.client.get('/soon/nothing').status_code, 404)
+
+    def test_decipher_offers_the_helper_and_the_way_to_add_its_file(self):
+        page = self.client.get('/decipher').text
+        self.assertIn('https://www.felixahealth.com/hermit/deciphier/', page)
+        self.assertIn('href="https://www.felixahealth.com/assets/Felixa-Decipher.dmg', page)      # one press downloads it
+        self.assertIn('Download JSON', page)
+        self.assertIn('href="/decipher"', menu_of(page))
+
+    def test_a_decipher_file_keeps_who_said_what(self):
+        import json
+        rows = [{'sequence': i + 1, 'sender_alias': 'Person-00%d' % (1 + i % 2), 'text': t, 'seconds_since_start': i * 40} for i, t in enumerate(['shall we meet', 'yes let us', 'good'])]
+        aid = self.new_analysis(name='From Decipher')
+        self.client.post(f'/analysis/{aid}/upload', files={'files': ('chat.json', json.dumps({'messages': rows}).encode())})
+        senders = [u['sender'] for u in self.store.units_for(aid)]
+        self.assertEqual(len(senders), 3)
+        self.assertTrue(all(senders), senders)
+        self.assertEqual(senders[0], senders[2])
+        self.assertNotEqual(senders[0], senders[1])
+
+    def test_radar_draws_the_chat(self):
+        import demo_data
+        aid = demo_data.load()
+        page = self.client.get(f'/analysis/{aid}/radar').text
+        self.assertIn('id="rdr-data"', page)
+        self.assertIn(f'href="/analysis/{aid}/radar"', menu_of(page))
+        import radar
+        data = radar.build(aid)
+        self.assertEqual(len(data['messages']), self.store.count_units(aid))
+        self.assertTrue(data['rated'])
+        self.assertTrue(all(0 <= m[1] <= 4 and 0 <= m[0] < len(data['people']) for m in data['messages']))
+        self.assertTrue(any(m[1] for m in data['messages']))
+        empty = self.new_analysis(name='Nothing yet')
+        self.assertIn('No messages yet', self.client.get(f'/analysis/{empty}/radar').text)
 
     def test_the_dark_mode_switch_is_always_there_and_logout_only_where_there_is_a_sign_in(self):
         page = self.client.get('/').text
