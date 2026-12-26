@@ -3452,3 +3452,12 @@ summary.es-row{cursor:pointer;flex-wrap:nowrap}summary.es-row::-webkit-details-m
 .stage .an-flow .an-foot .an-warn{order:3;flex:1 1 100%;margin:0;padding:6px 10px;font-size:13px}
 .stage .an-flow .an-why{margin:0 0 6px;font-size:13px}
 }
+
+/* Run step: one setting, one row; the same layout as Hermit */
+@media screen{
+.stage .an-flow .an-rpanel{padding:0!important}
+.stage .an-flow .an-rpanel .an-sum{display:grid;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;grid-template-columns:96px minmax(0,1fr)!important;gap:0 10px!important;padding:2px 12px!important}
+.stage .an-flow .an-rpanel .an-sum :is(dt,dd){margin:0!important;padding:8px 0;border-top:1px solid #eee4c8;font-size:14px;line-height:1.3}
+.stage .an-flow .an-rpanel .an-sum :is(dt:first-of-type,dd:first-of-type){border-top:0}
+:root[data-theme="dark"] .stage .an-flow .an-rpanel .an-sum :is(dt,dd){border-color:#3a3f26}
+}
