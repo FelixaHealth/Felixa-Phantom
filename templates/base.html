@@ -45,6 +45,11 @@
 <div class="main-col">
 <header class="appbar no-print">
 <button class="menu-btn" type="button" data-menu aria-label="Fold or open the menu" title="Fold or open the menu" aria-expanded="true" aria-controls="side">{{ icon('menu') }}</button>
+{% if top_workplaces %}<form class="wp-pick" method="get" action="/go"><label>{% set og = org_look() %}{% if og.logo %}<img class="ic org-logo" src="{{ og.logo }}" alt="" width="20" height="20">{% else %}{{ icon(og.icon) }}{% endif %}<span class="sr-only">Environment</span><select name="to" id="wp-pick" data-nav>
+{% if not cur %}<option value="" disabled selected>Choose an environment…</option>{% endif %}
+<option value="compare"{% if request.url.path == '/dashboard' or (request.url.path == '/' and not request.query_params.get('w')) %} selected{% endif %}>All environments</option>
+{% for w in top_workplaces %}<option value="{{ w.id }}"{% if cur and cur.id == w.id and request.url.path != '/dashboard' and (request.url.path != '/' or request.query_params.get('w')) %} selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></label><noscript><button class="navlink" type="submit">Go</button></noscript></form>
+{% endif %}
 <div class="bar-mid">{% block bar %}{% endblock %}</div>
 {% if not top_workplaces %}<a data-act="plus" class="navlink add-wp text" href="/communities/new">{{ icon('plus') }}<span>Add an environment</span></a>{% endif %}
 <button class="top-mode" type="button" data-theme-switch aria-pressed="false" aria-label="Dark mode" title="Dark mode"><span class="ts-moon">{{ icon('moon') }}</span><span class="ts-sun">{{ icon('sun') }}</span></button>

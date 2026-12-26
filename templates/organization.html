@@ -1,14 +1,17 @@
 {% extends "base.html" %}{% from "_look.html" import picker %}{% block title %}Felixa Phantom — {{ org.name or 'Organization' }}{% endblock %}
 {% block content %}
+{% set lv = licence_view() %}{% set title = org.name or (lv and lv.org_name) %}
 <div class="shell"><div class="stage orx">
-<section class="orx-top" aria-label="{{ org.name or 'Organization' }}">
+{% if lv and lv.used %}<nav class="orx-sw" aria-label="Organization views"><a href="/organization"{% if tab == 'overview' %} class="on" aria-current="page"{% endif %}>Overview</a><a href="/organization?tab=usage"{% if tab == 'usage' %} class="on" aria-current="page"{% endif %}>Usage</a></nav>{% endif %}
+{% if tab == 'usage' %}<ul class="orx-use" aria-label="Analyses used">{% for key, label in [('week', 'This week'), ('month', 'This month'), ('year', 'This year')] %}{% if key in lv.used %}{% set cap = (lv.limits or {}).get(key) %}<li><span>{{ label }}</span><b>{{ '{:,}'.format(lv.used[key]) }}{% if cap is not none %} / {{ '{:,}'.format(cap) }}{% endif %}</b><i>analyses</i></li>{% endif %}{% endfor %}</ul>
+{% else %}<section class="orx-top" aria-label="{{ title or 'Organization' }}">
 <button type="button" class="orx-av" data-dialog="org-look" aria-label="Change the organization's name, logo, icon and colour" title="Change the organization's name, logo, icon and colour">{% if org.logo %}<img src="{{ org.logo }}" alt="" width="96" height="96">{% else %}<span class="orx-ic" style="background:{{ org.color }}">{{ icon(org.icon) }}</span>{% endif %}</button>
-<div class="orx-th"><h1>{{ org.name or 'Your organization' }}</h1>
-<ul class="orx-st"><li>{{ lu('users', 38) }}<b>{{ cards|length }}</b><span>Environments</span></li><li>{{ lu('message-circle', 38) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>Messages</span></li><li>{{ lu('folder', 38) }}<b>{{ total_folders }}</b><span>Folders</span></li></ul></div>
-<a class="orx-db" href="/database" aria-label="Database" title="Database">{{ lu('database', 20) }}</a>
+<div class="orx-th"><h1>{{ title or 'Your organization' }}</h1>
+<ul class="orx-st"><li>{{ lu('message-circle', 38) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>Messages</span></li><li>{{ lu('folder', 38) }}<b>{{ total_folders }}</b><span>Folders</span></li></ul></div>
+<span class="orx-tools"><a class="orx-db" href="/policies" aria-label="Policies" title="Policies">{{ lu('shield-check', 20) }}</a><a class="orx-db" href="/database" aria-label="Database" title="Database">{{ lu('database', 20) }}</a></span>
 </section>
 <section class="orx-card" aria-labelledby="orx-c">
-<div class="orx-h"><h2 id="orx-c">{{ lu('users', 40) }}<span>Environments</span></h2><a class="orx-btn orx-plus" href="/communities/new" aria-label="Add environment" title="Add environment">{{ lu('plus', 26) }}</a></div>
+<div class="orx-h"><h2 id="orx-c">{{ lu('users', 40) }}<span>Environments</span>{% if cards %} <b class="orx-n">{{ cards|length }}</b>{% endif %}</h2><a class="orx-btn orx-plus" href="/communities/new" aria-label="Add environment" title="Add environment">{{ lu('plus', 26) }}</a></div>
 {% if cards %}{% include "_cm_rows.html" %}{% endif %}
 </section>
 {% if members_on() %}<section class="orx-card om" data-orgmem aria-labelledby="orx-m">
@@ -23,6 +26,7 @@
 <div class="om-note" data-om-note hidden></div><p class="mem-err" data-om-err hidden></p>
 <div class="wd-act"><button type="button" class="btn" data-om-cancel data-act="x">Close</button><button data-act="save" class="btn primary" data-om-go>Save</button></div></form></dialog>
 <link rel="stylesheet" href="/static/org-members.css"><script src="/static/org-members.js" defer></script>{% endif %}
+{% endif %}
 </div></div>
 <dialog class="wp-dialog" id="org-look" aria-labelledby="org-look-h"><form method="post" action="/organization/edit" class="set-form"><h2 id="org-look-h">Name, icon and colour</h2>
 <label class="field">Organization name<input name="org_name" value="{{ org.name }}" maxlength="80" placeholder="For example: Felixa"></label>{{ picker(org.icon, org.color) }}

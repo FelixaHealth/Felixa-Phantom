@@ -1,7 +1,6 @@
-{% extends "base.html" %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Ask Felixa{% endblock %}
+{% extends "base.html" %}{% from "_info.html" import info %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Ask Felixa{% endblock %}
 {% block content %}
-<div class="stage ask-stage"><section class="dash-head"><div class="eyebrow">Ask Felixa{% if a %} · {{ a.person_name or 'Environment' }}{% endif %}</div><h1>What would you like to understand?</h1>
-{% call more() %}<p class="lead">Ask about your results in your own words. Felixa explains the numbers, the alerts and the next step, using only what this environment's results show. It does not know who anyone is, and it never gives a verdict on a person.</p>{% endcall %}</section>
+<div class="stage ask-stage"><section class="dash-head"><div class="eyebrow">Ask Felixa{% if a %} · {{ a.person_name or 'Environment' }}{% endif %}</div><div class="t-row"><h1>What would you like to understand?</h1>{% call info('this page') %}<p>Ask about your results in your own words. Felixa explains the numbers, the alerts and the next step, using only what this environment's results show. It does not know who anyone is, and it never gives a verdict on a person.</p>{% endcall %}</div></section>
 {% if a and ready %}
 <section class="panel ask-box" data-ask data-aid="{{ aid }}">
 <div class="ask-log" id="ask-log" role="log" aria-live="polite" aria-label="Conversation with Felixa"></div>

@@ -21,9 +21,9 @@ from .render import pdf_flowables, render_html
 PAGE_CSS = """
 body{margin:0;background:#f5f6f8;color:#212121;font:18px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 main{width:min(1000px,calc(100% - 40px));margin:40px auto}
-.panel{background:#fff;border:1px solid #dfe3e8;border-radius:16px;padding:28px}.panel p{color:#58616e;max-width:72ch}
+.panel{background:#fff;border:1px solid #dfe3da;border-radius:16px;padding:28px}.panel p{color:#586458;max-width:72ch}
 .eyebrow{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#76600d;font-weight:700}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;color:#58616e;border-bottom:1px solid #cbd1d9;padding:10px}td{padding:10px;border-bottom:1px solid #e9edf1}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;color:#586458;border-bottom:1px solid #cdd3c8;padding:10px}td{padding:10px;border-bottom:1px solid #e9edf1}
 .banner{background:#fff9df;border:1px solid #e4d28a;border-radius:10px;padding:14px 18px;margin-bottom:20px}
 """
 

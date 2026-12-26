@@ -1,9 +1,9 @@
-{% extends "base.html" %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — {{ title }}{% endblock %}
+{% extends "base.html" %}{% from "_info.html" import info %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — {{ title }}{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage">
 {{ assets|safe }}
 <nav class="crumbs" aria-label="Where you are"><a href="/analysis/{{ aid }}/results">{{ a.person_name }}</a><span aria-hidden="true">/</span><a href="/analysis/{{ aid }}/results/sentiment">Results</a>{% if parent %}<span aria-hidden="true">/</span><a href="/analysis/{{ aid }}/category/{{ parent }}">{{ parent }}</a>{% endif %}<span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav>
-<section class="results-head"><div class="rh-main"><div class="eyebrow">{{ kind }}</div><h1>{{ title }}</h1>{% call more() %}<p class="lead">{{ blurb }}</p>{% endcall %}</div>
+<section class="results-head"><div class="rh-main"><div class="eyebrow">{{ kind }}</div><div class="t-row"><h1>{{ title }}</h1>{% call info('this page') %}<p>{{ blurb }}</p>{% endcall %}</div></div>
 <div class="head-actions"><a data-act="back" class="btn quiet" href="/analysis/{{ aid }}/results/sentiment">{{ icon('back') }} Back to results</a></div></section>
 <div class="dash-kpis">{% for k in kpis %}<div class="dash-kpi"><small>{{ k.label }}</small><strong>{{ k.value }}</strong><span>{{ k.sub }}</span></div>{% endfor %}</div>
 {% if members %}<section class="panel"><div class="eyebrow">Inside this category</div><h2>The tones</h2><div class="chips">{% for m in members %}<a class="chip-btn" href="/analysis/{{ aid }}/tone/{{ m.attribute }}">{{ m.attribute }} <small>{{ '%.0f'|format(m.fas) }}</small></a>{% endfor %}</div></section>{% endif %}

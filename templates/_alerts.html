@@ -13,7 +13,7 @@
 {% elif look > 1 %}<p class="vc-trendline vc-count">{{ look }} things worth a look.</p>
 {% elif ms.all_clear %}<p class="vc-trendline vc-count">Nothing needs urgent attention in {{ 'this message' if ms.m.n == 1 else 'these {:,} messages'.format(ms.m.n) }}.</p>{% endif %}
 {% if felixa_flags and (felixa_flags.high or felixa_flags.medium) %}<h3 class="ab-h">Flags on single messages</h3>
-<div class="table-wrap"><table class="ab-table"><thead><tr><th scope="col">Flag</th><th scope="col">Severity</th><th scope="col">Type</th><th scope="col">Messages</th></tr></thead><tbody>
+<div class="table-wrap"><table class="ab-table ab-one"><thead><tr><th scope="col">Flag</th><th scope="col">Severity</th><th scope="col">Type</th><th scope="col">Messages</th></tr></thead><tbody>
 {% for name, n in felixa_flags.high %}<tr><td data-label="Flag"><i class="flag red">R</i></td><td data-label="Severity">High severity</td><td data-label="Type">{{ name }}</td><td data-label="Messages">{{ n }}</td></tr>{% endfor %}
 {% for name, n in felixa_flags.medium %}<tr><td data-label="Flag"><i class="flag yellow">Y</i></td><td data-label="Severity">Medium severity</td><td data-label="Type">{{ name }}</td><td data-label="Messages">{{ n }}</td></tr>{% endfor %}</tbody></table></div>
 <a class="ff-link" href="/analysis/{{ aid }}/flagged">See every flagged message</a>{% endif %}

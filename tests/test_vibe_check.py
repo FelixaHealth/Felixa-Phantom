@@ -1592,7 +1592,7 @@ class Charts(unittest.TestCase):
 
     def test_colours_are_theme_variables_with_documented_fallbacks(self):
         svg = charts.to_svg(charts.sentiment_bar(1, 1, 1), 'x')
-        for token in ('var(--vc-pos,#1f66bf)', 'var(--vc-neu,#898781)', 'var(--vc-neg,#c93838)'):
+        for token in ('var(--vc-pos,#1f7a3a)', 'var(--vc-neu,#898781)', 'var(--vc-neg,#c93838)'):
             self.assertIn(token, svg)
         self.assertEqual(charts.ROLES['dark']['neu'], '#c3c2b7')
 
@@ -2067,7 +2067,7 @@ class CapsAndStyling(unittest.TestCase):
 
 class SafetySentence(unittest.TestCase):
     """The flagged messages say what to do when one of them describes a real risk, but only when one of them is a threat or hate speech."""
-    SAFETY = "A model can be wrong. If a message describes a real risk to someone, follow your community's safety process or contact local emergency services."
+    SAFETY = "A model can be wrong. If a message describes a real risk to someone, follow your environment's safety process or contact local emergency services."
 
     def flag(self, kind, severity=9):
         return {'message': 'you will regret this', 'type': kind, 'severity': severity, 'source': 'chat.csv', 'role': None, 'timestamp': None}

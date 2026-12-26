@@ -436,7 +436,7 @@ class Journey(AppCase):
         workspace = self.client.get(f'/analysis/{aid}/workspace').text
         workspace_folds = _Folds()
         workspace_folds.feed(workspace)
-        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'new-confirm'])      # the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
+        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'es-d', 'new-confirm', 'set-i'])      # the explanations behind an i, the frame and language rows, the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
         self.assertEqual(workspace.count("addEventListener('beforeprint'"), 0, 'the community page holds no results to print')
 
     def test_the_csv_prints_only_the_vibe_check_blocks_there_is_something_to_say_in(self):
@@ -468,7 +468,7 @@ class Journey(AppCase):
         self.assertNotIn(['Toxicity type', 'Instances over all runs'], rows)
 
         vibe.update(summary='', strengths=None, recommendation='')                                # no model text, no empty rows
-        self.assertFalse([r for r in report.csv_rows(ctx) if r[:1] in (['Vibe verdict'], ['Community strengths'], ['Recommendations'], ['Guidance'])])
+        self.assertFalse([r for r in report.csv_rows(ctx) if r[:1] in (['Vibe verdict'], ['Environment strengths'], ['Recommendations'], ['Guidance'])])
 
     def test_the_csv_says_the_safety_sentence_right_before_the_flagged_messages_when_one_is_a_threat_or_hate_speech(self):
         """The page and the PDF print it under the heading of the flagged messages. The CSV has no headings, so a Note row stands directly before the rows."""
@@ -5012,7 +5012,7 @@ class WorkplaceManagement(AppCase):
 
     def test_a_workplace_not_set_up_yet_goes_to_the_steps_and_a_running_task_blocks_saving(self):
         draft = int(self.client.get('/new').headers['location'].split('/')[2])
-        self.assertEqual(self.client.get(f'/analysis/{draft}/edit').headers['location'], f'/analysis/{draft}/step/1')
+        self.assertEqual(self.client.get(f'/analysis/{draft}/edit').headers['location'], f'/analysis/{draft}/setup/1')
         aid = self.new_analysis()
         busy = self.store.create_job(aid, 'full')
         self.addCleanup(self.store.job_update, busy, 'cancelled', 'done')
@@ -5070,7 +5070,7 @@ class WorkplaceManagement(AppCase):
         self.assertIn('Alpha Team has no results yet.', home)
         self.assertIn(f'href="/analysis/{one}/analytics"', home, 'no messages yet: New Analysis opens the Analytics page')
         top = home.split('</header>', 1)[0]
-        self.assertNotIn('Add an environment', top, 'once an environment exists the + button is gone from the top bar; adding sits on the Organization page')
+        self.assertNotIn('Add an environment', top, 'once a community exists the + button is gone from the top bar; adding sits on the Organization page')
         self.assertNotIn('Create an environment', top)
         two = self.with_chat(name='Beta Crew')
         home = self.client.get('/').text
@@ -5105,8 +5105,11 @@ class WorkplaceManagement(AppCase):
         for path in (f'/analysis/{first}/workspace', f'/analysis/{first}/analytics', f'/analysis/{first}/check/3', '/dashboard'):
             page = self.client.get(path).text
             top = page.split('</header>', 1)[0]
+            self.assertNotIn('Results dashboard', top, path)                              # the top bar keeps only the menu and the community picker
+            self.assertIn('>All environments</option>', top, path)
+            self.assertIn(f'<option value="{second}">Side Tab Two</option>', top, path)
+            self.assertNotIn('Never Finished', top, 'a community that was never set up is not listed')
             self.assertNotIn('Results dashboard', top, path)                              # the top bar has no picker: the environments are listed in the side menu
-            self.assertNotIn('<select', top.split('<header', 1)[1], path)
             listed = page.split('id="gi-org" hidden>', 1)[1].split('</div>', 1)[0]           # folded until asked
             self.assertIn(f'href="/?w={second}"><span>Side Tab Two</span>', listed, path)
             self.assertNotIn('Never Finished', listed, 'a community that was never set up is not listed')

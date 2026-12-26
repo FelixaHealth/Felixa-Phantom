@@ -1,16 +1,21 @@
-<ul class="cm-list">
+{% from "_look.html" import chip, picker %}{% import "_envset.html" as envset with context %}<ul class="cm-list">
 {% for c in cards %}{% set p = communities.get(c.platform) if c.platform else none %}
-<li><details class="cm-d{% if cur and cur.id == c.aid %} on{% endif %}"><summary class="cm-row{% if cur and cur.id == c.aid %} on{% endif %}" aria-label="{{ c.name }}">
-{{ pf_tile(c.platform, 60) }}
-<b class="cm-name">{{ c.name }}</b>
+<li><details class="cm-d{% if cur and cur.id == c.aid %} on{% endif %}"{% if request.query_params.get('open') == c.aid|string %} open{% endif %}><summary class="cm-row{% if cur and cur.id == c.aid %} on{% endif %}" aria-label="{{ c.name }}">
+{% set own = (c.icon and c.icon != 'building') or (c.color and c.color != look_colors[0]) %}<span class="cm-ed cm-av" data-look="look-{{ c.aid }}">{% if own %}{{ chip(c.icon, c.color) }}{% else %}{{ pf_tile(c.platform, 60) }}{% endif %}</span>
+<b class="cm-name cm-ed" data-look="look-{{ c.aid }}">{{ c.name }}</b>
 {% if c.connection == 'live' %}<span class="cm-pill live">{{ lu('radio', 22) }}Live (API)</span>{% else %}<span class="cm-pill">{{ lu('cloud-upload', 22) }}Upload</span>{% endif %}
 <span class="cm-n m1" title="Members">{{ lu('users', 26) }}<b>{{ c.members if c.members is not none else '–' }}</b><i>Members</i></span>
 <span class="cm-n m2" title="Messages">{{ lu('message-circle', 26) }}<b>{{ '{:,}'.format(c.messages) }}</b><i>Messages</i></span>
 <span class="cm-go">{{ lu('chevron-right', 26) }}</span>
 </summary>
-{% set i = c.info %}{% if i %}<div class="cm-panel"><section class="hcard wp-org"><h2>{{ c.name }}</h2><p class="wp-sub">{{ i.sub or 'No details yet' }}</p><dl class="wp-rows"><div><dt>{{ lu('users', 18) }}<span>People</span></dt><dd>{{ i.people or 'Not set' }}</dd></div>{% if i.tz %}<div><dt>{{ lu('clock', 18) }}<span>Time zone</span></dt><dd>{{ i.tz }}</dd></div>{% endif %}{% if i.owner %}<div><dt>{{ lu('user', 18) }}<span>Looked after by</span></dt><dd>{{ i.owner }}</dd></div>{% endif %}</dl><a class="wp-edit" href="/analysis/{{ c.aid }}/workspace#edit" data-act="pencil">Edit details</a> <a class="wp-edit wp-folder" href="/database?open={{ c.aid }}" data-act="folder">Open folder</a><form class="wp-rm" method="post" action="/analysis/{{ c.aid }}/delete" data-confirm="Remove {{ c.name }}? All its messages, results and earlier checks are deleted for good."><button class="dbx-minus dbx-minus-row wp-rm-b" aria-label="Remove {{ c.name }}" data-act="minus">Remove environment</button></form></section>
-<div class="wp-side"><section class="hcard wp-goals"><div class="hc-top"><span class="hc-ic">{{ lu('target', 22) }}</span><h2>Goals</h2><span class="ev-chip">{{ i.goals|length if i.goals else 'Not set' }}</span></div>{% if i.goals %}<ul>{% for g in i.goals %}<li>{{ g }}</li>{% endfor %}</ul>{% else %}<p class="hc-none-l">No goals yet.</p>{% endif %}</section>
+{% set i = c.info %}{% if i %}<div class="cm-panel"><section class="hcard wp-org"><dl class="wp-rows"><div><dt>{{ lu('users', 18) }}<span>People</span></dt><dd>{{ i.people or 'Not set' }}</dd></div>{% if i.tz %}<div><dt>{{ lu('clock', 18) }}<span>Time zone</span></dt><dd>{{ i.tz }}</dd></div>{% endif %}{% if i.owner %}<div><dt>{{ lu('user', 18) }}<span>Looked after by</span></dt><dd>{{ i.owner }}</dd></div>{% endif %}</dl>{{ envset.rows(c.aid, 'organization') }}<a class="wp-edit" href="/analysis/{{ c.aid }}/policies" data-act="shield">Policies</a></section>
+<div class="wp-side"><section class="hcard wp-goals"><div class="hc-top"><span class="hc-ic">{{ lu('target', 22) }}</span><h2>Goals</h2>{% if not i.goals %}<span class="ev-chip">Not set</span>{% endif %}</div>{% if i.goals %}<ul>{% for g in i.goals %}<li>{{ g|shown_goal }}</li>{% endfor %}</ul>{% endif %}</section>
 <a class="hcard wp-latest" href="{{ '/analysis/%d/results'|format(c.aid) if i.done else '/analysis/%d/check/1'|format(c.aid) }}"><span class="hc-ic big">{{ lu('chart-column', 26) }}</span><div><h2>Latest Analysis</h2><small>{{ i.when or 'Nothing analysed yet' }}</small></div><span class="chip-lvl {{ 'tone-good' if i.done else 'tone-warn' }}">{% if i.done %}Completed{% else %}Not run{% endif %}</span></a></div></div>{% endif %}
-</details></li>
+<dialog class="wp-dialog" id="look-{{ c.aid }}" aria-label="Name, icon and colour"><form method="post" action="/analysis/{{ c.aid }}/look" class="set-form"><input type="hidden" name="back" value="organization">
+<label class="field">Name<input name="name" value="{{ c.name }}" required maxlength="200"></label>{{ picker(c.icon, c.color) }}
+<div class="wd-act"><button type="button" class="btn" data-close data-act="x">Cancel</button><button data-act="save" class="btn primary">Save</button></div></form></dialog>
+</details>
+<div class="cm-tools"><a class="cm-tb" href="/database?open={{ c.aid }}" aria-label="Open the folder of {{ c.name }}" title="Folder">{{ lu('folder', 16) }}</a><a class="cm-tb" href="/analysis/{{ c.aid }}/setup/1" aria-label="Edit {{ c.name }}" title="Edit">{{ lu('pencil', 16) }}</a>
+<details class="cm-x"><summary class="cm-tb del" aria-label="Remove {{ c.name }}" title="Remove">{{ lu('minus', 16) }}</summary><form method="post" action="/analysis/{{ c.aid }}/delete" class="cm-ask"><span title="All its messages, results and earlier checks are deleted for good.">Delete it all?</span><button class="cm-tb go" aria-label="Yes, remove {{ c.name }} and delete its messages and results" title="Yes, remove">{{ lu('check', 16) }}</button></form></details></div></li>
 {% endfor %}
 </ul>

@@ -21,9 +21,9 @@ _UIDS = itertools.count(1)
 # ---- assets ------------------------------------------------------------------------
 CSS = """
 .vc{--vc-surface:var(--panel,#fff);--vc-ink:var(--ink,#0b0b0b);--vc-ink2:#52514e;--vc-muted:#898781;--vc-grid:#e1e0d9;--vc-axis:#c3c2b7;
---vc-series1:#1f66bf;--vc-pos:#1f66bf;--vc-neu:#898781;--vc-neg:#c93838;--vc-good:#0ca30c;--vc-warn:#fab219;--vc-serious:#ec835a;--vc-crit:#d03b3b;
---vc-on-fill:#fff;--vc-on-neu:#0b0b0b;--vc-on-warn:#0b0b0b;--vc-tile:#f4f4f1;--vc-soft:#fff0e0;--vc-rule:var(--line,#dfe3e8)}
-@media screen{[data-theme="dark"] .vc{--vc-surface:#1a1a19;--vc-ink:#f0efec;--vc-ink2:#c3c2b7;--vc-grid:#2c2c2a;--vc-axis:#383835;--vc-series1:#3987e5;--vc-pos:#3987e5;
+--vc-series1:#1f7a3a;--vc-pos:#1f7a3a;--vc-neu:#898781;--vc-neg:#c93838;--vc-good:#0ca30c;--vc-warn:#fab219;--vc-serious:#ec835a;--vc-crit:#d03b3b;
+--vc-on-fill:#fff;--vc-on-neu:#0b0b0b;--vc-on-warn:#0b0b0b;--vc-tile:#f4f4f1;--vc-soft:#fff0e0;--vc-rule:var(--line,#dfe3da)}
+@media screen{[data-theme="dark"] .vc{--vc-surface:#1a1a19;--vc-ink:#f0efec;--vc-ink2:#c3c2b7;--vc-grid:#2c2c2a;--vc-axis:#383835;--vc-series1:#4cc27f;--vc-pos:#4cc27f;
 --vc-neu:#c3c2b7;--vc-neg:#e66767;--vc-on-neu:#0b0b0b;--vc-tile:#242423;--vc-soft:#33200f;--vc-rule:#383835}}
 .vc h3{margin:40px 0 4px;font-size:22px}.vc h4{margin:24px 0 4px;font-size:18px}
 .vc .vc-hero{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:36px;align-items:center;margin:28px 0 8px}
@@ -195,7 +195,7 @@ def _sev_role(severity: int) -> str:
 
 # ---- sections --------------------------------------------------------------------
 # Printed under the heading of the flagged messages when any of them is a threat or hate speech: the page, the PDF and the alert that points here say the same thing.
-SAFETY_NOTE = "A model can be wrong. If a message describes a real risk to someone, follow your community's safety process or contact local emergency services."
+SAFETY_NOTE = "A model can be wrong. If a message describes a real risk to someone, follow your environment's safety process or contact local emergency services."
 SAFETY_TYPES = ('threat', 'hate_speech')
 
 
@@ -227,12 +227,12 @@ FORECAST_HEAD = '<h3>Behaviour forecast and recommendations</h3>'
 
 def _forecast_html(fc) -> str:
     bar = _fig(lambda w: charts.forecast_bar(fc['improve'], fc['worsen'], width=w))
-    tab = _table(['Measure', 'Value'], [['Chance the community improves', f'{fc["improve"]}%'],
+    tab = _table(['Measure', 'Value'], [['Chance the environment improves', f'{fc["improve"]}%'],
                                        ['Chance toxicity increases', f'{fc["worsen"]}%'],
                                        ['Confidence', f'{fc["confidence"]} ({fc["n_reports"]} reports)']])
     factors = ''.join(f'<li>{E(f)}</li>' for f in fc['factors'])
     return (_keep(FORECAST_HEAD, '<h4>Probability forecast</h4>',
-                  f'<div class="vc-kpis">{_tile(str(fc["improve"]) + "%", "chance the community improves")}'
+                  f'<div class="vc-kpis">{_tile(str(fc["improve"]) + "%", "chance the environment improves")}'
                   f'{_tile(str(fc["worsen"]) + "%", "chance toxicity increases")}'
                   f'{_tile(fc["confidence"], "confidence, from " + str(fc["n_reports"]) + " reports")}</div>',
                   _info(f'<p class="vc-caveat">{E(fc["caveat"])}</p>'), bar)
@@ -349,7 +349,7 @@ def render_html(vibe: dict | None, *, assets: bool = True, notice: str = '') -> 
     out += [_keep('<h3>Sentiment mix</h3>', _fig(lambda w: charts.sentiment_bar(mix['friendly'], mix['neutral'], mix['unfriendly'], width=w))), sent_tab,
             '<div class="vc-cols">']
     if vibe.get('strengths'):
-        out.append(f'<div class="vc-card"><h3>Community strengths</h3><p>{E(vibe["strengths"])}</p></div>')
+        out.append(f'<div class="vc-card"><h3>Environment strengths</h3><p>{E(vibe["strengths"])}</p></div>')
     if vibe.get('recommendation'):
         out.append(f'<div class="vc-card"><h3>Recommendations</h3><p>{E(vibe["recommendation"])}</p></div>')
     out.append('</div>')
@@ -424,7 +424,7 @@ def pdf_flowables(vibe: dict | None, *, fonts=('Helvetica', 'Helvetica-Bold'), w
     story.append(P(f'Friendly {fmt_int(mix["friendly"])} ({mix["pct"]["friendly"]}%) | Neutral {fmt_int(mix["neutral"])} '
                    f'({mix["pct"]["neutral"]}%) | Unfriendly {fmt_int(mix["unfriendly"])} ({mix["pct"]["unfriendly"]}%)', 'small'))
     if vibe.get('strengths'):
-        story += [P('Community strengths', 'sub'), P(vibe['strengths'])]
+        story += [P('Environment strengths', 'sub'), P(vibe['strengths'])]
     if vibe.get('recommendation'):
         story += [P('Recommendations', 'sub'), P(vibe['recommendation'])]
 
@@ -468,7 +468,7 @@ def pdf_flowables(vibe: dict | None, *, fonts=('Helvetica', 'Helvetica-Bold'), w
             # The heading goes inside the KeepTogether with its bar: reportlab does not keep a paragraph with a container that follows it, so a heading placed
             # before a KeepTogether was left alone at the bottom of a page.
             story += [KeepTogether([P('Behaviour forecast', 'sub'), drawing(charts.forecast_bar(fc['improve'], fc['worsen']))]),
-                      P(f'{fc["improve"]}% chance the community improves | {fc["worsen"]}% chance toxicity increases | '
+                      P(f'{fc["improve"]}% chance the environment improves | {fc["worsen"]}% chance toxicity increases | '
                         f'confidence {fc["confidence"]} ({fc["n_reports"]} reports)'),
                       P(fc['caveat'], 'small')]
             story += [P('- ' + f, 'small') for f in fc['factors']]
