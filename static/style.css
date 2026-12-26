@@ -3590,3 +3590,7 @@ body.app .stage .soon-row>details.more>div{left:auto;right:0;transform:none}}
 
 /* the explanation shares a row: with the chosen timeframe, or after the buttons */
 .tf-head{display:flex;align-items:center;gap:8px}.tf-head>details.more{margin:0 0 0 auto;flex:none}.tf-head>.hr-mode{flex:1;min-width:0}
+/* swipe a recording left to remove it: one row, the button appears at its end */
+.dbx-rec,.live-recs li{touch-action:pan-y}.dbx-rec{display:flex!important;align-items:center;gap:6px}.dbx-rec>a{flex:1;min-width:0}.sw-form{margin:0;flex:none}
+.sw-rm{height:32px;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:#b3392a;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.sw-rm[hidden]{display:none}
+.dbx-rec:has(.sw-rm:not([hidden])) .dbx-rt small,.dbx-rec:has(.sw-rm:not([hidden]))>a>svg{display:none}.dbx-rec:has(.sw-rm:not([hidden])){padding-right:6px}
