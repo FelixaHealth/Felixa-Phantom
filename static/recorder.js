@@ -69,8 +69,32 @@
   }
 
   // ---- step 1: listening --------------------------------------------------------------
+  // ---- a dot per speaker, while listening ------------------------------------------------
+  function dots(count, who) {
+    const row = $('[data-rec-who]');
+    row.hidden = !count;
+    if (!count) { row.textContent = ''; return; }
+    while (row.querySelectorAll('i').length < count) { const d = document.createElement('i'); d.style.background = d.style.color = COLORS[row.querySelectorAll('i').length]; row.insertBefore(d, row.querySelector('span')); }
+    let name = row.querySelector('span'); if (!name) { name = document.createElement('span'); row.appendChild(name); }
+    [...row.querySelectorAll('i')].forEach((d, i) => d.classList.toggle('now', i === who));
+    name.textContent = 'Speaker ' + (who + 1);
+  }
+
+  function follow(take, sound) {
+    if (!window.Worker || !take.ctx.createScriptProcessor) return;
+    try {
+      take.live = new Worker(new URL('whisper/live.js' + new URL(here).search, here), { type: 'module' });
+      take.live.onmessage = (e) => { if (S === take) dots(e.data.count, e.data.who); };
+      take.tap = take.ctx.createScriptProcessor(4096, 1, 1);
+      take.tap.onaudioprocess = (e) => { if (take.since && take.live) take.live.postMessage({ pcm: new Float32Array(e.inputBuffer.getChannelData(0)), rate: take.ctx.sampleRate }); };
+      sound.connect(take.tap); take.tap.connect(take.ctx.destination);
+    } catch (e) { /* no dots on this device; the recording goes on */ }
+  }
+
   function release(take) {
     if (!take) return;
+    if (take.tap) { take.tap.onaudioprocess = null; take.tap.disconnect(); take.tap = null; }
+    if (take.live) { take.live.terminate(); take.live = null; }
     awake(false);
     clearInterval(take.tick);
     if (take.stream) take.stream.getTracks().forEach((t) => t.stop());
@@ -123,7 +147,7 @@
   async function start() {
     drop();
     const take = S = fresh();
-    stage('wait'); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
+    stage('wait'); dots(0); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
     if (!window.PhantomVoice) { blocked('Speech to text does not work in this browser.', 'Close this window and add the recording file with the upload button, or use another browser.'); el.retry.hidden = true; el.pick.hidden = true; return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
     let stream;
@@ -138,7 +162,7 @@
     } catch (e) { release(take); blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
     take.since = performance.now();
     let an = null; const seen = [];
-    try { take.ctx = new AC(); if (take.ctx.resume) take.ctx.resume(); an = take.ctx.createAnalyser(); an.fftSize = 2048; take.ctx.createMediaStreamSource(stream).connect(an); } catch (e) { an = null; }     // the moving line only
+    try { take.ctx = new AC(); if (take.ctx.resume) take.ctx.resume(); an = take.ctx.createAnalyser(); an.fftSize = 2048; const sound = take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take, sound); } catch (e) { an = null; }     // the moving line only
     take.tick = setInterval(() => {
       if (S !== take) return;
       const sec = elapsed(take); time(sec); el.bar.value = sec;
@@ -152,7 +176,7 @@
     awake(true);
     stage('listen'); el.dot.classList.add('on'); el.bar.max = MAX_SECONDS; el.bar.value = 0; el.bar.hidden = false;
     button(el.pause, 'Pause'); el.pause.classList.remove('on'); el.stop.disabled = false;
-    big('\u25cf Listening', 'Up to 60 minutes. Keep this window open. Press Stop and review when you are done.');
+    big('\u25cf Listening', 'Up to 60 minutes. Keep this window open.');
   }
 
   function pause() {
