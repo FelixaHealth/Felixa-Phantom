@@ -1,12 +1,13 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Home{% endblock %}
 {% macro chip(m) %}<span class="chip-lvl tone-{{ m.tone }}">{{ m.chip }}</span>{% endmacro %}
-{% block content %}
-<div class="home{% if cur %} results-hub{% endif %}">
-<div class="home-top">{% if cur %}<div><h1>{{ cur.name }}</h1><p>Your communication health at a glance.</p></div>{% else %}<div><h1>Welcome to Felixa</h1><p>See how people really communicate.</p></div>{% endif %}
+{% block bar %}<div class="home-top">{% if cur %}<div><h1>{{ cur.name }}</h1><p>Your communication health at a glance.</p></div>{% else %}<div><h1>Welcome to Felixa</h1><p>See how people really communicate.</p></div>{% endif %}
 <div class="home-actions">
 <a data-act="plus" class="btn-gold" href="{% if cur %}{{ '/analysis/%d/analytics'|format(cur.id) }}{% else %}/new{% endif %}">{{ icon('plus') }}<span>New Analysis</span></a>
 <a data-act="folder" class="btn-soft" href="{% if cur %}{{ '/analysis/%d/results'|format(cur.id) if cur.has_results else '/analysis/%d/workspace'|format(cur.id) }}{% else %}/new{% endif %}">{{ icon('folder') }}<span>Open Analysis</span></a>
-</div></div>
+</div></div>{% endblock %}
+{% block content %}
+<div class="home{% if cur %} results-hub{% endif %}">
+
 {% if not cur %}
 <section class="hcard home-empty"><h2>See how people really communicate.</h2><p>Describe your community or community once, add messages, and get a clear picture of how healthy the conversation is and what to try next.</p><div class="home-actions"><a data-act="plus" class="btn-gold" href="/new">{{ icon('plus') }}<span>Create your first community</span></a></div></section>
 {% else %}

@@ -147,7 +147,7 @@ class Pages(AppCase):
         a = self.store.create_community('Felixa server', 'discord')
         b = self.store.create_community('Felixa subreddit', 'reddit')
         page = self.client.get('/organization').text
-        for needle in ('Felixa server', 'Felixa subreddit', 'Communities', 'Add community', 'Messages', 'Folders'):
+        for needle in ('Felixa server', 'Felixa subreddit', 'Environments', 'Add environment', 'Messages', 'Folders'):
             self.assertIn(needle, page, needle)
         self.assertIn(f'/analysis/{a}/workspace#edit', page)      # each row opens into its details (the arrow)
         self.assertIn(f'/analysis/{b}/workspace#edit', page)

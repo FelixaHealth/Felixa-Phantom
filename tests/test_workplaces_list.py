@@ -22,7 +22,7 @@ class WorkplacesList(AppCase):
         self.assertEqual(self.client.get('/communities', follow_redirects=False).status_code, 303)       # the rows moved to the organization page
         page = self.client.get('/organization').text
         self.assertIn(f'href="/analysis/{first}/workspace#edit"', page)
-        self.assertIn('Add community', page)
+        self.assertIn('Add environment', page)
         self.assertIn('Upload', page)
         self.assertNotIn('data-share-card', self.client.get(f'/analysis/{first}/results').text)
 

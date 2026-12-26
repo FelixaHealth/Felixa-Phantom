@@ -119,7 +119,7 @@ class SideMenu(AppCase):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
         self.assertNotIn('<span>All results</span>', menu)
-        self.assertEqual(menu.count('class="sx-g sx-grow'), 3)      # Results, Live and Settings fold
+        self.assertEqual(menu.count('class="sx-g sx-grow'), 4)      # Organization, Results, Live and Settings fold
         for label in ('Insights', 'Sensitivity Level', 'About', 'Danger zone', 'Live', 'Connect', 'Radar', 'Predictive analytics', 'Decipher'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertNotIn('<span>Help</span>', menu)
