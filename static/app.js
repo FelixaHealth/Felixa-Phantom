@@ -586,7 +586,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     time: () => { const s = val('period'), a = val('period_start'), b = val('period_end'); return (a && a.value) || (b && b.value) ? 'Custom dates' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     volume: () => { const c = val('volume_custom'), s = val('volume'); const n = c && c.value.trim(); return n && /^\d+$/.test(n) ? Number(n).toLocaleString() + ' messages' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     sens: () => { const r = form.querySelector('input[name=vibe_sensitivity]:checked'); return r && r.nextElementSibling ? r.nextElementSibling.textContent.trim() : ''; },
-    health: () => { const all = form.querySelectorAll('input[name=evaluate]'), on = form.querySelectorAll('input[name=evaluate]:checked'); return on.length + ' of ' + all.length + ' chosen'; },
+    health: () => { form.querySelectorAll('input[name=evaluate]').forEach(c => board.querySelectorAll('[data-m="' + c.value + '"]').forEach(li => { li.hidden = !c.checked; })); return ''; },   // the list of metrics shows what is ticked
     engine: () => { const r = form.querySelector('input[name=engine]:checked'); return r ? r.dataset.name : ''; },
   };
   const isOn = k => k === 'source' ? board.dataset.hasSource === '1' : (board.dataset.ran === '1' || ok.has(k));
@@ -830,4 +830,18 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
     const b = li.querySelector('.sw-rm'); if (!b) return;
     b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => { b.hidden = true; }, 5000);
   }, { passive: true });
+})();
+
+/* Run step: "+" swaps the folder list for a name box; the folder is made when the run starts. */
+(function () {
+  const b = document.querySelector('[data-fold-add]');
+  if (!b) return;
+  const row = b.closest('.an-fold'), name = row.querySelector('input[name=run_folder_name]');
+  b.addEventListener('click', () => {
+    const on = name.hidden;
+    name.hidden = !on; if (!on) name.value = '';
+    row.classList.toggle('naming', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '×' : '+';
+    if (on) name.focus();
+  });
+  name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); name.blur(); } });
 })();

@@ -2810,6 +2810,9 @@ async def analytics_run(request: Request, aid: AnalysisId):
         along = 0
     else:                                               # not asked this time: an earlier "no" is kept
         along = 0 if a['ollama_alongside'] == 0 else None
+    if 'run_folder' in form:                             # where the finished run is filed on the Database page
+        name, pick = str(form.get('run_folder_name', '')).strip(), str(form.get('run_folder', ''))
+        fields['run_folder'] = (store.add_folder(aid, name) if name else int(pick) if pick.isdigit() else 0)
     store.update_analysis(aid, engine=engine or None, cloud_ok=int(sent), ollama_alongside=along, **fields)          # the person's own choice is kept as chosen
     return start_job(aid, 'full' if want_vibe and want_tones else 'vibe' if want_vibe else 'tones')
 
@@ -3131,7 +3134,7 @@ def run_again(aid) -> str:
     """After new messages: starts the check again with the choices already saved, when one was made before. A paid or outside service is never
     sent anything on its own. Returns the sentence that tells the person what happens to the new messages."""
     a = store.get_analysis(aid)
-    later = 'Press Run Analysis to include it in the results.'
+    later = 'Press Go to include it in the results.'
     if not (store.latest_vibe(aid) or analysis.metrics_for(aid)) or store.active_job(aid):
         return later
     gate = licence_gate()
