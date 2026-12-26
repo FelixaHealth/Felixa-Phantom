@@ -2958,3 +2958,16 @@ body.app .vc .vc-lines{margin:4px 0}body.app .vc .vc-lines li{margin:4px 0;gap:8
 .rec-win .rec-act:focus-visible{outline:3px solid #f3d77a;outline-offset:2px}
 
 .rec-win .rec-body{padding:8px;gap:6px}.rec-win .rec-row{gap:6px}
+
+/* while listening the status card is a radar: each voice is a point in its own colour, and it flashes while that person talks */
+.rec-win[data-stage=listen] .rec-mic{display:none}
+.rec-win[data-stage=listen] .rec-heard{display:block;position:relative;order:-1;flex:none;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,transparent 0 21%,#4fd07f55 22% 23%,transparent 24% 45%,#4fd07f55 46% 47%,transparent 48% 69%,#4fd07f88 70% 72%,#0b1a10 73%),#0b1a10;overflow:hidden}
+.rec-win[data-stage=listen] .rec-heard::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#4fd07f99,transparent 70deg);animation:rec-sweep 3s linear infinite}
+.rec-win .rec-heard i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;box-sizing:border-box}
+.rec-win .rec-heard i.now{box-shadow:0 0 0 3px currentColor;transform:none}
+.rec-win.voice .rec-heard i.now{animation:rec-flash .7s ease-in-out infinite alternate}
+.rec-win .rec-heard i:nth-of-type(1){left:50%;top:22%}.rec-win .rec-heard i:nth-of-type(2){left:77%;top:40%}.rec-win .rec-heard i:nth-of-type(3){left:70%;top:72%}.rec-win .rec-heard i:nth-of-type(4){left:30%;top:72%}.rec-win .rec-heard i:nth-of-type(5){left:23%;top:40%}.rec-win .rec-heard i:nth-of-type(6){left:50%;top:50%}
+.rec-win .rec-heard span{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:11px;color:#fff}
+.rec-win.voice[data-stage=listen] .rec-heard{box-shadow:0 0 0 3px rgba(43,157,85,.45)}
+@keyframes rec-sweep{to{transform:rotate(360deg)}}@keyframes rec-flash{from{transform:scale(1);box-shadow:0 0 0 2px currentColor}to{transform:scale(1.5);box-shadow:0 0 14px 6px currentColor}}
+@media(prefers-reduced-motion:reduce){.rec-win[data-stage=listen] .rec-heard::before,.rec-win.voice .rec-heard i.now{animation:none}}

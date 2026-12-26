@@ -72,7 +72,7 @@
   // ---- a dot per speaker, while listening ------------------------------------------------
   function dots(count, who) {
     const row = $('[data-rec-heard]');
-    row.hidden = !count;
+    row.hidden = false;      // while listening this is the radar, with or without a voice on it
     if (!count) { row.textContent = ''; return; }
     while (row.querySelectorAll('i').length < count) { const d = document.createElement('i'); d.style.background = d.style.color = COLORS[row.querySelectorAll('i').length]; row.insertBefore(d, row.querySelector('span')); }
     let name = row.querySelector('span'); if (!name) { name = document.createElement('span'); row.appendChild(name); }
