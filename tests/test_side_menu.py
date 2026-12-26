@@ -120,10 +120,13 @@ class SideMenu(AppCase):
         self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
         self.assertNotIn('<span>All results</span>', menu)
         self.assertEqual(menu.count('class="sx-g sx-grow'), 3)      # Results, Live and Settings fold
-        for label in ('Insights', 'How a new check starts', 'About', 'Danger zone', 'New community', 'Database', 'Live', 'Connect', 'Radar', 'Predictive analytics', 'Decipher'):
+        for label in ('Insights', 'How a new check starts', 'About', 'Danger zone', 'New community', 'Live', 'Connect', 'Radar', 'Predictive analytics', 'Decipher'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertNotIn('<span>Help</span>', menu)
         self.assertNotIn(' +</span>', menu)                     # arrows, not "+"
+        self.assertNotIn('<span>Database</span>', menu)         # Database is a tile on the Organization page
+        self.assertIn('class="orx-db" href="/database"', self.client.get('/organization').text)
+        self.assertNotIn('sx-tag', menu)                        # no "new" or "soon" tags
         self.assertIn('class="orx-db" href="/database"', self.client.get('/organization').text)
         self.assertNotIn('data-theme-switch', menu)             # light and dark sits in the top bar
         top = self.client.get('/').text.split('<header', 1)[1].split('</header>', 1)[0]
