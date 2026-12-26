@@ -4,11 +4,11 @@
 <section class="orx-top" aria-label="{{ org.name or 'Organization' }}">
 <button type="button" class="orx-av" data-dialog="org-look" aria-label="Change the organization's name, logo, icon and colour" title="Change the organization's name, logo, icon and colour">{% if org.logo %}<img src="{{ org.logo }}" alt="" width="96" height="96">{% else %}<span class="orx-ic" style="background:{{ org.color }}">{{ icon(org.icon) }}</span>{% endif %}</button>
 <div class="orx-th"><h1>{{ org.name or 'Your organization' }}</h1>
-<ul class="orx-st"><li>{{ lu('users', 38) }}<b>{{ cards|length }}</b><span>Communities</span></li><li>{{ lu('message-circle', 38) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>Messages</span></li><li>{{ lu('folder', 38) }}<b>{{ total_folders }}</b><span>Folders</span></li></ul></div>
+<ul class="orx-st"><li>{{ lu('users', 38) }}<b>{{ cards|length }}</b><span>Environments</span></li><li>{{ lu('message-circle', 38) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>Messages</span></li><li>{{ lu('folder', 38) }}<b>{{ total_folders }}</b><span>Folders</span></li></ul></div>
 <a class="orx-db" href="/database" aria-label="Database" title="Database">{{ lu('database', 20) }}</a>
 </section>
 <section class="orx-card" aria-labelledby="orx-c">
-<div class="orx-h"><h2 id="orx-c">{{ lu('users', 40) }}<span>Communities</span></h2><a class="orx-btn orx-plus" href="/communities/new" aria-label="Add community" title="Add community">{{ lu('plus', 26) }}</a></div>
+<div class="orx-h"><h2 id="orx-c">{{ lu('users', 40) }}<span>Environments</span></h2><a class="orx-btn orx-plus" href="/communities/new" aria-label="Add environment" title="Add environment">{{ lu('plus', 26) }}</a></div>
 {% if cards %}{% include "_cm_rows.html" %}{% endif %}
 </section>
 {% if members_on() %}<section class="orx-card om" data-orgmem aria-labelledby="orx-m">

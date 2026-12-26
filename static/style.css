@@ -2900,3 +2900,97 @@ html body .dcp h1{color:#fff;margin:6px 0 8px;font-size:30px;line-height:1.15}ht
 .stage.orx .orx-card.om .om-list{gap:8px!important;margin:0!important;padding:0!important;display:grid}
 .stage.orx .orx-card.om .om-list .om-row{min-height:0!important;margin:0!important;padding:8px 12px 8px 8px!important;border-radius:18px!important}
 .stage.orx .orx-card.om{margin-top:8px!important}
+/* Settings: a button with its words keeps its own width (the icon-button rules make every .ia a 30px circle) */
+.settings .set-ctl .ia:not(#_):not(#__){width:auto!important;min-width:0!important;max-width:none!important;height:32px!important;padding:0 10px!important;border-radius:8px!important}
+
+/* The results, by the design rules: one row for each thing, each section its own card, no empty space */
+@media screen{
+body.app .results-hub{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+body.app .results-hub>*{margin:0}
+body.app .results-hub .home-row{margin:0;gap:8px}
+body.app .results-hub .home-row.r4,body.app .results-hub .home-row.links{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:0 12px}
+body.app .results-hub .home-row.r4>*,body.app .results-hub .home-row.links>*{margin:0;min-height:44px;padding:4px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;transform:none}
+body.app .results-hub .home-row>:first-child{border-top:0}
+body.app .results-hub a.hcard.module{display:flex;flex-direction:row;align-items:center;gap:8px}
+body.app .results-hub .module .hc-top{flex:1;min-width:0;margin:0;gap:8px}.results-hub .module .hc-top h2{margin:0;font-size:14px;line-height:1.3}
+body.app .results-hub .module .mod-body{display:flex;align-items:center;gap:0;margin:0}
+body.app .results-hub .module .spark{display:none}
+body.app .results-hub .module .mod-val{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0}.results-hub .module .mod-val strong{font-size:18px}
+body.app .results-hub .module .vs{margin:0;font-size:12px;white-space:nowrap}
+@media(max-width:600px){body.app .results-hub .module .vs{font-size:0}body.app .results-hub .module .delta{font-size:12px;padding:2px 7px}}
+body.app .results-hub .ovsec{padding:0;margin:0;border:0;background:none;box-shadow:none}
+body.app .results-hub .ovx-h{margin:0}.results-hub .ovx-h p,.results-hub .og-cmp p{display:none}.results-hub .ovx-h h2{margin:2px 0 6px;font-size:16px}
+body.app .results-hub .og-two{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:0 12px}
+body.app .results-hub a.og-cmp{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:4px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;transform:none}
+body.app .results-hub a.og-cmp:first-child{border-top:0}.results-hub .og-cmp>div{flex:1}.results-hub .og-cmp h3{margin:0;font-size:14px}
+body.app .results-hub .og-cmp-ic{width:28px;height:28px;border-radius:8px}
+body.app .results-hub a.bar-light{display:flex;flex-direction:row;align-items:center;gap:10px}
+body.app .results-hub a.bar-light strong{flex:1;font-size:14px;hyphens:manual}
+body.app .results-hub a.bar-light .bd-count{width:auto;min-width:24px;height:22px;margin:0;padding:0 7px;border-radius:99px;line-height:22px;font-size:12px;text-align:center}
+body.app .results-hub a.bar-light .bd-go{display:inline-flex;margin:0;color:var(--muted)}
+body.app .results-hub .hc-ic{width:28px;height:28px;border-radius:8px;flex:none}
+body.app .results-hub .tones{padding:8px 12px}.results-hub .tones .hc-top{margin:0 0 6px}
+body.app .results-hub .family-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+body.app .results-hub .family-tile{padding:6px 5px;gap:0}.results-hub .family-tile strong{font-size:18px}.results-hub .family-tile small{font-size:10.5px;letter-spacing:-.01em;hyphens:manual;overflow-wrap:anywhere}
+body.app .results-hub .hub-downloads{margin:0;font-size:14px;text-align:right}
+
+/* Vibe Check */
+body.app .vc.panel{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:0;border:0;background:none;box-shadow:none}
+body.app .vc>*{margin:0}
+body.app .vc>.vc-keep,body.app .vc>.vc-card,body.app .vc>.vc-box,body.app .vc>.vc-cols>.vc-card{position:relative;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
+body.app .vc .vc-cols{gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+body.app .vc .eyebrow{display:none}
+body.app .vc h2{margin:0;font-size:21px}.vc h3{scroll-margin-top:16px}
+body.app .vc h3{margin:6px 34px 4px 0;font-size:16px}body.app .vc h4{margin:8px 34px 4px 0;font-size:14px}
+body.app .vc .vc-card p{margin:0;font-size:14px;line-height:1.5}body.app .vc .vc-card h3{margin-top:0}
+body.app .vc .vc-hero{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:4px 0 0}
+body.app .vc .vc-hero>:first-child{display:flex;align-items:baseline;gap:10px}body.app .vc .vc-hero>:last-child{flex:1;min-width:150px}
+body.app .vc .vc-score-num{font-size:40px}body.app .vc .vc-score-den{font-size:16px}body.app .vc .vc-badge{margin:0;font-size:15px}
+body.app .vc .vc-kpis{display:flex;gap:6px;margin:4px 0}
+body.app .vc .vc-kpi{flex:1;min-width:0;padding:6px 8px;border-radius:10px;box-shadow:none}
+body.app .vc .vc-kpi strong{font-size:19px}body.app .vc .vc-kpi span{display:block;font-size:11.5px;line-height:1.3}
+body.app .vc .vc-callout{margin:0;padding:8px 12px;border-radius:0 12px 12px 0;font-size:14px}body.app .vc .vc-callout strong{margin:0;font-size:11.5px}
+body.app .vc .vc-fig{margin:4px 0 0}
+body.app .vc .vc-chart{padding:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none}
+body.app .vc details{margin:0;padding:0;border:0;background:none;box-shadow:none}
+body.app .vc details>summary{margin:0;padding:6px 0;font-size:13px;font-weight:600;border:0;background:none;box-shadow:none;color:var(--link)}
+body.app .vc>details:not(.vc-table){padding:0 12px;background:var(--panel);border:1px solid var(--line2);border-radius:14px}
+body.app .vc>.vc-table{margin:-6px 4px 0}body.app .vc .vc-table>summary{padding:2px 0;font-size:12.5px}
+body.app .vc .vc-kpi{background:var(--panel);border:1px solid var(--line2)}
+body.app .vc details.vc-i{position:absolute;right:10px;top:8px}
+body.app .vc details.vc-i>summary{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid var(--line2);border-radius:50%;list-style:none;color:var(--ink)}
+body.app .vc details.vc-i>summary::-webkit-details-marker{display:none}body.app .vc details.vc-i>summary::before{content:'i'}
+body.app .vc details.vc-i>div{position:absolute;z-index:6;right:0;top:100%;width:min(280px,78vw);padding:10px 12px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);font-size:13px;line-height:1.5}
+body.app .vc details.vc-i p{margin:0 0 6px;font-size:13px}
+body.app .vc .vc-flags{margin:4px 0 0}body.app .vc .vc-flags li{padding:8px 0;gap:2px;font-size:14px}body.app .vc .vc-sev{font-size:13px}body.app .vc .vc-src{font-size:12px}
+body.app .vc .vc-note,body.app .vc .vc-caveat,body.app .vc .vc-trendline{margin:2px 0;font-size:13.5px}
+body.app .vc .vc-lines{margin:4px 0}body.app .vc .vc-lines li{margin:4px 0;gap:8px;font-size:14px;line-height:1.45}
+}
+/* dropdowns as one row of buttons on phones (nothing floats over the page) */
+.pick{display:none}
+@media(max-width:720px){
+  .stage .an-flow .picked{display:none!important}
+  .stage .an-flow .pick{display:flex;gap:5px;width:100%;min-width:0;overflow-x:auto;scrollbar-width:none;margin:0}
+  .stage .an-flow .pick[hidden]{display:none}
+  .stage .an-flow .pick::-webkit-scrollbar{display:none}
+  .stage .an-flow .pick button{flex:1 0 auto;height:36px;min-height:36px;margin:0;padding:0 8px;border:1px solid #d9cdb4;border-radius:9px;background:var(--card);color:var(--ink);font:600 14px/1 inherit;font-family:inherit;white-space:nowrap;box-shadow:none;cursor:pointer}
+  .stage .an-flow .pick button[aria-pressed=true]{background:#2f7d55!important;border-color:#2f7d55!important;color:#fff!important}
+  .stage .an-flow .pick button:disabled{opacity:.4}
+}
+@media(max-width:720px){
+  .stage .au .au-row:first-child{flex-wrap:wrap}
+  .stage .au .au-row:first-child .pick:first-of-type{flex:1 0 100%}
+  .stage .au .au-row:first-child .pick:nth-of-type(2){flex:1 1 0;width:0}
+}
+@media(max-width:720px){.stage .an-flow .pick button{font-size:13px!important}.stage .an-flow .sp-head h3{white-space:nowrap;flex:none}.stage .an-flow .sp-head .pick{flex:1 1 0}}
+
+/* Organization page: small rows and small buttons, and no wide gaps on a computer */
+@media screen{.stage.orx{width:100%;max-width:720px;margin-left:auto!important;margin-right:auto!important}
+.stage.orx .cm-pill{font-size:12px!important;padding:2px 8px!important;min-height:0!important;gap:4px}.stage.orx .cm-pill svg{width:14px!important;height:14px!important}
+.stage.orx summary.cm-row .cm-n b{font-size:15px!important}.stage.orx summary.cm-row .cm-n i{font-size:11px!important}.stage.orx summary.cm-row .cm-n svg{width:18px!important;height:18px!important}
+.stage.orx .orx-card.om .om-av{width:40px!important;height:40px!important}.stage.orx .orx-card.om .om-name{font-size:16px!important}
+.stage.orx .orx-card.om .om-role{min-width:0;font-size:12.5px;padding:3px 10px;gap:5px}.stage.orx .orx-card.om .om-role svg{width:14px;height:14px}
+.stage.orx .orx-card.om .om-st{width:18px;height:18px}.stage.orx .orx-card.om .om-st.on::before{width:12px;height:12px}.stage.orx .orx-card.om .om-st.wait svg{width:18px;height:18px}
+.stage.orx .orx-card.om .om-b{width:30px!important;height:30px!important;min-height:30px!important}.stage.orx .orx-card.om .om-b svg{width:18px;height:18px}
+.stage.orx .orx-plus{width:30px!important;height:30px!important;min-height:30px!important;padding:0!important}.stage.orx .orx-plus svg{width:16px;height:16px}.stage.orx .orx-db{width:32px;height:32px}}
+@media screen and (max-width:700px){.stage.orx .orx-card.om .om-list .om-row{grid-template-columns:auto minmax(0,1fr) auto auto auto!important;grid-template-areas:"a n r s c"!important}.stage.orx .orx-card.om .om-role{justify-self:end}}
