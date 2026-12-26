@@ -12,13 +12,6 @@ env.backends.onnx.wasm.wasmPaths = { mjs: new URL('./ort-wasm-simd-threaded.mjs'
 env.backends.onnx.wasm.numThreads = 1;
 env.backends.onnx.wasm.proxy = false;
 
-const KINDS = [
-  ['Threat', /\b(i( will|'ll) (find|kill|hurt) you|you('re| are) dead|watch your back|you('ll| will) regret|kill yourself|kys)\b/i],
-  ['Insult', /\b(idiots?|stupid|dumb|morons?|loser|trash|garbage|useless|clown|noob|pathetic|worthless|jerk|asshole|bitch|waste of space|nobody likes you|everyone hates you|you('re| are) a joke)\b/i],
-  ['Hostile words', /\b(shut up|get lost|piss off|screw you|fuck you|hate you|fight me|how dare you|you should be ashamed|what('s| is) wrong with you)\b/i],
-  ['Swearing', /\b(fuck(ing)?|bullshit)\b/i],
-];
-const ABOUT_ONESELF = /\b(i'm|i am|i feel)( so| such)?( an?)? (idiot|stupid|dumb|loser|trash|useless|pathetic|worthless)\b/gi;
 const LONGEST = 6, LEAST = 0.8, GAP = 0.6;
 
 let parts = [], have = 0, quiet = 0, floor, waiting = 0, chain = Promise.resolve();
@@ -26,12 +19,15 @@ let levels = [], loudFor = 0, loudSaid = -99, clock = 0;
 let loud = false, paces = [];      // a raised voice since the last words; how fast this conversation usually talks (words a second of voice)
 let tension = 0, sent = 0, sentAt = 0;      // the live line: the same scoring as the report
 function level(v) { tension = v; if (Math.abs(v - sent) >= 0.05 || (!v && sent)) { sent = v; sentAt = clock; postMessage({ level: v }); } }
-const asr = pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', { dtype: 'q8', device: 'wasm' });
+// a computer with room to spare hears with the larger model (fewer misheard words); a phone keeps the small one, and so does anything the larger fails on
+const ROOMY = !/iPhone|iPad|Android|Mobile/.test(navigator.userAgent) && navigator.hardwareConcurrency >= 8;
+const hearer = (name) => pipeline('automatic-speech-recognition', name, { dtype: 'q8', device: 'wasm' });
+let slowly = 0, asr = ROOMY ? hearer('Xenova/whisper-base').catch(() => hearer('Xenova/whisper-tiny')) : hearer('Xenova/whisper-tiny');
 asr.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
 
 // T and T': the mood cools or someone shows irritation, before anyone is attacked. They lift the live line to yellow and never to red.
 const EARLY = /\b(ugh|whatever|seriously|are you kidding|come on|not again|here we go again|forget it|never mind|if you say so|give me a break|you always|you never|i('m| am) (so )?(annoyed|frustrated|upset|angry|fed up|sick of))\b/i;
-export const read = (text) => { const t = text.replace(/’/g, "'").replace(ABOUT_ONESELF, ''); const k = KINDS.find(([, rx]) => rx.test(t)); return k ? k[0] : null; };
+export const read = (text) => { const h = step(0, text, false).hits[0]; return h ? h[0] : null; };      // the report's word lists, so the two never differ
 
 function quick(said, seconds) {
   const n = said.split(/\s+/).filter(Boolean).length;
@@ -43,7 +39,11 @@ function quick(said, seconds) {
 }
 
 async function words(audio, raised, hushed) {
-  const out = await (await asr)(audio, { language: 'english', task: 'transcribe' });
+  const model = await asr, started = performance.now();
+  const out = await model(audio, { language: 'english', task: 'transcribe' });
+  // the larger model must keep up: twice slower than half the speech it reads (and over 2.5 seconds) and the small one takes over
+  const took = (performance.now() - started) / 1000;
+  if (ROOMY && slowly < 2 && took > Math.max(2.5, audio.length / 16000 / 2) && ++slowly === 2) asr = hearer('Xenova/whisper-tiny');
   const said = String(out.text || '').replace(/’/g, "'"), next = step(tension, said, false);
   const speed = quick(said.trim(), audio.length / 16000), fast = speed > 0;
   level(!next.hits.length && !next.calm.length && (EARLY.test(said) || fast) ? Math.max(next.tension, Math.min(4, tension + 1)) : next.tension);
