@@ -1804,7 +1804,7 @@ class Render(unittest.TestCase):
         for chain in figures:
             self.assertTrue(within(chain, 'vc-keep'), 'a chart stands apart from its heading')
         for chain in page.chains:
-            if chain[-1][0] == 'details':
+            if chain[-1][0] == 'details' and 'vc-i' not in chain[-1][1]:          # the small "i" holds a sentence or two, not a table
                 self.assertFalse(within(chain, 'vc-keep'), 'a fold in a block that cannot be split')
 
     def test_the_flagged_trend_note_names_the_rates_when_the_runs_differ_in_size(self):
