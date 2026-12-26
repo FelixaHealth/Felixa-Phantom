@@ -7,7 +7,6 @@
 {% if screen == 'vibe' %}
 {% if vibe_html %}{{ vibe_html|safe }}{% endif %}
 {% elif screen == 'health' %}
-{% include "_health_verdict.html" %}
 {% set only = 'health' %}{% include "_over_time.html" %}
 {% elif screen == 'sentiment' %}
 <nav class="views" aria-label="Views of Sentiment"><a href="?view=overview"{% if sview == 'overview' %} class="on" aria-current="page"{% endif %}>Overview</a><a href="?view=phases"{% if sview == 'phases' %} class="on" aria-current="page"{% endif %}>Escalation &amp; Deescalation</a>{% if measures %}<a href="?view=passive"{% if sview == 'passive' %} class="on" aria-current="page"{% endif %}>Passive-aggressive</a>{% endif %}</nav>
