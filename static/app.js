@@ -760,3 +760,36 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   pick.closest('.wp-pick').classList.add('icon-only');
   document.querySelectorAll('.sx-org .side-link.sub').forEach((a) => { if (a.textContent.trim() === name) a.hidden = true; });
 })();
+/* Phones: a dropdown opens a floating menu over the page, so each one on New analysis shows as one row of buttons instead.
+   The select stays in the page, hidden, and keeps the value: a tap sets it and fires the same events as picking from the menu. */
+(function () {
+  const paint = s => {
+    const host = s.closest('label') && !s.closest('label').textContent.replace([...s.options].map(o => o.text).join(''), '').trim() ? s.closest('label') : s;
+    let row = s.pickRow;
+    if (!row) {
+      row = s.pickRow = document.createElement('div'); row.className = 'pick'; row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', s.getAttribute('aria-label') || s.name || 'Choose');
+      host.classList.add('picked');
+    }
+    if (row.previousElementSibling !== host) host.after(row);
+    if (row.hidden !== host.hidden) row.hidden = host.hidden;
+    const opts = [...s.options].filter(o => !(o.disabled && !o.value)), sig = JSON.stringify([s.value, s.disabled, opts.map(o => [o.value, o.text, o.disabled])]);
+    if (row.dataset.sig === sig) return;
+    row.dataset.sig = sig;
+    row.replaceChildren(...opts.map(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.title = o.text; b.textContent = o.text.replace(/^Last /, '').replace(/ hours$/, ' h').replace(/^All messages \((.+)\)$/, 'All $1').replace(/ messages$/, '').replace(/^All in this period \(about (.+)\)$/, 'All ~$1').replace(/^All sources$/, 'All'); b.disabled = s.disabled || o.disabled;
+      b.setAttribute('aria-pressed', String(o.value === s.value));
+      b.addEventListener('click', () => { if (s.value === o.value) return; s.value = o.value; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); paint(s); });
+      return b;
+    }));
+    const on = row.querySelector('[aria-pressed=true]');
+    if (on && row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  };
+  const scan = () => document.querySelectorAll('.an-flow select').forEach(paint);
+  let waiting = false;
+  const later = () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; scan(); }, 0); } };
+  document.addEventListener('change', later, true);
+  document.addEventListener('click', later, true);
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
+  scan();
+})();
