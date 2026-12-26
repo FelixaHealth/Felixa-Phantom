@@ -54,11 +54,12 @@ def view(args, today=None) -> dict:
         tree = store.folder_tree(w['id'])
         names = {fo['id']: fo['name'] for fo in tree}
         kept = recordings.listing(w['id'])
+        filed = store.run_folders(w['id'])
         for r in kept:
             r['when'] = _day(r['created_at'])
             r['length'] = f"{int(r['seconds'] or 0) // 60}:{int(r['seconds'] or 0) % 60:02d}"
-        folders.append({'recordings': [r for r in kept if r['folder_id'] not in names], 'all_recordings': len(kept), 'subfolders': [{'recordings': [r for r in kept if r['folder_id'] == fo['id']], 'id': fo['id'], 'name': fo['name'], 'icon': fo['icon'], 'color': fo['color'], 'depth': fo['depth'], 'sources': fo['sources'], 'parent': names.get(fo['parent_id']) or w['name']} for fo in tree], 'aid': w['id'], 'name': w['name'], 'platform': (a['platform'] or '') if a else '',
-                        'analytics': [{'when': r['when'], 'iso': r['when'].date().isoformat(), 'created': r.get('created'), 'n': r['n'], 'chosen': r['when'].date() == chosen} for r in mine]})
+        folders.append({'recordings': [r for r in kept if r['folder_id'] not in names], 'all_recordings': len(kept), 'subfolders': [{'recordings': [r for r in kept if r['folder_id'] == fo['id']], 'id': fo['id'], 'name': fo['name'], 'icon': fo['icon'], 'color': fo['color'], 'depth': fo['depth'], 'sources': fo['sources'], 'parent': names.get(fo['parent_id']) or w['name'], 'analytics': [{'when': r['when'], 'iso': r['when'].date().isoformat(), 'created': r.get('created'), 'n': r['n'], 'chosen': r['when'].date() == chosen} for r in mine if filed.get(r.get('created')) == fo['id']]} for fo in tree], 'aid': w['id'], 'name': w['name'], 'platform': (a['platform'] or '') if a else '',
+                        'analytics': [{'when': r['when'], 'iso': r['when'].date().isoformat(), 'created': r.get('created'), 'n': r['n'], 'chosen': r['when'].date() == chosen, 'filed': filed.get(r.get('created')) in names} for r in mine]})
     want = args.get('open', '')
     opened = next((f['aid'] for f in folders if str(f['aid']) == want), None)
     if opened is None and chosen:
