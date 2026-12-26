@@ -807,3 +807,15 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
   const why = b.form.querySelector('.es-why'); why.hidden = !why.hidden; b.setAttribute('aria-expanded', String(!why.hidden));
   const i = why.querySelector('input'); i.required = !why.hidden; if (!why.hidden) i.focus();
 }))();
+/* Engine step: the engines that cannot be picked fold into one row; a tap opens them. */
+(function () {
+  const list = document.querySelector('.an-engs[data-fold]');
+  if (!list) return;
+  const n = list.querySelectorAll('.an-eng input:disabled').length;
+  if (!n) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'an-offrow';
+  const paint = () => { const open = list.classList.contains('all'); b.textContent = 'Not connected · ' + n + (open ? '  ▴' : '  ▾'); b.setAttribute('aria-expanded', String(open)); };
+  b.addEventListener('click', () => { list.classList.toggle('all'); paint(); });
+  list.classList.add('folding'); list.after(b); paint();
+})();
