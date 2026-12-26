@@ -86,7 +86,7 @@
   const beepKey = $('[data-rec-beep]');
   const beepShow = () => { beepKey.classList.toggle('beeping', beeping); beepKey.setAttribute('aria-pressed', String(beeping)); button(beepKey, beeping ? 'Beep on' : 'Beep off'); };
   function beep(take) {
-    if (!beeping || !take.ctx) return;
+    if (!beeping || !take.ctx || take.tension >= 5 || performance.now() < (take.calmUntil || 0)) return;
     const at = take.ctx.currentTime, osc = take.ctx.createOscillator(), vol = take.ctx.createGain();
     osc.frequency.value = 880; vol.gain.setValueAtTime(0.25, at); vol.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
     osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.25);
@@ -102,13 +102,52 @@
   }
   function calm() { win.classList.remove('alert'); }
 
+  // ---- the live tension line under the radar. Green: calm. Yellow: tension building (T, T', a first attack). Red: heated, and time to slow down ----
+  const BANDS = [[5, 'Heated', '#c0392b'], [0.8, 'Building', '#e2ac00'], [0, 'Calm', '#2f8f57']], band = (n) => BANDS.find((b) => n >= b[0]);
+  // a soft low tone at each turn of the breath: rising to breathe in (4 seconds), falling to breathe out (6 seconds)
+  function breath(take, from, to) {
+    if (!beeping || !take.ctx) return;
+    const at = take.ctx.currentTime, osc = take.ctx.createOscillator(), vol = take.ctx.createGain();
+    osc.frequency.setValueAtTime(from, at); osc.frequency.linearRampToValueAtTime(to, at + 0.8);
+    vol.gain.setValueAtTime(0.001, at); vol.gain.linearRampToValueAtTime(0.14, at + 0.3); vol.gain.exponentialRampToValueAtTime(0.001, at + 0.9);
+    osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
+    take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
+  }
+  function tensionLine(take, ROW) {
+    let box = win.querySelector('.rec-heat');
+    if (!box) {
+      box = document.createElement('div'); box.className = 'rec-heat';
+      box.innerHTML = '<b class="rec-level" role="status"><\u002fb><div class="rec-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas>';
+      ROW.after(box);
+    }
+    box.hidden = !take.heatOn; if (box.hidden) { delete win.dataset.level; return; }
+    const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
+    if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
+    // heated opens half a minute of paced breathing, so it outlasts the pause that follows the shouting
+    if (take.since && v >= 5) { if (!take.calmFrom || now > take.calmUntil) { take.calmFrom = now; take.half = null; } take.calmUntil = now + 30000; }
+    const slow = !!take.since && now < (take.calmUntil || 0), label = box.querySelector('.rec-level'), palm = box.querySelector('.rec-calm');
+    label.hidden = slow; palm.hidden = !slow; label.textContent = word; label.dataset.at = word;
+    if (slow) {
+      const inward = (now - take.calmFrom) % 10000 < 4000;
+      if (take.half !== inward) { take.half = inward; palm.querySelector('b').textContent = inward ? 'Slow down \u00b7 breathe in' : 'Slow down \u00b7 breathe out'; breath(take, inward ? 262 : 392, inward ? 392 : 262); }
+    }
+    win.dataset.level = slow ? 'heated' : word.toLowerCase();
+    const c = box.querySelector('canvas'), g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = c.clientHeight * 2 || 80, y = (n) => h - 4 - (n / 10) * (h - 8);
+    g.lineWidth = 2;
+    [[0.8, 'rgba(226,172,0,.45)'], [5, 'rgba(192,57,43,.4)']].forEach(([n, col]) => { g.strokeStyle = col; g.beginPath(); g.moveTo(0, y(n)); g.lineTo(w, y(n)); g.stroke(); });
+    const past = take.levels.concat(v), dx = w / 120;
+    g.lineWidth = 6; g.lineCap = 'round';
+    past.forEach((n, i) => { if (!i) return; const x = w - (past.length - 1 - i) * dx; g.strokeStyle = band(n)[2]; g.beginPath(); g.moveTo(x - dx, y(past[i - 1])); g.lineTo(x, y(n)); g.stroke(); });
+    box.dataset.ink = ink;
+  }
+
   function follow(take, sound) {
     if (!window.Worker || !take.ctx.createScriptProcessor) return;
     try {
       take.live = new Worker(new URL('whisper/live.js' + new URL(here).search, here), { type: 'module' });
       take.live.onmessage = (e) => { if (S === take) dots(e.data.count, e.data.who); };
       take.heat = new Worker(new URL('whisper/alert.js' + new URL(here).search, here), { type: 'module' });
-      take.heat.onmessage = (e) => { if (S === take && e.data.kind) alarm(take, e.data.kind); };
+      take.heat.onmessage = (e) => { if (S !== take) return; if (e.data.ready) { take.heatOn = true; take.levels = []; } if (typeof e.data.level === 'number') take.tension = e.data.level; if (e.data.kind) alarm(take, e.data.kind); };
       take.tap = take.ctx.createScriptProcessor(4096, 1, 1);
       take.tap.onaudioprocess = (e) => { if (!take.since || !take.live || performance.now() < (take.deaf || 0)) return;
         const msg = { pcm: new Float32Array(e.inputBuffer.getChannelData(0)), rate: take.ctx.sampleRate };
@@ -176,6 +215,7 @@
   async function start() {
     drop();
     const take = S = fresh();
+    const old = win.querySelector('.rec-heat'); if (old) old.hidden = true;
     stage('wait'); dots(0); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
     if (!window.PhantomVoice) { blocked('Speech to text does not work in this browser.', 'Close this window and add the recording file with the upload button, or use another browser.'); el.retry.hidden = true; el.pick.hidden = true; return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
@@ -202,6 +242,7 @@
         if (!hot) calm();
         if (!hot && el.state.textContent !== said) el.state.textContent = said;
       }
+      tensionLine(take, $('[data-rec-heard]'));
       if (sec >= MAX_SECONDS) stopRecording();
     }, 200);
     awake(true);
