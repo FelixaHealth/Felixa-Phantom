@@ -3049,3 +3049,6 @@ html[data-theme="dark"] body.app .award.award-clear{background:var(--tile)}}
 .rec-win .rec-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rec-win .rec-act{justify-content:center;width:46px;height:36px;padding:0}
 .rec-win .rec-ib,.rec-win .rec-ib svg{width:18px;height:18px}
+
+/* no language or quality pickers in the recording window: it follows the saved choice (English and the device default until one is saved) */
+.rec-win .rec-flt{display:none!important}
