@@ -42,7 +42,12 @@ GOAL_OPTIONS = ['Is my community healthy?', 'Why are people leaving?', 'Why did 
 OTHER = 'Other'
 MAX_TEXT = 120
 
-SETUP_STEPS = [(1, 'Environment'), (2, 'Community'), (3, 'Area'), (4, 'Chat'), (5, 'You'), (6, 'Goals')]
+def shown_goal(goal):
+    """A goal as the pages word it. The stored text stays as it was: the analysis reads it."""
+    return 'Is my environment healthy?' if goal == 'Is my community healthy?' else goal
+
+
+SETUP_STEPS = [(1, 'Kind'), (2, 'Environment'), (3, 'Area'), (4, 'Chat'), (5, 'You'), (6, 'Goals')]
 CHECK_STEPS = [(1, 'Upload'), (2, 'Volume'), (3, 'Privacy'), (4, 'Time frame'), (5, 'Sensitivity'), (6, 'Engine')]
 
 VOLUMES = [100, 300, 1000, 3000]                 # the presets; "all of them" and a number the person types are always offered too
@@ -51,7 +56,7 @@ DEFAULT_VOLUME = 300
 
 SENSITIVITY_HELP = {
     'low': 'Treats banter and strong language as normal. Fits adult and gaming communities.',
-    'medium': 'A balanced bar for most communities and communities.',
+    'medium': 'A balanced bar for most environments.',
     'high': 'Flags any rude or negative tone. Fits children, families and formal settings.',
 }
 

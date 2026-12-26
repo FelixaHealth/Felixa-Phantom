@@ -1,6 +1,6 @@
 {# The side bar: New analytics and its steps, always open inside a workplace (or the steps of setting one up). `rail` = {'steps': [...], 'foot': {...} or None, 'setup': bool}. #}
 {% from "_icons.html" import icon %}
-{% if rail.steps %}<div class="rail-col"><nav class="rail rail-steps" aria-label="{{ 'Set up steps' if rail.setup else 'New analytics steps' }}"><h2 class="rail-title">{{ 'Set up your community' if rail.setup else 'New analytics' }}</h2><ol>
+{% if rail.steps %}<div class="rail-col"><nav class="rail rail-steps" aria-label="{{ 'Set up steps' if rail.setup else 'New analytics steps' }}"><h2 class="rail-title">{{ 'Set up your environment' if rail.setup else 'New analytics' }}</h2><ol>
 {% for it in rail.steps %}<li><a class="rail-item{% if it.state == 'on' %} on{% elif it.state == 'done' %} done{% endif %}" href="{{ it.href }}"{% if it.state == 'on' %} aria-current="step"{% endif %}><b>{% if it.icon %}{{ icon(it.icon) }}{% elif it.state == 'done' %}{{ icon('check') }}{% else %}{{ it.num }}{% endif %}</b><span>{{ it.label }}</span></a></li>
 {% endfor %}</ol>
 {% if rail.foot %}<div class="rail-rule"></div>

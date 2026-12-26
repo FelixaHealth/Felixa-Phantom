@@ -198,7 +198,8 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'), ('ollama_alongside', 'INTEGER'),
-                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('skip_sources', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'"), ('age_group', 'TEXT'), ('env_type', 'TEXT'), ('sens_reason', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('skip_sources', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'"), ('age_group', 'TEXT'), ('env_type', 'TEXT'), ('sens_reason', 'TEXT'),
+                              ('policies_json', 'TEXT'), ('setup_json', 'TEXT'), ('research_json', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
                  'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
 
@@ -703,7 +704,7 @@ def search_messages(text, limit=40) -> list:
     with db() as c:
         rows = c.execute("SELECT cu.analysis_id, a.person_name, cu.text, cu.timestamp FROM communication_units cu JOIN analyses a ON a.id=cu.analysis_id "
                          "WHERE a.status != 'draft' AND cu.text LIKE ? ESCAPE '\\' ORDER BY cu.analysis_id DESC, cu.id LIMIT ?", (like, limit)).fetchall()
-    return [{'analysis_id': r['analysis_id'], 'workplace': r['person_name'] or 'Community', 'text': r['text'], 'timestamp': r['timestamp'] or ''} for r in rows]
+    return [{'analysis_id': r['analysis_id'], 'workplace': r['person_name'] or 'Environment', 'text': r['text'], 'timestamp': r['timestamp'] or ''} for r in rows]
 
 
 def delete_everything() -> tuple:
@@ -1086,13 +1087,20 @@ def measure_history(aid) -> list:
 
 # ---- names, icons, colours and folders ---------------------------------------------------
 ICONS = ('building', 'users', 'chat', 'folder', 'heart', 'shield', 'award', 'spark', 'home', 'target', 'chart', 'layers')
-COLORS = ('#242e22', '#4a6b45', '#2d6cdf', '#7c4dbd', '#c2410c', '#b91c1c', '#b7791f', '#0e7490')
+COLORS = ('#242e22', '#4a6b45', '#1f7a3a', '#7a5230', '#c2410c', '#b91c1c', '#b7791f', '#6b6b5c')
+# Blue, purple and teal are no longer offered. A value saved before is still accepted and kept; the pages show the colour on the right.
+RETIRED_COLORS = {'#2d6cdf': '#1f7a3a', '#7c4dbd': '#7a5230', '#0e7490': '#6b6b5c'}
 MAX_DEPTH = 4
+
+
+def shown_color(color):
+    """The colour a saved value is drawn in: a retired one as its replacement."""
+    return RETIRED_COLORS.get(color, color)
 
 
 def look(icon, color, default_icon='building'):
     """An icon and a colour as picked on a form: only the ones on offer are kept, anything else falls back to the default."""
-    return (icon if icon in ICONS else default_icon), (color if color in COLORS else COLORS[0])
+    return (icon if icon in ICONS else default_icon), (color if color in COLORS or color in RETIRED_COLORS else COLORS[0])
 
 
 def org_name() -> str:

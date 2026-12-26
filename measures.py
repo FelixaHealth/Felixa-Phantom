@@ -563,9 +563,9 @@ def compare(cur, prev) -> dict | None:
         return None
     out = {'previous': prev, 'comparable': True, 'why': '', 'changes': {}}
     if _model_key(cur) != _model_key(prev):
-        out.update(comparable=False, why='Your last check used a different model, so part of the change may come from the model and not from the community.')
+        out.update(comparable=False, why='Your last check used a different model, so part of the change may come from the model and not from the environment.')
     elif (cur.get('sensitivity') or '') != (prev.get('sensitivity') or ''):
-        out.update(comparable=False, why='Your last check used a different sensitivity, so part of the change may come from the setting and not from the community.')
+        out.update(comparable=False, why='Your last check used a different sensitivity, so part of the change may come from the setting and not from the environment.')
     elif min(cur['n'], prev['n']) < MIN_VERDICT:
         out.update(comparable=False, why=f'One of the two checks rated fewer than {MIN_VERDICT} messages, which is too few to call a change.')
     elif max(cur['n'], prev['n']) > COMPARE_RATIO * min(cur['n'], prev['n']):
@@ -697,7 +697,7 @@ def alerts(m, vibe=None, comparison=None, cov=None) -> tuple:
                 where = ('It is quoted' if single else 'They are quoted') + ' under Flagged messages.'
             else:
                 where = f'{sf["quoted"]:,} of them {"is" if sf["quoted"] == 1 else "are"} quoted under Flagged messages. The rest were counted, not quoted.'
-            safety = ("A model can mistake jokes, quotes and game talk for threats. If a message describes a real risk to someone, follow your community's safety process "
+            safety = ("A model can mistake jokes, quotes and game talk for threats. If a message describes a real risk to someone, follow your environment's safety process "
                       'or contact local emergency services.')
             if threat:
                 step = (('Read the quoted messages in their context first. ' if sf['quoted'] else 'Vibe Check counted these but did not quote them. ') + safety

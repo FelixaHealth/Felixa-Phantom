@@ -10,7 +10,7 @@ Form choices (dataviz method):
   toxicity types, forecast  ranked bars / 2-part segmented bar
   score and flagged trend   line, 2px, one series, no legend
   sentiment trend           stacked columns over time, legend of names
-Colour: friendly / neutral / unfriendly use the documented blue / gray / red diverging pair
+Colour: friendly / neutral / unfriendly use the documented green / gray / red diverging pair
 (checked with the palette validator). Every colour is a named role, so a host can re-theme
 through CSS variables (--vc-<role>) and dark mode needs no code change.
 """
@@ -33,20 +33,20 @@ ROLES = {
     'light': {
         'surface': '#ffffff', 'ink': '#0b0b0b', 'ink2': '#52514e', 'muted': '#898781',
         'grid': '#e1e0d9', 'axis': '#c3c2b7',
-        'series1': '#1f66bf', 'pos': '#1f66bf', 'neu': '#898781', 'neg': '#c93838',
+        'series1': '#1f7a3a', 'pos': '#1f7a3a', 'neu': '#898781', 'neg': '#c93838',
         'good': '#0ca30c', 'warn': '#fab219', 'serious': '#ec835a', 'crit': '#d03b3b', 'black': '#000000', 'green': '#2e9e5b',
         'on-fill': '#ffffff', 'on-neu': '#0b0b0b', 'on-warn': '#0b0b0b',
-        'cat1': '#0072B2', 'cat2': '#E69F00', 'cat3': '#009E73', 'cat4': '#D55E00', 'cat5': '#CC79A7', 'cat6': '#56B4E9',      # one colour per workplace on the dashboard (colour-blind safe)
+        'cat1': '#1f7a3a', 'cat2': '#E69F00', 'cat3': '#7a5230', 'cat4': '#D55E00', 'cat5': '#8a9a5b', 'cat6': '#6b6b5c',      # one colour per workplace on the dashboard (colour-blind safe)
         'forest': '#0b4a2f', 'gold': '#e8a21b', 'heat1': '#fde9a8', 'heat2': '#fbc65a', 'heat3': '#f59a3b', 'heat4': '#e8643a', 'heat5': '#c92c2c',      # the Track tab: a gradual colour from pale yellow to deep red
         'calm1': '#d7f0e2', 'calm2': '#a6dcbd', 'calm3': '#68c496', 'calm4': '#2fa56d', 'calm5': '#13804e',      # and from pale to deep green
     },
     'dark': {
         'surface': '#1a1a19', 'ink': '#f0efec', 'ink2': '#c3c2b7', 'muted': '#898781',
         'grid': '#2c2c2a', 'axis': '#383835',
-        'series1': '#3987e5', 'pos': '#3987e5', 'neu': '#c3c2b7', 'neg': '#e66767',
+        'series1': '#4cc27f', 'pos': '#4cc27f', 'neu': '#c3c2b7', 'neg': '#e66767',
         'good': '#0ca30c', 'warn': '#fab219', 'serious': '#ec835a', 'crit': '#d03b3b', 'black': '#e8e8e8', 'green': '#4cc27f',
         'on-fill': '#ffffff', 'on-neu': '#0b0b0b', 'on-warn': '#0b0b0b',
-        'cat1': '#56A8E8', 'cat2': '#F0B429', 'cat3': '#2FC197', 'cat4': '#EF7A3A', 'cat5': '#E39BC4', 'cat6': '#7CC4F0',
+        'cat1': '#6fd08e', 'cat2': '#F0B429', 'cat3': '#c99a6a', 'cat4': '#EF7A3A', 'cat5': '#c3d17e', 'cat6': '#b0ad9a',
         'forest': '#6fd08e', 'gold': '#f0b429', 'heat1': '#6b5a22', 'heat2': '#a8832c', 'heat3': '#e0933a', 'heat4': '#ec6a45', 'heat5': '#f26a6a',
         'calm1': '#274d3b', 'calm2': '#2f7556', 'calm3': '#3f9a73', 'calm4': '#62c492', 'calm5': '#94e2b8',
     },

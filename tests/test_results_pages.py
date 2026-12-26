@@ -224,7 +224,7 @@ class Questions(AppCase):
             page = self.client.get(f'/analysis/{aid}/{path}').text
             block = page.split('id="answers"', 1)[1].split('</section>', 1)[0]
             for q in self.GOALS + ['Do newcomers feel welcome?']:
-                self.assertIn(f'<h3>{q}</h3>', block, (path, q))
+                self.assertIn(f'<h3>{q.replace("my community", "my environment")}</h3>', block, (path, q))
             self.assertEqual(block.count('<article class="answer">'), 6, path)
             self.assertIn('cannot say, because they hold no revenue figures', block)
             self.assertNotIn('messages messages', block)

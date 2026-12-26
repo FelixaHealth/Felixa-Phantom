@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}{{ product }} — {{ rec.name }}{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage rcd">
-<p class="rcd-back"><a data-act="back" href="/database?open={{ a.id }}">{{ lu('chevron-left', 18) }}{{ a.person_name or 'Community' }} folder</a></p>
+<p class="rcd-back"><a data-act="back" href="/database?open={{ a.id }}">{{ lu('chevron-left', 18) }}{{ a.person_name or 'Environment' }} folder</a></p>
 <section class="rcd-card">
 <h1>{{ rec.name }}</h1>
 <p class="rcd-meta">{{ rec.created_at[:10] }}{% if rec.seconds %} · {{ length }}{% endif %} · {% if included %}In the analysis ({{ included }} message{{ '' if included == 1 else 's' }}){% elif lines %}Not in the current analysis{% else %}No speech found{% endif %}</p>
@@ -20,7 +20,7 @@
 <section class="rcd-card"><h2>Name and folder</h2>
 <form class="rcd-edit" method="post" action="/analysis/{{ a.id }}/recordings/{{ rec.id }}/edit">
 <label class="field">Name<input name="name" value="{{ rec.name }}" maxlength="80" required></label>
-<label class="field">Folder<select name="folder_id">{% set home = folders|selectattr('name', 'equalto', 'Recordings')|selectattr('depth', 'equalto', 0)|list %}{% if not rec.folder_id %}<option value="" selected>{{ a.person_name or 'Community' }}</option>{% endif %}<option value="{{ home[0].id if home else 'recordings' }}"{% if home and home[0].id == rec.folder_id %} selected{% endif %}>Recordings</option>{% for f in folders if not (home and f.id == home[0].id) %}<option value="{{ f.id }}"{% if f.id == rec.folder_id %} selected{% endif %}>{{ '— ' * (f.depth + 1) }}{{ f.name }}</option>{% endfor %}</select></label>
+<label class="field">Folder<select name="folder_id">{% set home = folders|selectattr('name', 'equalto', 'Recordings')|selectattr('depth', 'equalto', 0)|list %}{% if not rec.folder_id %}<option value="" selected>{{ a.person_name or 'Environment' }}</option>{% endif %}<option value="{{ home[0].id if home else 'recordings' }}"{% if home and home[0].id == rec.folder_id %} selected{% endif %}>Recordings</option>{% for f in folders if not (home and f.id == home[0].id) %}<option value="{{ f.id }}"{% if f.id == rec.folder_id %} selected{% endif %}>{{ '— ' * (f.depth + 1) }}{{ f.name }}</option>{% endfor %}</select></label>
 <button data-act="save" class="btn"{% if busy %} disabled{% endif %}>Save changes</button></form>
 <form method="post" action="/analysis/{{ a.id }}/recordings/{{ rec.id }}/delete" data-confirm="Delete {{ rec.name }}? Its sound, its transcript and its messages are deleted, and the results made from them are cleared."><button data-act="minus" class="btn danger"{% if busy %} disabled{% endif %}>Delete recording</button></form>
 </section>

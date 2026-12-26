@@ -12,7 +12,7 @@ from markupsafe import Markup
 
 import platform_icons
 
-ORG_GROUPS = (('public', 'Public communities', 'Open spaces where anyone can join in.'),
+ORG_GROUPS = (('public', 'Public environments', 'Open spaces where anyone can join in.'),
               ('private', 'Private groups and team chats', 'Smaller circles: friends, moderators, staff.'),
               ('customer', 'Customer conversations', 'Where people write to you directly.'),
               ('spoken', 'Spoken conversations', 'Audio is turned into text on the device first.'))

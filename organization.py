@@ -149,7 +149,7 @@ def spark_points(values, width=260, height=40) -> str:
 def organization() -> dict:
     """The organization as the pages show it: its name, icon and colour (Settings keeps them)."""
     icon, color = store.look(store.setting('org_icon'), store.setting('org_color'), 'building')
-    return {'name': store.org_name(), 'icon': icon, 'color': color, 'icons_set': True, 'logo': store.setting('org_logo') or ''}
+    return {'name': store.org_name(), 'icon': icon, 'color': store.shown_color(color), 'icons_set': True, 'logo': store.setting('org_logo') or ''}
 
 
 LOGO_TYPES = {'data:image/png;base64,': b'\x89PNG', 'data:image/jpeg;base64,': b'\xff\xd8\xff', 'data:image/webp;base64,': b'RIFF'}
@@ -221,7 +221,7 @@ def _info(a, aid, checks):
             'goals': goals, 'when': when, 'done': bool(checks)}
 
 
-PALETTE = ['#1f7a3a', '#d9a441', '#0e7490', '#7c4dbd', '#e0603a', '#4a6b45']       # one colour for each group: deep for the latest period, its pale tint for the one before
+PALETTE = ['#1f7a3a', '#d9a441', '#7a5230', '#8a9a5b', '#c2622d', '#6b6b5c']       # one colour for each group: deep for the latest period, its pale tint for the one before
 
 
 def _tint(hexcolor, k):

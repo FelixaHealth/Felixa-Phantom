@@ -182,7 +182,7 @@ def _progress_rows(prog) -> list:
     if prog['toxicity']:
         rows += [[], ['Toxicity type', 'Instances over all runs']] + [[k, v] for k, v in prog['toxicity']]
     if fc:
-        rows += [[], ['Behaviour forecast'], ['Chance the community improves', f'{fc["improve"]}%'], ['Chance toxicity increases', f'{fc["worsen"]}%'],
+        rows += [[], ['Behaviour forecast'], ['Chance the environment improves', f'{fc["improve"]}%'], ['Chance toxicity increases', f'{fc["worsen"]}%'],
                  ['Confidence', f'{fc["confidence"]} ({fc["n_reports"]} reports)'], ['Caveat', fc['caveat']]]
         rows += [['Factor', f] for f in fc['factors']]
     advice = [['Prediction', _plain(x['text'])] for x in prog['predictions']]
@@ -193,7 +193,7 @@ def _progress_rows(prog) -> list:
 def csv_rows(ctx) -> list:
     """The report as rows: the same blocks as the page and the PDF, with each chart as its table and every text as a cell."""
     a, vibe = ctx['a'], ctx['vibe']
-    rows = [['Felixa Phantom analysis', ctx['aid']], ['Community', a['person_name']], ['Kind', a['subject_type']], ['Area', a['person_role']], ['Chat', a['channel']],
+    rows = [['Felixa Phantom analysis', ctx['aid']], ['Environment', a['person_name']], ['Kind', a['subject_type']], ['Area', a['person_role']], ['Chat', a['channel']],
             ['Model', a['model_used']],
             ['Generated', ctx['generated']]]
     if ctx['period']:
@@ -218,7 +218,7 @@ def csv_rows(ctx) -> list:
             rows.append(['Note', ctx['vibe_notice']])
         rows += [['Score (out of 10)', vibe['score']], ['Rating', vibe['label']], ['Sensitivity', vibe['sensitivity']],
                  ['Messages analysed', vibe['analyzed_n']], ['Sources', len(vibe['sources'])], ['Flagged messages', vibe['flagged_total']]]
-        rows += [[label, vibe[key]] for label, key in (('Vibe verdict', 'summary'), ('Community strengths', 'strengths'), ('Recommendations', 'recommendation'))
+        rows += [[label, vibe[key]] for label, key in (('Vibe verdict', 'summary'), ('Environment strengths', 'strengths'), ('Recommendations', 'recommendation'))
                  if vibe.get(key)]
         rows += [['Sentiment', 'Messages', 'Share'],
                  ['Friendly', mix['friendly'], f'{mix["pct"]["friendly"]}%'], ['Neutral', mix['neutral'], f'{mix["pct"]["neutral"]}%'],
