@@ -3460,3 +3460,15 @@ summary.es-row{cursor:pointer;flex-wrap:nowrap}summary.es-row::-webkit-details-m
 
 /* the live tension line in the recording window: one row under the radar */
 .rec-heat{display:flex;align-self:stretch;width:100%;box-sizing:border-box;align-items:center;gap:8px;padding:0 8px;min-width:0}.rec-heat[hidden]{display:none}.rec-heat canvas{flex:1;min-width:0;width:0;height:34px}.rec-heat b{flex:none;width:52px;text-align:right;font-size:13px}.rec-win:not([data-stage=listen]) .rec-heat{display:none}
+
+/* the recording window fills the screen while recording and reading the words; the radar takes the room that is left */
+.rec-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]){position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+.rec-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]) .rec-bar{padding-top:max(4px,env(safe-area-inset-top))}
+.rec-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]) .rec-body{flex:1;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.rec-win[data-stage=wait] .rec-big,.rec-win[data-stage=listen] .rec-big,.rec-win[data-stage=working] .rec-big,.rec-win[data-stage=blocked] .rec-big{flex:1;justify-content:center;align-content:center}
+.rec-win[data-stage=listen] .rec-heard{width:min(92vw,calc(100vh - 220px));height:min(92vw,calc(100vh - 220px));width:min(92vw,calc(100dvh - 220px));height:min(92vw,calc(100dvh - 220px))}
+.rec-win[data-stage=words] .rec-words{flex:1}.rec-win[data-stage=words] .rec-tr{flex:1;max-height:none}
+.rec-win .rec-acts{margin-top:auto}
+.rec-win[data-stage=listen] .rec-big{flex-wrap:nowrap;justify-content:flex-start}
+.rec-win[data-stage=listen] .rec-heat{flex:1 1 0;min-height:44px;position:relative;justify-content:flex-end;align-items:flex-start}
+.rec-win[data-stage=listen] .rec-heat canvas{position:absolute;left:8px;top:0;width:calc(100% - 76px);height:100%;flex:none}

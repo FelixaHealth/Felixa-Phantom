@@ -110,7 +110,7 @@
     const now = performance.now(), v = take.tension || 0;
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
     const word = v >= 5 ? 'Heated' : v >= 2 ? 'Tense' : 'Calm', ink = v >= 5 ? '#c0392b' : v >= 2 ? '#e0701a' : colour;
-    const c = box.firstChild, g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = 68, y = (n) => h - 4 - (n / 10) * (h - 8);
+    const c = box.firstChild, g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = c.clientHeight * 2 || 68, y = (n) => h - 4 - (n / 10) * (h - 8);
     g.strokeStyle = 'rgba(128,128,128,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y(2)); g.lineTo(w, y(2)); g.stroke();
     const past = take.levels.concat(v), dx = w / 120;
     g.strokeStyle = ink; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
