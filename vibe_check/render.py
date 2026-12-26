@@ -21,9 +21,9 @@ _UIDS = itertools.count(1)
 # ---- assets ------------------------------------------------------------------------
 CSS = """
 .vc{--vc-surface:var(--panel,#fff);--vc-ink:var(--ink,#0b0b0b);--vc-ink2:#52514e;--vc-muted:#898781;--vc-grid:#e1e0d9;--vc-axis:#c3c2b7;
---vc-series1:#1f66bf;--vc-pos:#1f66bf;--vc-neu:#898781;--vc-neg:#c93838;--vc-good:#0ca30c;--vc-warn:#fab219;--vc-serious:#ec835a;--vc-crit:#d03b3b;
---vc-on-fill:#fff;--vc-on-neu:#0b0b0b;--vc-on-warn:#0b0b0b;--vc-tile:#f4f4f1;--vc-soft:#fff0e0;--vc-rule:var(--line,#dfe3e8)}
-@media screen{[data-theme="dark"] .vc{--vc-surface:#1a1a19;--vc-ink:#f0efec;--vc-ink2:#c3c2b7;--vc-grid:#2c2c2a;--vc-axis:#383835;--vc-series1:#3987e5;--vc-pos:#3987e5;
+--vc-series1:#1f7a3a;--vc-pos:#1f7a3a;--vc-neu:#898781;--vc-neg:#c93838;--vc-good:#0ca30c;--vc-warn:#fab219;--vc-serious:#ec835a;--vc-crit:#d03b3b;
+--vc-on-fill:#fff;--vc-on-neu:#0b0b0b;--vc-on-warn:#0b0b0b;--vc-tile:#f4f4f1;--vc-soft:#fff0e0;--vc-rule:var(--line,#dfe3da)}
+@media screen{[data-theme="dark"] .vc{--vc-surface:#1a1a19;--vc-ink:#f0efec;--vc-ink2:#c3c2b7;--vc-grid:#2c2c2a;--vc-axis:#383835;--vc-series1:#4cc27f;--vc-pos:#4cc27f;
 --vc-neu:#c3c2b7;--vc-neg:#e66767;--vc-on-neu:#0b0b0b;--vc-tile:#242423;--vc-soft:#33200f;--vc-rule:#383835}}
 .vc h3{margin:40px 0 4px;font-size:22px}.vc h4{margin:24px 0 4px;font-size:18px}
 .vc .vc-hero{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:36px;align-items:center;margin:28px 0 8px}

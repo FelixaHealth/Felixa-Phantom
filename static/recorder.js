@@ -7,7 +7,7 @@
   document.body.appendChild(win);      // outside the Source window, which is itself a closed dialog until it is opened
   const $ = (s) => win.querySelector(s);
   const here = (document.currentScript && document.currentScript.src) || location.href;
-  const SR = 16000, MAX_SECONDS = 60 * 60, SPEAKERS = 6, COLORS = ['#14572b', '#b7791f', '#2d6cdf', '#7c4dbd', '#c2410c', '#0e7490'];
+  const SR = 16000, MAX_SECONDS = 60 * 60, SPEAKERS = 6, COLORS = ['#14572b', '#b7791f', '#7a5230', '#8a9a5b', '#c2410c', '#6b6b5c'];
   const two = (n) => String(n).padStart(2, '0');
   const clock = (sec) => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600); return (h ? h + ':' : '') + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60); };
   const AC = window.AudioContext || window.webkitAudioContext;

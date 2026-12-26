@@ -1592,7 +1592,7 @@ class Charts(unittest.TestCase):
 
     def test_colours_are_theme_variables_with_documented_fallbacks(self):
         svg = charts.to_svg(charts.sentiment_bar(1, 1, 1), 'x')
-        for token in ('var(--vc-pos,#1f66bf)', 'var(--vc-neu,#898781)', 'var(--vc-neg,#c93838)'):
+        for token in ('var(--vc-pos,#1f7a3a)', 'var(--vc-neu,#898781)', 'var(--vc-neg,#c93838)'):
             self.assertIn(token, svg)
         self.assertEqual(charts.ROLES['dark']['neu'], '#c3c2b7')
 

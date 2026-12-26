@@ -1086,13 +1086,20 @@ def measure_history(aid) -> list:
 
 # ---- names, icons, colours and folders ---------------------------------------------------
 ICONS = ('building', 'users', 'chat', 'folder', 'heart', 'shield', 'award', 'spark', 'home', 'target', 'chart', 'layers')
-COLORS = ('#242e22', '#4a6b45', '#2d6cdf', '#7c4dbd', '#c2410c', '#b91c1c', '#b7791f', '#0e7490')
+COLORS = ('#242e22', '#4a6b45', '#1f7a3a', '#7a5230', '#c2410c', '#b91c1c', '#b7791f', '#6b6b5c')
+# Blue, purple and teal are no longer offered. A value saved before is still accepted and kept; the pages show the colour on the right.
+RETIRED_COLORS = {'#2d6cdf': '#1f7a3a', '#7c4dbd': '#7a5230', '#0e7490': '#6b6b5c'}
 MAX_DEPTH = 4
+
+
+def shown_color(color):
+    """The colour a saved value is drawn in: a retired one as its replacement."""
+    return RETIRED_COLORS.get(color, color)
 
 
 def look(icon, color, default_icon='building'):
     """An icon and a colour as picked on a form: only the ones on offer are kept, anything else falls back to the default."""
-    return (icon if icon in ICONS else default_icon), (color if color in COLORS else COLORS[0])
+    return (icon if icon in ICONS else default_icon), (color if color in COLORS or color in RETIRED_COLORS else COLORS[0])
 
 
 def org_name() -> str:
