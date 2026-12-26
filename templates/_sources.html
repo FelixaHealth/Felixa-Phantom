@@ -12,8 +12,7 @@
   ('zoom', 'Zoom', 'zoom', '#0B5CFF', 'upt', 'p', 'Upload recording or transcript'),
   ('meet', 'Google Meet', 'googlemeet', '#00897B', 'upt', 'p', 'Upload recording or transcript'),
   ('zendesk', 'Zendesk', 'zendesk', 'var(--ink)', 'up', 'p', 'Export a CSV, upload'),
-  ('intercom', 'Intercom', 'intercom', '#286EFA', 'up', 'p', 'Export a CSV, upload'),
-  ('screens', 'Screenshots', 'i:image', 'var(--ink)', 'u', 'u', 'Choose pictures of a chat')]),
+  ('intercom', 'Intercom', 'intercom', '#286EFA', 'up', 'p', 'Export a CSV, upload')]),
  ('Social', [
   ('reddit', 'Reddit', 'reddit', '#FF4500', 'ups', 'ps', 'Paste a thread link'),
   ('youtube', 'YouTube', 'youtube', '#FF0000', 'upts', 'ps', 'Paste the video link'),
@@ -26,8 +25,7 @@
  ('Gaming', [
   ('discord', 'Discord', 'discord', '#5865F2', 'upc', 'p', 'Export the channel, upload'),
   ('steam', 'Steam reviews', 'steam', 'var(--ink)', 'ps', 'ps', 'Paste a review page link'),
-  ('twitch', 'Twitch', 'twitch', '#9146FF', 'upts', 'ps', 'Save the stream chat, upload'),
-  ('twitchlive', 'Twitch live chat', 'twitch', '#9146FF', 'c', 'up', 'A chat while the stream is live'),
+  ('twitch', 'Twitch', 'twitch', '#9146FF', 'uptsc', 'ps', 'Save the stream chat, upload'),
   ('ingame', 'Gaming chat', 'i:gamepad', 'var(--ink)', 'up', 'p', 'Game chat logs')])
 ] %}
 {# Guide data per source. u: steps to get the export file; go: one-click links; ph: example address; js: the site loads its comments after the page opens. #}
@@ -78,7 +76,6 @@
 <div class="sp-forms">
 <form class="sp-form an-drop" data-way="u" data-drop method="post" action="/analysis/{{ a.id }}/upload" enctype="multipart/form-data" hidden><input type="hidden" name="back" value="analytics">
 {{ dropzone(title='Drop files here, or click to choose') }}
-<div data-for="screens" hidden>{% include "_pic_language.html" %}<p class="small-note">Choose all the screenshots of one chat together. The pictures are not uploaded: only the words in them are added.</p></div>
 <p class="small-note" data-for="imessage" hidden>Only the chat you choose is read. Names and numbers are not shown or kept.</p></form>
 <form class="sp-form an-voicebox" data-way="t" data-drop method="post" action="/analysis/{{ a.id }}/add-voice" data-transcript="/analysis/{{ a.id }}/add-transcript" data-save="/analysis/{{ a.id }}/recordings" enctype="multipart/form-data" hidden><input type="hidden" name="back" value="analytics">
 {% if voice_ok %}<div class="sp-mic" data-sp-mic-row><span class="sp-mic-i" aria-hidden="true">{{ icon('mic') }}</span><p data-sp-mic-text>Microphone: not asked yet.</p><button data-act="mic" type="button" class="sp-mic-b" data-sp-mic>Enable microphone</button></div>{% endif %}

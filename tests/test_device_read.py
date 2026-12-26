@@ -255,10 +255,10 @@ class ThroughTheApp(AppCase):
             self.assertNotIn('Imported', said, name)
         self.assertEqual(self.store.count_units(aid), 0)
 
-    def test_the_page_carries_the_reader_the_cards_and_the_language_choice(self):
+    def test_the_page_carries_the_reader_and_the_cards(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        for part in ('/static/device-read.js?v=', 'data-max-units="', 'data-pic-lang', 'Screenshots', 'iMessage and SMS', 'Names and numbers are not shown or kept.'):
+        for part in ('/static/device-read.js?v=', 'data-max-units="', 'iMessage and SMS', 'Names and numbers are not shown or kept.'):
             self.assertIn(part, page)
         for name in ('device-read.js', 'chatdb.js', 'flatten.js', 'ocr/tesseract.min.js', 'ocr/worker.min.js', 'ocr/tesseract-core-simd-lstm.wasm.js'):
             r = self.client.get('/static/' + name)
@@ -291,7 +291,7 @@ class ThroughTheApp(AppCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {'FELIXA_TEXT_DATA_DIR': d}), mock.patch('urllib.request.urlopen', side_effect=OSError('offline')):
             self.assertEqual(self.client.get('/text-data/pol.traineddata.gz').status_code, 404)
             self.assertEqual(list(Path(d).iterdir()), [])
-        self.assertEqual(set(text_data.LANGUAGES), set(__import__('re').findall(r'<option value="(\w+)"', (STATIC.parent / 'templates' / '_pic_language.html').read_text(encoding='utf-8'))))
+        self.assertEqual(set(text_data.LANGUAGES), set(__import__('re').findall(r"\b[a-z]{2}: '([a-z]{3})'", (STATIC / 'device-read.js').read_text(encoding='utf-8'))))
 
 
 if __name__ == '__main__':
