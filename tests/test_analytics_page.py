@@ -47,7 +47,7 @@ class Analytics(AppCase):
         win = page[page.index('id="win-source"'):]
         for needle in ('data-sp-panel', 'data-sp-flt', 'All sources', 'Live connections', 'data-sp-bubble'):
             self.assertIn(needle, win, needle)
-        self.assertEqual(win.count('class="sp-card"'), 22, 'one row for each platform')
+        self.assertEqual(win.count('class="sp-card"'), 20, 'one row for each platform')
         for way in ('u', 'p', 't', 's', 'c', 'o', 'r'):
             self.assertIn(f'class="sp-form', win)
             self.assertIn(f'data-way="{way}"', win)
@@ -65,7 +65,7 @@ class Analytics(AppCase):
                                   ('Messaging', 'Email', 'up'), ('Messaging', 'Zoom', 'upt'), ('Messaging', 'Google Meet', 'upt'), ('Messaging', 'Zendesk', 'up'),
                                   ('Social', 'Reddit', 'ups'), ('Social', 'YouTube', 'upts'), ('Social', 'Forum or website', 'ups'),
                                   ('Social', 'App Store reviews', 'ups'), ('Social', 'Survey answers', 'up'), ('Gaming', 'Discord', 'upc'),
-                                  ('Gaming', 'Steam reviews', 'ps'), ('Gaming', 'Twitch', 'upts'), ('Gaming', 'Twitch live chat', 'c'), ('Gaming', 'Gaming chat', 'up')):
+                                  ('Gaming', 'Steam reviews', 'ps'), ('Gaming', 'Twitch', 'uptsc'), ('Gaming', 'Gaming chat', 'up')):
             self.assertEqual(listed[group].get(name), ways, name)
         more = win[win.index('class="sp-more"'):win.index('<dialog class="sp-pop"')]
         for needle in ('data-key="live"', 'data-key="link"', 'data-key="other"', 'data-sp-ask', 'data-way="o"', 'data-way="r">Request<'):
@@ -110,10 +110,10 @@ class Analytics(AppCase):
 
     def test_a_way_that_is_not_one_click_away_gets_short_steps_one_at_a_time_with_link_buttons(self):
         win, guides, cards = self.source_guides()
-        self.assertEqual(len(cards), 22)
+        self.assertEqual(len(cards), 20)
         for key, opts, now in cards:
             g = guides[key]
-            if 'u' in opts and key not in ('voice', 'screens'):                     # a recording or a picture is one click; every other upload needs an export first
+            if 'u' in opts and key != 'voice':                                      # a recording is one click; every other upload needs an export first
                 self.assertTrue(g['u'], f'{key}: uploading needs an export first, so it needs steps')
             for step in g['u']:
                 self.assertLessEqual(len(step), 90, f'{key}: a step is one short line: {step}')
