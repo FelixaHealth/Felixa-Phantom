@@ -55,6 +55,6 @@ self.onmessage = ({ data: { pcm, rate } }) => {
   let sum = 0; for (const v of pcm) sum += v * v;
   const rms = Math.sqrt(sum / pcm.length);
   floor = floor === undefined ? Math.min(rms, 0.01) : rms < floor ? rms : floor * 1.005 + 0.00002;
-  if (rms > Math.max(0.02, floor * 3)) { parts.push(pcm); have += pcm.length; quiet = 0; } else quiet += pcm.length / rate;
+  if (rms > Math.max(0.006, floor * 2.5)) { parts.push(pcm); have += pcm.length; quiet = 0; } else quiet += pcm.length / rate;
   if (have >= PIECE * rate || (quiet >= GAP && have)) flush(rate);
 };
