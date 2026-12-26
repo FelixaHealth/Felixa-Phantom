@@ -140,7 +140,7 @@ class SideMenu(AppCase):
         self.assertNotIn(f'/analysis/{aid}/analytics', cards)
 
     def test_what_is_not_built_yet_says_so(self):
-        for what in ('predictive', 'live', 'live-connect', 'live-radar'):
+        for what in ('predictive', 'live', 'live-connect'):
             page = self.client.get(f'/soon/{what}')
             self.assertEqual(page.status_code, 200, what)
             self.assertIn('Coming soon', page.text)
@@ -149,6 +149,7 @@ class SideMenu(AppCase):
     def test_decipher_offers_the_helper_and_the_way_to_add_its_file(self):
         page = self.client.get('/decipher').text
         self.assertIn('https://www.felixahealth.com/hermit/deciphier/', page)
+        self.assertIn('href="https://www.felixahealth.com/assets/Felixa-Decipher.dmg', page)      # one press downloads it
         self.assertIn('Download JSON', page)
         self.assertIn('href="/decipher"', menu_of(page))
 
@@ -162,6 +163,21 @@ class SideMenu(AppCase):
         self.assertTrue(all(senders), senders)
         self.assertEqual(senders[0], senders[2])
         self.assertNotEqual(senders[0], senders[1])
+
+    def test_radar_draws_the_chat(self):
+        import demo_data
+        aid = demo_data.load()
+        page = self.client.get(f'/analysis/{aid}/radar').text
+        self.assertIn('id="rdr-data"', page)
+        self.assertIn(f'href="/analysis/{aid}/radar"', menu_of(page))
+        import radar
+        data = radar.build(aid)
+        self.assertEqual(len(data['messages']), self.store.count_units(aid))
+        self.assertTrue(data['rated'])
+        self.assertTrue(all(0 <= m[1] <= 4 and 0 <= m[0] < len(data['people']) for m in data['messages']))
+        self.assertTrue(any(m[1] for m in data['messages']))
+        empty = self.new_analysis(name='Nothing yet')
+        self.assertIn('No messages yet', self.client.get(f'/analysis/{empty}/radar').text)
 
     def test_the_dark_mode_switch_is_always_there_and_logout_only_where_there_is_a_sign_in(self):
         page = self.client.get('/').text
