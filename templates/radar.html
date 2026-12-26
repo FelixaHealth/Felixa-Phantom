@@ -1,19 +1,20 @@
 {% extends "base.html" %}{% block title %}Felixa Phantom — Radar{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage rdr">
-<section class="dash-head"><h1>Radar</h1></section>
+<div class="rdr-head"><h1>Radar</h1>{% if data.messages %}<span id="rdr-count"></span><details class="rdr-i"><summary aria-label="About these detections">i</summary><p>Each flashing point is a person. Heated, Toxic and High Risk match the other screens. A detection is something for a person to check, not a verdict.</p></details>{% endif %}</div>
 {% if not data.messages %}<p>No messages yet. <a class="btn" href="/analysis/{{ aid }}/analytics">Add messages</a></p>
-{% else %}{% if not data.rated %}<p class="rdr-note">Run an analysis to see heated messages. <a href="/analysis/{{ aid }}/analytics">Open Analysis</a></p>{% endif %}
+{% else %}{% if not data.rated %}<p class="rdr-note">Heated needs an analysis. <a href="/analysis/{{ aid }}/analytics">Run it</a></p>{% endif %}
+<div class="rdr-cols">
 <div class="rdr-card">
-<svg id="rdr-svg" viewBox="0 0 700 700" role="img" aria-label="Radar of the people in the chat: the further from the middle, the more heated"></svg>
-<div class="rdr-bar"><button type="button" id="rdr-play" aria-label="Pause">❚❚</button><input id="rdr-at" type="range" min="1" max="{{ data.messages|length }}" value="1" aria-label="Message in the chat"><select id="rdr-speed" aria-label="Speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="10">10×</option></select></div>
-<div class="rdr-now" id="rdr-now" aria-live="off"></div>
-<div class="rdr-key">{% for l in levels %}<span class="l{{ loop.index0 }}">{{ l }}</span>{% endfor %}</div>
+<canvas id="rdr-globe" role="img" aria-label="Turning globe: each flashing point is a person with a detection. Drag to turn it."></canvas>
+<div class="rdr-lock" id="rdr-lock" aria-live="polite"></div>
+<div class="rdr-bar"><button type="button" id="rdr-play" aria-label="Pause">❚❚</button><input id="rdr-at" type="range" min="1" max="{{ data.messages|length }}" value="1" aria-label="Message in the chat"><button type="button" id="rdr-speed" aria-label="Speed" data-v="1">1×</button></div>
 </div>
-<svg id="rdr-tl" viewBox="0 0 700 100" role="img" aria-label="Timeline of the chat: press to jump to a message"></svg>
-<div class="rdr-tabs" role="group" aria-label="Lists"><button type="button" data-t="people" aria-pressed="true">People</button><button type="button" data-t="toxic" aria-pressed="false">Toxic</button></div>
-<div id="rdr-people" class="rdr-list"></div><div id="rdr-toxic" class="rdr-list" hidden></div>
-<p class="rdr-note">A mark is something for a person to check, not a verdict.</p>
+<div class="rdr-side">
+<svg id="rdr-tl" role="img" aria-label="Timeline of what was detected: press to jump"></svg>
+<div id="rdr-found" class="rdr-list" aria-label="Detected"></div>
+</div>
+</div>
 <script type="application/json" id="rdr-data">{{ data|tojson }}</script>
 <script src="/static/radar.js?v={{ asset_v }}" defer></script>{% endif %}
 </div></div>

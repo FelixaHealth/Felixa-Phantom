@@ -1297,7 +1297,7 @@ SOON = {'predictive': ('Predictive analytics', 'A forecast of where a community\
 def radar_page(request: Request, aid: AnalysisId):
     if not store.get_analysis(aid):
         return not_found()
-    return render(request, 'radar.html', aid=aid, data=radar.build(aid), levels=radar.LEVELS, a=store.get_analysis(aid), rail={'steps': [], 'foot': None, 'setup': False})
+    return render(request, 'radar.html', aid=aid, data=radar.build(aid), a=store.get_analysis(aid), rail={'steps': [], 'foot': None, 'setup': False})
 
 
 @app.get('/decipher', response_class=HTMLResponse)
