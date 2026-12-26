@@ -2,7 +2,7 @@
 {% block content %}
 {% set busy = job and job.status in ['queued','running'] %}
 <div class="shell"><div class="stage">
-<section class="wp-head wp-one"><span class="wp-ic lk-big">{{ chip(a.icon, a.color) }}</span><div><div class="wp-title"><h1>{{ a.person_name or 'Community' }}</h1><button type="button" class="ib ia" data-dialog="wp-look" aria-label="Change the name, icon and colour" title="Change the name, icon and colour">{{ icon('pen') }}</button></div><p class="og-crumbs"><a href="/organization">{{ org_name() or 'Organization' }}</a><span aria-hidden="true"> › </span>{% if a.platform %}{{ pf_tile(a.platform, 20) }} {{ communities.get(a.platform).label }}{% else %}Community{% endif %}</p></div>
+<section class="wp-head wp-one"><span class="wp-ic lk-big">{{ chip(a.icon, a.color) }}</span><div><div class="wp-title"><h1>{{ a.person_name or 'Community' }}</h1><button type="button" class="ib ia" data-dialog="wp-look" aria-label="Change the name, icon and colour" title="Change the name, icon and colour">{{ icon('pen') }}</button></div><p class="og-crumbs"><a href="/organization">{{ org_name() or 'Organization' }}</a>{% if a.platform and not a.channel %}<span aria-hidden="true"> › </span>{% endif %}{% if a.platform and not a.channel %}{{ pf_tile(a.platform, 20) }} {{ communities.get(a.platform).label }}{% endif %}</p></div>
 </section>
 <nav class="tabs wp-tabs" role="tablist" aria-label="Parts of the community" data-tabs>
 <a class="tab on" role="tab" href="#tab-overview"><span>Overview</span></a><a class="tab" role="tab" href="#tab-data"><span>Data</span></a></nav>
@@ -13,7 +13,7 @@
 
 <div class="tabpanel" id="tab-overview" role="tabpanel">
 <div class="wp-grid">
-<section class="hcard wp-org"><h2>{{ a.person_name or 'Untitled community' }}</h2><p class="wp-sub">{{ [a.subject_type, a.person_role, a.channel]|select|join(' · ') or 'No details yet' }}</p>
+<section class="hcard wp-org"><p class="wp-sub">{{ [a.subject_type, a.person_role, a.channel]|select|join(' · ') or 'No details yet' }}</p>
 <dl class="wp-rows">
 <div><dt>{{ icon('users') }}<span>People</span></dt><dd>{{ a.members or 'Not set' }}</dd></div>
 {% if a.time_zone %}<div><dt>{{ icon('clock') }}<span>Time zone</span></dt><dd>{{ a.time_zone }}</dd></div>{% endif %}

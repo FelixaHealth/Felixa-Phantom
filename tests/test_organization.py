@@ -246,8 +246,8 @@ if __name__ == '__main__':
 class CreateAsksThreeThings(AppCase):
     def test_the_form_asks_name_then_place_then_live_or_upload_and_remembers_the_choice(self):
         page = self.client.get('/communities/new').text
-        self.assertLess(page.index('What is it called?'), page.index('<b>2</b>Where do they talk?'))
-        self.assertLess(page.index('<b>2</b>Where do they talk?'), page.index('How do the messages arrive?'))
+        self.assertLess(page.index('name="name"'), page.index('Where do they talk?'))
+        self.assertLess(page.index('Where do they talk?'), page.index('How the messages arrive'))
         for needle in ('value="upload"', 'value="live"', 'Coming soon'):
             self.assertIn(needle, page)
         self.client.post('/communities/new', data={'platform': 'discord', 'name': 'Live one', 'connection': 'live'}, follow_redirects=False)

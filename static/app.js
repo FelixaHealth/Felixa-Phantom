@@ -723,3 +723,40 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   new MutationObserver(soon).observe(flow, { attributes: true, attributeFilter: ['data-step'] });
   window.addEventListener('resize', soon); soon();
 })();
+
+// The same thing is shown once on a page, and edited where it is shown.
+(() => {
+  // in an open community row, the name and the icon open the form for name, icon and colour
+  document.querySelectorAll('details.cm-d').forEach((d) => {
+    const parts = d.querySelectorAll(':scope > summary [data-look]');
+    const mark = () => parts.forEach((p) => {
+      if (d.open) { p.tabIndex = 0; p.setAttribute('role', 'button'); p.title = 'Change the name, icon and colour'; }
+      else { p.removeAttribute('tabindex'); p.removeAttribute('role'); p.removeAttribute('title'); }
+    });
+    const open = (e, p) => { if (!d.open) return; e.preventDefault(); const dlg = document.getElementById(p.dataset.look); if (dlg && !dlg.open) dlg.showModal(); };
+    parts.forEach((p) => {
+      p.addEventListener('click', (e) => open(e, p));
+      p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(e, p); });
+    });
+    d.addEventListener('toggle', mark); mark();
+  });
+  const main = document.getElementById('main'); if (!main) return;
+  // the last step of the breadcrumb is the page's own heading; a heading that the picked tab already says is left to screen readers
+  const crumb = main.querySelector('.crumbs [aria-current="page"]');
+  if (crumb) { crumb.hidden = true; const sep = crumb.previousElementSibling; if (sep) sep.hidden = true; }
+  const back = main.querySelector('.views .back');
+  if (back) main.querySelectorAll('.crumbs a').forEach((a) => { if (back.textContent.includes(a.textContent.trim())) { a.hidden = true; const sep = a.previousElementSibling; if (sep) sep.hidden = true; } });
+  const h1 = main.querySelector('h1');
+  if (h1 && [...main.querySelectorAll('a.on, a[aria-current="page"], a[aria-current="true"]')].some((a) => a.textContent.trim() === h1.textContent.trim())) h1.classList.add('sr-only');
+  // the community's name: the page's own heading keeps it, else the "Chat" line, else the breadcrumb, else the picker at the top
+  const pick = document.getElementById('wp-pick'), opt = pick && pick.selectedOptions[0];
+  if (!opt || !/^\d+$/.test(opt.value)) return;
+  const name = opt.textContent.trim(), says = (el) => el && el.getClientRects().length && el.textContent.trim() === name;
+  const places = [...main.querySelectorAll('h1, h2, .cm-name, .cmc-name')].filter(says);
+  const chat = [...main.querySelectorAll('.scope strong')].find(says), link = [...main.querySelectorAll('.crumbs a')].find(says);
+  if (chat) { if (places.length) chat.parentElement.hidden = true; else places.push(chat); }
+  if (link) { if (places.length) { link.hidden = true; if (link.nextElementSibling) link.nextElementSibling.hidden = true; } else places.push(link); }
+  if (!places.length) return;
+  pick.closest('.wp-pick').classList.add('icon-only');
+  document.querySelectorAll('.sx-org .side-link.sub').forEach((a) => { if (a.textContent.trim() === name) a.hidden = true; });
+})();

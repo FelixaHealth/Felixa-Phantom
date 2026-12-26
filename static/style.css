@@ -2905,3 +2905,105 @@ html body .dcp h1{color:#fff;margin:6px 0 8px;font-size:30px;line-height:1.15}ht
 :root{accent-color:#1f7a3a;-webkit-tap-highlight-color:rgba(31,122,58,.18)}
 ::selection{background:#f6dc8c;color:#1f2b22}
 :where(a,button,input,select,textarea,summary,label,[tabindex]):focus-visible{outline:2px solid #8a5a08;outline-offset:2px}
+
+/* ======== One row each: a title and its i, chips for a set of choices, small flat buttons, Back on the left and Next on the right ======== */
+.t-row{display:flex;align-items:center;gap:8px;position:relative;margin:0 0 8px}
+.t-row h1,.question-card .t-row h1{margin:0;font-size:24px;line-height:1.2}
+.t-row h2,.t-row .mini-h{margin:0}
+.t-row>.set-i{margin-left:auto}
+.t-row:has(.set-i[open]){z-index:6}
+.set-i>div{font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink)}
+.row-note{margin:6px 0;font-size:14px;line-height:1.4;color:var(--muted)}.row-note .ic{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
+.rows .option-grid,.rows .option-grid.chips,.rows .presets{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.rows .option{margin:0;width:auto;min-width:0}
+.rows .option>span,.rows .option-grid.chips .option span{display:flex;flex-direction:row;align-items:center;min-height:34px;padding:4px 12px;border-radius:999px;font-size:14px;line-height:1.25}
+.rows .option input:checked+span{box-shadow:none;background:var(--soft);border-color:#dc9114}
+.rows .option b{font-weight:600;font-size:14px}
+.rows .option.custom{display:flex;flex-wrap:nowrap;align-items:center;gap:0;border:0;background:none;box-shadow:none}
+.rows .option.custom>span{flex:none}.rows .option.custom .num{margin:0 0 0 6px;width:96px;flex:none;min-height:34px;padding:2px 10px}
+.rows .option.custom input:checked+span{border:1px solid #dc9114;background:var(--soft)}
+.rows .group{margin:0;min-width:0}
+.rows .field-legend{font-size:14px;margin:8px 0 2px}
+.rows .field{display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;gap:8px;margin:6px 0;font-size:14px;font-weight:600}
+.rows .field>input,.rows .field>select{flex:1;width:0;min-width:0;max-width:none;min-height:36px;margin:0 0 0 auto;padding:4px 10px;font-size:16px}
+.rows .field>textarea{flex:1;min-width:0;margin:0}
+.rows .field[hidden]{display:none}
+.rows .field small{font-weight:400;color:var(--muted)}
+.rows .mini-h{font-size:16px;margin:12px 0 4px}
+.rows .btn,.rows .chip-btn{min-height:34px;padding:5px 14px;font-size:14px;box-shadow:none}
+.rows .actions,.question-card.rows .actions{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px}
+.rows .actions>:last-child{margin-left:auto}
+.question-card.rows{padding:16px 16px 0}.question-card.rows .actions{margin:12px -16px 0;padding:10px 16px}
+.question-card.rows .periods{display:block}.question-card.rows .when{display:flex;gap:8px}.question-card.rows .when .field{flex:1;min-width:0}.question-card.rows .when .field:last-child{flex:0 1 130px}
+.question-card.rows .periods .group{display:flex;align-items:center;gap:8px}.question-card.rows .periods .field-legend{float:left;width:40px;margin:0}.question-card.rows .periods .when{flex:1;min-width:0}
+.question-card.rows .periods .when .field{font-size:0;gap:0;margin:3px 0}
+.question-card.rows .consent{gap:8px;margin:10px 0 0;padding:8px 10px;font-size:13px;line-height:1.4}
+.rows .engine-list{display:grid;gap:4px;margin:0}
+.rows .eng-row{display:flex;align-items:center;gap:6px;position:relative}.rows .eng-row:has(.set-i[open]){z-index:6}
+.rows .eng-row .engine{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px}
+.rows .eng-row .engine>span:first-of-type{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.rows .engine .est{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;flex:0 1 auto;max-width:45%}
+.rows .engine .est strong{font-size:12px;font-weight:600;line-height:1.3}.rows .engine em{font-size:11px}.rows .engine .est b.cost{margin:0;padding:1px 8px;font-size:13px}
+.rows .other-engines{margin-top:8px}.rows .other-engines summary{margin:0}
+.rows .notice{margin:8px 0;padding:8px 10px;font-size:14px;line-height:1.4}
+/* the summary of a check: one line for each choice */
+.shell.three .setup{padding:10px 14px}.shell.three .setup h2{font-size:16px;margin:0 0 6px}.shell.three .setup dl{gap:4px}
+.shell.three .setup-row{align-items:center;gap:8px}.shell.three .setup-row>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex:1;min-width:0}
+.shell.three .setup-ic{width:24px;height:24px;border-radius:7px}.shell.three .setup-ic .ic{width:14px;height:14px}
+.shell.three .setup dt{font-size:13px;letter-spacing:0;text-transform:none}.shell.three .setup dd{margin:0;font-size:14px;text-align:right}
+@media(max-width:860px){.rail-title{display:none}}
+
+/* Add a community: the platforms are small chips, in rows under the name of their group */
+.og>.t-row h1{font-size:24px;margin:0}
+.np-form.rows{display:grid;gap:8px}
+.np-form.rows .hcard{padding:8px 12px}
+.np-form.rows .np-h{font-size:15px;margin:0 0 6px}
+.np-form.rows .np-group{margin:0 0 6px}.np-form.rows .np-group:last-child{margin:0}
+.np-form.rows .np-grid{display:flex;flex-wrap:wrap;gap:6px}
+.np-gt{flex:0 0 100%;font-size:13px;color:var(--muted);line-height:1.2}
+.np-form.rows .np-box{display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px 4px 6px;border-radius:999px}
+.np-form.rows .np-box b{font-size:13px;font-weight:600}.np-form.rows .np-box .pf-tile{border-radius:6px}
+.np-form.rows .np-opt input:checked+.np-box{border:1px solid var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
+.np-form.rows .np-conn{display:flex;align-items:center;gap:8px;position:relative}.np-form.rows .np-conn .np-h{margin:0;font-size:14px}.np-form.rows .np-conn .np-grid{flex-wrap:nowrap}
+.np-form.rows .np-conn>.set-i{margin-left:auto}.np-form.rows .np-conn:has(.set-i[open]){z-index:6}
+.np-form.rows .np-conn .np-soon{margin:0;font-size:11px}.np-form.rows .np-box{white-space:nowrap}.np-form.rows .np-conn .np-h{flex:1;min-width:0}
+.np-form.rows .np-act{margin:0;padding:8px 0;border:0;background:none}
+.badge,em.tag,.engine em{white-space:nowrap}
+.danger-row .dr-text{display:flex;align-items:center;gap:8px;position:relative}.danger-row:has(.set-i[open]){position:relative;z-index:6}
+.set-ctl.set-grow input{border:1px solid var(--line2);border-radius:9px;background:var(--field);color:var(--ink)}
+.danger-row,.edit-inline .danger-row{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}.danger-row h3,.danger-head h2{margin:0;text-transform:none}.danger-row>details{margin-left:auto}.danger-row>details[open]{flex-basis:100%;margin:0;max-width:none}
+.rows .field-legend small{display:none}
+.results-head .rh-main>.t-row,.cm-title{width:100%}.results-head .rh-main{flex:1;min-width:0}
+.og.vc .cm-bar{display:grid;gap:4px}.cm-bar .cm-grp{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0}.cm-bar .cm-grp>span{flex:none;width:72px;margin:0}.cm-bar .cm-seg{flex:1;min-width:0;margin:0;flex-wrap:nowrap}.cm-bar .cm-seg a{padding:5px 8px;font-size:13px;min-height:0;line-height:1.3;text-align:center}
+/* dark: the choices not picked stay readable, and the picked one is marked in gold */
+@media screen{:root[data-theme="dark"] a.hv{color:var(--ink)!important}:root[data-theme="dark"] a.hv.on{background:var(--soft)!important;border-color:var(--accent)!important;color:var(--ink)!important}}
+/* phone: one flag on one line; an alert's words run down the cell, not side by side */
+@media(max-width:640px){
+ .ab-table.ab-one tr{display:flex;align-items:center;gap:8px;padding:5px 8px}.ab-table.ab-one td{display:block;padding:0;background:none!important;font-size:13px}.ab-table.ab-one td::before{content:none}
+ .ab-table.ab-one td[data-label="Type"]{flex:1;min-width:0;font-weight:600;order:1}.ab-table.ab-one td[data-label="Severity"]{order:2;color:var(--muted)}.ab-table.ab-one td[data-label="Messages"]{order:3;min-width:2ch;text-align:right;font-weight:700}
+ .ab-table td[data-label="What it says"]{display:block}.ab-table td[data-label="What it says"]::before{display:block}
+}
+
+/* ======== Said once, edited where shown ======== */
+.wp-pick.icon-only label{gap:4px;padding:0 8px 0 12px}.wp-pick.icon-only select{width:30px;min-width:0;color:transparent;padding-left:0;padding-right:18px}.wp-pick.icon-only option{color:var(--ink)}
+.sidebar .side-link[hidden],.crumbs [hidden],.scope>div[hidden]{display:none!important}
+.cm-d[open]>summary .cm-ed{cursor:pointer}.cm-d[open]>summary .cm-name{text-decoration:underline dotted;text-underline-offset:3px}
+.cm-av{display:inline-flex;flex:none}
+.orx-n{margin-left:6px;font-size:.8em;color:var(--muted)}
+
+/* ======== No empty space: close rows, no stretched gaps between a label and what it names ======== */
+.appbar{gap:6px;padding:8px 12px 2px}.appbar .top-mic{margin-left:0}
+.main-col .page{padding-top:6px}
+.stage{gap:8px}.shell{gap:8px}
+.hcard,.panel{padding:10px 12px}.panel h2,.hcard h2{margin:0 0 4px}.panel+.panel,.results-head{margin-top:8px;margin-bottom:8px}
+.t-row{margin-bottom:4px}.t-row>.set-i,.set-top .set-i,.set-top .set-welcome,.np-form.rows .np-conn>.set-i{margin-left:0}
+.settings .set-card>h2+.set-i,.set-ctl{margin-left:0}.set-ctl{justify-content:flex-start}
+.wp-rows div{justify-content:flex-start!important;gap:8px}.wp-rows dd{margin:0!important;text-align:left!important}
+.shell.three .setup-row>div{justify-content:flex-start}.shell.three .setup dd{text-align:left}
+.np-form.rows .np-conn .np-h{flex:0 0 auto}
+.rows .eng-row .engine>span:first-of-type{flex-grow:1}
+.appbar .wp-pick.icon-only{flex:0 0 auto;margin-right:auto;max-width:none;width:auto}.appbar .wp-pick.icon-only label{flex:none;width:auto}.appbar .wp-pick.icon-only label::after{content:'\25BE';margin-left:-22px;pointer-events:none;color:var(--ink)}
+.results-head{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}.results-head .rh-main{flex:1 1 auto;min-width:0}.results-head>:not(.rh-main){flex:0 0 auto;margin:0}
+.results-head .t-row:has(h1.sr-only){margin:0}
+.shell.three .setup-row[hidden]{display:none}
+/* Vibe Check on screen: the line under the heading already gives the messages and sources, so their two tiles are for paper only */
+@media screen{body.app #vibe-check .vc-kpis>:nth-child(-n+2){display:none}}

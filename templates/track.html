@@ -1,11 +1,11 @@
-{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — {{ card.name }} track{% endblock %}
+{% extends "base.html" %}{% from "_info.html" import info %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — {{ card.name }} track{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage">
 {{ assets|safe }}
 <nav class="crumbs" aria-label="Where you are"><a href="/analysis/{{ aid }}/results">{{ a.person_name }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ card.name }}</span></nav>
 {% include "_rnav.html" %}
 {% include "_views.html" %}
-<section class="results-head"><div class="rh-main"><div class="eyebrow">Track</div><h1>{{ card.name }}</h1><p class="lead">{{ card.about }}</p></div>
+<section class="results-head"><div class="rh-main"><div class="eyebrow">Track</div><div class="t-row"><h1>{{ card.name }}</h1>{% call info('this page') %}<p>{{ card.about }}</p>{% endcall %}</div></div>
 <div class="head-actions"><a data-act="back" class="btn quiet" href="/analysis/{{ aid }}/results">{{ icon('back') }} Back to results</a></div></section>
 <div class="dash-kpis"><div class="dash-kpi"><small>Latest bar</small><strong>{{ card.latest }}</strong><span>per 100 messages</span></div>
 <div class="dash-kpi"><small>Highest</small><strong>{{ card.highest }}</strong><span>in {{ card.highest_at }}</span></div>

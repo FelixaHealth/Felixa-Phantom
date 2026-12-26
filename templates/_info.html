@@ -1,0 +1,2 @@
+{# Explanatory text behind a small i. `{% call info('what') %}...{% endcall %}`; `title` puts a heading and its i on one row. #}
+{% macro info(label) %}<details class="set-i"><summary aria-label="About {{ label }}">i</summary><div>{{ caller() }}</div></details>{% endmacro %}
