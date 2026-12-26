@@ -500,13 +500,13 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const g = GUIDES[card.dataset.key] || { n: card.dataset.name, ph: '' };
     const typed = card.dataset.key === 'other' ? clean(ask.value) : '';
     const name = typed || card.dataset.name;
-    title.textContent = w === 'r' ? 'Request a source' : name + ' \u00b7 ' + NAMES[w];
+    title.textContent = w === 'r' ? 'Request a source or feature' : name + ' \u00b7 ' + NAMES[w];
     const source = panel.querySelector('[data-sp-source]');
     if (source) source.value = typed;                             // pasted text is then listed under the typed name
     const slow = panel.querySelector('[data-sp-js]');
     if (slow) slow.hidden = !g.js;
-    if (w === 'r') { saved = ''; rq.value = clean(ask.value); rqs.textContent = 'Save request'; rqm.textContent = 'The request is kept on this device only.'; }
-    hint.textContent = w === 'r' ? 'Tell us which app or site you need.' : w === 'c' ? 'Live chats are not ready yet.' : w === 's' && g.js ? card.dataset.line + '. Public pages only.' : w === 'p' ? 'Copy and paste the messages. Works right away.' : card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
+    if (w === 'r') { saved = ''; rq.value = clean(ask.value); rqs.textContent = 'Send'; rqs.disabled = false; rqm.textContent = ''; }
+    hint.textContent = w === 'r' ? '' : w === 'c' ? 'Live chats are not ready yet.' : w === 's' && g.js ? card.dataset.line + '. Public pages only.' : w === 'p' ? 'Copy and paste the messages. Works right away.' : card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
     logo.textContent = ''; const lg = card.querySelector('.src-lg'); if (lg) logo.appendChild(lg.cloneNode(true));
     const brand = card.querySelector('.src-logo'); panel.style.setProperty('--sc', (brand && brand.style.getPropertyValue('--brand')) || '#dc9114');
     panel.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== card.dataset.key; });     // notes and choices of one source
@@ -525,8 +525,8 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   root.querySelectorAll('.sp-line').forEach(c => c.querySelectorAll('button[data-way]').forEach(b => b.addEventListener('click', () => choose(c, b.dataset.way))));
   if (ask) ask.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); choose(ask.closest('.sp-line'), 'o'); } });
   panel.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => choose(sel, b.dataset.goto)));
-  // A request has nowhere to be sent from this app, so it is kept on the device and can be copied.
-  if (rqs) rqs.addEventListener('click', () => {
+  // A request goes to the Felixa team. Where there is nobody to send it to (no licence, or no connection), it is kept on this device and can be copied.
+  if (rqs) rqs.addEventListener('click', async () => {
     if (saved) {
       const done = () => { rqs.textContent = 'Copied'; }, select = () => { rqm.textContent = 'Select the name and copy it.'; rq.select(); };
       if (navigator.clipboard) navigator.clipboard.writeText('Source request for Felixa Phantom: ' + saved).then(done, select); else select();
@@ -534,10 +534,17 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     }
     const n = clean(rq.value);
     if (!n) { rq.focus(); return; }
+    rqs.disabled = true; rqm.textContent = 'Sending…';
+    let sent = false;
+    try { const r = await fetch(appPath('/source-request'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: n }) }); sent = r.ok && !!(await r.json()).sent; } catch (e) {}
+    rqs.disabled = false;
+    if (sent) { rqs.textContent = 'Sent ✓'; rqs.disabled = true; rqm.textContent = 'The Felixa team has it.'; return; }
     try { const all = JSON.parse(localStorage.getItem('phantom.source-requests') || '[]'); all.push({ name: n, at: new Date().toISOString() }); localStorage.setItem('phantom.source-requests', JSON.stringify(all.slice(-20))); } catch (e) {}
     saved = n; rqs.textContent = 'Copy request';
-    rqm.textContent = 'Saved on this device. Phantom does not send it, so copy it and send it to Felixa.';
+    rqm.textContent = 'Not sent. Copy it and send it to Felixa.';
   });
+  rq && rq.addEventListener('input', () => { if (saved || rqs.disabled) { saved = ''; rqs.textContent = 'Send'; rqs.disabled = false; rqm.textContent = ''; } });
+  rq && rq.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); rqs.click(); } });
   panel.querySelector('[data-sp-close]').addEventListener('click', () => closePanel());
 
   // Text and Voice at the top open the same popup as a tile does. Record goes straight to the recording window (static/recorder.js).

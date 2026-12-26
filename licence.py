@@ -170,6 +170,11 @@ def change_members(token: str, action: str, body: dict) -> tuple[int, dict]:
     return _call('POST', '/api/license/members' + ('' if action == 'add' else '/' + action), body, token)
 
 
+def wish(token: str, text: str) -> tuple[int, dict]:
+    """"Request a source": the words go to the Felixa team, who get an e-mail."""
+    return _call('POST', '/api/license/wish', {'text': text, 'product': PRODUCT}, token)
+
+
 def request_url() -> str:
     """Where "I need a code" goes: the request form on the website's Phantom page. FELIXA_REQUEST_URL may name that page or only the site. Either way the link lands on the form:
     a bare site address means the Phantom page (the front page of the site belongs to Hermit), and a page address gets the form's anchor, so nobody has to scroll to find it.

@@ -2174,6 +2174,19 @@ async def settings_members(request: Request):
     return await members_call(request, licence.members)
 
 
+@app.post('/source-request')
+async def source_request(request: Request):
+    """"Request a source" of the Upload Data step. It is sent when this visit has a licence; without one there is nobody to send it to and the page says so."""
+    name = ' '.join(str((await json_dict(request)).get('name') or '').split())[:60]
+    if not name:
+        return JSONResponse({'error': 'Say which source'}, status_code=400)
+    gate = licence_gate()
+    if gate is None:
+        return JSONResponse({'sent': False})
+    status, _ = await run_in_threadpool(licence.wish, gate.token, name)
+    return JSONResponse({'sent': status == 201})
+
+
 @app.post('/settings/members/{action}')
 async def settings_members_change(request: Request, action: str):
     if action not in MEMBER_ACTIONS:
