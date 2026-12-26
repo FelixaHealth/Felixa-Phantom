@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Step {{ step }} of {{ last }}{% endblock %}
-{% from "_fields.html" import choice, choice_grid, channel_grid, members_field, zone_field with context %}
+{% from "_fields.html" import choice, choice_grid, channel_grid, members_field, age_field, zone_field with context %}
 {% block content %}
 <div class="shell two">{% include "_rail.html" %}
 <section class="question-card">
@@ -12,7 +12,7 @@
 {% elif step == 2 %}
 <h1>What is the community called?</h1><p class="lead">The name is what you will see on every report. The number of members and the time zone are optional, and you can change them any time.</p>
 <label class="field">Name of the community<input name="workplace_name" value="{{ a.person_name or '' }}" required maxlength="200" {% if msg %}aria-invalid="true" aria-describedby="flash"{% endif %} placeholder="For example: Night Owls Guild" autofocus></label>
-{{ members_field(members_text) }}{{ zone_field(a.time_zone or '', time_zones) }}
+{{ age_field(a.age_group or '', ages, True) }}{{ members_field(members_text) }}{{ zone_field(a.time_zone or '', time_zones) }}
 {% elif step == 3 %}
 <h1>What area does it work in?</h1><p class="lead">This helps the report speak your language.</p>
 {{ choice('area', areas, area, area_other, 'Area', 'Choose an area') }}

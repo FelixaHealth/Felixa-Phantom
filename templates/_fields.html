@@ -4,6 +4,7 @@
 <label class="field other-field" id="{{ name }}_other_wrap" {% if current != 'Other' %}hidden{% endif %}>Tell us <input name="{{ name }}_other" value="{{ typed }}" maxlength="120" placeholder="Type it here"></label>
 {% endmacro %}
 {% macro members_field(value) %}<label class="field">Number of members <small>(optional)</small><input name="members" inputmode="numeric" value="{{ value }}" maxlength="12" placeholder="For example: 250"></label>{% endmacro %}
+{% macro age_field(value, ages, required=False) %}<label class="field">Age of the members<select name="age_group"{% if required %} required{% endif %}><option value="" disabled{% if not value %} selected{% endif %}>Choose an age group</option>{% for k, l, n, why in ages %}<option value="{{ k }}"{% if k == value %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>{% endmacro %}
 {% macro zone_field(value, zones) %}<label class="field">Time zone <small>(optional)</small><input name="time_zone" list="zone-list" value="{{ value }}" maxlength="60" placeholder="For example: Europe/London" autocomplete="off" data-tz-auto></label>
 <datalist id="zone-list">{% for z in zones %}<option value="{{ z }}"></option>{% endfor %}</datalist>{% endmacro %}
 {% macro channel_grid(options, on, typed, label) %}

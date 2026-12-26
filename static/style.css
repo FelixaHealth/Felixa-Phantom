@@ -2925,3 +2925,20 @@ body.app .vc .vc-flags{margin:4px 0 0}body.app .vc .vc-flags li{padding:8px 0;ga
 body.app .vc .vc-note,body.app .vc .vc-caveat,body.app .vc .vc-trendline{margin:2px 0;font-size:13.5px}
 body.app .vc .vc-lines{margin:4px 0}body.app .vc .vc-lines li{margin:4px 0;gap:8px;font-size:14px;line-height:1.45}
 }
+/* dropdowns as one row of buttons on phones (nothing floats over the page) */
+.pick{display:none}
+@media(max-width:720px){
+  .stage .an-flow .picked{display:none!important}
+  .stage .an-flow .pick{display:flex;gap:5px;width:100%;min-width:0;overflow-x:auto;scrollbar-width:none;margin:0}
+  .stage .an-flow .pick[hidden]{display:none}
+  .stage .an-flow .pick::-webkit-scrollbar{display:none}
+  .stage .an-flow .pick button{flex:1 0 auto;height:36px;min-height:36px;margin:0;padding:0 8px;border:1px solid #d9cdb4;border-radius:9px;background:var(--card);color:var(--ink);font:600 14px/1 inherit;font-family:inherit;white-space:nowrap;box-shadow:none;cursor:pointer}
+  .stage .an-flow .pick button[aria-pressed=true]{background:#2f7d55!important;border-color:#2f7d55!important;color:#fff!important}
+  .stage .an-flow .pick button:disabled{opacity:.4}
+}
+@media(max-width:720px){
+  .stage .au .au-row:first-child{flex-wrap:wrap}
+  .stage .au .au-row:first-child .pick:first-of-type{flex:1 0 100%}
+  .stage .au .au-row:first-child .pick:nth-of-type(2){flex:1 1 0;width:0}
+}
+@media(max-width:720px){.stage .an-flow .pick button{font-size:13px!important}.stage .an-flow .sp-head h3{white-space:nowrap;flex:none}.stage .an-flow .sp-head .pick{flex:1 1 0}}

@@ -1156,7 +1156,7 @@ def setup_rows(a):
     you = ', '.join(x for x in (a['user_name'], a['user_role']) if x)
     members = f'{int(a["members"]):,}' if str(a['members'] or '').isdigit() else str(a['members'] or '')
     return [('users', 'Environment', a['subject_type']), ('target', 'Community', a['person_name']), ('users', 'Members', members), ('clock', 'Time zone', a['time_zone']),
-            ('gauge', 'Area', a['person_role']), ('chat', 'Chat', a['channel']), ('person', 'You', you), ('check', 'Goals', '; '.join(goals))]
+            ('gauge', 'Area', a['person_role']), ('chat', 'Chat', a['channel']), *([('users', 'Age', next(x[1] for x in workplace.AGES if x[0] == a['age_group']))] if a['age_group'] else []), ('person', 'You', you), ('check', 'Goals', '; '.join(goals))]
 
 
 def setup_context(a, step):
@@ -1167,7 +1167,7 @@ def setup_context(a, step):
     role, role_other = workplace.split_choice(a['user_role'], workplace.USER_ROLES)
     goals = [g for g in json.loads(a['goals_json'] or '[]') if g]
     return {'a': a, 'step': step, 'steps': workplace.SETUP_STEPS, 'last': SETUP_LAST, 'environments': workplace.ENVIRONMENTS,
-            'areas': workplace.AREAS, 'channels': workplace.CHANNELS, 'discord_url': workplace.DISCORD_BOT_URL, 'roles': workplace.USER_ROLES, 'goal_options': workplace.GOAL_OPTIONS,
+            'areas': workplace.AREAS, 'channels': workplace.CHANNELS, 'discord_url': workplace.DISCORD_BOT_URL, 'roles': workplace.USER_ROLES, 'goal_options': workplace.GOAL_OPTIONS, 'ages': workplace.AGES,
             'env': env, 'env_other': env_other, 'area': area, 'area_other': area_other, 'channels_on': channels_on, 'channel_other': channel_other,
             'role': role, 'role_other': role_other, 'goals': goals, 'goal_other': a['goal_text'] or '', 'time_zones': workplace.time_zones(),
             'members_text': a['members'] or '',
@@ -1436,11 +1436,33 @@ def unshare_workplaces(rows):
             licence.send_workplace_removed(gate.token, wid)
 
 
+def read_age(form):
+    """The age group from a setup form: (key or '', what is wrong). A form that does not send the question leaves the saved answer."""
+    if 'age_group' not in form:
+        return '', ''
+    age = str(form.get('age_group', ''))
+    return (age, '') if age in {x[0] for x in workplace.AGES} else ('', 'Choose the age group of the members.')
+
+
+def audience_level(row):
+    """The level the audience of this community calls for. Before anyone answered, that is adults."""
+    return workplace.recommend(row['age_group'] or 'ad', row['env_type'] or workplace.default_env(row['person_role'], row['subject_type']))
+
+
+def follow_audience(aid, before):
+    """After the age, the area or the kind of place changed: the level moves with the recommendation, unless another one was picked."""
+    row = store.get_analysis(aid)
+    if row and row['age_group'] and (before['vibe_sensitivity'] or 'medium') == audience_level(before):
+        store.update_analysis(aid, vibe_sensitivity=audience_level(row))
+
+
 def setup_saved(aid, step, error, **fields):
     """Saves one step and moves on, or goes back to the step with what was wrong."""
     if error:
         return redirect(f'/analysis/{aid}/step/{step}', error)
+    before = store.get_analysis(aid)
     store.update_analysis(aid, **fields)
+    follow_audience(aid, before)
     share_workplace(aid)
     return redirect(f'/analysis/{aid}/step/{step + 1}')
 
@@ -1461,7 +1483,9 @@ async def step2(request: Request, aid: AnalysisId):
     name = ' '.join(str(form.get('workplace_name', '')).split())[:200]
     members, e1 = workplace.read_members(form)
     zone, e2 = workplace.read_time_zone(form)
-    return setup_saved(aid, 2, ('' if name else 'Give the community a name.') or e1 or e2, person_name=name, members=members, time_zone=zone or None)
+    age, e3 = read_age(form)
+    return setup_saved(aid, 2, ('' if name else 'Give the community a name.') or e3 or e1 or e2, person_name=name, members=members, time_zone=zone or None,
+                       **({'age_group': age} if age else {}))
 
 
 @app.post('/analysis/{aid}/step/3')
@@ -1868,10 +1892,15 @@ async def edit_post(request: Request, aid: AnalysisId):
         return redirect(f'/analysis/{aid}/workspace', BUSY_SETTINGS)
     form = await request.form()
     fields, errors = read_setup(form)
+    age, e_age = read_age(form)
+    if age:
+        fields['age_group'] = age
+    errors += [e_age] if e_age else []
     if errors:                                                           # the page comes back with what was typed, so nothing has to be typed again
         typed = {'members': str(form.get('members', ''))[:12], 'time_zone': str(form.get('time_zone', ''))[:60]}
         return workspace_page(request, aid, {**dict(a), **fields, **typed}, errors=errors, msg=errors[0], edit_open=True)
     store.update_analysis(aid, **fields)
+    follow_audience(aid, a)
     share_workplace(aid)
     return redirect(f'/analysis/{aid}/workspace', 'Community saved.')
 

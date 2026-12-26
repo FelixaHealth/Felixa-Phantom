@@ -5129,6 +5129,21 @@ class WorkplaceManagement(AppCase):
         for to in ('compare', '999999', 'x', ''):
             self.assertEqual(self.client.get(f'/go?to={to}').headers['location'], '/organization', to)
 
+    def test_the_age_asked_in_setup_sets_the_level_unless_another_was_picked(self):
+        aid = self.new_analysis()
+        row = lambda: self.store.get_analysis(aid)
+        post = lambda age: self.client.post(f'/analysis/{aid}/step/2', data={'workplace_name': 'Night Owls Guild', 'age_group': age})
+        self.assertIn('name="age_group" required', self.client.get(f'/analysis/{aid}/step/2').text)
+        post('u13')
+        self.assertEqual((row()['age_group'], row()['vibe_sensitivity']), ('u13', 'high'))
+        post('ad')
+        self.assertEqual(row()['vibe_sensitivity'], 'medium')
+        self.store.update_analysis(aid, vibe_sensitivity='low')            # picked by hand: a later answer leaves it
+        post('t')
+        self.assertEqual((row()['age_group'], row()['vibe_sensitivity']), ('t', 'low'))
+        post('grown')
+        self.assertEqual(row()['age_group'], 't', 'an answer that is not on the list is not saved')
+
     def test_members_are_set_while_checking_and_each_check_keeps_its_own_number(self):
         aid = self.with_chat()
         self.assertEqual(self.post(aid, 'members', members='x').headers['location'], f'/analysis/{aid}/analytics')
