@@ -5,7 +5,7 @@
 <ul class="live-recs" aria-label="Recordings">{% for r in kept %}<li><span class="live-name"><b>{{ r.name }}</b><small>{{ r.community }} · {{ r.length }}</small></span>
 <a class="live-i" href="/analysis/{{ r.aid }}/recordings/{{ r.id }}" aria-label="View {{ r.name }}" title="View">{{ lu('eye', 20) }}</a>
 {% if r.included %}<a class="live-i" href="/analysis/{{ r.aid }}/analytics" aria-label="Send {{ r.name }} to analytics" title="Send to analytics">{{ lu('chart-column', 20) }}</a>
-{% elif r.lines %}<form method="post" action="/analysis/{{ r.aid }}/recordings/{{ r.id }}/include"><input type="hidden" name="to" value="analytics"><button class="live-i" aria-label="Send {{ r.name }} to analytics" title="Send to analytics">{{ lu('chart-column', 20) }}</button></form>{% endif %}</li>{% endfor %}</ul>
+{% elif r.lines %}<form method="post" action="/analysis/{{ r.aid }}/recordings/{{ r.id }}/include"><input type="hidden" name="to" value="analytics"><button class="live-i" aria-label="Send {{ r.name }} to analytics" title="Send to analytics">{{ lu('chart-column', 20) }}</button></form>{% endif %}<form class="sw-form" method="post" action="/analysis/{{ r.aid }}/recordings/{{ r.id }}/delete"><input type="hidden" name="to" value="live"><button class="sw-rm" hidden aria-label="Remove {{ r.name }}">Remove?</button></form></li>{% endfor %}</ul>
 <p class="lead">Reading live chats is not ready yet.</p>
 {% else %}<section class="dash-head"><div class="eyebrow">Coming soon</div><h1>{{ title }}</h1>
 <p class="lead">{{ about }} It is not ready yet.</p></section>{% endif %}
