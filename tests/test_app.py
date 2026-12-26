@@ -1859,7 +1859,7 @@ class PartialFailures(AppCase):
         r = self.client.post(f'/analysis/{aid}/run-ai')
         self.assertIn('model is still preparing', flash(r))
         self.assertIsNone(self.store.latest_job(aid))
-        self.assertIn('Ollama is not running', self.client.get(f'/analysis/{aid}/analytics').text)
+        self.assertNotIn('Ollama', self.client.get(f'/analysis/{aid}/analytics').text)
 
     def test_nothing_to_analyse_and_double_submit(self):
         empty = self.new_analysis()
@@ -4549,7 +4549,7 @@ class Workplaces(AppCase):
         self.assertRegex(summary, r'name="cloud_ok" value="1" checked')
         for text in (self.client.get(f'/analysis/{aid}/report').text,
                      pdf_text(self.client.get(f'/analysis/{aid}/report.pdf').content), self.client.get(f'/analysis/{aid}/export').text):
-            self.assertIn('claude-haiku-5-5', text)
+            self.assertNotIn('claude-haiku-5-5', text)                                          # no export names the engine
             self.assertNotIn('test-claude-key', text)                                            # the key is nowhere a person can read it
 
     def test_a_wrong_key_fails_with_plain_words_and_never_shows_the_key(self):
@@ -4674,8 +4674,8 @@ class Workplaces(AppCase):
         self.no_claude_env()
         self.fake_claude()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        self.assertIn('Ollama is not running on this computer', page)
-        self.assertIn('choose a Claude engine', page)
+        self.assertNotIn('Ollama', page)
+        self.assertNotIn('Claude', page)
         self.assertNotIn('Model needed', self.client.get(f'/analysis/{aid}/workspace').text, 'the engine card is not in the community space')
 
     def test_an_app_without_a_local_model_offers_claude_only_and_says_so(self):
@@ -4694,14 +4694,14 @@ class Workplaces(AppCase):
             self.assertIn('Choose a Claude engine', flash(r))
             self.assertIsNone(self.store.latest_job(aid))
             analytics = self.client.get(f'/analysis/{aid}/analytics').text
-            self.assertIn('Claude Haiku', analytics)
-            self.assertNotIn('Ollama is not running', analytics)
+            self.assertNotIn('Claude Haiku', analytics)
+            self.assertNotIn('Ollama', analytics)
             health = self.client.get('/health').json()
             self.assertEqual((health['local_model_enabled'], health['local_model_ready'], health['claude_ready']), (False, False, True))
             job = self.run_job(aid, path='check/6', engine='claude:claude-haiku-5-5', cloud_ok='1')
             self.assertEqual(job['status'], 'complete', job)
         with self.no_claude_env_ctx(), mock.patch.dict(os.environ, {'FELIXA_NO_LOCAL_MODEL': '1', 'FELIXA_CLAUDE_LOGIN': '0'}):
-            self.assertRegex(self.client.get(f'/analysis/{aid}/analytics').text, r'name="engine" value="claude:[^"]+"[^>]* disabled>')
+            self.assertRegex(self.client.get('/settings').text, r'name="default_engine" value="claude:[^"]+"[^>]* disabled>')
 
     def test_with_no_model_server_and_no_key_the_login_can_still_run_a_check(self):
         aid = self.with_chat()
@@ -4761,7 +4761,7 @@ class Workplaces(AppCase):
         a = self.store.get_analysis(aid)
         self.assertEqual((a['engine'], a['cloud_ok'], a['model_used']), ('claudecode:haiku', 1, 'claude-code:haiku'))
         self.assertIn('Claude Haiku (your Claude login)', self.client.get(f'/analysis/{aid}/check/6').text)
-        self.assertIn('claude-code:haiku', self.client.get(f'/analysis/{aid}/report').text)
+        self.assertNotIn('claude-code:haiku', self.client.get(f'/analysis/{aid}/report').text)          # no report names the engine
 
     def test_when_claude_code_fails_the_check_says_what_is_wrong_in_plain_words(self):
         for mode, said in (('crash', 'not signed in to Claude Code'), ('error', 'not signed in to Claude Code'), ('notsignedin', 'Run `claude` once in a terminal'),
@@ -4824,8 +4824,12 @@ class Workplaces(AppCase):
     def test_the_pages_say_where_messages_go(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        self.assertIn('send the messages to that provider to be read', page)
-        self.assertIn('Tick to allow it for this analysis', page)
+        with mock.patch.object(self.app, 'forced_engine', return_value='rules:words'):
+            self.assertNotIn('outside AI service', self.client.get(f'/analysis/{aid}/analytics').text, 'nothing leaves this computer')
+        with mock.patch.object(self.app, 'forced_engine', return_value='claude:claude-haiku-5-5'):
+            outside = self.client.get(f'/analysis/{aid}/analytics').text
+        self.assertIn('Send my messages to an outside AI service to be read', outside)
+        self.assertNotIn('Claude', outside)
         self.assertNotIn('A language model on this machine reads your messages', page)
 
     # ---- ways of adding messages ----------------------------------------------------------
@@ -4833,7 +4837,7 @@ class Workplaces(AppCase):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         for needle in (f'action="/analysis/{aid}/upload"', f'action="/analysis/{aid}/add-text"', f'action="/analysis/{aid}/add-voice"', f'action="/analysis/{aid}/add-link"',
-                       'Quick choice', 'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"'):
+                       'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"'):
             self.assertIn(needle, page)
         self.assertEqual(page.count('name="back" value="analytics"'), 5)           # the four ways in the popup, and the upload box at the top
 

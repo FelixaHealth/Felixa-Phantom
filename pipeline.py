@@ -231,7 +231,7 @@ def run_job(jid, aid, kind, call=None, with_ollama=True):
                 found = other.finish(progress)
                 store.save_alongside(aid, jid, found)
                 if found['status'] in ('failed', 'partial'):
-                    message += ' Ollama did not finish reading alongside.'
+                    message += ' The second reading did not finish.'
         store.job_update(jid, status, message)
     except Cancelled:
         store.job_update(jid, 'cancelled', 'Cancelled. Your uploads are safe, and anything the task had already saved was kept.')

@@ -1132,16 +1132,16 @@ class MeasuresExport(AppCase):
         self.assertIn('0outof100', text)
         self.assertIn(squeeze('Health score: Needs attention (Look at this first)'), text)
 
-    def test_the_model_line_sits_under_the_evidence_and_never_alone_on_the_last_page(self):
-        """'Model: ...' came after the method text and, on a full page, was left alone on a last page of its own."""
+    def test_the_report_names_no_engine_and_its_last_page_is_not_nearly_empty(self):
+        """The model that rated the wording is kept with the check and is printed nowhere."""
         ctx = self.edited('three')
         ctx['a'] = dict(ctx['a'], model_used='qwen2.5:7b')
         data, _story, _seen = self.laid_out(ctx)
         texts = page_texts(data)
         flat = ' '.join(texts)
         self.assertIn('Evidence loaded', flat)
-        self.assertLess(flat.index('Evidence loaded'), flat.index('Model: qwen2.5:7b.'))
-        self.assertLess(flat.index('Model: qwen2.5:7b.'), flat.index('How this report works'))
+        self.assertNotIn('qwen2.5:7b', flat)
+        self.assertLess(flat.index('Evidence loaded'), flat.index('How this report works'))
         self.assertGreater(len(texts[-1].replace(FOOTER, '').split()), 40)                              # the last page holds more than a line or two
         import analysis
         for heading, text in analysis.HOW_IT_WORKS:                                                     # every entry of the method is whole on one page

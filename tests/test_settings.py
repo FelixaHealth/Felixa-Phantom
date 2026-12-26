@@ -25,7 +25,7 @@ class Settings(AppCase):
 
     def test_the_engine_the_claude_and_openai_cards_and_the_keep_time_are_off_the_page(self):
         page = self.client.get('/settings').text
-        for gone in ('Your Claude login', 'Claude and OpenAI switches', 'action="/settings/switches"', 'name="switch_', 'name="default_engine"', 'Engine on this computer',
+        for gone in ('Your Claude login', 'Claude and OpenAI switches', 'action="/settings/switches"', 'name="switch_', 'Engine on this computer',
                      'name="retention_days"', 'Keep messages for'):
             self.assertNotIn(gone, page, gone)
         self.assertIn('href="https://www.felixahealth.com/phantom/"', page)          # About is one row that opens the website

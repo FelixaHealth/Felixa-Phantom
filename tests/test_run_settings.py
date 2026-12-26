@@ -106,7 +106,7 @@ class Settings(AppCase):
         self.step(aid, 6, language=['German'])
         self.assertEqual(self.check(aid), before)                                  # no German word list exists: nothing is claimed
         page = self.client.get(f'/analysis/{aid}/results').text
-        self.assertIn('German (not read by Word rules)', page)
+        self.assertIn('German (not used in this check)', page)
         self.assertIn('Word lists are English only', page)
 
     def test_an_ai_engine_is_told_the_settings_with_names_replaced(self):

@@ -183,7 +183,8 @@ class NineSteps(AppCase):
 
     def test_word_rules_cannot_detect_rules(self):
         aid = self.start()
-        self.store.update_analysis(aid, engine='rules:words')
+        self.store.set_setting('default_engine', 'rules:words')
+        self.addCleanup(self.store.set_setting, 'default_engine', '')
         r = self.step(aid, 5, go='detect', policy_mode='Paste text', policy_text='No spoilers.')
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/setup/5')
         self.assertIn('Word rules has no AI', self.client.get(f'/analysis/{aid}/setup/5').text)

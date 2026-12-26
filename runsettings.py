@@ -143,13 +143,13 @@ def keep(aid, snap, ran):
         log.exception('policy matching failed (analysis %s)', aid)
 
 
-def used(a, engine_name='') -> dict | None:
+def used(a) -> dict | None:
     """What the pages say about the last check: {'rows': [(label, value)], 'notes': [...], 'stale': bool}. None when the check kept no record (an older one)."""
     rec = store.run_record(a)
     if not rec:
         return None
     word = rules.is_rules(rec.get('engine'))
-    ai_only = ' (not read by Word rules)' if word else ''
+    ai_only = ' (not used in this check)' if word else ''
     opts = word_options(rec)
     rows = [('Sensitivity', dict(envsetup.LEVELS).get(rec['level'], rec['level']))]
     if rec.get('age_text'):
@@ -163,19 +163,17 @@ def used(a, engine_name='') -> dict | None:
     listed = rec.get('rules') or []
     if listed:
         applied = [f'{k.title()}: {opts[k]}' for k in ('swearing', 'insults') if opts[k]]
-        rows.append(('Written rules', (' · '.join(applied) or 'No row Word rules can apply') if word else ' · '.join(f'{r}: {s}' for r, s in listed)))
+        rows.append(('Written rules', (' · '.join(applied) or 'No row applied') if word else ' · '.join(f'{r}: {s}' for r, s in listed)))
     else:
         rows.append(('Written rules', 'Not confirmed, not used'))
     if rec.get('research'):
         rows.append(('Research', f'{len(rec["research"])} kept row{"" if len(rec["research"]) == 1 else "s"}{ai_only}'))
     on = [p['id'] for p in rec['policies']['items'] if p['enabled']]
     rows.append(('Policies', ', '.join(['HR-SAFETY', *on]) + f' ({envsetup.version(rec["policies"])})'))
-    if engine_name:
-        rows.append(('Engine', engine_name))
     notes = []
     other = [x for x in rec.get('languages') or [] if x != 'English']
     if other:
-        notes.append('Word lists are English only: ' + ('Word rules, ' if word else '') + 'High Risk rules and policy matching may miss ' + ', '.join(other) + '.')
+        notes.append('Word lists are English only: ' + ('this check, ' if word else '') + 'High Risk rules and policy matching may miss ' + ', '.join(other) + '.')
     if rec.get('ran') in ('vibe', 'tones'):
         notes.append('The last run was ' + ('Vibe Check only.' if rec['ran'] == 'vibe' else 'the tones only.'))
     now = take(a)

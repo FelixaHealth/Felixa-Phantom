@@ -247,8 +247,6 @@ def pdf(ctx, base: Path) -> bytes:
     if ctx['evidence']:
         story.append(p('Evidence loaded', 'BeiSub'))
         table([['Source', 'Type', 'Units']] + [[e['source_label'], e['source_type'], fmt_int(e['n'])] for e in ctx['evidence']], [296, 98, 98], tight=True)
-    if a['model_used']:
-        story.append(p(f'Model: {a["model_used"]}.', 'BeiSmall'))      # under the evidence it rated: after the method text it was left alone on a last page
     # The method is one block: it stays on the page of the evidence when all of it fits (up to about five sources), else it moves to the next page whole, so that
     # the last entry never lands alone on a page of its own. An entry is read whole: its heading and text never part.
     method = [p('How this report works', 'BeiSub')] + [KeepTogether([p(heading, 'BeiMethodHead'), p(text, 'BeiMethod')]) for heading, text in analysis.HOW_IT_WORKS]

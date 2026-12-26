@@ -89,7 +89,7 @@ def rate(text: str, opts=None):
         ratings['Polite'] = max(0, ratings['Polite'] - 1)    # 'sorry, but this sucks': less polite than it sounds
     for tone, value in ratings.items():
         if value:
-            why[tone] = 'Word rules matched wording for this tone.'
+            why[tone] = 'Matched wording for this tone.'
     return ratings, why
 
 
@@ -180,10 +180,10 @@ def guidance_reply(prompt: str) -> str:
     return json.dumps({
         'summary': f'In the rated messages the strongest signal is {top["attribute"]} (FAS {top["FAS"]}). The ratings come from word lists, so read them as a first look.',
         'working': [{'title': 'Where the tone is warm', 'body': 'Polite, encouraging and caring wording appears in the rated messages. Look at which parts of the chat it comes from.'}],
-        'limitations': [{'title': 'Word rules cannot read context', 'body': 'A word list does not know who a message is aimed at, whether it is a quote, or a joke between friends. Run a language model over the same messages to check.'}],
+        'limitations': [{'title': 'Context can be missed', 'body': 'A word list does not know who a message is aimed at, whether it is a quote, or a joke between friends. Run a language model over the same messages to check.'}],
         'recommendations': [{'action': 'Spotlight the members who set a warm tone' + (f' while you look at "{goals[0]}"' if goals else ''), 'why': 'What is celebrated gets repeated.',
                              'measure': 'The positive tones on the next check'}],
-        'confidence': 'LOW', 'confidence_reason': 'Word rules, not a language model.'})
+        'confidence': 'LOW', 'confidence_reason': 'Matched wording only.'})
 
 
 def rules_call(instructions, input_text, schema=None, options=None, **_ignored):
