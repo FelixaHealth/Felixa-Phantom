@@ -2291,7 +2291,8 @@ body.an-lock{overflow:hidden}
 .sp-plus{flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:linear-gradient(180deg,#f6c453,#dc9114);color:#2a1d03;cursor:pointer}.sp-plus .ic{width:20px;height:20px}
 .sp-reqb{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#0f4a2e;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.sp-reqb:hover{background:#17603c}
 .sp-src:focus-visible,.sp-q:focus-visible,.sp-line button:focus-visible,.sp-line input:focus-visible,.sp-flt:focus-visible,.sp-go button:focus-visible{outline:3px solid var(--gold-hi,#f6c453);outline-offset:2px}
-.sp-note p{margin:0;font-size:14px;line-height:1.45}
+.sp-note p{margin:0;font-size:14px;line-height:1.45}.sp-note p:empty{display:none}
+.sp-rqrow{display:flex;gap:8px;min-width:0}.sp-rqrow input{flex:1;width:0}.sp-rqrow .sp-link{flex:none;border:0;font-family:inherit;cursor:pointer}.sp-rqrow .sp-link:disabled{opacity:.7;cursor:default}
 .sp-go{display:flex;flex-wrap:wrap;gap:8px}.sp-go .sp-link{border:0;font-family:inherit;cursor:pointer}
 .sp-warn{margin:0;font-size:13.5px;line-height:1.4;font-weight:600;color:#8a4b1e}
 @media(max-width:700px){.sp-group{grid-template-columns:minmax(0,1fr)}.sp-group h4{padding:2px 0}.sp-grid{grid-template-columns:minmax(0,1fr)}.sp-live,.sp-line[data-key=link]{flex:1 1 40%}.sp-line>button:only-child{width:100%}.sp-other{flex:1 1 100%;gap:6px;padding:4px 6px}.sp-other .src-lg{display:none}.sp-other input{flex-basis:0;padding:6px 9px}.sp-reqb{padding:0 10px}}
@@ -3594,6 +3595,35 @@ body.app .stage .soon-row>details.more>div{left:auto;right:0;transform:none}}
 .dbx-rec,.live-recs li{touch-action:pan-y}.dbx-rec{display:flex!important;align-items:center;gap:6px}.dbx-rec>a{flex:1;min-width:0}.sw-form{margin:0;flex:none}
 .sw-rm{height:32px;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:#b3392a;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.sw-rm[hidden]{display:none}
 .dbx-rec:has(.sw-rm:not([hidden])) .dbx-rt small,.dbx-rec:has(.sw-rm:not([hidden]))>a>svg{display:none}.dbx-rec:has(.sw-rm:not([hidden])){padding-right:6px}
+
+/* the live tension line in the recording window: one row under the radar */
+
+/* the recording window fills the screen while recording and reading the words; the radar takes the room that is left */
+.rec-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]){position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+.rec-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]) .rec-bar{padding-top:max(4px,env(safe-area-inset-top))}
+.rec-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]) .rec-body{flex:1;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.rec-win[data-stage=wait] .rec-big,.rec-win[data-stage=listen] .rec-big,.rec-win[data-stage=working] .rec-big,.rec-win[data-stage=blocked] .rec-big{flex:1;justify-content:center;align-content:center}
+.rec-win[data-stage=listen] .rec-heard{width:min(92vw,calc(100vh - 220px));height:min(92vw,calc(100vh - 220px));width:min(92vw,calc(100dvh - 220px));height:min(92vw,calc(100dvh - 220px))}
+.rec-win[data-stage=words] .rec-words{flex:1}.rec-win[data-stage=words] .rec-tr{flex:1;max-height:none}
+.rec-win .rec-acts{margin-top:auto}
+.rec-win[data-stage=listen] .rec-big{flex-wrap:nowrap;justify-content:flex-start}
+.rec-win .rec-heat{display:flex;flex-direction:column;align-items:center;gap:8px;align-self:stretch;width:100%;box-sizing:border-box;min-width:0;padding:8px 8px 0;border-top:1px solid rgba(128,128,128,.25)}
+.rec-win .rec-heat[hidden],.rec-win:not([data-stage=listen]) .rec-heat{display:none}
+.rec-win[data-stage=listen] .rec-heat{flex:1 1 0;min-height:104px}
+.rec-win .rec-heat canvas{flex:1 1 0;width:100%;height:0;min-height:36px}
+.rec-win .rec-level{flex:none;padding:4px 18px;border-radius:999px;font-size:15px;line-height:1.4;color:#fff;background:#2f8f57}
+.rec-win .rec-level[data-at=Building]{background:#ffd21f;color:#2a2100}.rec-win .rec-level[data-at=Heated]{background:#c0392b}
+.rec-win .rec-calm{flex:none;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 12px;border-radius:999px;background:#c0392b;color:#fff;font-size:15px;animation:rec-blink .8s ease-in-out 4,rec-breathe 10s ease-in-out infinite}
+.rec-win .rec-calm[hidden],.rec-win .rec-level[hidden]{display:none}
+.rec-win .rec-calm svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes rec-blink{50%{opacity:.25}}
+@keyframes rec-breathe{0%,100%{transform:scale(.94)}40%{transform:scale(1.07)}}
+.rec-win[data-stage=listen] .rec-heard{margin:12px 0 20px;width:min(88vw,calc(100dvh - 330px));height:min(88vw,calc(100dvh - 330px))}
+.rec-win[data-stage=listen] .rec-big b{position:relative;z-index:1}
+.rec-win[data-level=building][data-stage=listen] .rec-heard{box-shadow:0 0 0 4px #ffd21f,0 0 18px 4px rgba(255,210,31,.55);background-color:#2b2503}
+.rec-win[data-level=building][data-stage=listen] .rec-heard::before{background:conic-gradient(from 0deg,#ffd21fcc,transparent 90deg)}
+.rec-win[data-level=building][data-stage=listen] .rec-big b{color:#8a6a00}
+.rec-win .rec-big .rec-level,.rec-win .rec-big .rec-calm b{color:#fff!important}.rec-win .rec-big .rec-level[data-at=Building]{color:#2a2100!important}
 /* Run step: one setting, one row; the same layout as Hermit */
 @media screen{
 .stage .an-flow .an-rpanel{padding:0!important}

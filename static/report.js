@@ -33,18 +33,24 @@ export function loudLines(lines, samples, rate) {
   return level.map((v) => voiced.length > 3 && v > Math.max(0.1, middle * 2.2));
 }
 
+// one stretch of speech moves the tension: heated wording and a raised voice add, calming words take away, and each new stretch lets older heat fade
+export function step(tension, words, loud) {
+  const text = String(words || '').replace(/’/g, "'").replace(ABOUT_ONESELF, '');
+  const hits = REPORTED.test(text) ? [] : KINDS.filter(([, , rx]) => rx.test(text)).map(([k, w]) => [k, w]);
+  if (loud) hits.push(['Raised voice', 2]);
+  if (BRUSH_OFF.test(text)) hits.push(['Brush-off', 1]);
+  const calm = hits.length ? [] : CALM.filter(([, rx]) => rx.test(text)).map(([k]) => k);
+  const heat = hits.reduce((n, h) => n + h[1], 0);
+  return { hits, calm, tension: Math.max(0, Math.min(10, tension * 0.8 + heat - (calm.length ? 2 : 0))) };
+}
+
 // lines: [{start, who, text}] -> the moments, the tension after each line, and what it adds up to
 export function analyse(lines, loud = []) {
   let tension = 0, high = false, peak = { value: 0, at: 0 };
   const points = [], moments = [], counts = {};
   lines.forEach((l, i) => {
-    const text = String(l.text || '').replace(/’/g, "'").replace(ABOUT_ONESELF, '');
-    const hits = REPORTED.test(text) ? [] : KINDS.filter(([, , rx]) => rx.test(text)).map(([k, w]) => [k, w]);
-    if (loud[i]) hits.push(['Raised voice', 2]);
-    if (BRUSH_OFF.test(text)) hits.push(['Brush-off', 1]);
-    const calm = hits.length ? [] : CALM.filter(([, rx]) => rx.test(text)).map(([k]) => k);
-    const heat = hits.reduce((n, h) => n + h[1], 0), before = tension;
-    tension = Math.max(0, Math.min(10, tension * 0.8 + heat - (calm.length ? 2 : 0)));
+    const before = tension, { hits, calm, tension: now } = step(before, l.text, loud[i]);
+    tension = now;
     const at = { start: l.start, who: l.who, text: l.text };
     hits.forEach(([k]) => { counts[k] = (counts[k] || 0) + 1; });
     if (hits.length) moments.push({ ...at, kind: hits.map((h) => h[0]).join(', '), turn: !high && tension >= 2 ? 'Escalation' : tension > before && high ? 'Escalation continues' : '' });
