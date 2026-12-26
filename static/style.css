@@ -3459,7 +3459,6 @@ summary.es-row{cursor:pointer;flex-wrap:nowrap}summary.es-row::-webkit-details-m
 .dbx-rec:has(.sw-rm:not([hidden])) .dbx-rt small,.dbx-rec:has(.sw-rm:not([hidden]))>a>svg{display:none}.dbx-rec:has(.sw-rm:not([hidden])){padding-right:6px}
 
 /* the live tension line in the recording window: one row under the radar */
-.rec-heat{display:flex;align-self:stretch;width:100%;box-sizing:border-box;align-items:center;gap:8px;padding:0 8px;min-width:0}.rec-heat[hidden]{display:none}.rec-heat canvas{flex:1;min-width:0;width:0;height:34px}.rec-heat b{flex:none;width:52px;text-align:right;font-size:13px}.rec-win:not([data-stage=listen]) .rec-heat{display:none}
 
 /* the recording window fills the screen while recording and reading the words; the radar takes the room that is left */
 .rec-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]){position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
@@ -3470,5 +3469,20 @@ summary.es-row{cursor:pointer;flex-wrap:nowrap}summary.es-row::-webkit-details-m
 .rec-win[data-stage=words] .rec-words{flex:1}.rec-win[data-stage=words] .rec-tr{flex:1;max-height:none}
 .rec-win .rec-acts{margin-top:auto}
 .rec-win[data-stage=listen] .rec-big{flex-wrap:nowrap;justify-content:flex-start}
-.rec-win[data-stage=listen] .rec-heat{flex:1 1 0;min-height:44px;position:relative;justify-content:flex-end;align-items:flex-start}
-.rec-win[data-stage=listen] .rec-heat canvas{position:absolute;left:8px;top:0;width:calc(100% - 76px);height:100%;flex:none}
+.rec-win .rec-heat{display:flex;flex-direction:column;align-items:center;gap:8px;align-self:stretch;width:100%;box-sizing:border-box;min-width:0;padding:8px 8px 0;border-top:1px solid rgba(128,128,128,.25)}
+.rec-win .rec-heat[hidden],.rec-win:not([data-stage=listen]) .rec-heat{display:none}
+.rec-win[data-stage=listen] .rec-heat{flex:1 1 0;min-height:104px}
+.rec-win .rec-heat canvas{flex:1 1 0;width:100%;height:0;min-height:36px}
+.rec-win .rec-level{flex:none;padding:4px 18px;border-radius:999px;font-size:15px;line-height:1.4;color:#fff;background:#2f8f57}
+.rec-win .rec-level[data-at=Building]{background:#ffd21f;color:#2a2100}.rec-win .rec-level[data-at=Heated]{background:#c0392b}
+.rec-win .rec-calm{flex:none;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 12px;border-radius:999px;background:#c0392b;color:#fff;font-size:15px;animation:rec-blink .8s ease-in-out 4,rec-breathe 10s ease-in-out infinite}
+.rec-win .rec-calm[hidden],.rec-win .rec-level[hidden]{display:none}
+.rec-win .rec-calm svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes rec-blink{50%{opacity:.25}}
+@keyframes rec-breathe{0%,100%{transform:scale(.94)}40%{transform:scale(1.07)}}
+.rec-win[data-stage=listen] .rec-heard{margin:12px 0 20px;width:min(88vw,calc(100dvh - 330px));height:min(88vw,calc(100dvh - 330px))}
+.rec-win[data-stage=listen] .rec-big b{position:relative;z-index:1}
+.rec-win[data-level=building][data-stage=listen] .rec-heard{box-shadow:0 0 0 4px #ffd21f,0 0 18px 4px rgba(255,210,31,.55);background-color:#2b2503}
+.rec-win[data-level=building][data-stage=listen] .rec-heard::before{background:conic-gradient(from 0deg,#ffd21fcc,transparent 90deg)}
+.rec-win[data-level=building][data-stage=listen] .rec-big b{color:#8a6a00}
+.rec-win .rec-big .rec-level,.rec-win .rec-big .rec-calm b{color:#fff!important}.rec-win .rec-big .rec-level[data-at=Building]{color:#2a2100!important}

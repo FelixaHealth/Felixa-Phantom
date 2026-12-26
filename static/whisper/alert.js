@@ -28,11 +28,14 @@ function level(v) { tension = v; if (Math.abs(v - sent) >= 0.05 || (!v && sent))
 const asr = pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', { dtype: 'q8', device: 'wasm' });
 asr.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
 
+// T and T': the mood cools or someone shows irritation, before anyone is attacked. They lift the live line to yellow and never to red.
+const EARLY = /\b(ugh|whatever|seriously|are you kidding|come on|not again|here we go again|forget it|never mind|if you say so|give me a break|you always|you never|i('m| am) (so )?(annoyed|frustrated|upset|angry|fed up|sick of))\b/i;
 export const read = (text) => { const t = text.replace(/’/g, "'").replace(ABOUT_ONESELF, ''); const k = KINDS.find(([, rx]) => rx.test(t)); return k ? k[0] : null; };
 
 async function words(audio) {
   const out = await (await asr)(audio, { language: 'english', task: 'transcribe' });
-  level(step(tension, out.text, false).tension);
+  const said = String(out.text || '').replace(/’/g, "'"), next = step(tension, said, false);
+  level(!next.hits.length && !next.calm.length && EARLY.test(said) ? Math.max(next.tension, Math.min(4, tension + 1)) : next.tension);
   const kind = read(out.text || '');
   if (kind) postMessage({ kind });
 }
