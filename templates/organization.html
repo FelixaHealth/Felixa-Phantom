@@ -5,8 +5,8 @@
 <button type="button" class="orx-av" data-dialog="org-look" aria-label="Change the organization's name, logo, icon and colour" title="Change the organization's name, logo, icon and colour">{% if org.logo %}<img src="{{ org.logo }}" alt="" width="96" height="96">{% else %}<span class="orx-ic" style="background:{{ org.color }}">{{ icon(org.icon) }}</span>{% endif %}</button>
 <div class="orx-th"><h1>{{ org.name or 'Your organization' }}</h1>
 <ul class="orx-st"><li>{{ lu('users', 38) }}<b>{{ cards|length }}</b><span>Communities</span></li><li>{{ lu('message-circle', 38) }}<b>{{ '{:,}'.format(total_messages) }}</b><span>Messages</span></li><li>{{ lu('folder', 38) }}<b>{{ total_folders }}</b><span>Folders</span></li></ul></div>
+<a class="orx-db" href="/database" aria-label="Database" title="Database">{{ lu('database', 20) }}</a>
 </section>
-<a class="orx-db" href="/database"><span class="orx-db-ic">{{ lu('database', 20) }}</span><b>Database</b>{{ lu('chevron-right', 22) }}</a>
 <section class="orx-card" aria-labelledby="orx-c">
 <div class="orx-h"><h2 id="orx-c">{{ lu('users', 40) }}<span>Communities</span></h2><a class="orx-btn orx-plus" href="/communities/new" aria-label="Add community" title="Add community">{{ lu('plus', 26) }}</a></div>
 {% if cards %}{% include "_cm_rows.html" %}{% endif %}
