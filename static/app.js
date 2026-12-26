@@ -845,14 +845,22 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
   list.classList.add('folding'); list.after(b); paint();
 })();
 
-// A swipe to the left on a recording shows its "Remove?" button. Nothing is removed by the swipe alone; the button hides again after a moment.
+// A swipe to the left on a row shows its red "Remove" button. The swipe alone removes nothing; a swipe right, a tap elsewhere or a moment's wait puts it away.
 (() => {
   let x = 0, y = 0, row = null;
-  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; row = e.touches.length === 1 && e.target.closest ? e.target.closest('.dbx-rec, .live-recs li') : null; if (row) { x = t.clientX; y = t.clientY; } }, { passive: true });
+  const rows = '.dbx-rows > li, .live-recs li, .orx .cm-list > li, .orx .om-list > li.om-row';
+  const away = (b) => { b.hidden = true; clearTimeout(b.t); };
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0]; row = e.touches.length === 1 && e.target.closest ? e.target.closest(rows) : null;
+    document.querySelectorAll('.sw-rm:not([hidden])').forEach((b) => { if (!row || !row.contains(b)) away(b); });
+    if (row) { x = t.clientX; y = t.clientY; }
+  }, { passive: true });
   document.addEventListener('touchend', (e) => {
     const t = e.changedTouches[0], li = row; row = null;
-    if (!li || !t || t.clientX - x > -60 || Math.abs(t.clientY - y) > 35) return;
+    if (!li || !t || Math.abs(t.clientY - y) > 35) return;
     const b = li.querySelector('.sw-rm'); if (!b) return;
+    if (t.clientX - x > 40) return away(b);
+    if (t.clientX - x > -60) return;
     b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => { b.hidden = true; }, 5000);
   }, { passive: true });
 })();

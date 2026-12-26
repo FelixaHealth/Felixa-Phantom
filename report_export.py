@@ -178,6 +178,11 @@ def pdf(ctx, base: Path) -> bytes:
         story.append(p('Goals: ' + ', '.join([workplace.shown_goal(g) for g in ctx['goals']] + ([a['goal_text']] if a['goal_text'] else []))))
     story.append(p('Evidence-based working report. Ratings come from a language model and need review before anyone acts on them.'))
     story += [p(f'**{title}: not available.** {reason}') for title, reason in ctx['gaps']]      # a part with no results is said so, not left out silently
+    used, marks = ctx.get('used'), ctx.get('marks')
+    if used:
+        story.append(p('Settings used: ' + '; '.join(f'{label}: {value}' for label, value in used['rows']) + '. ' + ' '.join(used['notes']), 'BeiSmall'))
+    if marks and marks['count']:
+        story.append(p(f'Breaks policy: {marks["count"]} candidate match{"" if marks["count"] == 1 else "es"} ({marks["confirmed"]} confirmed by a person).', 'BeiSmall'))
     contact = os.getenv('FELIXA_REPORT_CONTACT', '').strip()
     contact_line = p(contact, 'BeiContact') if contact else None
     art = _cover_artwork(base / 'static' / 'report_cover.png')

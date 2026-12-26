@@ -78,7 +78,7 @@ def flooding(units, *, window_minutes=10, window_messages=10, repeats=3) -> set:
         at = parse_ts(u.get('timestamp'))
         run = seen.setdefault(key, [])
         run.append((pos, at, u['id']))
-        recent = [r for r in run if ((at - r[1]).total_seconds() / 60.0 <= window_minutes) if at is not None and r[1] is not None] if at is not None else [r for r in run if pos - r[0] <= window_messages]
+        recent = [r for r in run if ((at - r[1]).total_seconds() / 60.0 <= window_minutes if at is not None and r[1] is not None else pos - r[0] <= window_messages)]
         if len(recent) >= repeats:
             hits.update(r[2] for r in recent)
     return hits

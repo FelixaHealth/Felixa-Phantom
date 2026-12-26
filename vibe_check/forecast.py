@@ -12,7 +12,7 @@ The weights, thresholds and wording are the original's, with five deliberate fix
   4. Wording such as "trending down -0.5 pts" carried a double negative.
   5. The progress lines contradicted each other. The flagged-messages sentence printed two raw counts beside a verdict reached on
      their rates per 100 messages ("Down from 10 to 12 flagged messages"), and the trend line, the health line and the
-     recommendation cut a gain off at different points (+0.5 read "Trending upward" and "A stable community"; +0.3 read "Holding
+     recommendation cut a gain off at different points (+0.5 read "Trending upward" and "A stable environment"; +0.3 read "Holding
      steady" and "an upward journey"). The sentence prints the rates it compared, and one cut-off (MOVEMENT) serves all three.
 
 One addition: the sensitivity level changes what counts as unfriendly, so runs made at different levels are not like for like. They are still
@@ -37,12 +37,12 @@ MOVEMENT = 0.5
 
 TYPE_RECOMMENDATIONS = {
     'harassment': 'Shift attention by spotlighting respectful conversations. What gets celebrated gets repeated.',
-    'insults': 'Create a "kindness challenge": invite members to share something they appreciate about the community.',
+    'insults': 'Create a "kindness challenge": invite members to share something they appreciate about the environment.',
     'hate_speech': 'Build a stronger shared identity. When members feel proud of who they are together, exclusionary behaviour naturally decreases.',
-    'spam': 'Low engagement often drives spam. Try a community Q&A or AMA to spark genuine conversation.',
+    'spam': 'Low engagement often drives spam. Try an environment Q&A or AMA to spark genuine conversation.',
     'threats': 'Build psychological safety by celebrating vulnerability and openness in conversations.',
     'bullying': 'Empower bystanders: recognise members who stand up for others and create a culture of mutual support.',
-    'profanity': 'If this does not fit your community, model the tone you want to see rather than focusing on what you want to stop.',
+    'profanity': 'If this does not fit your environment, model the tone you want to see rather than focusing on what you want to stop.',
 }
 
 FORECAST_CAVEAT = ('These percentages come from a transparent rules-based score over your saved Vibe Checks. '
@@ -50,7 +50,7 @@ FORECAST_CAVEAT = ('These percentages come from a transparent rules-based score 
 # Sensitivity changes what the model counts as unfriendly, so the same chat scores differently at each level. Runs are still compared
 # as they are (nothing is dropped or adjusted); the reader is told, in the progress health lines and in the forecast caveat.
 MIXED_SENSITIVITY_CAVEAT = ('The saved runs used different sensitivity levels, so part of the movement may come from the setting '
-                            'and not from the community.')
+                            'and not from the environment.')
 
 
 _FINGERPRINT = re.compile(r'src-[0-9a-f]{12}')
@@ -217,18 +217,18 @@ def _trend_line(n: int, diff: float, latest_score: float) -> dict:
         return _line('info', 'Only one Vibe Check so far. Run it again after the next upload to start tracking trends.')
     d = fmt_score(abs(diff))
     if diff >= 2:
-        return _line('good', f'**Major improvement.** Score up **+{d} pts**. The community is flourishing.')
+        return _line('good', f'**Major improvement.** Score up **+{d} pts**. The environment is flourishing.')
     if diff >= MOVEMENT:
-        return _line('good', f'**Trending upward** (+{d} pts). Positive momentum: the community is growing stronger.')
+        return _line('good', f'**Trending upward** (+{d} pts). Positive momentum: the environment is growing stronger.')
     if diff == 0:
-        return _line('info', f'**Stable** at {fmt_score(latest_score)}/10. Community health is consistent.')
+        return _line('info', f'**Stable** at {fmt_score(latest_score)}/10. Environment health is consistent.')
     if diff > 0:  # FIX 2: 0 < diff < 0.5 was reported as a dip
-        return _line('info', f'**Holding steady** (+{d} pts). Community health is consistent.')
+        return _line('info', f'**Holding steady** (+{d} pts). Environment health is consistent.')
     if diff >= -MOVEMENT:
         return _line('warn', f'**Slight dip** (-{d} pts). A great time to amplify what is working well.')
     if diff >= -2:
         return _line('warn', f'**Declining** (-{d} pts). Focus on celebrating positive interactions to shift the energy.')
-    return _line('bad', f'**Significant drop** (-{d} pts). Now is the time to spotlight positive members and reinvigorate the community.')
+    return _line('bad', f'**Significant drop** (-{d} pts). Now is the time to spotlight positive members and reinvigorate the environment.')
 
 
 def build_progress(reports) -> dict | None:
@@ -250,23 +250,23 @@ def build_progress(reports) -> dict | None:
             tox_total[k] = tox_total.get(k, 0) + int(v or 0)
     tox_entries = sorted(((k, v) for k, v in tox_total.items() if v > 0), key=lambda kv: (-kv[1], kv[0]))
 
-    # community health
+    # environment health
     health = []
     levels = _levels(reports)
     if len(levels) > 1:
         names = ', '.join(level.capitalize() for level in levels)
         health.append(_line('warn', f'**Mixed sensitivity.** These runs used different sensitivity levels ({names}), so part of the change may '
-                                    'come from the setting and not from the community. Compare runs made at the same level for a like-for-like trend.'))
+                                    'come from the setting and not from the environment. Compare runs made at the same level for a like-for-like trend.'))
     if latest >= 8:
-        health.append(_line('good', f'**Thriving.** The community is in excellent health at {fmt_score(latest)}/10.'))
+        health.append(_line('good', f'**Thriving.** The environment is in excellent health at {fmt_score(latest)}/10.'))
     elif latest >= 6:
         health.append(_line('good', f'**Healthy.** Generally positive at {fmt_score(latest)}/10.'))
     elif latest >= 4:
         health.append(_line('warn', f'**Mixed.** A score of {fmt_score(latest)}/10 shows room to grow.'))
     else:
-        health.append(_line('bad', f'**Needs attention.** A score of {fmt_score(latest)}/10. Time to invest in community building.'))
+        health.append(_line('bad', f'**Needs attention.** A score of {fmt_score(latest)}/10. Time to invest in environment building.'))
     if f_last >= 70:
-        health.append(_line('good', f'**{f_last}% friendly.** The community is warm and welcoming.'))
+        health.append(_line('good', f'**{f_last}% friendly.** The environment is warm and welcoming.'))
     elif f_last >= 50:
         health.append(_line('warn', f'**{f_last}% friendly.** Mostly positive with room to grow.'))
     else:
@@ -274,7 +274,7 @@ def build_progress(reports) -> dict | None:
     if diff >= MOVEMENT:        # a smaller gain is "Holding steady" in the trend line, so it is not an upward journey here (FIX 5)
         health.append(_line('good', f'Score improved **+{fmt_score(diff)} pts** since the first report: an upward journey.'))
     elif diff < 0:
-        health.append(_line('warn', f'Score down **{fmt_score(abs(diff))} pts**. This is an invitation to reinvest in what makes the community special.'))
+        health.append(_line('warn', f'Score down **{fmt_score(abs(diff))} pts**. This is an invitation to reinvest in what makes the environment special.'))
     if tox_entries:
         health.append(_line('warn', f'Most common issue: **{tox_entries[0][0].replace("_", " ")}** ({tox_entries[0][1]} instances). See the toxicity breakdown.'))
 
@@ -302,36 +302,36 @@ def build_progress(reports) -> dict | None:
     m = _momentum(reports)
     if m is not None:
         if m >= 1:
-            predictions.append(_line('good', '**Accelerating upward.** Community energy is building. Expect continued improvement.'))
+            predictions.append(_line('good', '**Accelerating upward.** Environment energy is building. Expect continued improvement.'))
         elif m >= 0:
             predictions.append(_line('good', '**Positive momentum.** Health is stable and likely to improve.'))
         elif m >= -1:
-            predictions.append(_line('warn', '**Slight downward drift.** A good moment to reinvigorate engagement with a community event or spotlight.'))
+            predictions.append(_line('warn', '**Slight downward drift.** A good moment to reinvigorate engagement with an environment event or spotlight.'))
         else:
             predictions.append(_line('bad', '**Declining momentum.** Investing in member recognition and shared goals now can shift this trend.'))
     if u_delta > 5:
         predictions.append(_line('warn', f'**Unfriendly behaviour rising** ({u_first}% to {u_last}%). Consider highlighting your most positive members to reset the tone.'))
     elif u_delta < -5:
-        predictions.append(_line('good', f'**Positive behaviour increasing** ({u_first}% to {u_last}%). Community norms are strengthening.'))
+        predictions.append(_line('good', f'**Positive behaviour increasing** ({u_first}% to {u_last}%). Environment norms are strengthening.'))
     if l_flag > 2 and r_last > r_first * 1.5:
-        predictions.append(_line('bad', '**Flagged messages spiking.** A signal to double down on celebrating what makes the community great.'))
+        predictions.append(_line('bad', '**Flagged messages spiking.** A signal to double down on celebrating what makes the environment great.'))
     elif l_flag == 0:
-        predictions.append(_line('good', '**Zero harmful content** in the latest report. Community standards are working beautifully.'))
+        predictions.append(_line('good', '**Zero harmful content** in the latest report. Environment standards are working beautifully.'))
 
     # positive-psychology recommendations
     recs = []
     if diff < -MOVEMENT:
-        recs.append(_line('info', 'The score dipped. Create a "community highlight" post celebrating the most positive recent conversations.'))
+        recs.append(_line('info', 'The score dipped. Create a "environment highlight" post celebrating the most positive recent conversations.'))
     elif diff >= MOVEMENT:
         recs.append(_line('info', 'The score is rising. Keep the momentum by publicly recognising the members who contribute most positively.'))
     else:
-        recs.append(_line('info', 'A stable community: try a "spotlight of the week" to proactively reinforce the positive tone.'))
+        recs.append(_line('info', 'A stable environment: try a "spotlight of the week" to proactively reinforce the positive tone.'))
     if f_last >= 70:
-        recs.append(_line('info', f'**{f_last}% friendly.** The community has a strong foundation. Channel this energy into a shared goal or community challenge.'))
+        recs.append(_line('info', f'**{f_last}% friendly.** The environment has a strong foundation. Channel this energy into a shared goal or environment challenge.'))
     elif f_last >= 50:
         recs.append(_line('info', f'Build on the **{f_last}% friendly** baseline by creating more opportunities for members to connect over shared interests.'))
     else:
-        recs.append(_line('info', 'Focus on building **belonging**. Small acts like welcoming new members publicly can shift community culture over time.'))
+        recs.append(_line('info', 'Focus on building **belonging**. Small acts like welcoming new members publicly can shift environment culture over time.'))
     if tox_entries:
         top = tox_entries[0][0]
         recs.append(_line('info', f'**For {top.replace("_", " ")}:** ' + TYPE_RECOMMENDATIONS.get(

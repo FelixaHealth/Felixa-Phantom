@@ -1,0 +1,3 @@
+{# The confirm and dismiss buttons of one policy match; `back` is the page to return to. #}
+{% macro verdict(aid, f, back) %}<form method="post" action="/analysis/{{ aid }}/verdict" class="pm-act"><input type="hidden" name="key" value="{{ f.key }}"><input type="hidden" name="back" value="{{ back }}">
+<button name="verdict" value="{{ '' if f.state == 'confirmed' else 'confirmed' }}" aria-pressed="{{ 'true' if f.state == 'confirmed' else 'false' }}" aria-label="Confirm" title="Confirm">{{ lu('check', 16) }}</button><button name="verdict" value="{{ '' if f.state == 'dismissed' else 'dismissed' }}" aria-pressed="{{ 'true' if f.state == 'dismissed' else 'false' }}" aria-label="Dismiss" title="Dismiss">{{ lu('x', 16) }}</button></form>{% endmacro %}

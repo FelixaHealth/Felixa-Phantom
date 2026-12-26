@@ -9,6 +9,7 @@ import alongside
 import analysis
 import cloud
 import rules
+import runsettings
 import config
 import facts
 import measures
@@ -60,7 +61,7 @@ def read_alongside(aid, kind):
         units = _as_vibe(ingest.sample_units(store.units_for(aid, in_period=True), limit or config.max_rated_units())[0])
     else:
         units = vibe_units(aid, limit)
-    return alongside.start(units, a['vibe_sensitivity'] or 'medium', vibe_size(limit))
+    return alongside.start(units, a['vibe_sensitivity'] or 'medium', vibe_size(limit), runsettings.context_block(aid, runsettings.take(a)))
 
 
 def engine_call(a):
@@ -79,12 +80,17 @@ def engine_call(a):
     return (lambda instructions, text, **kw: local_model_call(instructions, text, model=name, **kw)) if name else local_model_call
 
 
+def bound_call(a, call=None):
+    """The model call of a check with the environment's settings in it (runsettings)."""
+    return runsettings.bind(a['id'], runsettings.take(a), call or engine_call(a))
+
+
 def run_vibe(aid, jid, progress, call=None) -> dict:
     """Runs Vibe Check over everything uploaded, saves the full result and its numeric snapshot, returns the result."""
     a = store.get_analysis(aid)
     sensitivity = (a['vibe_sensitivity'] or 'medium') if a else 'medium'
     limit = volume_limit(a)
-    result = run_vibe_check(vibe_units(aid, limit), call or engine_call(a), sensitivity=sensitivity, **vibe_size(limit),
+    result = run_vibe_check(vibe_units(aid, limit), call or bound_call(a), sensitivity=sensitivity, **vibe_size(limit),
                             history=store.vibe_history(aid), progress=progress)
     if result['status'] != 'ok':                                # the exception behind it is for the log, not for the person reading the page
         log.warning('Vibe Check gave no result (analysis %s): %s %s', aid, result.get('reason', ''), result.get('detail', ''))
@@ -99,7 +105,7 @@ def _read_tracks(aid, call, progress, rated, problems):
         ids = {r['id'] for r in store.rated_units(aid)}
         units = [u for u in store.units_for(aid, in_period=True) if u['id'] in ids]
         a = store.get_analysis(aid)
-        word_rules = call is rules.rules_call or rules.is_rules(a['engine'] if a else None)      # the Word rules engine has no model: Hermit's word rules read
+        word_rules = rules.is_word_call(call) or rules.is_rules(a['engine'] if a else None)      # the Word rules engine has no model: Hermit's word rules read
         flags, report = track_reader.read(units, None if word_rules else call, progress, parse_json_loose)
         store.save_tracks(aid, flags)
         if report['failed_windows']:
@@ -146,7 +152,8 @@ def run_full(aid, jid, progress, call=None):
     A task that gave every result reads "Your report is ready: ...". One that gave some but not all is 'complete' (there is a report to open) and
     its message opens with WITH_PROBLEMS, then says what was done and what was not. One that gave none is 'failed'."""
     a = store.get_analysis(aid)
-    call = call or engine_call(a)
+    snap = runsettings.take(a)
+    call = runsettings.bind(aid, snap, call or engine_call(a))
     rated, problems = _behaviour(aid, call, progress, volume_limit(a))
     parts = []
     if rated is not None:
@@ -164,6 +171,8 @@ def run_full(aid, jid, progress, call=None):
             problems.append('Vibe Check was not run: ' + vibe.get('reason', 'unknown reason'))
     if not parts:
         return 'failed', ' '.join(problems) + ' Your saved inputs are safe. Please retry.'
+    ran = 'full' if rated is not None and vibe and vibe['status'] == 'ok' else 'tones' if rated is not None else 'vibe'
+    runsettings.keep(aid, snap, ran)
     done = 'We ' + ' and '.join(parts) + '.'
     if problems:
         return 'complete', f'{WITH_PROBLEMS}. {done} {" ".join(problems)}'
@@ -171,8 +180,11 @@ def run_full(aid, jid, progress, call=None):
 
 
 def run_vibe_only(aid, jid, progress, call=None):
-    result = run_vibe(aid, jid, progress, call)
+    a = store.get_analysis(aid)
+    snap = runsettings.take(a)
+    result = run_vibe(aid, jid, progress, runsettings.bind(aid, snap, call or engine_call(a)))
     if result['status'] == 'ok':
+        runsettings.keep(aid, snap, 'vibe')
         return 'complete', f'Vibe Check is ready: {result["score"]:g}/10 across {result["analyzed_n"]:,} messages.'
     return 'failed', 'Vibe Check was not run: ' + result.get('reason', 'unknown reason')
 
@@ -180,8 +192,11 @@ def run_vibe_only(aid, jid, progress, call=None):
 def run_tones_only(aid, jid, progress, call=None):
     """Only the tone ratings: Health Score, Escalation, Conflict, Empathy, Passive-aggressive, Badges and Alerts."""
     a = store.get_analysis(aid)
-    call = call or engine_call(a)
+    snap = runsettings.take(a)
+    call = runsettings.bind(aid, snap, call or engine_call(a))
     rated, problems = _behaviour(aid, call, progress, volume_limit(a))
+    if rated is not None:
+        runsettings.keep(aid, snap, 'tones')
     if rated is None:
         return 'failed', ' '.join(problems) + ' Your saved inputs are safe. Please retry.'
     done = f'rated {rated["rated"]:,} of {rated["total"]:,} messages' if rated['note'] else f'rated {rated["rated"]:,} messages'

@@ -1366,14 +1366,14 @@ class Forecast(unittest.TestCase):
 
     def test_trend_health_and_recommendation_agree_at_every_cutoff(self):
         """One change in score was named differently by each of them: a gain of exactly 0.5 points was "Trending upward" in the trend line
-        and "A stable community" in the recommendation, and a gain of 0.3 was "Holding steady" there but "an upward journey" in the health lines."""
+        and "A stable environment" in the recommendation, and a gain of 0.3 was "Holding steady" there but "an upward journey" in the health lines."""
         def lines(diff):
             p = build_progress([snap(1, 5.0, 30, 40, 30), snap(8, round(5.0 + diff, 1), 30, 40, 30)])
             return p['trend']['text'], p['recommendations'][0]['text'], ' '.join(h['text'] for h in p['health'])
 
         for diff, trend, rec, journey in ((2.0, 'Major improvement', 'is rising', True), (0.5, 'Trending upward', 'is rising', True),
-                                          (0.4, 'Holding steady', 'stable community', False), (0.1, 'Holding steady', 'stable community', False),
-                                          (0.0, 'Stable', 'stable community', False), (-0.5, 'Slight dip', 'stable community', False),
+                                          (0.4, 'Holding steady', 'stable environment', False), (0.1, 'Holding steady', 'stable environment', False),
+                                          (0.0, 'Stable', 'stable environment', False), (-0.5, 'Slight dip', 'stable environment', False),
                                           (-0.6, 'Declining', 'dipped', False)):
             t, r, h = lines(diff)
             self.assertIn(trend, t, diff)
