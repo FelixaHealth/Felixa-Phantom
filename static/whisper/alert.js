@@ -41,12 +41,13 @@ function quick(said, seconds) {
   return paces.length > 3 && pace > Math.max(3.5, usual * 1.3);
 }
 
-async function words(audio) {
+async function words(audio, raised) {
   const out = await (await asr)(audio, { language: 'english', task: 'transcribe' });
   const said = String(out.text || '').replace(/’/g, "'"), next = step(tension, said, false);
   const fast = quick(said.trim(), audio.length / 16000);
   level(!next.hits.length && !next.calm.length && (EARLY.test(said) || fast) ? Math.max(next.tension, Math.min(4, tension + 1)) : next.tension);
   if (fast) postMessage({ kind: 'Fast talk' });
+  if (said.trim() && !/^\s*[\[(][^\])]*[\])]\s*$/.test(said)) postMessage({ line: said.trim(), kinds: next.hits.map((h) => h[0]), calm: next.calm.length > 0, early: EARLY.test(said), loud: raised, fast });
   const kind = read(out.text || '');
   if (kind) postMessage({ kind });
 }
@@ -61,7 +62,8 @@ function flush(rate) {
   let top = 0; for (const v of audio) top = Math.max(top, Math.abs(v));
   if (top > 0.005 && top < 0.6) for (let i = 0; i < audio.length; i++) audio[i] *= 0.8 / top;
   waiting++;
-  chain = chain.then(() => words(audio)).catch(() => {}).then(() => { waiting--; });
+  const raised = loud; loud = false;
+  chain = chain.then(() => words(audio, raised)).catch((e) => postMessage({ error: String((e && e.message) || e).slice(0, 80) })).then(() => { waiting--; });
 }
 
 // much louder than this conversation has been: more than twice the middle level of the speech so far, for most of a second

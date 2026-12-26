@@ -113,11 +113,12 @@
     osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
     take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
   }
+  function heard(text, tag) { const p = win.querySelector('.rec-heard'); if (!p) return; p.textContent = ''; if (tag) { const b = document.createElement('b'); b.textContent = tag; p.appendChild(b); } p.appendChild(document.createTextNode(text)); }
   function tensionLine(take, ROW) {
     let box = win.querySelector('.rec-heat');
     if (!box) {
       box = document.createElement('div'); box.className = 'rec-heat';
-      box.innerHTML = '<b class="rec-level" role="status"><\u002fb><div class="rec-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas>';
+      box.innerHTML = '<b class="rec-level" role="status"><\u002fb><div class="rec-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas><p class="rec-heard" role="status"><\u002fp>';
       ROW.after(box);
     }
     box.hidden = false;
@@ -150,7 +151,7 @@
       take.live.onmessage = (e) => { if (S === take) dots(e.data.count, e.data.who); };
       take.heat = new Worker(new URL('whisper/alert.js' + new URL(here).search, here), { type: 'module' });
       take.heat.onerror = () => { take.heatOn = false; take.heatFailed = true; };
-      take.heat.onmessage = (e) => { if (S !== take) return; if (e.data.failed) take.heatFailed = true; if (e.data.ready) { take.heatOn = true; take.levels = []; } if (typeof e.data.level === 'number') take.tension = e.data.level; if (e.data.kind) alarm(take, e.data.kind); };
+      take.heat.onmessage = (e) => { if (S !== take) return; if (e.data.failed) take.heatFailed = true; if (e.data.ready) { take.heatOn = true; take.levels = []; } if (typeof e.data.level === 'number') take.tension = e.data.level; if (e.data.kind) alarm(take, e.data.kind); if (e.data.error) heard(e.data.error, 'Error'); if (e.data.line) heard(e.data.line, (e.data.kinds || []).concat(e.data.calm ? ['Calm move'] : [], e.data.early && !(e.data.kinds || []).length ? ['Tension'] : [], e.data.loud ? ['Raised voice'] : [], e.data.fast ? ['Fast talk'] : []).join(', ')); };
       take.tap = take.ctx.createScriptProcessor(4096, 1, 1);
       take.tap.onaudioprocess = (e) => { if (!take.since || !take.live || performance.now() < (take.deaf || 0)) return;
         const msg = { pcm: new Float32Array(e.inputBuffer.getChannelData(0)), rate: take.ctx.sampleRate };
@@ -220,7 +221,7 @@
   async function start() {
     drop();
     const take = S = fresh();
-    const old = win.querySelector('.rec-heat'); if (old) old.hidden = true;
+    const old = win.querySelector('.rec-heat'); if (old) old.hidden = true; if (win.querySelector('.rec-heard')) heard('', '');
     stage('wait'); dots(0); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
     if (!window.PhantomVoice) { blocked('Speech to text does not work in this browser.', 'Close this window and add the recording file with the upload button, or use another browser.'); el.retry.hidden = true; el.pick.hidden = true; return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
