@@ -140,7 +140,7 @@ class SideBar(DashboardCase):
         b = self.workplace('Home Second', checks=[(self.day(3), 40.0, {})])
         page = self.client.get(f'/?w={b}').text
         self.assertIn('<h1>Home Second</h1>', page)
-        self.assertIn(f'<option value="{b}" selected>Home Second</option>', page)
+        self.assertIn(f'class="side-link sub on" href="/?w={b}"><span>Home Second</span>', page)
         self.assertIn(f'href="/analysis/{b}/analytics"', page, 'the cards belong to that community: with nothing analysed yet they lead to where its first analysis starts')
         self.assertNotIn(f'href="/analysis/{a}/analytics"', page.split('<main', 1)[1].split('</main>', 1)[0])
         self.assertIn('<h1>Home First</h1>', self.client.get(f'/?w={a}').text)

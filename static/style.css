@@ -2994,3 +2994,20 @@ body.app .vc .vc-lines{margin:4px 0}body.app .vc .vc-lines li{margin:4px 0;gap:8
 .stage.orx .orx-card.om .om-b{width:30px!important;height:30px!important;min-height:30px!important}.stage.orx .orx-card.om .om-b svg{width:18px;height:18px}
 .stage.orx .orx-plus{width:30px!important;height:30px!important;min-height:30px!important;padding:0!important}.stage.orx .orx-plus svg{width:16px;height:16px}.stage.orx .orx-db{width:32px;height:32px}}
 @media screen and (max-width:700px){.stage.orx .orx-card.om .om-list .om-row{grid-template-columns:auto minmax(0,1fr) auto auto auto!important;grid-template-areas:"a n r s c"!important}.stage.orx .orx-card.om .om-role{justify-self:end}}
+
+/* The environments are listed in the side menu, so the top bar is one slim row: the page's name where the dropdown was */
+.sidebar .side-nav>.sx-g.sx-workplace{--c:#e6b85c;background:rgba(52,40,12,.62)}
+.sidebar .sx-workplace .sx-gl{min-width:0;flex:1}.sidebar .sx-workplace .sx-gl span{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.sidebar .sx-org>.side-link.sub{height:auto;min-height:29px}.sidebar .sx-org>.side-link.sub span{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+@media screen{body.app .appbar{flex-wrap:nowrap;gap:8px;padding-top:10px;padding-bottom:0}
+body.app .appbar .bar-mid{flex:1;min-width:0}
+body.app .appbar .top-mic{margin-left:0}
+body.app .main-col .page{padding-top:8px}
+body.app .appbar .home-top{display:flex;align-items:center;gap:8px;margin:0;padding:0}
+body.app .appbar .home-top>div:first-child{flex:1;min-width:0}
+body.app .appbar .home-top h1{margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+body.app .appbar .home-top p{display:none}
+body.app .appbar .home-actions{display:flex;flex-wrap:nowrap;gap:6px;margin:0}}
+@media screen and (max-width:700px){body.app .appbar{padding-left:10px;padding-right:10px;gap:6px}body.app .appbar .home-top h1{font-size:15px}body.app .appbar .home-top{gap:5px}}
+.sidebar .side-nav>.sx-g.sx-workplace::before{content:none}.sidebar .side-nav>.sx-g.sx-workplace{gap:6px;padding:0 8px}.sidebar .side-nav .sx-workplace .sx-gl span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.sidebar .side-nav .sx-org>a.side-link.sub{height:auto!important;padding-top:5px!important;padding-bottom:5px!important;font-size:13.5px}
