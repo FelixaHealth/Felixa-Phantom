@@ -3317,6 +3317,10 @@ body .np-form.rows .np-box{flex-direction:row!important;align-items:center!impor
 /* no language or quality pickers in the recording window: it follows the saved choice (English and the device default until one is saved) */
 .rec-win .rec-flt{display:none!important}
 
+/* the recordings on the Live page: one row each */
+.live-recs{list-style:none;margin:0 0 8px;padding:0}.live-recs li{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}
+.live-recs .live-name{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.live-recs b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.live-recs small{color:var(--muted,#6b6557)}
+.live-recs form{margin:0}.live-recs .live-i{display:grid;place-items:center;width:36px;height:32px;min-height:0;padding:0;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--link);cursor:pointer}
 /* The rows of choices above a page read as buttons: raised, gold-edged, the chosen one deep green */
 @media screen{
 body.app .stage .rnav{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 8px!important;gap:8px!important}
@@ -3336,6 +3340,8 @@ body.app .stage .views a,body.app .stage .hr-tabs a{flex:1 1 0;min-width:0;paddi
 body.app .stage .views a{white-space:nowrap;font-size:12.5px}body.app .stage .views a:first-child{flex:1.35 1 0}}
 @media screen{html body.app .stage .results-head .head-actions a.ia.ia-back{width:40px!important;height:40px!important;min-height:40px!important;border-radius:50%!important;background:var(--panel,#fffefb)!important;border:1px solid color-mix(in srgb,var(--gold,#c9a14a) 65%,transparent)!important;box-shadow:0 2px 5px rgba(36,46,34,.12)!important}}
 
+/* the report on a recording's page */
+.rcd-report{margin-top:8px}
 /* ======== Environment settings, as in Hermit: policies, frame and languages, row buttons, the nine setup steps ======== */
 .orx-tools{display:inline-flex;gap:6px;flex:none}
 .pl{display:grid;gap:8px;align-content:start;width:100%;max-width:760px;margin-left:auto;margin-right:auto}

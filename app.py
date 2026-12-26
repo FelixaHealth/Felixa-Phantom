@@ -1024,7 +1024,7 @@ templates.env.globals.update(
     env_view=lambda aid: envsetup.view(store.get_analysis(aid)), communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
     org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, shown=store.shown_color, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, licence_view=licence_view, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     unit_limit=config.max_units, max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
-    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'radar.js', 'device-read.js', 'chatdb.js', 'flatten.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js', 'whisper/live.js', 'whisper/alert.js'))).hexdigest()[:8])
+    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'radar.js', 'device-read.js', 'chatdb.js', 'flatten.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js', 'whisper/live.js', 'whisper/alert.js', 'report.js', 'report-page.js'))).hexdigest()[:8])
 
 if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
     vault.wipe_all()
@@ -1313,7 +1313,14 @@ def decipher_page(request: Request):
 def soon_page(request: Request, what: str):
     if what not in SOON:
         raise StarletteHTTPException(404)
-    return render(request, 'soon.html', title=SOON[what][0], about=SOON[what][1], rail={'steps': [], 'foot': None, 'setup': False})
+    kept = []
+    if what == 'live':                # the recordings made in the app are listed here too, newest first
+        for w in store.workplace_names(limit=500):
+            for r in recordings.listing(w['id']):
+                kept.append({'aid': w['id'], 'community': w['name'], 'id': r['id'], 'name': r['name'], 'created': r['created_at'],
+                             'length': f"{int(r['seconds'] or 0) // 60}:{int(r['seconds'] or 0) % 60:02d}", 'included': recordings.in_analysis(w['id'], r['name']), 'lines': bool(r['lines'])})
+        kept.sort(key=lambda r: r['created'], reverse=True)
+    return render(request, 'soon.html', title=SOON[what][0], about=SOON[what][1], kept=kept, rail={'steps': [], 'foot': None, 'setup': False})
 
 
 @app.get('/organization', response_class=HTMLResponse)
@@ -3248,14 +3255,17 @@ def recording_edit(aid: AnalysisId, rid: int, name: str = Form(''), folder_id: s
 
 
 @app.post('/analysis/{aid}/recordings/{rid}/include')
-def recording_include(aid: AnalysisId, rid: int):
+def recording_include(aid: AnalysisId, rid: int, to: str = Form('')):
     rec = recordings.get(aid, rid) if store.get_analysis(aid) else None
     if not rec:
         return not_found()
     here = f'/analysis/{aid}/recordings/{rid}'
     if store.active_job(aid):
         return redirect(here, 'Wait for the current task to finish before adding it.')
-    return redirect(here, into_check(aid, rec))
+    said = into_check(aid, rec)
+    if to == 'analytics' and recordings.in_analysis(aid, rec['name']):      # "Send to analytics" on the Live page goes on there
+        return redirect(f'/analysis/{aid}/analytics', said)
+    return redirect(here, said)
 
 
 @app.post('/analysis/{aid}/recordings/{rid}/delete')
