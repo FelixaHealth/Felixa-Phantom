@@ -75,7 +75,7 @@ class Pages(AppCase):
         self.assertEqual(page.status_code, 200)
         cat = self.client.get(f'/analysis/{aid}/safety?view=category&sub=totals')
         self.assertEqual(cat.status_code, 200)
-        for needle in ('Quotes', 'Messages', 'Matches', 'Types', 'By incident', 'By category', 'Totals', 'Review', 'no reader yet'):
+        for needle in ('Quotes', 'Messages', 'Matches', 'Types', '>Incident<', '>Category<', 'Totals', 'Review', 'no reader yet'):
             self.assertIn(needle, cat.text, needle)
         self.assertIn('Blackmail', cat.text)
         self.assertNotIn('Over time', page.text)
@@ -93,7 +93,7 @@ class Pages(AppCase):
         if ot:
             self.assertTrue(ot['svg_a'].startswith('<svg'))
             self.assertLessEqual(sum(d['count'] for d in ot['days']), len(hr['uids']))
-            for needle in ('By incident', 'Incident starts', 'Turns into conflict'):
+            for needle in ('>Incident<', 'Incident starts', 'Turns into conflict'):
                 self.assertIn(needle, page.text, needle)
         self.assertEqual(len(hr['categories']), 9)
         names = {b['name'] for c in hr['categories'] for b in c['behaviours']}
