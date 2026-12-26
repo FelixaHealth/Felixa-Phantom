@@ -897,7 +897,7 @@ class BodyLimit:
 app.add_middleware(BodyLimit)
 
 
-PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/logo.png': 'logo_wide.png', '/logo-side.png': 'logo_side.png', '/logo-video.mp4': 'felixa-logo.mp4', '/logo-video-poster.webp': 'felixa-logo-poster.webp', '/logo-anim.webp': 'felixa-logo-anim.webp',
+PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/logo.png': 'logo_wide.png', '/logo-side.png': 'logo_side.png', '/logo-video-poster.webp': 'felixa-logo-poster.webp', '/logo-anim.webp': 'felixa-logo-anim.webp',
                 '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/manifest.webmanifest': 'manifest.webmanifest',
                 '/icon-maskable-192.png': 'icon-maskable-192.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/sw.js': 'sw.js', '/pwa.js': 'pwa.js'}
 

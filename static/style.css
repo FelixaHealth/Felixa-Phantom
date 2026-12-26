@@ -3655,6 +3655,7 @@ a.pm-link{display:flex;align-items:center;gap:8px;padding:9px 12px;color:var(--i
 .rec-win[data-level=building][data-stage=listen] .rec-heard::before{background:conic-gradient(from 0deg,#ffd21fcc,transparent 90deg)}
 .rec-win[data-level=building][data-stage=listen] .rec-big b{color:#8a6a00}
 .rec-win .rec-big .rec-level,.rec-win .rec-big .rec-calm b{color:#fff!important}.rec-win .rec-big .rec-level[data-at=Building]{color:#2a2100!important}
+.rec-win .rec-big .rec-level[data-at=Wait]{background:#6b6b60;font-size:14px}
 /* Run step: one setting, one row; the same layout as Hermit */
 @media screen{
 .stage .an-flow .an-rpanel{padding:0!important}
