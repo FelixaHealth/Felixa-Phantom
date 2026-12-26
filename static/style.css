@@ -2544,7 +2544,7 @@ html body .sidebar .side-nav>.side-link.sx-insights.on{background:var(--sx-activ
 
 /* New analysis: the control-room look (header, step tabs, control bar). Looks only; the controls are the ones above. */
 .an-status{display:none}
-.stage.analytics{--hv:#1b2619;--hv2:#2c3b28;--gold:#e0b354;--soft:#f1f4e8;--hud:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px),radial-gradient(130% 150% at 25% 0,var(--hv2),var(--hv) 70%);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.stage.analytics{--hv:#1b2619;--hv2:#2c3b28;--gold:#e0b354;--soft:#f1f4e8;--hud:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px),radial-gradient(130% 150% at 25% 0,var(--hv2),var(--hv) 70%);--mono:var(--sans)}
 .stage.analytics .an-head{margin:0;padding:10px 14px;gap:12px;background:var(--hud);border-radius:14px 14px 0 0}
 .stage.analytics .an-head>div{display:block}
 .stage.analytics .an-ic{width:36px;height:36px;border-radius:8px;background:transparent;border:1px solid var(--gold);color:var(--gold)}
@@ -2821,3 +2821,12 @@ html body .dcp h1{color:#fff;margin:6px 0 8px;font-size:30px;line-height:1.15}ht
 .settings .danger-panel{margin:8px 0 0}.settings .danger-row{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}.settings .danger-row h3{margin:0}.settings .danger-row details{margin-left:auto}.settings .danger-row details[open]{flex-basis:100%;max-width:none}
 .set-top .set-welcome{margin-left:auto}.set-top .set-welcome+.set-i{margin-left:0}
 .settings .danger-head h2,.settings .danger-row h3{text-transform:none}
+/* Back and Next: one slim row with no frame around it and no gap; Next takes the rest of the row, on the right (the same as Hermit, in Phantom's green) */
+@media screen and (max-width:720px){
+  .stage .an-flow .an-nav,.stage .an-flow.nav-under .an-nav{gap:6px!important;background:var(--bg)!important;border:0!important;border-radius:0!important;padding:5px 12px calc(5px + env(safe-area-inset-bottom))!important}
+  .stage .an-flow.nav-under .an-nav{background:transparent!important;padding:5px 0!important}
+  .stage .an-flow .an-nav .an-nb,.stage .an-flow .an-nav .an-run{height:38px!important;min-height:38px!important;margin:0!important;font-size:15px!important}
+  .stage .an-flow .an-nav .an-nb[data-nav=back]{flex:none;width:72px;min-width:72px!important;margin:0!important;padding:0!important;justify-content:center}
+  .stage .an-flow .an-nav .an-nb[data-nav=next],.stage .an-flow .an-nav .an-actions{flex:1 1 0;min-width:0!important;margin:0!important;justify-content:center}
+  .stage .an-flow .an-nav .an-actions .an-run{flex:1;min-width:0!important}
+}
