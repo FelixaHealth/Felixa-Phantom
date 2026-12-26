@@ -763,3 +763,16 @@ addEventListener('afterprint',()=>document.querySelectorAll('details.more[data-p
 // One row at the top: the path to the page (or its title) sits beside the round buttons, not on a row of its own.
 {const slot=document.querySelector('.appbar .bar-mid'),head=slot&&!slot.children.length&&(document.querySelector('main .crumbs')||document.querySelector('main .wp-head'));
 if(head){const mark=document.createComment('head');head.before(mark);slot.append(head);addEventListener('beforeprint',()=>mark.after(head));addEventListener('afterprint',()=>slot.append(head))}}
+
+/* Engine step: the engines that cannot be picked fold into one row; a tap opens them. */
+(function () {
+  const list = document.querySelector('.an-engs[data-fold]');
+  if (!list) return;
+  const n = list.querySelectorAll('.an-eng input:disabled').length;
+  if (!n) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'an-offrow';
+  const paint = () => { const open = list.classList.contains('all'); b.textContent = 'Not connected · ' + n + (open ? '  ▴' : '  ▾'); b.setAttribute('aria-expanded', String(open)); };
+  b.addEventListener('click', () => { list.classList.toggle('all'); paint(); });
+  list.classList.add('folding'); list.after(b); paint();
+})();
