@@ -36,8 +36,9 @@
   const say = (t) => { el.where.textContent = t; };
   const big = (state, help) => { el.state.textContent = state; el.help.textContent = help || ''; el.help.hidden = !help; };
   const time = (sec) => { el.time.textContent = clock(sec); };
-  const button = (b, label) => { b.querySelector('.rec-cap').textContent = label; b.setAttribute('aria-label', label); b.title = label; };
+  const button = (b, label) => { if (SHOWN[label]) b.querySelector('.rec-ib').innerHTML = SHOWN[label]; b.querySelector('.rec-cap').textContent = label; b.setAttribute('aria-label', label); b.title = label; };
 
+  const SHOWN={"Pause": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v14M16 5v14\"/></svg>", "Resume": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4l13 8-13 8z\"/></svg>", "Play": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4l13 8-13 8z\"/></svg>", "Stop": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg>", "Beep on": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>", "Beep off": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8.7 3A6 6 0 0 1 18 8c0 2.6.4 4.5 1 6M17 17H3s3-2 3-9c0-.7.1-1.4.3-2M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18\"/></svg>"};      /* the icon that goes with a button's name, where the name changes */
   function stage(name) {
     win.dataset.stage = name;
     win.querySelectorAll('[data-on]').forEach((b) => { b.hidden = !b.dataset.on.split(' ').includes(name); });
@@ -321,6 +322,7 @@
     el.people.parentNode.hidden = take.lines.filter((l) => l.print).length < 2; el.people.disabled = false;
     el.name.value = take.name; el.name.readOnly = false; el.folder.disabled = false; el.folder.selectedIndex = 0;
     el.save.disabled = false; el.go.disabled = false; say(UNSAVED);
+    if (take.send) { take.send = false; el.go.click(); }      // "Send to analytics" pressed before there was text
   }
 
   // Told how many people spoke (or asked to work it out again), the lines are grouped again by their voices; nothing is transcribed twice.
@@ -408,7 +410,8 @@
   })();
 
   el.pause.addEventListener('click', pause); el.stop.addEventListener('click', stopRecording); el.retry.addEventListener('click', start);
-  el.clear.addEventListener('click', again); el.play.addEventListener('click', playAll); el.read.addEventListener('click', read);
+  el.clear.addEventListener('click', again); el.play.addEventListener('click', playAll); el.read.addEventListener('click', () => { if (S) S.send = false; read(); });
+  $('[data-rec-send]').addEventListener('click', () => { if (!S) return; S.send = true; read(); });
   el.people.addEventListener('change', regroup);
   el.save.addEventListener('click', save); el.go.addEventListener('click', goOn); el.cancel.addEventListener('click', cancel);
   el.pick.addEventListener('click', () => el.file.click());
