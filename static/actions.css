@@ -25,11 +25,12 @@
 .sidebar .sx-all.ia:not(#_){display:flex!important;margin:8px auto 0!important;background:transparent!important;border:1px solid var(--sx-line)!important;color:var(--sx-gold)!important}
 /* the closing tick of a setup window is its main action */
 .ia.an-wdone:not(#_){background:var(--metal-gold,#e8c14e)!important;color:#2a1d03!important;border:1px solid var(--metal-gold-edge,#9a7008)!important;box-shadow:none!important}
-/* the quick ways on a source card and the filter pills: the same face, the same tap area, and room between them */
+/* the quick ways on a source card and the filter pills: the same face, the same tap area, and room between them (less on a source card, so its name stays on one line) */
 .sp-q:not(#_){position:relative;width:30px!important;min-width:30px!important;height:30px!important;min-height:0!important;padding:0!important;border-radius:50%!important;overflow:visible!important}
 .sp-q::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 .sp-q .ic{width:16px!important;height:16px!important}
-.sp-qa:not(#_),.sp-fs:not(#_){gap:14px!important}
+.sp-fs:not(#_){gap:14px!important}
+.sp-qa:not(#_){gap:8px!important}
 a.btn.ia+a.btn.ia{margin-left:14px}
 /* the filter rows scroll sideways, which would cut the tap area off: give each row the full 44 px */
 .sp-fg:not(#_){padding:7px!important;min-height:44px}

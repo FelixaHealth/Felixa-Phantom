@@ -1,10 +1,9 @@
-"""Tick boxes on the New analysis page: a check reads only the ticked sources. Run with:
+"""The New analysis page is for a new check: it has no list to pick old sources from, and a check reads every source that is loaded. Run with:
 
     python3 -m unittest tests.test_source_choice -v
 """
 import json
 import pathlib
-import re
 import sys
 import unittest
 
@@ -25,43 +24,37 @@ class SourceChoice(AppCase):
             self.store.add_upload(self.aid, name, [{'text': f'{name} line {i}', 'source': name} for i in range(n)], name * 8)
         self.keys = {e['source_label']: json.dumps([e['source_label'], e['source_type']]) for e in self.store.evidence_by_source(self.aid)}
 
-    def run_with(self, ticked, **more):
-        data = {'vibe_sensitivity': 'medium', 'volume': 'all', 'period': 'all', 'engine': 'rules:words', 'engine_list': '1',
-                'source_list': '1', 'use_source': [self.keys[n] for n in ticked], **more}
+    def run_check(self, **more):
+        data = {'vibe_sensitivity': 'medium', 'volume': 'all', 'period': 'all', 'engine': 'rules:words', 'engine_list': '1', **more}
         return self.client.post(f'/analysis/{self.aid}/analytics', data=data, follow_redirects=False)
 
     def read(self):
         return sorted({u['source_label'] for u in self.store.units_for(self.aid, in_period=True)})
 
-    def test_with_every_box_ticked_a_check_reads_what_it_read_before(self):
-        before = self.store.units_for(self.aid, in_period=True)
-        self.run_with(['monday.txt', 'today'])
-        self.assertEqual(self.store.units_for(self.aid, in_period=True), before)
+    def leave_one_out(self):
+        """What an earlier version saved when a source was left unticked."""
+        self.store.update_analysis(self.aid, skip_sources=json.dumps([json.loads(self.keys['monday.txt'])]))
+
+    def test_the_page_has_no_list_to_tick(self):
+        page = self.client.get(f'/analysis/{self.aid}/analytics').text
+        self.assertNotIn('name="use_source"', page)
+        self.assertNotIn('Analyze these', page)
+        self.assertIn('7 messages from 2 sources<', page)
+
+    def test_a_source_left_out_before_is_counted_and_read_again(self):
+        self.leave_one_out()
+        self.assertIn('7 messages from 2 sources<', self.client.get(f'/analysis/{self.aid}/analytics').text)
+        self.run_check()
+        self.assertEqual(self.read(), ['monday.txt', 'today'])
         self.assertEqual(self.store.get_analysis(self.aid)['skip_sources'], '')
 
-    def test_an_unticked_source_is_kept_but_not_read(self):
-        self.run_with(['today'])
-        self.assertEqual(self.read(), ['today'])
-        self.assertEqual(self.store.count_chosen(self.aid), 2)
-        self.assertEqual(self.store.count_units(self.aid), 7)              # nothing is deleted
+    def test_the_typed_number_may_reach_everything_loaded(self):
+        self.leave_one_out()
+        self.run_check(volume_custom='7')
+        self.assertEqual(self.store.get_analysis(self.aid)['check_volume'], 7)
 
-    def test_the_page_shows_what_will_be_read(self):
-        self.store.update_analysis(self.aid, skip_sources=json.dumps([json.loads(self.keys['monday.txt'])]))
-        page = self.client.get(f'/analysis/{self.aid}/analytics').text
-        self.assertIn('2 messages from 1 source<', page)
-        self.assertEqual(len(re.findall(r'name="use_source"[^>]* checked>', page)), 1)
-
-    def test_the_typed_number_cannot_pass_what_the_ticked_sources_hold(self):
-        self.run_with(['today'], volume_custom='7')
-        self.assertIsNone(self.store.get_analysis(self.aid)['check_volume'])
-        self.assertEqual(self.read(), ['monday.txt', 'today'])
-
-    def test_at_least_one_source_must_be_ticked(self):
-        self.run_with([])
-        self.assertEqual(self.read(), ['monday.txt', 'today'])
-
-    def test_removing_a_source_forgets_that_it_was_unticked(self):
-        self.run_with(['today'])
+    def test_removing_a_source_forgets_that_it_was_left_out(self):
+        self.leave_one_out()
         self.store.remove_source(self.aid, 'monday.txt', json.loads(self.keys['monday.txt'])[1])
         self.assertEqual(self.store.get_analysis(self.aid)['skip_sources'], '')
 
