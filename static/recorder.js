@@ -120,7 +120,9 @@
       box.innerHTML = '<b class="rec-level" role="status"><\u002fb><div class="rec-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas>';
       ROW.after(box);
     }
-    box.hidden = !take.heatOn; if (box.hidden) { delete win.dataset.level; return; }
+    box.hidden = false;
+    const wait = take.ctx && take.ctx.state !== 'running' ? 'Tap to start listening' : take.heatFailed ? 'Live marks unavailable on this device' : take.heatOn ? '' : 'Loading the listener\u2026';
+    if (wait) { const l = box.querySelector('.rec-level'); l.hidden = false; l.textContent = wait; l.dataset.at = 'Wait'; box.querySelector('.rec-calm').hidden = true; delete win.dataset.level; return; }
     const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
     // heated opens half a minute of paced breathing, so it outlasts the pause that follows the shouting
@@ -147,15 +149,18 @@
       take.live = new Worker(new URL('whisper/live.js' + new URL(here).search, here), { type: 'module' });
       take.live.onmessage = (e) => { if (S === take) dots(e.data.count, e.data.who); };
       take.heat = new Worker(new URL('whisper/alert.js' + new URL(here).search, here), { type: 'module' });
-      take.heat.onmessage = (e) => { if (S !== take) return; if (e.data.ready) { take.heatOn = true; take.levels = []; } if (typeof e.data.level === 'number') take.tension = e.data.level; if (e.data.kind) alarm(take, e.data.kind); };
+      take.heat.onerror = () => { take.heatOn = false; take.heatFailed = true; };
+      take.heat.onmessage = (e) => { if (S !== take) return; if (e.data.failed) take.heatFailed = true; if (e.data.ready) { take.heatOn = true; take.levels = []; } if (typeof e.data.level === 'number') take.tension = e.data.level; if (e.data.kind) alarm(take, e.data.kind); };
       take.tap = take.ctx.createScriptProcessor(4096, 1, 1);
       take.tap.onaudioprocess = (e) => { if (!take.since || !take.live || performance.now() < (take.deaf || 0)) return;
         const msg = { pcm: new Float32Array(e.inputBuffer.getChannelData(0)), rate: take.ctx.sampleRate };
         take.live.postMessage(msg); take.heat.postMessage(msg);
       };
       sound.connect(take.tap); take.tap.connect(take.ctx.destination);
-    } catch (e) { /* no dots on this device; the recording goes on */ }
+    } catch (e) { take.heatFailed = true; /* no dots on this device; the recording goes on */ }
   }
+
+  win.addEventListener('click', () => { if (S && S.ctx && S.ctx.state !== 'running' && S.ctx.resume) S.ctx.resume(); });
 
   function release(take) {
     if (!take) return;
@@ -219,9 +224,11 @@
     stage('wait'); dots(0); time(0); el.bar.hidden = true; big('Waiting for the microphone\u2026', 'Allow microphone access to begin recording.'); say('');
     if (!window.PhantomVoice) { blocked('Speech to text does not work in this browser.', 'Close this window and add the recording file with the upload button, or use another browser.'); el.retry.hidden = true; el.pick.hidden = true; return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
+    // the audio listener is started here, inside the tap: a phone may leave one that starts later asleep, and then nothing is heard live
+    let early = null; try { early = new AC(); if (early.resume) early.resume(); } catch (e) { early = null; }
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { if (S === take) blocked(...why(e)); return; }
-    if (S !== take) { stream.getTracks().forEach((t) => t.stop()); return; }      // closed while the browser was still asking
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { if (early) early.close(); if (S === take) blocked(...why(e)); return; }
+    if (S !== take) { stream.getTracks().forEach((t) => t.stop()); if (early) early.close(); return; }      // closed while the browser was still asking
     take.stream = stream;
     try {
       take.mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
@@ -231,7 +238,7 @@
     } catch (e) { release(take); blocked('This browser cannot record.', 'Choose a recording file instead.'); el.retry.hidden = true; return; }
     take.since = performance.now();
     let an = null; const seen = [];
-    try { take.ctx = new AC(); if (take.ctx.resume) take.ctx.resume(); an = take.ctx.createAnalyser(); an.fftSize = 2048; const sound = take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take, sound); } catch (e) { an = null; }     // the moving line only
+    try { take.ctx = early || new AC(); if (take.ctx.resume) take.ctx.resume(); an = take.ctx.createAnalyser(); an.fftSize = 2048; const sound = take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take, sound); } catch (e) { an = null; }     // the moving line only
     take.tick = setInterval(() => {
       if (S !== take) return;
       const sec = elapsed(take); time(sec); el.bar.value = sec;
