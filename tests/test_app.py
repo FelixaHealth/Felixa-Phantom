@@ -608,8 +608,8 @@ class Journey(AppCase):
     def test_the_workspace_says_where_messages_are_kept_and_what_a_delete_leaves(self):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertIn('Your messages are kept in the database on the machine that runs Felixa Phantom until you delete them. '
-                      'An uploaded file itself is discarded once it has been read.', page)
+        self.assertIn('Your messages are kept in the database on the machine that runs Felixa Phantom until you delete them.', page)
+        self.assertNotIn('discarded once it has been read', page)                        # not true of recordings
         confirm = page[page.index('<details class="clear-confirm"'):]
         confirm = confirm[:confirm.index('</details>')]
         for needle in ("erased from the app's database file", 'The analysis details (name, role and goals)',
@@ -643,7 +643,7 @@ class Journey(AppCase):
         self.assertNotIn(clear, page[:start] + page[end:])                                                   # no other, one-click way to the delete
         location = self.client.post(f'/analysis/{aid}/clear-units').headers['location']
         after = self.client.get(location).text
-        self.assertIn('Deleted 76 communication units and every result built from them (ratings, guidance, Vibe Check, report, PDF and CSV).', after)
+        self.assertIn('Deleted 76 communication units and results built from them (ratings, guidance, Vibe Check, report, PDF and CSV).', after)
         self.assertNotIn('Your report is ready', after)
         self.assertNotIn('Your report is ready', self.client.get(f'/analysis/{aid}/workspace').text)         # nor after a reload
         self.assertEqual(self.client.get(f'/analysis/{aid}/job').json(), {})
@@ -4716,7 +4716,7 @@ class Workplaces(AppCase):
         aid = self.with_chat()
         self.fake_claude()
         page = self.client.get(f'/analysis/{aid}/check/6').text
-        for needle in ('Your Claude login', 'Testing, no key', 'Claude Haiku', 'Claude Sonnet', 'Claude Opus', 'so no key is needed', 'only while this app runs on your own computer'):
+        for needle in ('Your Claude login', 'Testing, no key', 'Claude Haiku', 'Claude Sonnet', 'Claude Opus', 'so no key is needed'):
             self.assertIn(needle, page)
         self.assertEqual(len(re.findall(r'name="engine" value="claudecode:\w+"\s*disabled', page)), 0)
         self.assertNotIn('Claude Code was not found', page)

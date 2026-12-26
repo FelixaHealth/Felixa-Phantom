@@ -308,7 +308,7 @@ ABOUT = ['A game, channel, server, company or community. Not a person. Only the 
          'Add them if you have them. Once you confirm the checklist, the reading follows its rows. Until then it changes nothing.',
          'Pick every language people write in. The reading is told. High Risk rules and policy matching have English word lists only, so this does not change them.',
          'Phantom suggests a level from the age and the frame. You can change it. This level is what an analysis uses.',
-         'Research comes last. Paste text about the place (a rating page, reviews, comments) and the AI drafts rows from it; this app does not search the web. It covers places such as games, channels and communities, never individual people. What you keep is stored with the environment, the pasted text is not. An AI engine is told the kept rows; Word rules do not use them.',
+         'Research comes last. Paste text about the place (a rating page, reviews, comments) and the AI drafts rows from it; this app does not search the web. It covers places such as games, channels and communities, never individual people. What you keep is stored with the environment. An AI engine is told the kept rows; Word rules do not use them.',
          'Check the summary, then press Save.']
 
 

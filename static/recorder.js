@@ -18,7 +18,7 @@
   const open = (d) => { d.hidden = false; if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } };
   const shut = (d) => { if (d.close) { try { d.close(); } catch (e) {} } d.removeAttribute('open'); d.hidden = true; };
 
-  const UNSAVED = 'Continue saves the recording and its text in the folder above, then goes on to the analysis.';
+  const UNSAVED = 'Continue saves its text in the folder above, then goes on to the analysis.';
   let S = null;                        // the take in the window
   let speaker = null, source = null;   // playing back: the audio output and what is sounding now
   let lock = null;                     // keeps the screen on while recording and while turning into text: a phone that locks stops both

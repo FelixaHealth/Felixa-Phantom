@@ -294,7 +294,7 @@ HOW_IT_WORKS = [
      '0 means the tone is absent and 3 means it is strong. The FAS number for a tone shows how strong it is across all the messages, out of 100. '
      'The detection rate shows how many messages contain the tone at all.'),
     ('How Vibe Check works', 'Vibe Check sorts every message into friendly, neutral or unfriendly. The sensitivity you chose sets the bar: low lets banter pass, '
-     'high flags any rude tone. The friendliness score out of 10 comes from that mix. Every message it flags is quoted exactly as it was written. '
+     'high flags any rude tone. The friendliness score out of 10 comes from that mix. '
      'When you add several chats or channels, the bigger ones count for more. Check again later and Vibe Check shows whether the mood is rising or falling, '
      'with a rough forecast based on your past checks.'),
     ('How far to trust it', 'A language model makes these judgement calls. Use the results to start a conversation, '
