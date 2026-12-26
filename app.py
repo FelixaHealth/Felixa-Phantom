@@ -3652,9 +3652,6 @@ def results_screen(request: Request, aid: AnalysisId, screen: str, compare: str 
         if view == 'passive' and not ctx.get('measures'):
             view = 'overview'
         extra['sview'] = view
-        fam = ctx.get('families') or []
-        extra['family_figure'] = vibe_check.figure(lambda w: dashboard.hbars([(f['name'], f['avg_fas'], {'Positive': 'green', 'Tense': 'warn', 'Toxic': 'crit'}.get(f['name'], 'pos'), f"{f['avg_fas']:.1f} · strongest {f['top']}") for f in fam],
-                                                                          title='Average FAS', desc='The average strength (FAS, 0 to 100) of the tones in each family: Positive, Tense and Toxic.', width=w, sort=False)) if fam else ''
         if view == 'phases':
             ph = sentiment_phases.build(store.rated_text_units(aid))
             extra['ph'] = ph
@@ -3736,9 +3733,9 @@ def frame_context(aid, ctx, by, tf, gap):
         de, black, green = r['de'], r['black'], r['green']
     timed = ms['m'].get('basis') == 'time'
     n_inc = len(incidents.find(store.rated_text_units(aid), gap))
-    options = [('time', 'By timeframe', timed, 'Needs times on the messages. This chat has none.'),
-               ('messages', 'By messages', True, ''),
-               ('incident', 'By incident', n_inc >= 2, 'Needs at least two incidents. This chat has ' + ('one.' if n_inc == 1 else 'none.'))]
+    options = [('time', 'Timeframe', timed, 'Needs times on the messages. This chat has none.'),
+               ('messages', 'Messages', True, ''),
+               ('incident', 'Incident', n_inc >= 2, 'Needs at least two incidents. This chat has ' + ('one.' if n_inc == 1 else 'none.'))]
     pick = {'options': options, 'by': r['by'], 'asked': by if by in ('time', 'incident') else 'time', 'tf': tf if tf in (timeframes.MSG_SIZES if r['by'] == 'messages' else timeframes.SIZES) else 0, 'frames': timeframes.MSG_FRAMES if r['by'] == 'messages' else timeframes.FRAMES, 'used': r['used'], 'bumped': r['bumped'], 'note': r['note'],
             'used_name': (f"{r['used']} messages" if r['by'] == 'messages' else timeframes.frame_name(r['used'])) if r['used'] else '', 'timed': timed, 'gaps': incidents.GAPS, 'gap': gap}
     return dict(ms, m=r['m']), de, black, green, pick
