@@ -545,7 +545,7 @@ def save_snapshot(aid, rated=None):
     this. Returns the record, or None."""
     try:
         a = store.get_analysis(aid)
-        m = analyse(store.rated_units(aid), (a['vibe_sensitivity'] if a else None) or 'medium', incognito=bool(a and a['incognito']))
+        m = analyse(store.rated_units(aid), store.run_level(a), incognito=bool(a and a['incognito']))
         if m is None:
             return None
         rec = record(m, a, rated, store.evidence_generation(aid))
@@ -960,7 +960,7 @@ def build(aid, a=None, vibe=None, cov=None) -> dict | None:
     """The measures, cards, alerts, notes, badges and the check-by-check trail for one analysis, or None when it has no ratings."""
     a = a or store.get_analysis(aid)
     cov = dict(cov or {})
-    m = analyse(store.rated_units(aid), (a['vibe_sensitivity'] if a else None) or 'medium', incognito=bool(a and a['incognito']))
+    m = analyse(store.rated_units(aid), store.run_level(a), incognito=bool(a and a['incognito']))
     if m is None:
         return None
     gen = store.evidence_generation(aid)

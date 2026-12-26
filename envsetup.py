@@ -1,14 +1,15 @@
 """The settings of one environment, the same as in Felixa Hermit: Policies (which kinds of behaviour are a breach), Frame, Languages and the written rules.
 
-What changes an analysis: the sensitivity level only (the column `vibe_sensitivity`), which the age group and the frame move until another level is picked.
-The policies, the frames, the languages and the written rules are kept with the environment and never reach a model during an analysis. Policies are matched
-against findings the app already has, on this computer, and every match is a candidate that nobody has confirmed."""
+What each setting does to an analysis is written in `runsettings`. Policies are matched against findings the app has, on this computer, and every match is a
+candidate until a person confirms or dismisses it."""
+import hashlib
 import json
 import re
 
 import high_risk
 import safety_module
 import store
+import taunts
 import workplace
 
 # ---- policies ----------------------------------------------------------------------------
@@ -22,7 +23,6 @@ CATEGORIES = [('threats', 'Threats', 'Saying someone will be hurt, or that somet
 CATEGORY_NAMES = {k: n for k, n, _a in CATEGORIES}
 BUILTIN = 'HR-SAFETY'
 CODE = re.compile(r'^[A-Za-z0-9_.:-]{1,40}$')
-UNREAD = ('provocation',)                        # nothing in this app detects it, so a match can never be shown
 
 # the High Risk behaviour of a finding, to the policy category
 BEHAVIOUR_CATEGORY = {'Threats': 'threats', 'Intimidation': 'threats', 'Blackmail': 'threats',
@@ -84,16 +84,25 @@ def toggle_policy(aid, code):
 
 def remove_policy(aid, code):
     data = policies(store.get_analysis(aid))
+    said = verdicts(store.get_analysis(aid))
+    store.update_analysis(aid, verdicts_json=json.dumps({k: v for k, v in said.items() if k.split('|')[0] != code}))
     save_policies(aid, data, [p for p in data['items'] if p['id'] != code])
 
 
-def findings(aid) -> dict:
+def findings(aid, record=None) -> dict:
     """Candidates by category: {category: [{'uid', 'text', 'when', 'source'}]} plus 'hr_safety'. One message counts once in a category.
-    Read from what the app already has: the High Risk readers, Vibe Check's spam flags and the held items of the Safety detectors."""
-    units = {u['id']: u for u in store.units_for(aid) or []}
+    Read from what the app already has: the High Risk readers, Vibe Check's spam flags, the held items of the Safety detectors, and Hermit's taunt rules for
+    Provocation. With `record` (the settings of the last check) only the messages that check had are read, at its banter level."""
+    import runsettings
+    if record and 'found' in record:
+        return _kept(aid, record['found'])
+    last = (record or {}).get('last_uid')
+    units = {u['id']: u for u in store.units_for(aid) or [] if not last or u['id'] <= last}
     out: dict = {}
 
     def add(cat, uid, text, when='', source=''):
+        if uid is not None and uid not in units:
+            return
         out.setdefault(cat, {}).setdefault(uid if uid is not None else text, {'uid': uid, 'text': text, 'when': when, 'source': source})
 
     if not units:
@@ -131,25 +140,86 @@ def findings(aid) -> dict:
         if f.get('type') == 'spam':
             text = ' '.join(str(f.get('message') or '').split())
             add('spam', by_text.get(text), text, str(f.get('timestamp') or '')[:10], f.get('source') or '')
+    level = runsettings.banter(record or runsettings.take(store.get_analysis(aid)))
+    for uid, u in units.items():
+        if taunts.is_taunt(u['text'], level):
+            unit('provocation', uid)
     return out
 
 
+def _kept(aid, found) -> dict:
+    """The matches a check kept (message numbers by category), with the words of the messages that are still there."""
+    units = {u['id']: u for u in store.units_for(aid) or []}
+    return {cat: {uid: {'uid': uid, 'text': ' '.join(str(units[uid]['text'] or '').split()), 'when': str(units[uid].get('timestamp') or '')[:10],
+                        'source': units[uid].get('source_label') or ''} for uid in uids if uid in units} for cat, uids in found.items()}
+
+
+def verdicts(a) -> dict:
+    try:
+        data = json.loads(a['verdicts_json'] or '{}')
+        return data if isinstance(data, dict) else {}
+    except (ValueError, TypeError):
+        return {}
+
+
+def set_verdict(aid, key, verdict):
+    """'confirmed', 'dismissed', or anything else to take the answer back."""
+    data = verdicts(store.get_analysis(aid))
+    data.pop(key, None)
+    if verdict in ('confirmed', 'dismissed'):
+        data[key] = verdict
+    store.update_analysis(aid, verdicts_json=json.dumps(data))
+
+
+def match_key(code, item) -> str:
+    return f'{code}|{item["uid"] if item["uid"] is not None else "t" + hashlib.sha1(item["text"].encode()).hexdigest()[:12]}'
+
+
+def _matches(code, cats, found, said) -> list:
+    seen = {}
+    for c in cats:
+        seen.update(found.get(c, {}))
+    out = []
+    for item in seen.values():
+        key = match_key(code, item)
+        out.append({**item, 'key': key, 'code': code, 'state': said.get(key, '')})
+    return out
+
+
+def counted(items) -> int:
+    """Dismissed matches stop counting."""
+    return sum(1 for x in items if x['state'] != 'dismissed')
+
+
+def marks(aid) -> dict:
+    """The "breaks policy" matches of the last check, under the policies it ran with (the list as it is now for a check that kept no record):
+    {'items', 'count', 'confirmed', 'dismissed'}. One item for each message and policy."""
+    a = store.get_analysis(aid)
+    record = store.run_record(a)
+    data = record['policies'] if record else policies(a)
+    found, said = findings(aid, record), verdicts(a)
+    items = _matches(BUILTIN, ['hr_safety'], found, said)
+    for p in data['items']:
+        if p['enabled']:
+            items += _matches(p['id'], p['categories'], found, said)
+    return {'items': items, 'count': counted(items), 'confirmed': sum(x['state'] == 'confirmed' for x in items), 'dismissed': len(items) - counted(items)}
+
+
 def policy_view(aid) -> dict:
-    """What the Policies page shows: the built-in policy first, then the environment's own, each with its candidates."""
+    """What the Policies page shows: the built-in policy first, then the environment's own, each with its candidates. A policy added or changed since the last
+    check has none until the check is run again (`rerun`)."""
     a = store.get_analysis(aid)
     data = policies(a)
-    found = findings(aid)
+    record = store.run_record(a)
+    found, said = findings(aid, record), verdicts(a)
     read = bool(store.count_units(aid))
-
-    def candidates(cats):
-        seen = {}
-        for c in cats:
-            seen.update(found.get(c, {}))
-        return list(seen.values())
-
-    rows = [{'id': p['id'], 'categories': p['categories'], 'enabled': p['enabled'], 'found': candidates(p['categories']) if p['enabled'] else [],
-             'unread': [CATEGORY_NAMES[c] for c in p['categories'] if c in UNREAD]} for p in data['items']]
-    return {'rows': rows, 'builtin': candidates(['hr_safety']), 'version': version(data), 'read': read}
+    ran = {p['id']: p for p in record['policies']['items']} if record else {}
+    rows = []
+    for p in data['items']:
+        rerun = bool(record and p['enabled'] and ran.get(p['id']) != p)
+        rows.append({'id': p['id'], 'categories': p['categories'], 'enabled': p['enabled'], 'rerun': rerun,
+                     'found': _matches(p['id'], p['categories'], found, said) if p['enabled'] and not rerun else []})
+    return {'rows': rows, 'builtin': _matches(BUILTIN, ['hr_safety'], found, said), 'version': version(data), 'read': read}
 
 
 # ---- frame, age and languages ------------------------------------------------------------
@@ -233,12 +303,12 @@ TITLES = ['Name the place', 'Where does it live?', 'Who is in the chat?', 'What 
           'Which languages are used?', 'How sensitive should Phantom be?', 'Let AI learn about this place', 'Check and save']
 ABOUT = ['A game, channel, server, company or community. Not a person. Only the name is needed; the rest helps the report speak your language.',
          'Optional. Choose every place where the conversation happens, and how its messages come in. Live connections are not ready yet, so add messages by upload for now.',
-         'The age group makes Phantom more careful when younger people are there.',
-         'Pick one or more. The strictest one suggests the sensitivity level.',
-         'Add them if you have them. The checklist is for the people who look after the environment: it is kept here and does not change what an analysis reads or finds. Until you confirm it, it counts as a draft.',
-         'Pick every language people write in. It is kept with the environment and does not change what an analysis reads or finds today.',
+         'The age group moves the suggested level and an AI engine is told it. Under 18 or unknown: a laugh no longer excuses a dig.',
+         'Pick one or more. The strictest one suggests the level and an AI engine is told them. With Word rules, in games, social, talk and creative places a laugh excuses an insult.',
+         'Add them if you have them. Once you confirm the checklist, an AI engine is told its rows and Word rules apply its Swearing and Insults rows. Until then it changes nothing.',
+         'Pick every language people write in. An AI engine is told. Word rules, High Risk rules and policy matching have English word lists only, so this does not change them.',
          'Phantom suggests a level from the age and the frame. You can change it. This level is what an analysis uses.',
-         'Research comes last. Paste text about the place (a rating page, reviews, comments) and the AI of your engine drafts rows from it; this app does not search the web. It covers places such as games, channels and communities, never individual people. What you keep is stored with the environment, the pasted text is not, and none of it changes what an analysis reads.',
+         'Research comes last. Paste text about the place (a rating page, reviews, comments) and the AI of your engine drafts rows from it; this app does not search the web. It covers places such as games, channels and communities, never individual people. What you keep is stored with the environment, the pasted text is not. An AI engine is told the kept rows; Word rules do not use them.',
          'Check the summary, then press Save.']
 
 

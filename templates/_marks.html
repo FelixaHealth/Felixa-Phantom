@@ -1,0 +1,8 @@
+{# The "breaks policy" matches of the last check, each confirmed or dismissed in its own row, and the settings that check ran with. Needs `marks` (or none when
+   the plan has no High Risk), `used` (or none) and `aid`; `back` is the page to return to. #}
+{% from "_verdict.html" import verdict with context %}
+{% if marks is not none %}<details class="pm" id="marks"{% if request.query_params.get('open') == 'marks' %} open{% endif %}><summary>{{ lu('shield-check', 16) }}<b>Breaks policy</b><span class="pm-n">{{ marks.count }}</span><small>{% if marks.confirmed or marks.dismissed %}{{ [marks.confirmed ~ ' confirmed' if marks.confirmed, marks.dismissed ~ ' dismissed' if marks.dismissed]|select|join(' · ') }}{% else %}candidates{% endif %}</small></summary>
+<ul class="pm-list">{% for f in marks['items'][:100] %}<li class="{{ f.state }}"><span class="pl-tag">{{ f.code }}</span><p title="{{ [f.source, f.when]|select|join(' · ') }}">{{ f.text }}</p>{{ verdict(aid, f, back) }}</li>{% else %}<li><p>No match found</p></li>{% endfor %}{% if marks['items']|length > 100 %}<li><p>{{ marks['items']|length - 100 }} more on <a href="/analysis/{{ aid }}/policies">Policies</a></p></li>{% endif %}</ul></details>{% endif %}
+{% if unmatched %}<a class="pm pm-link" href="/analysis/{{ aid }}/policies">{{ lu('shield-check', 16) }}<b>Policy matches</b></a>{% endif %}
+{% if used %}<details class="pm pm-used"><summary>{{ lu('scale', 16) }}<b>Settings used</b>{% if used.stale %}<small class="pm-stale">Changed since: run again</small>{% endif %}</summary>
+<dl>{% for label, value in used.rows %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% for note in used.notes %}<p>{{ note }}</p>{% endfor %}</details>{% endif %}

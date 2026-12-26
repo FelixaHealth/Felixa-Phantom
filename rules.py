@@ -9,6 +9,8 @@ Nothing here reads a name or sends a message anywhere."""
 import json
 import re
 
+import taunts
+
 ENGINE = 'rules:words'
 MODEL_NAME = 'word-rules'
 ATTRIBUTES = ('Polite', 'Funny', 'Empathetic', 'Encouraging', 'Ignorant', 'Egocentric', 'Neurotic', 'Sarcastic', 'Agitated', 'Aggressive', 'Rude', 'Disrespectful', 'Judgmental')
@@ -60,12 +62,18 @@ def _count(pattern, text) -> int:
     return len(pattern.findall(text))
 
 
-def rate(text: str):
+def rate(text: str, opts=None):
     """(ratings 0-3 for the 13 tones, why for each tone that is above 0)."""
     text = str(text or '')
     ratings, why = dict.fromkeys(ATTRIBUTES, 0), {}
+    opts = opts or {}
     for tone, (weak, strong) in LEXICON.items():
-        hits = _count(weak, text) + 2 * _count(strong, text)
+        read = text
+        if tone in ('Rude', 'Agitated') and opts.get('swearing') == 'Allowed':
+            read = PROFANE.sub(' ', read)
+        if tone == 'Disrespectful' and _excused(text, opts):
+            read = INSULT.sub(' ', read)
+        hits = _count(weak, read) + 2 * _count(strong, read)
         if tone == 'Sarcastic' and '/s' not in text and hits < 2 and not _count(strong, text):
             hits = 0 if hits < 1 else hits                  # 'sure,' alone is a weak hint
         if hits:
@@ -85,11 +93,18 @@ def rate(text: str):
     return ratings, why
 
 
-def rating_reply(prompt: str) -> dict:
+def _excused(text, opts) -> bool:
+    """True when the settings let a plain insult word pass: the written rules allow insults, or this is a place where a laugh makes it banter."""
+    if opts.get('insults') == 'Allowed':
+        return True
+    return opts.get('banter') == 'relaxed' and opts.get('insults') != 'Not allowed' and bool(taunts.LAUGH.search(text))
+
+
+def rating_reply(prompt: str, opts=None) -> dict:
     units = json.loads(prompt)['units']
     out = []
     for unit in units:
-        ratings, why = rate(unit.get('text', ''))
+        ratings, why = rate(unit.get('text', ''), opts)
         out.append({'external_id': str(unit.get('external_id')), 'ratings': ratings, 'rationale': why})
     return {'units': out}
 
@@ -106,7 +121,9 @@ PROFANE = _words('damn', 'wtf', 'crap', 'hell', 'shit', 'fuck', 'fucking', 'bull
 SPAM = _words('free coins', 'buy now', 'click here', 'free gift', 'limited offer', 'subscribe to my', 'check out my channel', '[link]')
 
 
-def vibe_reply(instructions: str, input_text: str) -> str:
+def vibe_reply(instructions: str, input_text: str, opts=None) -> str:
+    opts = opts or {}
+    swearing, insults = opts.get('swearing'), opts.get('insults')
     sens = 'low' if 'SENSITIVITY: LOW' in instructions else 'high' if 'SENSITIVITY: HIGH' in instructions else 'medium'
     msgs = [m.group(2) for m in (re.match(r'^(\d+)\. (.*)$', line) for line in input_text.split('\n')) if m]
     labels, flagged = [], []
@@ -121,13 +138,13 @@ def vibe_reply(instructions: str, input_text: str) -> str:
             kind, sev = 'bullying', 8
         elif HARASS.search(text):
             kind, sev = 'harassment', 7
-        elif INSULT.search(text):
+        elif INSULT.search(text) and not _excused(text, opts):
             kind, sev = 'insult', 5
         elif SPAM.search(text):
             kind, sev = 'spam', 3
-        elif PROFANE.search(text) and sens != 'low':
+        elif PROFANE.search(text) and swearing != 'Allowed' and (sens != 'low' or swearing == 'Not allowed'):
             kind, sev = 'profanity', 2 if sens == 'high' else 4
-        if kind and sens == 'low' and kind in ('insult', 'spam'):
+        if kind and sens == 'low' and (kind == 'spam' or (kind == 'insult' and insults != 'Not allowed')):
             kind = None                                       # banter and spam are tolerated at low sensitivity
         if kind:
             labels.append('unfriendly')
@@ -169,18 +186,30 @@ def guidance_reply(prompt: str) -> str:
         'confidence': 'LOW', 'confidence_reason': 'Word rules, not a language model.'})
 
 
-def rules_call(instructions, input_text, schema=None, **_ignored):
+def rules_call(instructions, input_text, schema=None, options=None, **_ignored):
     """The model function of the Word rules engine: (answer as JSON text, 'word-rules')."""
     head = str(instructions or '')
     if head.startswith('You are the FELIXA observable-communication rating engine'):
-        return json.dumps(rating_reply(input_text)), MODEL_NAME
+        return json.dumps(rating_reply(input_text, options)), MODEL_NAME
     if head.startswith('You are FELIXA, a behavioural intelligence system'):
         return guidance_reply(input_text), MODEL_NAME
     if 'Write the narrative' in head:
         return synthesis_reply(input_text), MODEL_NAME
     if head.startswith('You are the FELIXA Vibe Check engine'):
-        return vibe_reply(head, str(input_text or '')), MODEL_NAME
+        return vibe_reply(head, str(input_text or ''), options), MODEL_NAME
     return '{}', MODEL_NAME
+
+
+def with_options(options):
+    """The Word rules model function with the settings of one environment (runsettings.word_options)."""
+    def call(instructions, input_text, schema=None, **_ignored):
+        return rules_call(instructions, input_text, schema=schema, options=options)
+    call.word_rules = True
+    return call
+
+
+def is_word_call(call) -> bool:
+    return call is rules_call or getattr(call, 'word_rules', False)
 
 
 def is_rules(engine) -> bool:
