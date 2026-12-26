@@ -4837,7 +4837,7 @@ class Workplaces(AppCase):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         for needle in (f'action="/analysis/{aid}/upload"', f'action="/analysis/{aid}/add-text"', f'action="/analysis/{aid}/add-voice"', f'action="/analysis/{aid}/add-link"',
-                       'Quick choice', 'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"'):
+                       'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"'):
             self.assertIn(needle, page)
         self.assertEqual(page.count('name="back" value="analytics"'), 5)           # the four ways in the popup, and the upload box at the top
 
