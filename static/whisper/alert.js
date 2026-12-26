@@ -47,6 +47,8 @@ function flush(rate) {
   if (all.length < LEAST * rate || waiting > 2) return;        // the device is behind: skip rather than fall further back
   const audio = new Float32Array(Math.floor(all.length * 16000 / rate)), step = rate / 16000;
   for (let i = 0; i < audio.length; i++) { const a = Math.floor(i * step), b = Math.max(a + 1, Math.floor((i + 1) * step)); let s = 0; for (let j = a; j < b; j++) s += all[j]; audio[i] = s / (b - a); }
+  let top = 0; for (const v of audio) top = Math.max(top, Math.abs(v));
+  if (top > 0.005 && top < 0.6) for (let i = 0; i < audio.length; i++) audio[i] *= 0.8 / top;
   waiting++;
   chain = chain.then(() => words(audio)).catch(() => {}).then(() => { waiting--; });
 }
@@ -66,7 +68,7 @@ self.onmessage = ({ data: { pcm, rate } }) => {
   const rms = Math.sqrt(sum / pcm.length), seconds = pcm.length / rate;
   clock += seconds;
   floor = floor === undefined ? Math.min(rms, 0.01) : rms < floor ? rms : floor * 1.005 + 0.00002;
-  if (rms > Math.max(0.02, floor * 3)) { parts.push(pcm); have += pcm.length; quiet = 0; loudness(rms, seconds); } else quiet += seconds;
+  if (rms > Math.max(0.006, floor * 2.5)) { parts.push(pcm); have += pcm.length; quiet = 0; loudness(rms, seconds); } else quiet += seconds;
   if (quiet > 10 && tension && clock - sentAt >= 1) level(tension < 0.2 ? 0 : tension * 0.97);      // a long silence cools it slowly
   if (have >= LONGEST * rate || (quiet >= GAP && have)) flush(rate);
 };
