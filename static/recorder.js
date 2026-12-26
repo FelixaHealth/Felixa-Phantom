@@ -71,7 +71,7 @@
   // ---- step 1: listening --------------------------------------------------------------
   // ---- a dot per speaker, while listening ------------------------------------------------
   function dots(count, who) {
-    const row = $('[data-rec-who]');
+    const row = $('[data-rec-heard]');
     row.hidden = !count;
     if (!count) { row.textContent = ''; return; }
     while (row.querySelectorAll('i').length < count) { const d = document.createElement('i'); d.style.background = d.style.color = COLORS[row.querySelectorAll('i').length]; row.insertBefore(d, row.querySelector('span')); }

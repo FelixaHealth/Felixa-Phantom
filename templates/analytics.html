@@ -63,7 +63,7 @@
 </div></div><dialog class="rec-win" id="rec-win" aria-labelledby="rec-t" data-stage="wait" hidden>
 <header class="rec-bar"><span class="rec-dot" aria-hidden="true"></span><b id="rec-t" class="rec-time" role="timer" aria-label="Recording time">00:00</b><canvas class="rec-wave" width="240" height="28" aria-hidden="true"></canvas><button type="button" class="rec-x" data-rec-x aria-label="Close" title="Close">{{ lu('x', 16) }}</button></header>
 <div class="rec-body">
-<div class="rec-big"><span class="rec-mic">{{ lu('mic', 34) }}</span><b data-rec-state role="status">Waiting for the microphone…</b><div class="rec-who" data-rec-who role="status" hidden></div><p data-rec-help>Allow microphone access to begin recording.</p><progress data-rec-bar max="3600" value="0" aria-label="Progress" hidden></progress></div>
+<div class="rec-big"><span class="rec-mic">{{ lu('mic', 34) }}</span><b data-rec-state role="status">Waiting for the microphone…</b><div class="rec-heard" data-rec-heard role="status" hidden></div><p data-rec-help>Allow microphone access to begin recording.</p><progress data-rec-bar max="3600" value="0" aria-label="Progress" hidden></progress></div>
 <div class="rec-words"><div class="rec-top"><h2 class="rec-h">Who is speaking?</h2><label class="rec-people">People<select data-rec-people><option value="0">Work it out</option>{% for n in range(1, 7) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label></div><ol class="rec-tr" data-rec-tr></ol></div>
 <div class="rec-flt">
 <label class="rec-dd" title="Language spoken">{{ lu('globe', 17) }}<select data-rec-lang aria-label="Language spoken"></select></label>
