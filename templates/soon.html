@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block title %}Felixa Phantom — {{ title }}{% endblock %}
+{% extends "base.html" %}{% from "_more.html" import more %}{% block title %}Felixa Phantom — {{ title }}{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage">
 {% if kept %}<section class="dash-head"><h1>{{ title }}</h1></section>
@@ -7,8 +7,7 @@
 {% if r.included %}<a class="live-i" href="/analysis/{{ r.aid }}/analytics" aria-label="Send {{ r.name }} to analytics" title="Send to analytics">{{ lu('chart-column', 20) }}</a>
 {% elif r.lines %}<form method="post" action="/analysis/{{ r.aid }}/recordings/{{ r.id }}/include"><input type="hidden" name="to" value="analytics"><button class="live-i" aria-label="Send {{ r.name }} to analytics" title="Send to analytics">{{ lu('chart-column', 20) }}</button></form>{% endif %}</li>{% endfor %}</ul>
 <p class="lead">Reading live chats is not ready yet.</p>
-{% else %}<section class="dash-head"><div class="eyebrow">Coming soon</div><h1>{{ title }}</h1>
-<p class="lead">{{ about }} It is not ready yet.</p></section>{% endif %}
-<p><a data-act="back" class="btn" href="/">Back</a></p>
+{% else %}<section class="soon-row"><a data-act="back" class="btn" href="/">Back</a><h1>{{ title }}</h1>{% call more() %}<p>{{ about }}</p>{% endcall %}<p>Coming soon: it is not ready yet.</p></section>{% endif %}
+{% if kept %}<p><a data-act="back" class="btn" href="/">Back</a></p>{% endif %}
 </div></div>
 {% endblock %}

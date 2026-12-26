@@ -27,7 +27,7 @@
 {% if not any_data %}<p class="small-note">No check fell inside the last {{ days }} days. Run a check, or choose a longer timeframe.</p>{% endif %}</section>
 <section class="hcard cm-card"><h2>Health score over time</h2>{{ chart|safe }}</section>
 {% else %}
-{% if t3d %}<section class="hcard cm-card"><h2>The two timeframes in 3D</h2>{{ bars3d(t3d, 'Health score and Vibe Check in the two timeframes', ['Before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
+{% if t3d %}<section class="hcard cm-card tf3d"><h2>The two timeframes in 3D</h2>{{ bars3d(t3d, 'Health score and Vibe Check in the two timeframes', ['Before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
 <section class="hcard cm-card"><form method="get" action="/compare" class="cm-pick"><input type="hidden" name="mode" value="timeframes"><input type="hidden" name="days" value="{{ days }}"><input type="hidden" name="against" value="{{ against }}">
 <label for="cm-who">Compare for</label><select id="cm-who" name="community" data-nav><option value="">The whole organization</option>{% for c in cards %}<option value="{{ c.aid }}"{% if which == c.aid %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select><noscript><button data-act="eye" class="btn">Show</button></noscript></form>
 <div class="cmt" role="group" aria-label="Two timeframes side by side">

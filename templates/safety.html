@@ -8,9 +8,9 @@
 <div class="shell"><div class="stage">
 <nav class="crumbs" aria-label="Where you are"><a href="/analysis/{{ aid }}/results">{{ a.person_name }}</a><span aria-hidden="true">/</span><span aria-current="page">High Risk</span></nav>
 {% if rnav %}{% include "_rnav.html" %}{% endif %}
-{% include "_views.html" %}
+<div class="vrow">{% include "_views.html" %}
 <section class="results-head"><div class="rh-main"><div class="t-row"><h1>High Risk</h1>{% call info('this page') %}<p>Where the {{ hr.total }} behaviours showed up in this chat.</p>{% endcall %}</div></div>
-<div class="head-actions"><a data-act="back" class="btn quiet" href="/analysis/{{ aid }}/results">{{ icon('back') }} Back to results</a></div></section>
+<div class="head-actions"><a data-act="back" class="btn quiet" href="/analysis/{{ aid }}/results">{{ icon('back') }} Back to results</a></div></section></div>
 <div class="hr-tabs"><a class="on" href="/analysis/{{ aid }}/safety">Overview</a><a href="/analysis/{{ aid }}/safety/review">Review{% if held %} <b>{{ held }}</b>{% endif %}</a></div>
 
 <div class="hr-kpis"><div><small>Messages</small><strong>{{ hr.messages }}</strong></div><div><small>Matches</small><strong>{{ hr.matches }}</strong></div><div><small>Types</small><strong>{{ hr.behaviours }} of {{ hr.total }}</strong></div><div><small>Categories</small><strong>{{ hr.hit_categories }} of {{ hr.n_categories }}</strong></div></div>
@@ -35,6 +35,6 @@
 {% if story.outside %}<details class="hr-icard" id="hr-card-outside"><summary><b>Not in an incident</b><span class="hr-sum">{{ story.outside.matches }} match{{ '' if story.outside.matches == 1 else 'es' }}{% if story.outside.held %} · {{ story.outside.held }} black flag{{ '' if story.outside.held == 1 else 's' }}{% endif %}</span></summary>{{ nodes(story.outside.nodes) }}</details>{% endif %}</div>{% endif %}
 {% if view == 'time' and over %}<details class="ts-explain" id="hr-days"><summary>Exact messages in each bar</summary>{% for d in over.days if d.count %}<details class="hr-day" id="hr-day-{{ d.k }}"><summary><span>{{ d.label }}{% if d.detail %} <small class="hr-det">{{ d.detail }}</small>{% endif %}</span>{% if not d.incidents %}<span class="hr-inc none">Not in an incident</span>{% endif %}{% for n, lvl in d.incidents %}<a class="hr-inc {{ lvl }}" href="/analysis/{{ aid }}/incident/{{ n }}?src=safety">Escalation incident {{ n }}{{ ' · turned into conflict' if lvl == 'red' else '' }}</a>{% endfor %}<b>{{ d.count }}</b></summary><div class="hr-qs">{% for q in d.quotes %}<blockquote><p>“{{ q.text }}”</p><small>{{ q.behaviour }}{% if q.when %} · {{ q.when }}{% endif %}{% if q.turn %} · <b class="hr-turn">turns into conflict</b>{% endif %}</small></blockquote>{% endfor %}</div></details>{% endfor %}</details>{% endif %}
 {% endif %}</section>
-{% if hr.unread_categories %}<p class="hr-foot">The app has no reader yet for: {{ hr.unread_categories|join('; ') }}. A zero there is not a clear result.</p>{% endif %}
-{% call more() %}<p class="hr-foot">Held items and questions for a person are in the Review tab.</p>{% endcall %}
+<div class="hr-footrow">{% if hr.unread_categories %}<p class="hr-foot">The app has no reader yet for: {{ hr.unread_categories|join('; ') }}. A zero there is not a clear result.</p>{% endif %}
+{% call more() %}<p class="hr-foot">Held items and questions for a person are in the Review tab.</p>{% endcall %}</div>
 </div></div>{% endblock %}
