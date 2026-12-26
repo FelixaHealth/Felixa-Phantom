@@ -2944,3 +2944,17 @@ body.app .vc .vc-lines{margin:4px 0}body.app .vc .vc-lines li{margin:4px 0;gap:8
   .stage .au .au-row:first-child .pick:nth-of-type(2){flex:1 1 0;width:0}
 }
 @media(max-width:720px){.stage .an-flow .pick button{font-size:13px!important}.stage .an-flow .sp-head h3{white-space:nowrap;flex:none}.stage .an-flow .sp-head .pick{flex:1 1 0}}
+/* the recording window at its smallest: one row for what it hears, one row of small buttons, no empty space */
+.rec-win .rec-bar{padding:6px 10px;gap:8px}.rec-win .rec-time{font-size:16px}
+.rec-win .rec-big{flex-direction:row;flex-wrap:wrap;gap:6px 10px;padding:8px 10px;border-radius:12px;min-height:0}
+.rec-win .rec-mic{width:30px;height:30px}.rec-win .rec-mic svg{width:16px;height:16px}.rec-win .rec-big b{font-size:15px}
+.rec-win .rec-big p{flex-basis:100%;font-size:13px}.rec-win[data-stage=listen] .rec-big p,.rec-win[data-stage=listen] .rec-big progress{display:none}
+.rec-win.voice[data-stage=listen] .rec-mic{box-shadow:0 0 0 3px rgba(43,157,85,.3)}
+.rec-win .rec-heard{min-height:0;gap:6px;font-size:13px}.rec-win .rec-heard i{width:10px;height:10px}
+.rec-win .rec-act{flex-direction:row;gap:6px;min-width:0;height:32px;padding:0 12px;border:1px solid #d8b64a;border-radius:999px;background:#fff;font-size:13px}
+.rec-win .rec-act[hidden]{display:none}
+.rec-win .rec-ib,.rec-win .rec-ib.stop,.rec-win .rec-ib.pri,.rec-win .rec-act.on .rec-ib{width:16px;height:16px;border:0;background:none;color:inherit}.rec-win .rec-ib svg{width:16px;height:16px}
+.rec-win .rec-act:has(.rec-ib.stop){background:#b3392a;border-color:#b3392a;color:#fff}.rec-win .rec-act:has(.rec-ib.pri){background:#14572b;border-color:#14572b;color:#fff}.rec-win .rec-act.on{background:#f3ead2}
+.rec-win .rec-act:focus-visible{outline:3px solid #f3d77a;outline-offset:2px}
+
+.rec-win .rec-body{padding:8px;gap:6px}.rec-win .rec-row{gap:6px}
