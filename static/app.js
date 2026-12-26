@@ -604,8 +604,56 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   }));
   if (along) along.addEventListener('change', () => { along.dataset.want = along.checked ? '1' : '0'; });
   form.addEventListener('change', e => { if (e.target.name === 'engine') engineNow(); });
-  form.addEventListener('change', e => touch(e.target));
+  form.addEventListener('change', e => { touch(e.target); gate(); });
   form.addEventListener('input', e => { if (e.target.matches('input[type=number],input[type=date]')) touch(e.target); });
+
+  // The audience (age group and environment) calls for a level. The level follows the recommendation until another one is picked; Relaxed needs a written reason.
+  const au = form.querySelector('[data-au]');
+  let relaxedOk = !au || au.dataset.relaxedOk === '1', followRec = true, lowAllowed = () => true;
+  if (au) {
+    const age = val('age_group'), env = val('env_type'), mx = au.querySelector('[data-au-mx]'), why = au.querySelector('[data-au-why]');
+    const reasonRow = au.querySelector('[data-au-reason]'), reason = val('sens_reason'), saveB = au.querySelector('[data-au-save]');
+    const LV = ['low', 'medium', 'high'], NAME = { low: 'Relaxed', medium: 'Normal', high: 'Strict' };
+    const level = () => { const r = form.querySelector('input[name=vibe_sensitivity]:checked'); return r ? r.value : ''; };
+    const rec = (a, e) => { const x = a.dataset.add, y = e.dataset.add; return x === '' ? 'high' : LV[Math.max(0, Math.min(2, 1 + Number(x) + Number(y)))]; };
+    followRec = level() === au.dataset.rec;
+    lowAllowed = () => level() !== 'low' || relaxedOk;
+    const paintSave = () => { saveB.textContent = relaxedOk ? '\u2713 Saved' : 'Save'; saveB.disabled = relaxedOk || !reason.value.trim(); };
+    const paint = () => {
+      const a = age.selectedOptions[0], e = env.selectedOptions[0], r = rec(a, e);
+      au.dataset.rec = r;
+      au.querySelectorAll('.au-lv').forEach(l => l.classList.toggle('rec', l.querySelector('input').value === r));
+      why.textContent = a.dataset.why + ' ' + e.dataset.why + ' Recommended: ' + NAME[r] + '. High Risk is never lowered by a level.';
+      reasonRow.hidden = level() !== 'low';
+      mx.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === age.value && b.dataset.e === env.value)));
+      paintSave();
+    };
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th scope="col">Environment</th></tr></thead><tbody></tbody>';
+    [...age.options].forEach(a => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = a.textContent; table.tHead.rows[0].append(th); });
+    [...env.options].forEach(e => {
+      const tr = table.tBodies[0].insertRow(), th = document.createElement('th'); th.scope = 'row'; th.textContent = e.textContent; tr.append(th);
+      [...age.options].forEach(a => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.a = a.value; b.dataset.e = e.value; b.textContent = NAME[rec(a, e)];
+        b.addEventListener('click', () => { age.value = a.value; env.value = e.value; age.dispatchEvent(new Event('change', { bubbles: true })); });
+        tr.insertCell().append(b);
+      });
+    });
+    mx.append(table);
+    au.querySelector('[data-au-table]').addEventListener('click', ev => { mx.hidden = !mx.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!mx.hidden)); });
+    au.addEventListener('change', ev => {
+      if (ev.target === age || ev.target === env) {
+        if (followRec) { const r = form.querySelector('input[name=vibe_sensitivity][value=' + rec(age.selectedOptions[0], env.selectedOptions[0]) + ']'); if (r) r.checked = true; }
+      } else if (ev.target.name === 'vibe_sensitivity') followRec = ev.target.value === au.dataset.rec;
+      paint();
+    });
+    reason.addEventListener('input', () => { relaxedOk = false; paintSave(); gate(); });
+    reason.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); saveB.click(); } });
+    saveB.addEventListener('click', () => { if (!reason.value.trim()) return; relaxedOk = true; paintSave(); gate(); });
+    paint();
+  }
+  const gate = () => { next.disabled = STEPS[cur].c === 'sens' && !lowAllowed(); };
+  form.addEventListener('submit', e => { if (!lowAllowed()) { e.preventDefault(); e.stopImmediatePropagation(); go(2); val('sens_reason').focus(); } });
 
   // One step at a time: its windows are shown in place (not as pop-ups), the others are closed.
   const all = [...board.parentElement.querySelectorAll('dialog.an-win')];
@@ -623,6 +671,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     if (at) at.textContent = (cur + 1) + '/' + STEPS.length;
     if (doing) doing.textContent = ['Choose your chat', 'Set time window', 'Check the level', 'Pick an engine', 'Ready to run'][cur];
     refresh();
+    gate();
     if (focus) tabs[cur].focus({ preventScroll: true });
   };
   tabs.forEach((t, k) => t.addEventListener('click', () => go(k)));

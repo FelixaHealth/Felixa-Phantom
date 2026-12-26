@@ -2807,3 +2807,32 @@ html body .dcp h1{color:#fff;margin:6px 0 8px;font-size:30px;line-height:1.15}ht
   .stage .an-flow .an-nav .an-nb[data-nav=next],.stage .an-flow .an-nav .an-actions{flex:1 1 0;min-width:0!important;margin:0!important;justify-content:center}
   .stage .an-flow .an-nav .an-actions .an-run{flex:1;min-width:0!important}
 }
+/* Sensitivity: the same step as Hermit's (audience in one row, the three levels in one row), in Phantom's green and its own font */
+.stage .au{display:flex;flex-direction:column;gap:6px;font-family:var(--sans)}
+.stage .au .au-row{display:flex;align-items:center;gap:6px;min-width:0}
+.stage .au [hidden]{display:none!important}
+.stage .au select,.stage .au input[type=text]{height:40px;min-height:40px;min-width:0;margin:0;border:1px solid #c3bfb4;border-radius:9px;background-color:var(--card);color:var(--ink);font:16px/1.2 var(--sans);padding:0 6px}
+.stage .au select:first-child{flex:.75 1 0;width:0}.stage .au select:nth-child(2){flex:1.25 1 0;width:0}.stage .au input[type=text]{flex:1;width:0}
+.stage .au button{font-family:var(--sans);cursor:pointer;margin:0;box-shadow:none}
+.stage .au .au-tbl,.stage .au .au-save{flex:none;height:40px;min-height:40px;border:1px solid #c3bfb4;border-radius:9px;background:var(--card);color:var(--ink);font-size:16px}
+.stage .au .au-tbl{width:40px;padding:0;font-size:18px}.stage .au .au-save{padding:0 14px;font-weight:700}
+.stage .au .au-save:not(:disabled){background:#2f7d55;border-color:#2f7d55;color:#fff}
+.stage .au .au-i{position:relative;flex:none;margin:0;padding:0;border:0;background:none}
+.stage .au .au-i summary{display:flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1.5px solid var(--ink);border-radius:50%;font:italic 700 13px/1 Georgia,serif;list-style:none;cursor:pointer}
+.stage .au .au-i summary::-webkit-details-marker,.stage .au .au-i summary::after{display:none}
+.stage .au .au-i p{position:absolute;right:0;top:calc(100% + 8px);z-index:8;width:min(260px,72vw);margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:13px;line-height:1.4;box-shadow:0 10px 24px -12px rgba(0,0,0,.4)}
+.stage .au .au-lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stage .au .au-lv{position:relative;margin:0;cursor:pointer}
+.stage .au .au-lv input{position:absolute;opacity:0;pointer-events:none}
+.stage .au .au-lv span{display:flex;align-items:center;justify-content:center;height:40px;border:1px solid #d9cdb4;border-radius:9px;background:var(--card);color:var(--ink);font-weight:600;font-size:15px;white-space:nowrap}
+.stage .au .au-lv.rec span::after{content:"\00a0\2605"}
+.stage .au .au-lv input:checked+span{background:#2f7d55;border-color:#2f7d55;color:#fff}
+.stage .au .au-lv input:focus-visible+span{outline:2px solid #2f7d55;outline-offset:1px}
+.stage .au .au-mx table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px;font-size:12px;margin:0}
+.stage .au .au-mx th{border:0;padding:0 2px;background:transparent;text-align:left;font-weight:600;text-transform:none;letter-spacing:0;font-size:11px;color:var(--ink)}
+.stage .au .au-mx td{border:0;padding:0}
+.stage .au .au-mx td button{width:100%;min-height:30px;padding:0;border:1px solid #d9cdb4;border-radius:6px;background:var(--card);color:var(--ink);font-size:12px}
+.stage .au .au-mx td button[aria-pressed=true]{background:#2f7d55;border-color:#2f7d55;color:#fff}
+.stage .au select:first-child{flex:.95 1 0}.stage .au select:nth-child(2){flex:1.15 1 0}.stage .au select{font-size:15px;padding:0 3px}
+.stage .au .au-mx thead th:first-child,.stage .au .au-mx tbody th{width:32%;white-space:normal;overflow-wrap:break-word;line-height:1.15}
+.stage .au .au-mx thead th{text-align:center}.stage .au .au-mx thead th:first-child{text-align:left}

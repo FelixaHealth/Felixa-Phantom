@@ -56,6 +56,46 @@ SENSITIVITY_HELP = {
 }
 
 
+# ---- the audience of a community and the level it calls for (the same rule as Hermit) ----------
+# key, name, steps of caution it adds (None: always the strictest), the sentence that says why
+AGES = [
+    ('u13', 'Under 13', 2, 'Under 13 adds two steps of caution.'),
+    ('t', '13 to 17', 1, 'Ages 13 to 17 add one step of caution.'),
+    ('ad', 'Adults 18+', 0, 'Adults 18+ add no caution.'),
+    ('unk', 'Unknown', None, 'Unknown age always means Strict.'),
+]
+AUDIENCE_ENVS = [
+    ('games', 'Games and play', 0, 'Games and play adds none, because banter and trash talk are normal there.'),
+    ('tech', 'Tech and business', 0, 'Tech and business adds none, because the talk is mostly calm.'),
+    ('learn', 'Learning and care', 1, 'Learning and care adds one step, because the people there need more protection.'),
+    ('talk', 'Talk and ideas', 0, 'Talk and ideas adds none, because heated debate is normal.'),
+    ('creative', 'Creative', -1, 'Creative takes one step off, because dark themes and role play are common.'),
+    ('social', 'Social', 0, 'Social adds none.'),
+    ('romantic', 'Romantic', 1, 'Romantic adds one step, because the people are close and what is said carries their shared history.'),
+    ('research', 'Research', 0, 'Research adds none, because the group is read to learn from it.'),
+    ('work', 'Workplace', 0, 'Workplace adds none, because the talk is mostly calm.'),
+    ('sec', 'Security forces', 1, 'Security forces adds one step, because the stakes are high.'),
+    ('other', 'Other', 1, 'An unknown setting adds one step.'),
+]
+AREA_ENV = {'Gaming': 'games', 'Cybersecurity': 'tech', 'IT and software': 'tech', 'Finance': 'tech', 'Customer service': 'work', 'Retail and e-commerce': 'work',
+            'Government and public sector': 'work', 'Education': 'learn', 'Healthcare': 'learn', 'Media and creators': 'creative'}
+LEVELS = ['low', 'medium', 'high']              # index = strictness
+
+
+def recommend(age, env):
+    """The level for this audience: every chat starts at medium, and the age group and the environment move it."""
+    add_age = next((a[2] for a in AGES if a[0] == age), None)
+    if add_age is None:
+        return 'high'
+    add_env = next((e[2] for e in AUDIENCE_ENVS if e[0] == env), 0)
+    return LEVELS[max(0, min(2, 1 + add_age + add_env))]
+
+
+def default_env(area, kind):
+    """Where the advice starts, from what the community said about itself when it was set up."""
+    return AREA_ENV.get(area or '') or ('work' if kind == 'Team' else 'social')
+
+
 # ---- reading the setup forms ------------------------------------------------------------
 def pick(form, name, options, label):
     """Reads one choice that may be 'Other'. Returns (value, error). When 'Other' is chosen the typed text is the value, and it is required."""

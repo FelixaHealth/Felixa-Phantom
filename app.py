@@ -2048,6 +2048,18 @@ def engine_label(engine) -> str:
     return 'Word rules (no AI)' if rules.is_rules(engine) else cloud.label(engine)
 
 
+def audience_of(a, ran_before):
+    """The audience shown on the Sensitivity step, and the level it starts on. A community that was already checked keeps its level;
+    a new one, with no level set in Settings, starts on the recommended one."""
+    age = a['age_group'] or 'ad'
+    env = a['env_type'] or workplace.default_env(a['person_role'], a['subject_type'])
+    level = a['vibe_sensitivity'] or 'medium'
+    if not a['age_group'] and not ran_before and not store.setting('default_sensitivity'):
+        level = workplace.recommend(age, env)
+    return {'age': age, 'env': env, 'level': level, 'recommended': workplace.recommend(age, env), 'reason': a['sens_reason'] or '',
+            'relaxed_ok': level == 'low' and bool(ran_before or a['sens_reason']), 'ages': workplace.AGES, 'envs': workplace.AUDIENCE_ENVS}
+
+
 def check_context(a, step):
     aid = a['id']
     period = store.period_coverage(a)
@@ -2246,6 +2258,8 @@ def analytics_page(request: Request, aid: AnalysisId):
     ctx['evaluate'] = EVALUATE
     ctx['rec_folders'] = store.folder_tree(aid)
     ctx['ran_before'] = bool(store.latest_vibe(aid) or analysis.metrics_for(aid))      # a check was already made with these choices: every light starts green
+    ctx['audience'] = audience_of(ctx['a'], ctx['ran_before'])
+    ctx['sensitivity'] = ctx['audience']['level']
     return render(request, 'analytics.html', **ctx)
 
 
@@ -2264,6 +2278,9 @@ async def analytics_run(request: Request, aid: AnalysisId):
     if sens not in pipeline.SENSITIVITIES:
         return redirect(here, 'Choose how sensitive the check should be.')
     fields['vibe_sensitivity'] = sens
+    age, env = str(form.get('age_group', '')), str(form.get('env_type', ''))
+    if age in {a[0] for a in workplace.AGES} and env in {e[0] for e in workplace.AUDIENCE_ENVS}:
+        fields.update(age_group=age, env_type=env, sens_reason=' '.join(str(form.get('sens_reason', '')).split())[:300] if sens == 'low' else '')
     vol = str(form.get('volume', ''))
     typed = str(form.get('volume_custom', '')).strip().replace(',', '')
     skip, fields['skip_sources'] = set(), ''     # a new analysis reads every source that is loaded

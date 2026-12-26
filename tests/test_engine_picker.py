@@ -111,15 +111,16 @@ class Picker(AppCase):
             return wait_job(self.client, aid)
 
     # ---- icons ------------------------------------------------------------------------------
-    def test_every_sensitivity_level_and_health_metric_has_its_own_icon(self):
+    def test_the_three_levels_and_every_health_metric_are_offered_each_with_its_own_icon(self):
         page = self.page(self.chat())
         sens = page[page.index('id="win-sens"'):page.index('id="win-health"')]
         health = page[page.index('id="win-health"'):page.index('id="win-engine"')]
-        for part, pattern, n in ((sens, r'name="vibe_sensitivity"[^>]*><span><svg class="ic"[^>]*>(.*?)</svg>', 3),
-                                 (health, r'name="evaluate"[^>]*><span><i class="an-evi"><svg class="ic"[^>]*>(.*?)</svg>', len(self.app.EVALUATE))):
-            icons = re.findall(pattern, part, re.S)
-            self.assertEqual(len(icons), n)
-            self.assertEqual(len(set(icons)), n, 'each has a different drawing')
+        self.assertEqual(re.findall(r'name="vibe_sensitivity" value="(\w+)"', sens), ['high', 'medium', 'low'], 'Strict, Normal, Relaxed')
+        self.assertIn('name="age_group"', sens)
+        self.assertIn('name="env_type"', sens)
+        icons = re.findall(r'name="evaluate"[^>]*><span><i class="an-evi"><svg class="ic"[^>]*>(.*?)</svg>', health, re.S)
+        self.assertEqual(len(icons), len(self.app.EVALUATE))
+        self.assertEqual(len(set(icons)), len(self.app.EVALUATE), 'each has a different drawing')
 
     # ---- the engine window ------------------------------------------------------------------
     def test_with_a_signed_in_claude_login_sonnet_is_selected_and_the_quick_choices_are_haiku_sonnet_and_opus(self):
