@@ -2971,3 +2971,15 @@ body.app .vc .vc-lines{margin:4px 0}body.app .vc .vc-lines li{margin:4px 0;gap:8
 .rec-win.voice[data-stage=listen] .rec-heard{box-shadow:0 0 0 3px rgba(43,157,85,.45)}
 @keyframes rec-sweep{to{transform:rotate(360deg)}}@keyframes rec-flash{from{transform:scale(1);box-shadow:0 0 0 2px currentColor}to{transform:scale(1.5);box-shadow:0 0 14px 6px currentColor}}
 @media(prefers-reduced-motion:reduce){.rec-win[data-stage=listen] .rec-heard::before,.rec-win.voice .rec-heard i.now{animation:none}}
+
+/* a thin top and a big radar; a heated moment turns the radar red and names it; the beep is a switch */
+.rec-win .rec-bar{padding:2px 8px;gap:8px}.rec-win .rec-time{font-size:13px}.rec-win .rec-wave{height:16px}.rec-win .rec-x{width:24px;height:24px;min-width:0;min-height:0}
+.rec-win[data-stage=listen] .rec-big{flex-direction:column;gap:4px;padding:6px}
+.rec-win[data-stage=listen] .rec-heard{width:min(232px,62vw);height:min(232px,62vw)}
+.rec-win[data-stage=listen] .rec-big b{font-size:13px;min-height:18px}
+.rec-win[data-stage=listen].alert .rec-heard{background-color:#3a0d0a;box-shadow:0 0 0 4px #e5392b,0 0 22px 6px rgba(229,57,43,.6);animation:rec-alarm .5s ease-in-out 8 alternate}
+.rec-win[data-stage=listen].alert .rec-heard::before{background:conic-gradient(from 0deg,#e5392bcc,transparent 90deg)}
+.rec-win[data-stage=listen].alert .rec-big b{color:#c02418;font-weight:800}
+@keyframes rec-alarm{to{transform:scale(1.05)}}
+.rec-win .rec-act.beeping{background:#f3ead2;color:#16251d}
+@media(prefers-reduced-motion:reduce){.rec-win[data-stage=listen].alert .rec-heard{animation:none}}
