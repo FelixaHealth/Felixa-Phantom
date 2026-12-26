@@ -1,0 +1,73 @@
+{% extends "base.html" %}{% block title %}Felixa Phantom — {{ title }}{% endblock %}
+{% from "_info.html" import info %}
+{% from "_fields.html" import members_field, zone_field with context %}
+{% block content %}
+{% macro chips(name, options, on, type='checkbox') %}{% for value, label in options %}<label class="pl-chip"><input type="{{ type }}" name="{{ name }}" value="{{ value }}"{% if value in on %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}{% endmacro %}
+<div class="stage pl su su-{{ n }}">
+<div class="pl-top"><h1>{{ title }}</h1>{% call info('this step') %}<p>{{ about }}</p>{% endcall %}<span class="su-n" aria-label="Step {{ n }} of {{ last }}">{{ n }}/{{ last }}</span></div>
+<form method="post" class="su-form" enctype="multipart/form-data">
+<button class="su-default" name="go" value="next" tabindex="-1" aria-hidden="true"></button>
+{% if n == 1 %}
+<div class="su-row"><input name="workplace_name" value="{{ a.person_name or '' }}" required minlength="2" maxlength="200" placeholder="Name, for example: Night Owls Guild" aria-label="Name of the environment" autofocus></div>
+<fieldset class="su-row"><legend>Start from</legend>{% for k, l, f in presets %}<label class="pl-chip"><input type="radio" name="preset" value="{{ k }}"{% if s.preset == k %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}</fieldset>
+<div class="su-fields">
+<label class="field">Kind of place<select name="environment" data-other="environment_other"><option value="">Choose</option>{% for name, about in environments %}<option value="{{ name }}"{% if env == name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+<label class="field">Area<select name="area" data-other="area_other"><option value="">Choose</option>{% for o in areas %}<option{% if o == area %} selected{% endif %}>{{ o }}</option>{% endfor %}</select></label>
+<label class="field other-field" id="environment_other_wrap"{% if env != 'Other' %} hidden{% endif %}>Kind of place, in your words<input name="environment_other" value="{{ env_other }}" maxlength="120"></label>
+<label class="field other-field" id="area_other_wrap"{% if area != 'Other' %} hidden{% endif %}>Area, in your words<input name="area_other" value="{{ area_other }}" maxlength="120"></label>
+{{ members_field(members_text) }}{{ zone_field(a.time_zone or '', time_zones) }}
+<label class="field">Your name<input name="user_name" value="{{ a.user_name or '' }}" maxlength="120"></label>
+<label class="field">Your role<select name="user_role" data-other="user_role_other"><option value="">Choose</option>{% for o in roles %}<option{% if o == role %} selected{% endif %}>{{ o }}</option>{% endfor %}</select></label>
+<label class="field other-field" id="user_role_other_wrap"{% if role != 'Other' %} hidden{% endif %}>Your role, in your words<input name="user_role_other" value="{{ role_other }}" maxlength="120"></label>
+</div>
+<fieldset class="su-row"><legend>What you want to find out</legend>{% for g in goal_options %}<label class="pl-chip"><input type="checkbox" name="goals" value="{{ g }}"{% if g in goals %} checked{% endif %}><span>{{ g|shown_goal }}</span></label>{% endfor %}<label class="pl-chip"><input type="checkbox" name="goals" value="Other" data-other="goal_other"{% if a.goal_text %} checked{% endif %}><span>Other</span></label>
+<label class="other-field su-wide" id="goal_other_wrap"{% if not a.goal_text %} hidden{% endif %}><input name="goal_other" value="{{ a.goal_text or '' }}" maxlength="480" placeholder="In your own words" aria-label="What you want to find out, in your words"></label></fieldset>
+{% elif n == 2 %}
+<fieldset class="su-row"><legend>Messages come in by</legend>{{ chips('connection', [('upload', 'Upload'), ('live', 'Live (API)')], [a.connection or 'upload'], 'radio') }}</fieldset>
+<fieldset class="su-row"><legend>Where people talk</legend>{% for o in channels %}<label class="pl-chip"><input type="checkbox" name="channel" value="{{ o }}"{% if o in channels_on %} checked{% endif %}><span>{{ o }}</span></label>{% endfor %}
+<label class="su-wide su-only su-only-chan"><input name="channel_other" value="{{ channel_other }}" maxlength="120" placeholder="Other: say where" aria-label="Other place"></label></fieldset>
+<div class="su-line su-only su-only-discord"><a class="su-b" href="{{ discord_url }}" target="_blank" rel="noopener noreferrer">{{ lu('link', 16) }} Add the Vibe Check bot to Discord</a>{% call info('the Discord bot') %}<p>The Vibe Check bot checks the mood of a Discord channel from inside Discord. Add it to your server, choose the server in the window that opens, and it appears in your member list.</p><p>It asks Discord for five permissions: view channels, read message history, send messages, embed links and attach files. You can remove it at any time. It does not send messages to Felixa Phantom: to see a channel in a report, export it (for example with DiscordChatExporter, or your Discord data package) as CSV or JSON and add the file in a new check.</p>{% endcall %}</div>
+{% elif n == 3 %}
+<fieldset class="su-row"><legend class="sr-only">Age group</legend>{% for k, l, add, why in ages %}<label class="pl-chip" title="{{ why }}"><input type="radio" name="age_group" value="{{ k }}" required{% if age == k %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}<label class="pl-chip"><input type="radio" name="age_group" value="other" data-other="age_other"{% if age == 'other' %} checked{% endif %}><span>Other</span></label>
+<label class="other-field su-wide" id="age_other_wrap"{% if age != 'other' %} hidden{% endif %}><input name="age_other" value="{{ s.age_other }}" maxlength="120" placeholder="Say what" aria-label="Other age group"></label></fieldset>
+{% elif n == 4 %}
+<fieldset class="su-row"><legend class="sr-only">Frame</legend>{% for k, l in v.all_frames %}<label class="pl-chip"><input type="checkbox" name="frame" value="{{ k }}"{% if k in v.frames %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}
+<label class="su-wide su-only su-only-other"><input name="frame_other" value="{{ v.frame_other }}" maxlength="120" placeholder="Other: say what" aria-label="Other frame"></label></fieldset>
+{% for k, l in v.all_frames %}{% if k in frame_kinds %}<fieldset class="su-row su-only su-only-{{ k }}"><legend>{{ l }}</legend>{% for kind in frame_kinds[k] %}<label class="pl-chip"><input type="checkbox" name="kind" value="{{ k }}:{{ kind }}"{% if kind in (s.frame_kinds or {}).get(k, []) %} checked{% endif %}><span>{{ kind }}</span></label>{% endfor %}</fieldset>{% endif %}{% endfor %}
+{% elif n == 5 %}
+<div class="su-line">{{ lu('shield-check', 18) }}<b>Behaviour policies</b><span class="es-val">HR-SAFETY{% if mine %}, {{ mine|map(attribute='id')|join(', ') }}{% endif %}</span><a class="pl-b" href="/analysis/{{ a.id }}/policies" aria-label="Policies" title="Policies">{{ lu('pencil', 16) }}</a></div>
+<fieldset class="su-row su-modes"><legend class="sr-only">Written rules</legend>{% for m in modes %}<label class="pl-chip"><input type="radio" name="policy_mode" value="{{ m }}"{% if s.policy_mode == m %} checked{% endif %}><span>{{ m }}</span></label>{% endfor %}</fieldset>
+<div class="su-row su-mode su-mode-file"><input type="file" name="policy_file" accept=".txt,.md,.csv,.json,.html,.htm" aria-label="Written rules, a text file"></div>
+<div class="su-row su-mode su-mode-text"><textarea name="policy_text" rows="5" maxlength="14000" placeholder="Paste the rules" aria-label="Written rules">{{ s.policy_text }}</textarea></div>
+<div class="su-row su-mode su-mode-other"><input name="policy_other" value="{{ s.policy_other or '' }}" maxlength="120" placeholder="Say what" aria-label="Other"></div>
+<div class="su-line su-mode su-mode-detect">{% if engine[3] %}<span class="es-val">{{ engine[3] }}</span>{% else %}{% if engine[2] %}<label class="su-ok"><input type="checkbox" name="cloud_ok" value="1"> Send this text to {{ engine[2] }}</label>{% else %}<span class="es-val">{{ engine[1] }}</span>{% endif %}<button class="es-chip go" name="go" value="detect" formnovalidate>Detect rules with AI</button>{% endif %}</div>
+<ul class="su-rules">{% for r in s.rules %}<li><input type="hidden" name="rule" value="{{ r.rule }}"><span title="{{ r.src }}">{{ r.rule }}</span><select name="stance_{{ loop.index0 }}" aria-label="{{ r.rule }}">{% for x in stances %}<option{% if x == r.stance %} selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+<details class="su-x"><summary class="pl-b del" aria-label="Remove {{ r.rule }}" title="Remove">{{ lu('minus', 16) }}</summary><span class="su-ask">Remove?<button class="pl-b go" name="go" value="del:{{ loop.index0 }}" formnovalidate aria-label="Yes, remove {{ r.rule }}" title="Yes, remove">{{ lu('check', 16) }}</button></span></details></li>{% endfor %}
+<li><input name="new_rule" maxlength="160" placeholder="Add a rule, for example: Spoilers" aria-label="Add a rule"><button class="pl-b" name="go" value="add" formnovalidate aria-label="Add rule" title="Add rule">{{ lu('plus', 16) }}</button></li></ul>
+<div class="su-line"><span class="es-val">{{ 'Checklist confirmed' if s.rules_ok else 'Not confirmed' }}</span>{% if not s.rules_ok %}<button class="es-chip go" name="go" value="confirm" formnovalidate>Confirm checklist</button>{% endif %}</div>
+{% elif n == 6 %}
+<fieldset class="su-row"><legend class="sr-only">Languages</legend>{% for l in v.all_languages %}<label class="pl-chip"><input type="checkbox" name="language" value="{{ l }}"{% if l in v.languages %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}
+<label class="su-wide su-only su-only-Other"><input name="lang_other" value="{{ v.lang_other }}" maxlength="120" placeholder="Other: say which" aria-label="Other language"></label></fieldset>
+{% elif n == 7 %}
+<fieldset class="su-row"><legend class="sr-only">Sensitivity</legend>{% for k, l in v.levels %}<label class="pl-chip"><input type="radio" name="level" value="{{ k }}" required{% if v.level == k %} checked{% endif %}><span>{{ l }}{% if k == recommended %} (recommended){% endif %}</span></label>{% endfor %}
+<label class="su-wide su-only su-only-low"><input name="reason" value="{{ v.reason }}" maxlength="300" placeholder="Reason for Relaxed (required)" aria-label="Reason for Relaxed (required)"></label></fieldset>
+{% elif n == 8 %}
+{% if engine[3] %}<div class="su-line"><span class="es-val">{{ engine[3] }}</span></div>{% elif drafts %}
+<ul class="su-rules su-drafts">{% for r in drafts %}<li title="{{ r.quote }}"><label class="su-ok"><input type="checkbox" name="keep" value="{{ loop.index0 }}" checked><span><b>{{ r.label }}</b> {{ r.value }} <small>{{ r.kind }}{% if r.sources %} · {{ r.sources|join(', ') }}{% endif %}</small></span></label></li>{% endfor %}</ul>
+<div class="su-line"><span class="es-val">Drafts, not saved</span><button class="es-chip" name="go" value="drop" formnovalidate>Discard</button><button class="es-chip go" name="go" value="keep" formnovalidate>Keep ticked</button></div>
+{% else %}
+{% for i in slots %}<details class="su-src"{% if i == 0 %} open{% endif %}><summary class="su-line">{{ lu('file-text', 16) }}<b>Source {{ i + 1 }}</b></summary>
+<div class="su-row"><select name="src_family_{{ i }}" aria-label="Kind of source {{ i + 1 }}">{% for f in families %}<option>{{ f }}</option>{% endfor %}</select><input class="su-grow" name="src_name_{{ i }}" maxlength="80" placeholder="Name or address" aria-label="Name of source {{ i + 1 }}"><textarea name="src_text_{{ i }}" rows="4" maxlength="6000" placeholder="Paste its text" aria-label="Text of source {{ i + 1 }}"></textarea><input type="file" name="src_file_{{ i }}" accept=".txt,.md,.csv,.json,.html,.htm" aria-label="File of source {{ i + 1 }}"></div></details>{% endfor %}
+<div class="su-line">{% if engine[2] %}<label class="su-ok"><input type="checkbox" name="cloud_ok" value="1"> Send this text to {{ engine[2] }}</label>{% else %}<span class="es-val">{{ engine[1] }}</span>{% endif %}<button class="es-chip go" name="go" value="research" formnovalidate>Research with AI</button></div>
+{% endif %}
+<ul class="su-rules su-found">{% for r in research %}<li title="{{ r.quote }}"><span><b>{{ r.label }}</b> <small>{{ r.kind }}{% if r.sources %} · {{ r.sources|join(', ') }}{% endif %}</small></span><input name="value_{{ loop.index0 }}" value="{{ r.value }}" maxlength="200" aria-label="{{ r.label }}">
+<details class="su-x"><summary class="pl-b del" aria-label="Remove {{ r.label }}" title="Remove">{{ lu('minus', 16) }}</summary><span class="su-ask">Remove?<button class="pl-b go" name="go" value="del:{{ loop.index0 }}" formnovalidate aria-label="Yes, remove {{ r.label }}" title="Yes, remove">{{ lu('check', 16) }}</button></span></details></li>{% endfor %}
+<li><input name="new_label" maxlength="60" placeholder="Label" aria-label="New row, label"><input name="new_value" maxlength="200" placeholder="Value" aria-label="New row, value"><button class="pl-b" name="go" value="add" formnovalidate aria-label="Add row" title="Add row">{{ lu('plus', 16) }}</button></li></ul>
+{% elif n == 9 %}
+<ul class="su-rules su-review">{% for label, value, step in review %}<li><b>{{ label }}</b><span class="es-val" title="{{ value }}">{{ value or 'Not set' }}</span><a class="pl-b" href="/analysis/{{ a.id }}/setup/{{ step }}" aria-label="Edit {{ label }}" title="Edit">{{ lu('pencil', 16) }}</a></li>{% endfor %}</ul>
+{% endif %}
+<div class="su-act">{% if n > 1 %}<button class="su-b" name="go" value="back" formnovalidate>{{ lu('chevron-left', 16) }} Back</button>{% endif %}
+{% if a.status == 'draft' %}<details class="su-x su-cancel"><summary class="su-b">Cancel</summary><span class="su-ask">Discard it?<button class="pl-b go" name="go" value="discard" formnovalidate aria-label="Yes, discard" title="Yes, discard">{{ lu('check', 16) }}</button></span></details>{% else %}<a class="su-b" href="/organization?open={{ a.id }}">Close</a>{% endif %}
+<button class="su-b su-next" name="go" value="next">{{ 'Save' if n == last else 'Next' }} {{ lu('check' if n == last else 'chevron-right', 16) }}</button></div>
+</form>
+</div>{% endblock %}

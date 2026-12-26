@@ -149,10 +149,10 @@ class Pages(AppCase):
         page = self.client.get('/organization').text
         for needle in ('Felixa server', 'Felixa subreddit', 'Environments', 'Add environment', 'Messages', 'Folders'):
             self.assertIn(needle, page, needle)
-        self.assertIn(f'/analysis/{a}/workspace#edit', page)      # each row opens into its details (the arrow)
-        self.assertIn(f'/analysis/{b}/workspace#edit', page)
+        self.assertIn(f'/analysis/{a}/setup/1', page)      # the pen on each row
+        self.assertIn(f'/analysis/{b}/setup/1', page)
         self.assertIn('Latest Analysis', page)
-        self.assertIn(f'action="/analysis/{a}/delete" data-confirm="Remove Felixa server?', page)      # a minus that asks first
+        self.assertIn(f'action="/analysis/{a}/delete" class="cm-ask"', page)      # a minus that asks first, in the row
         self.assertIn(f'/database?open={a}', page)      # and a link to its folder
         self.assertEqual(page.count('<summary class="cm-row'), len(self.store.workplace_names()))   # one row per community, nothing else
         for gone in ('og-card', 'og-row', 'Overview', 'Competitive analysis'):
@@ -246,8 +246,8 @@ if __name__ == '__main__':
 class CreateAsksThreeThings(AppCase):
     def test_the_form_asks_name_then_place_then_live_or_upload_and_remembers_the_choice(self):
         page = self.client.get('/communities/new').text
-        self.assertLess(page.index('What is it called?'), page.index('<b>2</b>Where do they talk?'))
-        self.assertLess(page.index('<b>2</b>Where do they talk?'), page.index('How do the messages arrive?'))
+        self.assertLess(page.index('name="name"'), page.index('Where do they talk?'))
+        self.assertLess(page.index('Where do they talk?'), page.index('How the messages arrive'))
         for needle in ('value="upload"', 'value="live"', 'Coming soon'):
             self.assertIn(needle, page)
         self.client.post('/communities/new', data={'platform': 'discord', 'name': 'Live one', 'connection': 'live'}, follow_redirects=False)
@@ -342,3 +342,26 @@ class OrganizationLogo(unittest.TestCase):
         self.assertEqual(organization.clean_logo(png), png)
         for bad in ('', 'javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:image/png;base64,' + base64.b64encode(b'GIF89a').decode(), 'data:image/png;base64,!!!'):
             self.assertEqual(organization.clean_logo(bad), '', bad)
+
+
+class OrganizationUsageTab(AppCase):
+    """Overview | Usage is there only when a licence counted analyses; the figures are the licence's own."""
+    def setUp(self):
+        self.g = self.app.templates.env.globals
+        self.saved = self.g['licence_view'], self.app.licence_view
+
+    def tearDown(self):
+        self.g['licence_view'], self.app.licence_view = self.saved
+
+    def test_no_switch_without_a_licence(self):
+        page = self.client.get('/organization?tab=usage').text
+        self.assertNotIn('orx-sw', page)
+        self.assertIn('orx-top', page)
+
+    def test_the_usage_tab_shows_the_counted_analyses(self):
+        view = lambda: {'used': {'week': 2}, 'limits': {'week': 7}, 'org_name': 'Acme'}
+        self.g['licence_view'] = self.app.licence_view = view
+        self.assertIn('orx-sw', self.client.get('/organization').text)
+        page = self.client.get('/organization?tab=usage').text
+        self.assertIn('<b>2 / 7</b>', page)
+        self.assertNotIn('orx-top', page)

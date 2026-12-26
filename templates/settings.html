@@ -1,18 +1,18 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Settings{% endblock %}
-{% macro info(label) %}<details class="set-i"><summary aria-label="About {{ label }}">i</summary><div>{{ caller() }}</div></details>{% endmacro %}
+{% from "_info.html" import info %}
 {% macro title(id, ic, tone, text) %}<span class="set-ic {{ tone }}">{{ icon(ic) }}</span><h2 id="{{ id }}">{{ text }}</h2>{% endmacro %}
 {% block content %}
 <div class="shell"><div class="stage settings">
 <div class="set-top"><h1>Settings</h1><button data-act="spark" class="btn quiet set-welcome" type="button" data-show-welcome>Welcome screen</button>{% call info('settings') %}<p>Settings for the whole app. They apply to every environment; an environment keeps its own details in its Settings button.</p>{% endcall %}</div>
 
-<section class="panel set-card" id="organization" aria-labelledby="set-org">{{ title('set-org', 'building', 'c-blue', 'Organization') }}
-<form method="post" action="/settings/organization" class="set-ctl set-grow"><input name="org_name" value="{{ org_name() }}" maxlength="80" autocomplete="organization" aria-label="Organization name"><button class="btn primary set-save">Save</button></form></section>
+<section class="panel set-card" id="organization" aria-labelledby="set-org">{{ title('set-org', 'building', 'c-moss', 'Organization') }}
+<form method="post" action="/settings/organization" class="set-ctl set-grow"><input name="org_name" value="{{ org_name() }}" maxlength="80" autocomplete="organization" placeholder="Name" aria-label="Organization name"><button class="btn primary set-save">Save</button></form></section>
 
 <section class="panel set-card" id="set-check" aria-labelledby="set-check-h">{{ title('set-check-h', 'play', 'c-orange', 'Sensitivity Level') }}
 {% call info('the sensitivity level') %}<p>Each new environment and each new check begins with this. You can still change it on the check's own steps.</p>{% for key, label, help in sens_options %}<p><b>{{ label }}:</b> {{ help }}</p>{% endfor %}<p><strong>Names are always hidden.</strong> People become P1, P2 …, names inside messages follow, contact details are masked and message IDs are renumbered when messages are added.</p>{% endcall %}
 <form method="post" action="/settings" class="set-ctl"><div class="seg" role="radiogroup" aria-label="Sensitivity Level">{% for key, label, help in sens_options %}<label><input type="radio" data-submit name="default_sensitivity" value="{{ key }}"{% if default_sensitivity == key %} checked{% endif %}><span title="{{ label }}">{{ label.split(' (')[0] }}</span></label>{% endfor %}</div><noscript><button class="btn primary">Save settings</button></noscript></form></section>
 
-<section class="panel set-card" aria-labelledby="set-look">{{ title('set-look', 'moon', 'c-violet', 'Appearance') }}
+<section class="panel set-card" aria-labelledby="set-look">{{ title('set-look', 'moon', 'c-brown', 'Appearance') }}
 <div class="set-ctl"><div class="seg" role="radiogroup" aria-label="Theme">{% for v, label in [('system', 'Auto'), ('light', 'Light'), ('dark', 'Dark')] %}<label><input type="radio" name="theme-choice" value="{{ v }}"><span>{{ label }}</span></label>{% endfor %}</div></div></section>
 
 {% set lv = licence_view() %}{% if lv %}<section class="panel set-card" id="licence" aria-labelledby="set-licence">{{ title('set-licence', 'shield', 'c-orange', 'Licence') }}
@@ -30,7 +30,7 @@
 <p><strong>Android:</strong> open it in Chrome, press the three dots, then Install app.</p>
 <p>A phone can only install it from a secure address (https) or from the computer that runs it. On your home Wi-Fi, Add to Home Screen still puts the icon on the home screen.</p>{% endcall %}</section>
 
-<section class="panel set-card set-link" id="about" aria-labelledby="set-about">{{ title('set-about', 'layers', 'c-blue', 'About this app') }}
+<section class="panel set-card set-link" id="about" aria-labelledby="set-about">{{ title('set-about', 'layers', 'c-moss', 'About this app') }}
 <a class="set-go" href="https://www.felixahealth.com/phantom/" target="_blank" rel="noopener">Website <span aria-hidden="true">›</span></a></section>
 
 <section class="danger-panel" id="danger" aria-labelledby="danger-title"><div class="danger-head"><span class="danger-ic">{{ icon('warning') }}</span><div><h2 id="danger-title">Danger zone</h2><p>Permanent. Download what you need first.</p></div></div>

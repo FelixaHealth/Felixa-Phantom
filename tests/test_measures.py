@@ -2228,7 +2228,7 @@ class AlertTests(unittest.TestCase):
                 text = ' '.join(str(alert[k]) for k in ('title', 'detail', 'try', 'base', 'when'))
                 self.assertRegex(text, r'(?i)\b(can|could|may) be wrong\b')
                 self.assertRegex(text, r'(?i)quoted messages')
-                self.assertRegex(text, r"(?i)community[\u2019']s safety process")
+                self.assertRegex(text, r"(?i)environment[\u2019']s safety process")
                 self.assertRegex(text, r'(?i)local emergency services')
             with self.subTest(kind=kind, quoted=False):
                 # counted and not quoted: the text never points to quoted messages that are not on the page, and the safety sentence stays
@@ -2237,7 +2237,7 @@ class AlertTests(unittest.TestCase):
                 self.assertNotRegex(text, r'(?i)quoted messages|Read the quoted|under Flagged')
                 self.assertRegex(text, r'(?i)counted, not quoted')
                 self.assertRegex(text, r'(?i)did not quote them')
-                self.assertRegex(text, r"(?i)community[\u2019']s safety process")
+                self.assertRegex(text, r"(?i)environment[\u2019']s safety process")
                 self.assertRegex(text, r'(?i)local emergency services')
 
     def test_the_serious_alert_does_not_wait_for_24_messages(self):

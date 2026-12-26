@@ -17,6 +17,7 @@ from reportlab.platypus import CondPageBreak, Flowable, Image, KeepTogether, Pag
 import analysis
 import bei_charts
 import measures_export
+import workplace
 from vibe_check import pdf_flowables
 from vibe_check.charts import W as CHART_W
 from vibe_check.charts import pdf_safe, to_drawing
@@ -174,7 +175,7 @@ def pdf(ctx, base: Path) -> bytes:
     if ctx['period_text']:
         story.append(p(ctx['period_text']))
     if ctx['goals'] or a['goal_text']:
-        story.append(p('Goals: ' + ', '.join(ctx['goals'] + ([a['goal_text']] if a['goal_text'] else []))))
+        story.append(p('Goals: ' + ', '.join([workplace.shown_goal(g) for g in ctx['goals']] + ([a['goal_text']] if a['goal_text'] else []))))
     story.append(p('Evidence-based working report. Ratings come from a language model and need review before anyone acts on them.'))
     story += [p(f'**{title}: not available.** {reason}') for title, reason in ctx['gaps']]      # a part with no results is said so, not left out silently
     contact = os.getenv('FELIXA_REPORT_CONTACT', '').strip()
@@ -194,7 +195,7 @@ def pdf(ctx, base: Path) -> bytes:
         page('Your questions answered')
         story.append(p('These answers use only the numbers in this report. Each says what the messages show and what they cannot tell.', 'BeiSmall'))
         for ans in ctx['answers']:
-            block = [p(ans['question'], 'BeiSub'), p('**' + ans['verdict'] + '**')]
+            block = [p(workplace.shown_goal(ans['question']), 'BeiSub'), p('**' + ans['verdict'] + '**')]
             block += [p('• ' + x) for x in ans['points']]
             block.append(p(ans['caution'], 'BeiSmall'))
             story += [KeepTogether(block[:3])] + block[3:]

@@ -13,7 +13,7 @@ class WorkplacesList(AppCase):
         page = self.client.get('/organization').text
         self.assertIn('href="/communities/new"', page)
         for aid, name in ((first, 'Night Owls'), (second, 'Day Shift')):
-            self.assertIn(f'href="/analysis/{aid}/workspace#edit"', page)
+            self.assertIn(f'href="/analysis/{aid}/setup/1"', page)
             self.assertIn(name, page)
         self.assertNotIn('id="workplaces"', self.client.get(f'/analysis/{first}/workspace').text)
 
@@ -21,7 +21,7 @@ class WorkplacesList(AppCase):
         first = self.new_analysis(name='Night Owls')
         self.assertEqual(self.client.get('/communities', follow_redirects=False).status_code, 303)       # the rows moved to the organization page
         page = self.client.get('/organization').text
-        self.assertIn(f'href="/analysis/{first}/workspace#edit"', page)
+        self.assertIn(f'href="/analysis/{first}/setup/1"', page)
         self.assertIn('Add environment', page)
         self.assertIn('Upload', page)
         self.assertNotIn('data-share-card', self.client.get(f'/analysis/{first}/results').text)

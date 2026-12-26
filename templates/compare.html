@@ -1,11 +1,11 @@
-{% extends "base.html" %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% from "_t3d.html" import bars3d %}{% block title %}Felixa Phantom — Competitive analysis{% endblock %}
+{% extends "base.html" %}{% from "_info.html" import info %}{% from "_icons.html" import icon %}{% from "_t3d.html" import bars3d %}{% block title %}Felixa Phantom — Competitive analysis{% endblock %}
 {% macro dv(key, diff) %}{% if diff is not none %}{% set t = tone(key, diff) %}{% set dec = 1 if key != 'health' else 0 %}<span class="og-d {{ t }}">{% if t == '' %}no change{% else %}{{ lu('trending-up' if diff > 0 else 'trending-down', 14) }}{{ '+' if diff > 0 else '−' }}{{ (diff|abs)|round(dec) }}{% endif %}</span>{% endif %}{% endmacro %}
 {% macro num(key, v, dec, suf) %}{% if v is none %}<span class="cm-none">–</span>{% else %}<b>{{ v|round(dec) if dec else v|round|int }}</b><small>{{ suf }}</small>{% endif %}{% endmacro %}
 {% macro usual(c) %}{% if c.against_usual is not none %}{% if c.against_usual|abs < 0.5 %}<b>At its usual</b>{% else %}<b class="{{ 'good' if c.against_usual > 0 else 'bad' }}">{{ (c.against_usual|abs)|round|int }} point{{ '' if (c.against_usual|abs)|round|int == 1 else 's' }} {{ 'above' if c.against_usual > 0 else 'below' }}</b>{% endif %}<small> usual {{ c.usual|round|int }}</small>{% else %}<small>Not enough history yet</small>{% endif %}{% endmacro %}
 {% block content %}
 {{ assets|safe }}
 <div class="shell"><div class="stage og vc">
-<section class="wp-head"><span class="wp-ic lk-big"><span class="lk-chip" style="--lc:#242e22">{{ lu('git-compare', 26) }}</span></span><div><div class="wp-title"><h1>Competitive analysis</h1></div>{% call more() %}<p>Put environments side by side, or one timeframe against another. Each score is also read against that environment's own usual level.</p>{% endcall %}</div></section>
+<div class="t-row cm-title"><h1>Competitive analysis</h1>{% call info('comparing') %}<p>Put environments side by side, or one timeframe against another. Each score is also read against that environment's own usual level.</p><p>The bars show the health score now and in the period before. In two timeframes, each bar is a share of its own scale: the health score out of 100, the Vibe Check out of 10.</p>{% endcall %}</div>
 
 
 <nav class="cm-bar" aria-label="What to compare">
@@ -16,7 +16,7 @@
 
 {% if not cards %}<section class="panel"><p>There are no environments to compare yet.</p><a class="btn primary" href="/communities/new" data-act="plus">Add an environment</a></section>
 {% elif mode == 'communities' %}
-{% if t3d %}<section class="hcard cm-card"><h2>Health score, this period against the one before</h2>{% call more() %}<p class="small-note">One pair of bars for each environment.</p>{% endcall %}{{ bars3d(t3d, 'Health score of each environment, now and in the period before', ['Period before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
+{% if t3d %}<section class="hcard cm-card"><h2>Health score, this period against the one before</h2>{{ bars3d(t3d, 'Health score of each environment, now and in the period before', ['Period before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
 <section class="hcard cm-card"><div class="table-wrap cm-wide"><table class="cm-table"><caption class="sr-only">The last {{ days }} days of each environment, with the change against the period before</caption>
 <thead><tr><th scope="col">Last {{ days }} days<br><small>change against the {{ 'same dates a year earlier' if against == 'year' else 'period before' }}</small></th>{% for c in comp %}<th scope="col"><span class="cm-head">{{ pf_tile(c.platform, 28)|safe }}<a href="/analysis/{{ c.aid }}/results">{{ c.name }}</a></span><a class="cm-db" href="/database?open={{ c.aid }}">{{ lu('database', 13) }}In the database</a></th>{% endfor %}</tr></thead>
 <tbody>{% for key, label, ic, up, dec, suf in measures %}<tr><th scope="row"><span class="cm-m">{{ lu(ic, 20) }}{{ label }}</span></th>{% for c in comp %}<td>{{ num(key, c.now[key], dec, suf) }}<div>{{ dv(key, c.diff[key]) }}</div></td>{% endfor %}</tr>{% endfor %}
@@ -25,9 +25,9 @@
 <ul>{% for key, label, ic, up, dec, suf in measures %}<li><span class="cmt-ic sm">{{ lu(ic, 18) }}</span><b class="cmc-lab">{{ label }}</b><span class="cmc-v">{{ num(key, c.now[key], dec, suf) }}</span><span class="cmt-d">{{ dv(key, c.diff[key]) }}</span></li>{% endfor %}
 <li class="cmc-usual"><span class="cmt-ic sm">{{ lu('scale', 18) }}</span><b class="cmc-lab">Against its own usual</b><span class="cmc-u">{{ usual(c) }}</span></li></ul></article>{% endfor %}</div>
 {% if not any_data %}<p class="small-note">No check fell inside the last {{ days }} days. Run a check, or choose a longer timeframe.</p>{% endif %}</section>
-<section class="hcard cm-card"><h2>Health score over time</h2>{% call more() %}<p class="small-note">One line for each environment, one point for each check.</p>{% endcall %}{{ chart|safe }}</section>
+<section class="hcard cm-card"><h2>Health score over time</h2>{{ chart|safe }}</section>
 {% else %}
-{% if t3d %}<section class="hcard cm-card"><h2>The two timeframes in 3D</h2>{% call more() %}<p class="small-note">Each bar is a share of its own scale: the health score out of 100, the Vibe Check out of 10.</p>{% endcall %}{{ bars3d(t3d, 'Health score and Vibe Check in the two timeframes', ['Before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
+{% if t3d %}<section class="hcard cm-card"><h2>The two timeframes in 3D</h2>{{ bars3d(t3d, 'Health score and Vibe Check in the two timeframes', ['Before', 'Last ' ~ days ~ ' days']) }}</section>{% endif %}
 <section class="hcard cm-card"><form method="get" action="/compare" class="cm-pick"><input type="hidden" name="mode" value="timeframes"><input type="hidden" name="days" value="{{ days }}"><input type="hidden" name="against" value="{{ against }}">
 <label for="cm-who">Compare for</label><select id="cm-who" name="community" data-nav><option value="">The whole organization</option>{% for c in cards %}<option value="{{ c.aid }}"{% if which == c.aid %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select><noscript><button data-act="eye" class="btn">Show</button></noscript></form>
 <div class="cmt" role="group" aria-label="Two timeframes side by side">

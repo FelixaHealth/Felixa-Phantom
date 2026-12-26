@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — High Risk{% endblock %}
+{% extends "base.html" %}{% from "_info.html" import info %}{% from "_more.html" import more %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — High Risk{% endblock %}
 {% block content %}
 {% macro nodes(list) %}<ol class="hr-seq">{% for n in list %}{% if n.run %}<li class="hr-node"><span class="hr-fl"></span><details class="hr-run hr-msg"><summary>{{ n.run }} more message{{ '' if n.run == 1 else 's' }} like this</summary>{% for t in n.texts %}<blockquote>“{{ t.text }}”{% if t.when %} <small>{{ t.when }}</small>{% endif %}</blockquote>{% endfor %}</details></li>{% else %}<li class="hr-node{% if n.held %} held{% endif %}"><span class="hr-fl">{% for f in n.flags %}<i class="flag {{ {'Y': 'yellow', 'R': 'red', 'D': 'green'}[f] }}">{{ f }}</i>{% endfor %}</span>
 <div class="hr-msg">{% if n.tones %}<span class="hr-tones">{% for t in n.tones %}<em class="hrt tone">{{ t }}</em>{% endfor %}</span>{% endif %}{% if n.types %}<span class="hr-types">{% for t in n.types %}<em class="hrt {{ 'held' if n.held else 'match' }}">{% if n.held %}{{ icon('flag') if false else '⚑' }} {% endif %}{{ t }}</em>{% endfor %}</span>{% endif %}
@@ -9,7 +9,7 @@
 <nav class="crumbs" aria-label="Where you are"><a href="/analysis/{{ aid }}/results">{{ a.person_name }}</a><span aria-hidden="true">/</span><span aria-current="page">High Risk</span></nav>
 {% if rnav %}{% include "_rnav.html" %}{% endif %}
 {% include "_views.html" %}
-<section class="results-head"><div class="rh-main"><h1>High Risk</h1>{% call more() %}<p class="lead">Where the {{ hr.total }} behaviours showed up in this chat.</p>{% endcall %}</div>
+<section class="results-head"><div class="rh-main"><div class="t-row"><h1>High Risk</h1>{% call info('this page') %}<p>Where the {{ hr.total }} behaviours showed up in this chat.</p>{% endcall %}</div></div>
 <div class="head-actions"><a data-act="back" class="btn quiet" href="/analysis/{{ aid }}/results">{{ icon('back') }} Back to results</a></div></section>
 <div class="hr-tabs"><a class="on" href="/analysis/{{ aid }}/safety">Overview</a><a href="/analysis/{{ aid }}/safety/review">Review{% if held %} <b>{{ held }}</b>{% endif %}</a></div>
 
