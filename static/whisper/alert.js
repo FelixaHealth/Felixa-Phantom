@@ -23,6 +23,7 @@ const LONGEST = 6, LEAST = 0.8, GAP = 0.6;
 
 let parts = [], have = 0, quiet = 0, floor, waiting = 0, chain = Promise.resolve();
 let levels = [], loudFor = 0, loudSaid = -99, clock = 0;
+let loud = false, paces = [];      // a raised voice since the last words; how fast this conversation usually talks (words a second of voice)
 let tension = 0, sent = 0, sentAt = 0;      // the live line: the same scoring as the report
 function level(v) { tension = v; if (Math.abs(v - sent) >= 0.05 || (!v && sent)) { sent = v; sentAt = clock; postMessage({ level: v }); } }
 const asr = pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', { dtype: 'q8', device: 'wasm' });
@@ -32,10 +33,20 @@ asr.then(() => postMessage({ ready: true }), () => postMessage({ failed: true })
 const EARLY = /\b(ugh|whatever|seriously|are you kidding|come on|not again|here we go again|forget it|never mind|if you say so|give me a break|you always|you never|i('m| am) (so )?(annoyed|frustrated|upset|angry|fed up|sick of))\b/i;
 export const read = (text) => { const t = text.replace(/’/g, "'").replace(ABOUT_ONESELF, ''); const k = KINDS.find(([, rx]) => rx.test(t)); return k ? k[0] : null; };
 
+function quick(said, seconds) {
+  const n = said.split(/\s+/).filter(Boolean).length;
+  if (n < 6 || seconds < 1) return false;
+  const usual = [...paces].sort((x, y) => x - y)[paces.length >> 1], pace = n / seconds;
+  paces.push(pace); if (paces.length > 40) paces.shift();
+  return paces.length > 3 && pace > Math.max(3.5, usual * 1.3);
+}
+
 async function words(audio) {
   const out = await (await asr)(audio, { language: 'english', task: 'transcribe' });
   const said = String(out.text || '').replace(/’/g, "'"), next = step(tension, said, false);
-  level(!next.hits.length && !next.calm.length && EARLY.test(said) ? Math.max(next.tension, Math.min(4, tension + 1)) : next.tension);
+  const fast = quick(said.trim(), audio.length / 16000);
+  level(!next.hits.length && !next.calm.length && (EARLY.test(said) || fast) ? Math.max(next.tension, Math.min(4, tension + 1)) : next.tension);
+  if (fast) postMessage({ kind: 'Fast talk' });
   const kind = read(out.text || '');
   if (kind) postMessage({ kind });
 }
@@ -55,10 +66,10 @@ function flush(rate) {
 
 // much louder than this conversation has been: more than twice the middle level of the speech so far, for most of a second
 function loudness(rms, seconds) {
-  if (levels.length > 60) {
+  if (levels.length > 40) {
     const middle = [...levels].sort((a, b) => a - b)[levels.length >> 1];
-    loudFor = rms > Math.max(0.1, middle * 2.2) ? loudFor + seconds : 0;
-    if (loudFor > 0.7 && clock - loudSaid > 8) { loudSaid = clock; loudFor = 0; level(Math.min(10, tension + 2)); postMessage({ kind: 'Raised voice' }); }
+    loudFor = rms > Math.max(0.02, middle * 1.7) ? loudFor + seconds : Math.max(0, loudFor - seconds);
+    if (loudFor > 0.5 && clock - loudSaid > 8) { loudSaid = clock; loudFor = 0; loud = true; level(Math.min(10, tension + 2)); postMessage({ kind: 'Raised voice' }); }
   }
   if (!loudFor) { levels.push(rms); if (levels.length > 600) levels.shift(); }
 }
