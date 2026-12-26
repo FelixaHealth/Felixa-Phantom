@@ -2687,11 +2687,7 @@ html body .sidebar .side-arrow{margin-left:auto;margin-right:6px;width:7px;heigh
 /* which sources a check reads: one tick box each */
 .an-one[hidden]{display:none}
 /* Database is reached from the Organization page, not from the side menu */
-.orx-db{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px 8px 12px;border-radius:18px;border:1px solid #efe4c8;background:linear-gradient(180deg,#fffdf8,#f9f3e6);color:#16251d;text-decoration:none;font-size:16px}
-.orx-db b{flex:1;font-weight:650}.orx-db:hover{border-color:#d9a441}.orx-db>svg{color:#a86a1c}
-.orx-db-ic{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;color:#a86a1c;background:rgba(217,164,65,.16)}
 .dbx-back{display:inline-flex;align-items:center;gap:4px;justify-self:start;min-height:32px;padding:2px 12px 2px 6px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}
-@media screen{:root[data-theme="dark"] .orx-db{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f;color:#f1ede2}}
 
 /* Side menu: Live. */
 #g-live-row{--c:#e58a7b;background:rgba(0,0,0,.28)!important}#g-live-row::before{display:none!important}
@@ -2861,6 +2857,51 @@ html body .dcp h1{color:#fff;margin:6px 0 8px;font-size:30px;line-height:1.15}ht
 .stage .au select:first-child{flex:.95 1 0}.stage .au select:nth-child(2){flex:1.15 1 0}.stage .au select{font-size:15px;padding:0 3px}
 .stage .au .au-mx thead th:first-child,.stage .au .au-mx tbody th{width:32%;white-space:normal;overflow-wrap:break-word;line-height:1.15}
 .stage .au .au-mx thead th{text-align:center}.stage .au .au-mx thead th:first-child{text-align:left}
+
+/* Organization page: the same layout as Hermit's (one row each, one card per thing), in Phantom's colours and font */
+.stage.orx{display:flex;flex-direction:column;gap:8px}
+.stage.orx .orx-top{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin:0!important;padding:8px 12px 8px 8px!important;border-radius:18px!important;box-shadow:0 8px 18px -14px rgba(60,42,8,.5)!important;min-height:0!important}
+.stage.orx .orx-av,.stage.orx .orx-av img,.stage.orx .orx-av .orx-ic{width:44px!important;height:44px!important;border-radius:13px!important;flex:none}
+.stage.orx .orx-th{flex:1;min-width:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stage.orx .orx-th h1{font-size:17px!important;margin:0!important;flex:1;min-width:0}
+.stage.orx .orx-st{display:flex!important;gap:12px!important;margin:0!important;padding:0!important}
+.stage.orx .orx-st li{display:flex!important;flex-direction:row!important;align-items:center;gap:5px!important;padding:0 0 0 12px!important;border-left:2px solid #d9a441!important;flex:none!important}
+.stage.orx .orx-st li+li{border-left:2px solid #d9a441!important}
+.stage.orx .orx-st svg{width:20px!important;height:20px!important}.stage.orx .orx-st b{font-size:17px!important}.stage.orx .orx-st span{font-size:12px!important}
+.orx-db{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid #d8b64a;color:var(--accent)}
+.stage.orx .orx-card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:4px 0 0!important}
+.stage.orx .orx-h{display:flex!important;justify-content:flex-start!important;align-items:center;gap:12px;margin:0 0 8px!important}
+.stage.orx .orx-h h2{font-size:22px!important;margin:0!important;display:flex;align-items:center;gap:8px}.stage.orx .orx-h h2 svg{width:24px;height:24px}
+.stage.orx .orx-plus{width:38px!important;height:38px!important;min-height:38px!important;margin:0!important}
+.stage.orx .cm-list{gap:8px!important;display:grid}
+.stage.orx summary.cm-row{min-height:0!important;padding:8px 12px 8px 8px!important;border-radius:18px!important;margin:0!important}
+.stage.orx summary.cm-row .pf-tile{width:44px!important;height:44px!important;border-radius:13px!important}
+.stage.orx .cm-name{font-size:17px!important}
+.stage.orx .cm-panel{border:0!important;background:none!important;padding:8px 0 0!important;gap:8px!important}
+.stage.orx .cm-panel .wp-side{gap:8px!important;align-content:start}
+.stage.orx .cm-panel .hcard{border-radius:16px!important;padding:10px 14px!important;margin:0!important;min-height:0!important;background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:0 8px 18px -14px rgba(60,42,8,.5)!important;transform:none!important}
+.stage.orx .wp-org h2{display:block!important;font-size:17px!important;margin:0!important}
+.stage.orx .wp-org .wp-sub{display:block!important;min-height:0!important;padding:0!important;margin:0 0 4px!important;font-size:13px!important}
+.stage.orx .wp-org .wp-rows>div{padding:0!important;min-height:36px;font-size:14px!important;border-top:1px solid var(--line)!important}
+.stage.orx .wp-org .wp-rows svg{width:18px;height:18px}
+.stage.orx .wp-org .wp-rows{border-bottom:1px solid var(--line);margin:0 0 8px!important}
+.stage.orx .wp-org .wp-edit,.stage.orx .wp-org .wp-edit.ia,.stage.orx .wp-org .wp-folder.ia{position:relative!important;top:auto!important;right:auto!important;margin:0 8px 0 0!important;vertical-align:top}
+.stage.orx .wp-org .wp-rm{display:inline-block!important;margin:0!important;vertical-align:top}
+.stage.orx .wp-org .wp-rm .wp-rm-b.ia{margin:0!important}
+.stage.orx .wp-goals .hc-top{display:flex;align-items:center;gap:10px;margin:0!important}
+.stage.orx .wp-goals .hc-top h2,.stage.orx .wp-latest h2{font-size:16px!important;margin:0!important;flex:1}
+.stage.orx .wp-goals ul{margin:6px 0 0!important;font-size:14px!important}
+.ev-chip{padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid #d8b64a;color:var(--accent);white-space:nowrap}
+.stage.orx .wp-latest .chip-lvl.tone-good{font-size:12.5px!important;line-height:1.4!important;padding:3px 10px!important}
+.stage.orx .wp-latest .chip-lvl.tone-good svg{display:none}
+@media(max-width:700px){.stage.orx .orx-th{display:block}.stage.orx .orx-st{margin-top:2px!important}.stage.orx .orx-st li{padding-left:8px!important}.stage.orx .orx-st li span{display:none}.stage.orx .orx-st li:first-child{border-left:0!important;padding-left:0!important}}
+.stage.orx .orx-card .cm-list{margin:0!important;padding:0!important;gap:8px!important}
+.stage.orx .orx-card .cm-list>li,.stage.orx .orx-card .cm-d{margin:0!important;padding:0!important}
+.stage.orx .wp-org .wp-rows>div{align-items:center!important}
+.stage.orx .wp-org .wp-rows dt,.stage.orx .wp-org .wp-rows dd{margin:0!important;line-height:1.3}
+.stage.orx .orx-card.om .om-list{gap:8px!important;margin:0!important;padding:0!important;display:grid}
+.stage.orx .orx-card.om .om-list .om-row{min-height:0!important;margin:0!important;padding:8px 12px 8px 8px!important;border-radius:18px!important}
+.stage.orx .orx-card.om{margin-top:8px!important}
 /* Settings: a button with its words keeps its own width (the icon-button rules make every .ia a 30px circle) */
 .settings .set-ctl .ia:not(#_):not(#__){width:auto!important;min-width:0!important;max-width:none!important;height:32px!important;padding:0 10px!important;border-radius:8px!important}
 
@@ -2957,6 +2998,33 @@ body.app .vc .vc-lines{margin:4px 0}body.app .vc .vc-lines li{margin:4px 0;gap:8
 /* phones: the line under the title repeats the open tab, so the environment gets that room */
 @media(max-width:700px){.stage.analytics .an-head .an-status{display:none!important}.stage.analytics .an-head>div{flex:0 0 auto}.stage.analytics .an-head .wp-pick{flex:1 1 0!important}.stage.analytics .an-head .wp-pick label{max-width:none!important;margin-left:auto}}
 
+/* Organization page: small rows and small buttons, and no wide gaps on a computer */
+@media screen{.stage.orx{width:100%;max-width:720px;margin-left:auto!important;margin-right:auto!important}
+.stage.orx .cm-pill{font-size:12px!important;padding:2px 8px!important;min-height:0!important;gap:4px}.stage.orx .cm-pill svg{width:14px!important;height:14px!important}
+.stage.orx summary.cm-row .cm-n b{font-size:15px!important}.stage.orx summary.cm-row .cm-n i{font-size:11px!important}.stage.orx summary.cm-row .cm-n svg{width:18px!important;height:18px!important}
+.stage.orx .orx-card.om .om-av{width:40px!important;height:40px!important}.stage.orx .orx-card.om .om-name{font-size:16px!important}
+.stage.orx .orx-card.om .om-role{min-width:0;font-size:12.5px;padding:3px 10px;gap:5px}.stage.orx .orx-card.om .om-role svg{width:14px;height:14px}
+.stage.orx .orx-card.om .om-st{width:18px;height:18px}.stage.orx .orx-card.om .om-st.on::before{width:12px;height:12px}.stage.orx .orx-card.om .om-st.wait svg{width:18px;height:18px}
+.stage.orx .orx-card.om .om-b{width:30px!important;height:30px!important;min-height:30px!important}.stage.orx .orx-card.om .om-b svg{width:18px;height:18px}
+.stage.orx .orx-plus{width:30px!important;height:30px!important;min-height:30px!important;padding:0!important}.stage.orx .orx-plus svg{width:16px;height:16px}.stage.orx .orx-db{width:32px;height:32px}}
+@media screen and (max-width:700px){.stage.orx .orx-card.om .om-list .om-row{grid-template-columns:auto minmax(0,1fr) auto auto auto!important;grid-template-areas:"a n r s c"!important}.stage.orx .orx-card.om .om-role{justify-self:end}}
+
+/* The environments are listed in the side menu, so the top bar is one slim row: the page's name where the dropdown was */
+.sidebar .side-nav>.sx-g.sx-workplace{--c:#e6b85c;background:rgba(52,40,12,.62)}
+.sidebar .sx-workplace .sx-gl{min-width:0;flex:1}.sidebar .sx-workplace .sx-gl span{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.sidebar .sx-org>.side-link.sub{height:auto;min-height:29px}.sidebar .sx-org>.side-link.sub span{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+@media screen{body.app .appbar{flex-wrap:nowrap;gap:8px;padding-top:10px;padding-bottom:0}
+body.app .appbar .bar-mid{flex:1;min-width:0}
+body.app .appbar .top-mic{margin-left:0}
+body.app .main-col .page{padding-top:8px}
+body.app .appbar .home-top{display:flex;align-items:center;gap:8px;margin:0;padding:0}
+body.app .appbar .home-top>div:first-child{flex:1;min-width:0}
+body.app .appbar .home-top h1{margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+body.app .appbar .home-top p{display:none}
+body.app .appbar .home-actions{display:flex;flex-wrap:nowrap;gap:6px;margin:0}}
+@media screen and (max-width:700px){body.app .appbar{padding-left:10px;padding-right:10px;gap:6px}body.app .appbar .home-top h1{font-size:15px}body.app .appbar .home-top{gap:5px}}
+.sidebar .side-nav>.sx-g.sx-workplace::before{content:none}.sidebar .side-nav>.sx-g.sx-workplace{gap:6px;padding:0 8px}.sidebar .side-nav .sx-workplace .sx-gl span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.sidebar .side-nav .sx-org>a.side-link.sub{height:auto!important;padding-top:5px!important;padding-bottom:5px!important;font-size:13.5px}
 /* The small "i": explanations one press away, on every page */
 @media screen{
 body.app details.more:not(.why){display:inline-block;position:relative;vertical-align:middle;margin:0;padding:0;border:0;background:none}
@@ -3017,6 +3085,49 @@ body.app .stage #alerts .ab-table td{padding-top:1px;padding-bottom:1px}
 @media screen{body.app .vc .vc-kpis.vc-summary-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}body.app .stage .demo-note>details.more{position:relative!important;right:auto;top:auto}body.app .stage .demo-note>details.more>div{left:0;right:auto}
 html[data-theme="dark"] body.app .award.award-clear{background:var(--tile)}}
 @media screen{body.app .stage .hr-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}body.app .stage .hr-kpis>div{min-width:0}}
+@media screen{body.app .results-hub .home-row.r3.links,body.app .results-hub .home-row.r4.mods3{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Compare, High Risk and the track pages: tight on every screen, nothing on top of anything */
+@media screen{
+body.app .stage .t3d{margin:0}body.app .stage .t3d-ctl{margin-top:4px}
+body.app .stage .cm-bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px}body.app .stage .cm-grp{display:flex;align-items:center;gap:6px;margin:0}
+body.app .stage .cm-table{table-layout:fixed;width:100%}
+body.app .stage .cm-table th,body.app .stage .cm-table td{padding:5px 8px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;text-transform:none;letter-spacing:0}
+body.app .stage .cm-table th:first-child{width:24%}
+body.app .stage .cm-table td b{font-size:17px}body.app .stage .cm-table td>div{display:inline-block;margin:0 0 0 8px}
+body.app .stage .cm-table .cm-head{display:flex;align-items:center;gap:6px;font-size:13px}body.app .stage .cm-table thead .cm-db{margin:0;font-size:11px}
+body.app .stage .cm-table .cm-usual br,body.app .stage .cm-table thead th br{display:none}body.app .stage .cm-table thead th:first-child small{display:block}
+body.app .stage .cm-table .cm-usual small{font-size:11.5px}body.app .stage .cm-table .cm-m{display:flex;align-items:center;gap:6px;font-size:13px}
+body.app .stage .hr-cards{display:grid;gap:6px;margin:8px 0 0}body.app .stage .hr-icard{margin:0;padding:0 10px}body.app .stage .hr-icard>summary{padding:7px 0;min-height:0}
+body.app .stage .hr-icard>summary b{font-size:15px}
+body.app .stage .hr-v{margin:4px 0}body.app .stage .hr-leg{margin:4px 0;gap:6px}
+body.app .stage .hr-facts{margin:4px 0}
+body.app .stage .frame-pick{margin:0}.stage .frame-pick .tf-slider{margin:4px 0}.stage .frame-pick .frame-off{margin:2px 0;font-size:12.5px}
+body.app .stage .msg-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}body.app .stage .msg-row h2{margin:0;flex:1}body.app .stage .msg-row p{margin:0}
+body.app .stage .msg-row>details.more:not(.why){position:relative;right:auto;top:auto}
+body.app .stage .wp-head p{display:none}
+}
+@media screen{
+body.app .stage .results-head{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0 0 8px}body.app .stage .results-head .eyebrow{display:none}
+body.app .stage .results-head .rh-main{display:flex;align-items:center;gap:8px}body.app .stage .results-head h1{margin:0;font-size:24px}
+body.app .stage .results-head details.more:not(.why){position:relative;right:auto;top:auto}body.app .stage .results-head .head-actions{margin:0;flex:none}
+body.app .appbar .crumbs{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.app .appbar .wp-head{display:flex;align-items:center;margin:0;padding:0;min-width:0;border:0;background:none;box-shadow:none}
+body.app .appbar .wp-head .wp-title{display:flex;align-items:center;gap:8px}body.app .appbar .wp-head h1{margin:0;font-size:19px;line-height:1.15}
+body.app .appbar .wp-head p,body.app .appbar .wp-head .wp-title>span:first-child:not(:only-child),body.app .appbar .wp-head .eyebrow{display:none}
+body.app .appbar .wp-head details.more:not(.why){position:relative;right:auto;top:auto}
+body.app .stage .cm-card .t3d-view{height:300px!important}
+body.app .stage .cm-bar .cm-grp>span{white-space:nowrap;min-width:74px}body.app .stage .cm-bar .cm-seg{flex-wrap:nowrap}body.app .stage .cm-bar .cm-seg a{white-space:nowrap}
+}
+@media screen and (max-width:720px){body.app .stage .cm-bar{gap:6px;padding:8px}body.app .stage .cm-bar .cm-seg a{padding:0 9px;font-size:13px;min-height:34px;display:inline-flex;align-items:center}body.app .stage .cm-bar .cm-grp>span{min-width:66px;font-size:12px}
+body.app .stage .hr-over text{font-size:17px}}
+@media screen{body.app .stage .cm-card .t3d-fit{top:100px}
+body.app .appbar .wp-head .wp-title{flex-direction:row!important;flex-wrap:nowrap}body.app .appbar .wp-head .wp-title>div{display:flex;flex-direction:row;align-items:center;gap:8px}body.app .appbar .wp-head details.more:not(.why){margin:0;flex:none}}
+@media screen and (max-width:720px){body.app .appbar .wp-head .wp-title>:not(:has(h1)):not(h1):not(details){display:none}body.app .appbar .wp-head h1{font-size:15px}
+body.app .stage.og{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}body.app .stage .cm-bar,body.app .stage .cm-card{min-width:0;max-width:100%}
+body.app .stage .cm-bar .cm-grp{width:100%;min-width:0}body.app .stage .cm-bar .cm-seg{flex:1;min-width:0}body.app .stage .cm-bar .cm-seg a{flex:1;justify-content:center;padding:0 4px;font-size:12px;text-align:center}
+body.app .stage .cm-bar .cm-grp>span{min-width:58px;font-size:11.5px}}
+@media screen and (min-width:721px){body.app .stage .cm-bar{gap:6px 10px}body.app .stage .cm-bar .cm-grp>span{min-width:0;font-size:12.5px}body.app .stage .cm-bar .cm-seg a{padding:0 10px;font-size:13px;min-height:34px;display:inline-flex;align-items:center}}
 /* the recording window at its smallest: one row for what it hears, one row of small buttons, no empty space */
 .rec-win .rec-bar{padding:6px 10px;gap:8px}.rec-win .rec-time{font-size:16px}
 .rec-win .rec-big{flex-direction:row;flex-wrap:wrap;gap:6px 10px;padding:8px 10px;border-radius:12px;min-height:0}
@@ -3056,3 +3167,11 @@ html[data-theme="dark"] body.app .award.award-clear{background:var(--tile)}}
 @keyframes rec-alarm{to{transform:scale(1.05)}}
 .rec-win .rec-act.beeping{background:#f3ead2;color:#16251d}
 @media(prefers-reduced-motion:reduce){.rec-win[data-stage=listen].alert .rec-heard{animation:none}}
+
+/* the window's buttons are icons; the name stays for a screen reader and on hover */
+.rec-win .rec-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rec-win .rec-act{justify-content:center;width:46px;height:36px;padding:0}
+.rec-win .rec-ib,.rec-win .rec-ib svg{width:18px;height:18px}
+
+/* no language or quality pickers in the recording window: it follows the saved choice (English and the device default until one is saved) */
+.rec-win .rec-flt{display:none!important}

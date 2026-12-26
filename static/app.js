@@ -757,11 +757,9 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   scan();
 })();
 
-/* which environment this analysis is for: the picker sits in the title row */
-(function () {
-  const head = document.querySelector('.stage.analytics .an-head'), pick = document.querySelector('.appbar .wp-pick');
-  if (head && pick) head.append(pick);
-})();
 /* The words behind the small "i" are part of the page: open them for print and close them after. */
 addEventListener('beforeprint',()=>document.querySelectorAll('details.more:not([open])').forEach(d=>{d.open=true;d.dataset.print='1'}));
 addEventListener('afterprint',()=>document.querySelectorAll('details.more[data-print]').forEach(d=>{d.open=false;delete d.dataset.print}));
+// One row at the top: the path to the page (or its title) sits beside the round buttons, not on a row of its own.
+{const slot=document.querySelector('.appbar .bar-mid'),head=slot&&!slot.children.length&&(document.querySelector('main .crumbs')||document.querySelector('main .wp-head'));
+if(head){const mark=document.createComment('head');head.before(mark);slot.append(head);addEventListener('beforeprint',()=>mark.after(head));addEventListener('afterprint',()=>slot.append(head))}}

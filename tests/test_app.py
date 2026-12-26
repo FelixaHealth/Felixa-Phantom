@@ -2153,8 +2153,8 @@ class Layout(AppCase):
         draft = int(self.client.get('/new').headers['location'].split('/')[2])               # started, never given a name: not a workplace yet
         aid = self.with_chat(name='Night <b>Owls</b> & Co')
         listing = self.client.get('/').text
-        self.assertIn(f'<option value="{aid}"', listing)                                       # the workplace picker in the top bar
-        self.assertNotIn(f'<option value="{draft}"', listing)
+        self.assertIn(f'href="/?w={aid}"', listing)                                           # the environments listed in the side menu
+        self.assertNotIn(f'href="/?w={draft}"', listing)
         self.assertIn('Night &lt;b&gt;Owls&lt;/b&gt; &amp; Co', listing)                        # a name a person typed is text, never markup
         self.assertNotIn('<b>Owls</b>', listing)
         self.assertIn('has no results yet', self.client.get(f'/?w={aid}').text)
@@ -5044,8 +5044,8 @@ class WorkplaceManagement(AppCase):
         self.assertEqual(self.post(gone, 'delete').status_code, 404, 'twice is a not found, not a crash')
         self.assertGreater(self.store.count_units(keep), 0, 'the other community is untouched')
         home = self.client.get('/').text
-        self.assertNotIn('>Delete Me</option>', home)
-        self.assertIn('>Keep Me</option>', home)
+        self.assertNotIn('<span>Delete Me</span>', home)
+        self.assertIn('<span>Keep Me</span>', home)
 
     def test_the_edit_page_explains_what_deleting_does_before_it_does_it(self):
         aid = self.new_analysis()
@@ -5074,8 +5074,8 @@ class WorkplaceManagement(AppCase):
         self.assertNotIn('Create an environment', top)
         two = self.with_chat(name='Beta Crew')
         home = self.client.get('/').text
-        self.assertIn('>Beta Crew</option>', home)
-        self.assertIn('>Alpha Team</option>', home)
+        self.assertIn('<span>Beta Crew</span>', home)
+        self.assertIn('<span>Alpha Team</span>', home)
         self.assertRegex(home, r'href="/analysis/\d+/analytics"', 'New Analysis leads to the current environment')
 
     def test_both_deletions_sit_together_in_a_small_danger_zone_inside_the_workplace_settings(self):
@@ -5105,12 +5105,13 @@ class WorkplaceManagement(AppCase):
         for path in (f'/analysis/{first}/workspace', f'/analysis/{first}/analytics', f'/analysis/{first}/check/3', '/dashboard'):
             page = self.client.get(path).text
             top = page.split('</header>', 1)[0]
-            self.assertNotIn('Results dashboard', top, path)                              # the top bar keeps only the menu and the community picker
-            self.assertIn('>All environments</option>', top, path)
-            self.assertIn(f'<option value="{second}">Side Tab Two</option>', top, path)
-            self.assertNotIn('Never Finished', top, 'an environment that was never set up is not listed')
+            self.assertNotIn('Results dashboard', top, path)                              # the top bar has no picker: the environments are listed in the side menu
+            self.assertNotIn('<select', top.split('<header', 1)[1], path)
+            listed = page.split('id="gi-org" hidden>', 1)[1].split('</div>', 1)[0]           # folded until asked
+            self.assertIn(f'href="/?w={second}"><span>Side Tab Two</span>', listed, path)
+            self.assertNotIn('Never Finished', listed, 'a community that was never set up is not listed')
             self.assertNotIn('rail-wps', page, path)
-        self.assertIn(f'<option value="{first}" selected>Side Tab One</option>', self.client.get(f'/analysis/{first}/workspace').text)
+        self.assertIn(f'class="side-link sub on" href="/?w={first}"', self.client.get(f'/analysis/{first}/workspace').text)
         page = self.client.get(f'/analysis/{first}/workspace').text
         menu = page.split('</aside>', 1)[0]
         for label in ('Analysis', 'Settings'):
