@@ -125,9 +125,9 @@ class Licence(VaultCase):
         self.assertIn('href="/settings#licence"', page)
         self.assertIn('id="licence"', page)
 
-    def test_settings_offer_the_passkey_lock_and_signing_out_of_the_device(self):
+    def test_the_passkey_lock_script_is_served_and_settings_has_no_workspace_card(self):
         client = self.signed_in()
-        self.assertIn('data-passkey', client.get('/settings').text)
+        self.assertNotIn('id="workspace"', client.get('/settings').text)          # the owner took the card off Settings
         js = client.get('/static/vault.js').text
         self.assertIn('userVerification', js)
         self.assertIn('/api/license/reissue', js)

@@ -1,56 +1,43 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Settings{% endblock %}
+{% macro info(label) %}<details class="set-i"><summary aria-label="About {{ label }}">i</summary><div>{{ caller() }}</div></details>{% endmacro %}
+{% macro title(id, ic, tone, text) %}<span class="set-ic {{ tone }}">{{ icon(ic) }}</span><h2 id="{{ id }}">{{ text }}</h2>{% endmacro %}
 {% block content %}
 <div class="shell"><div class="stage settings">
-<section class="dash-head"><div class="eyebrow">Settings</div><h1>Settings for the whole app</h1>
-<p class="lead">These apply to every community. A community keeps its own details in its Settings button.</p></section>
+<div class="set-top"><h1>Settings</h1><button data-act="spark" class="btn quiet set-welcome" type="button" data-show-welcome>Welcome screen</button>{% call info('settings') %}<p>Settings for the whole app. They apply to every community; a community keeps its own details in its Settings button.</p>{% endcall %}</div>
 
-<section class="panel set-card" aria-labelledby="set-check"><div class="set-head"><span class="set-ic c-orange">{{ icon('play') }}</span><div><h2 id="set-check">How a new check starts</h2><p class="small-note">Each new community and each new check begins with these. You can still change them on the check's own steps.</p></div></div>
-<form method="post" action="/settings" class="set-form">
-<fieldset class="group"><legend class="field-legend">How strict the check is</legend><div class="option-grid one">{% for key, label, help in sens_options %}<label class="option"><input type="radio" name="default_sensitivity" value="{{ key }}"{% if default_sensitivity == key %} checked{% endif %}><span><b>{{ label }}</b><small>{{ help }}</small></span></label>{% endfor %}</div></fieldset>
-<p class="small-note"><strong>Names are always hidden.</strong> People become P1, P2 …, names inside messages follow, contact details are masked and message IDs are renumbered when messages are added.</p>
-<div class="actions"><span></span><button data-act="save" class="btn primary">Save settings</button></div></form></section>
+<section class="panel set-card" id="organization" aria-labelledby="set-org">{{ title('set-org', 'building', 'c-blue', 'Organization') }}
+<form method="post" action="/settings/organization" class="set-ctl set-grow"><input name="org_name" value="{{ org_name() }}" maxlength="80" autocomplete="organization" aria-label="Organization name"><button class="btn primary set-save">Save</button></form></section>
 
-<section class="panel set-card" aria-labelledby="set-look"><div class="set-head"><span class="set-ic c-violet">{{ icon('moon') }}</span><div><h2 id="set-look">Appearance</h2><p class="small-note">Light, dark, or the same as your computer. This is remembered in this browser.</p></div></div>
-<div class="option-grid three" role="radiogroup" aria-label="Theme"><label class="option"><input type="radio" name="theme-choice" value="system"><span>Same as my computer</span></label><label class="option"><input type="radio" name="theme-choice" value="light"><span>Light</span></label><label class="option"><input type="radio" name="theme-choice" value="dark"><span>Dark</span></label></div></section>
+<section class="panel set-card" id="set-check" aria-labelledby="set-check-h">{{ title('set-check-h', 'play', 'c-orange', 'Sensitivity Level') }}
+{% call info('the sensitivity level') %}<p>Each new community and each new check begins with this. You can still change it on the check's own steps.</p>{% for key, label, help in sens_options %}<p><b>{{ label }}:</b> {{ help }}</p>{% endfor %}<p><strong>Names are always hidden.</strong> People become P1, P2 …, names inside messages follow, contact details are masked and message IDs are renumbered when messages are added.</p>{% endcall %}
+<form method="post" action="/settings" class="set-ctl"><div class="seg" role="radiogroup" aria-label="Sensitivity Level">{% for key, label, help in sens_options %}<label><input type="radio" data-submit name="default_sensitivity" value="{{ key }}"{% if default_sensitivity == key %} checked{% endif %}><span title="{{ label }}">{{ label.split(' (')[0] }}</span></label>{% endfor %}</div><noscript><button class="btn primary">Save settings</button></noscript></form></section>
 
-<section class="panel set-card" id="organization" aria-labelledby="set-org"><div class="set-head"><span class="set-ic c-blue">{{ icon('building') }}</span><div><h2 id="set-org">Organization</h2><p class="small-note">The name of the organization all your communities belong to. It shows on each community page.</p></div></div>
-<form method="post" action="/settings/organization" class="set-form"><label class="field">Organization name<input name="org_name" value="{{ org_name() }}" maxlength="80" autocomplete="organization"></label><div class="actions"><span></span><button data-act="save" class="btn primary">Save</button></div></form></section>
+<section class="panel set-card" aria-labelledby="set-look">{{ title('set-look', 'moon', 'c-violet', 'Appearance') }}
+<div class="set-ctl"><div class="seg" role="radiogroup" aria-label="Theme">{% for v, label in [('system', 'Auto'), ('light', 'Light'), ('dark', 'Dark')] %}<label><input type="radio" name="theme-choice" value="{{ v }}"><span>{{ label }}</span></label>{% endfor %}</div></div></section>
 
-{% if vault_on() %}<section class="panel set-card" id="workspace" aria-labelledby="set-workspace"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-workspace">Your workspace</h2><p>Your work is kept on this device. The server keeps it only while you use the app, and deletes it when you leave.</p></div></div>
-<div class="set-body"><div data-passkey></div>
-<p><a data-act="download" class="btn quiet" href="/vault/export?download=1">Download a backup</a> <button data-act="logout" class="btn quiet" type="button" data-vault-close>Close and delete the server copy</button></p>
-<p class="small-note">The copy on this device stays. Open the app again on this device and your work comes back. To use another device, download a backup and restore it there.</p></div></section>
+{% set lv = licence_view() %}{% if lv %}<section class="panel set-card" id="licence" aria-labelledby="set-licence">{{ title('set-licence', 'shield', 'c-orange', 'Licence') }}
+<p class="set-ctl">{% if lv.org_name %}<span>{{ lv.org_name }}</span><span aria-hidden="true">·</span>{% endif %}<strong>{{ {'trial': 'Free trial', 'active': 'Active', 'locked': 'Paused', 'setup': 'Being set up'}.get(lv.state, 'Not known') }}{% if lv.until %} until {{ lv.until }}{% endif %}</strong></p></section>
 {% endif %}
-{% set lv = licence_view() %}{% if lv %}<section class="panel set-card" id="licence" aria-labelledby="set-licence"><div class="set-head"><span class="set-ic c-orange">{{ icon('shield') }}</span><div><h2 id="set-licence">Licence</h2></div></div>
-<div class="set-body">{% if lv.org_name %}<p><strong>Organization:</strong> {{ lv.org_name }}</p>{% endif %}<p><strong>Status:</strong> {{ {'trial': 'Free trial', 'active': 'Active', 'locked': 'Paused', 'setup': 'Being set up'}.get(lv.state, 'Not known') }}{% if lv.until %} until {{ lv.until }}{% endif %}</p></div></section>
+{% if contrib_master() %}<section class="panel set-card" id="sharing" aria-labelledby="set-sharing">{{ title('set-sharing', 'shield', 'c-green', 'Sharing for training') }}
+{% call info('sharing for training') %}<p>Chats you choose can help the Felixa team improve the reading. Nothing is sent unless you tap Share on a chat.</p><p>Deleting removes your shared chats from the queue. Models that were already trained cannot be un-trained.</p>{% endcall %}
+<div class="set-ctl" data-share-settings></div></section>
 {% endif %}
-{% if contrib_master() %}<section class="panel set-card" id="sharing" aria-labelledby="set-sharing"><div class="set-head"><span class="set-ic c-green">{{ icon('shield') }}</span><div><h2 id="set-sharing">Sharing for training</h2><p>Chats you choose can help the Felixa team improve the reading. Nothing is sent unless you tap Share on a chat.</p></div></div>
-<div class="set-body" data-share-settings></div></section>
-{% endif %}
-<section class="panel set-card" id="install" aria-labelledby="set-install"><div class="set-head"><span class="set-ic c-orange">{{ icon('plus') }}</span><div><h2 id="set-install">Install as an app</h2><p>Felixa Phantom opens in its own window, with its own icon.</p></div></div>
-<div class="set-body"><p><strong>Chrome or Edge on a computer:</strong> press <em>Install app</em> under Settings in the menu, or the install icon at the right end of the address bar.</p>
+<section class="panel set-card" id="install" aria-labelledby="set-install">{{ title('set-install', 'plus', 'c-orange', 'Install as an app') }}
+<div class="set-ctl"><button type="button" class="btn primary set-save" data-install-now>Install</button></div>
+{% call info('installing the app') %}<p><strong>Chrome or Edge on a computer:</strong> press <em>Install app</em> under Settings in the menu, or the install icon at the right end of the address bar.</p>
 <p><strong>Safari on a Mac:</strong> File, then Add to Dock.</p>
 <p><strong>iPhone or iPad:</strong> open it in Safari, press Share, then Add to Home Screen.</p>
 <p><strong>Android:</strong> open it in Chrome, press the three dots, then Install app.</p>
-<p class="small-note">A phone can only install it from a secure address (https) or from the computer that runs it. On your home Wi-Fi, Add to Home Screen still puts the icon on the home screen.</p></div></section>
-<section class="panel set-card" id="about" aria-labelledby="set-about"><div class="set-head"><span class="set-ic c-blue">{{ icon('layers') }}</span><div><h2 id="set-about">About this app</h2></div></div>
-<dl class="set-facts"><div><dt>Version</dt><dd>{{ version }}</dd></div><div><dt>Communities</dt><dd>{{ workplace_count }}</dd></div><div><dt>Your data is kept in</dt><dd><code>{{ data_folder }}</code></dd></div></dl>
-<p><button data-act="spark" class="btn quiet" type="button" data-show-welcome>Show the welcome screen</button></p>
-<div class="set-body about-read"><h3>What it does</h3>
-<p>Felixa Phantom reads how people in a community or team talk to each other and shows how healthy the conversation feels. You describe your community once, then run a new check whenever you have new messages.</p>
-<h3>What you see</h3>
-<p>Each message is scored from 0 to 3 for 13 tones, such as polite, encouraging, sarcastic or rude. Vibe Check adds an overall friendliness score out of 10, quotes the messages that need attention, and shows whether the mood is rising or falling over time. It also follows four measures through the conversation (escalation, conflict, empathy and passive-aggressive wording), lists alerts with a kind next step, and shows badges when the messages clearly show something good, such as courtesy or care.</p>
-<h3>Where your messages go</h3>
-<p>A model on this computer reads them and they stay in this app's database until you delete them. Only if you choose a Claude engine and tick the box do they go to Anthropic, and only to be read. Names are replaced and contact details masked when the messages are added. When you delete the messages, the numbers of earlier checks (scores and counts, never messages, names or file names) are kept, so the next check can show what moved.</p>
-<h3>How much to trust it</h3>
-<p>A language model makes the judgement calls. Use the results to start a conversation, never to judge a person.</p></div>
-</section>
+<p>A phone can only install it from a secure address (https) or from the computer that runs it. On your home Wi-Fi, Add to Home Screen still puts the icon on the home screen.</p>{% endcall %}</section>
 
-<section class="danger-panel" id="danger" aria-labelledby="danger-title"><div class="danger-head"><span class="danger-ic">{{ icon('warning') }}</span><div><h2 id="danger-title">Danger zone</h2><p>This is permanent. Download the PDFs or CSVs you need first.</p></div></div>
-{% if workplaces_list %}<div class="danger-row"><div class="dr-text"><h3>Delete the communities I choose</h3><p>Tick the ones to erase, with their messages, results and the numbers of earlier checks. The others stay.</p></div>
+<section class="panel set-card set-link" id="about" aria-labelledby="set-about">{{ title('set-about', 'layers', 'c-blue', 'About this app') }}
+<a class="set-go" href="https://www.felixahealth.com/phantom/" target="_blank" rel="noopener">Website <span aria-hidden="true">›</span></a></section>
+
+<section class="danger-panel" id="danger" aria-labelledby="danger-title"><div class="danger-head"><span class="danger-ic">{{ icon('warning') }}</span><div><h2 id="danger-title">Danger zone</h2><p>Permanent. Download what you need first.</p></div></div>
+{% if workplaces_list %}<div class="danger-row"><div class="dr-text"><h3>Delete the communities I choose</h3></div>
 <details class="delete-confirm"><summary data-act="minus" class="btn danger-outline">{{ icon('minus') }} Choose and delete…</summary>
-<form method="post" action="/settings/delete-selected"><ul class="pick-list">{% for w in workplaces_list %}<li><label><input type="checkbox" name="ids" value="{{ w.id }}"> {{ w.person_name }}{% if w.channel %} <small>{{ w.channel }}</small>{% endif %}</label></li>{% endfor %}</ul><p>This cannot be undone. Type <strong>delete</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" autocomplete="off" aria-label="Type delete to confirm"><button data-act="minus" class="btn danger">Delete the ticked communities</button></form></details></div>{% endif %}
-<div class="danger-row"><div class="dr-text"><h3>Delete all communities</h3><p>Erases every community, its messages, results and the numbers of earlier checks. Your settings stay.</p></div>
+<form method="post" action="/settings/delete-selected"><p>Tick the ones to erase, with their messages, results and the numbers of earlier checks. The others stay.</p><ul class="pick-list">{% for w in workplaces_list %}<li><label><input type="checkbox" name="ids" value="{{ w.id }}"> {{ w.person_name }}{% if w.channel %} <small>{{ w.channel }}</small>{% endif %}</label></li>{% endfor %}</ul><p>This cannot be undone. Type <strong>delete</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" autocomplete="off" aria-label="Type delete to confirm"><button data-act="minus" class="btn danger">Delete the ticked communities</button></form></details></div>{% endif %}
+<div class="danger-row"><div class="dr-text"><h3>Delete all communities</h3></div>
 <details class="delete-confirm"><summary data-act="minus" class="btn danger-outline">{{ icon('minus') }} Delete everything…</summary>
-<form method="post" action="/settings/delete-all"><p>This deletes {{ workplace_count }} community{{ '' if workplace_count == 1 else 's' }}. It cannot be undone. Type <strong>delete everything</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" id="confirm-all" autocomplete="off" aria-label="Type delete everything to confirm"><button data-act="minus" class="btn danger">Yes, delete everything</button></form></details></div></section>
+<form method="post" action="/settings/delete-all"><p>Erases every community, its messages, results and the numbers of earlier checks. Your settings stay.</p><p>This deletes {{ workplace_count }} community{{ '' if workplace_count == 1 else 's' }}. It cannot be undone. Type <strong>delete everything</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" id="confirm-all" autocomplete="off" aria-label="Type delete everything to confirm"><button data-act="minus" class="btn danger">Yes, delete everything</button></form></details></div></section>
 </div></div>{% endblock %}

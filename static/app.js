@@ -152,7 +152,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
 
 // Badges and alerts: the Dashboard / Trends switch, and the "Compare to" menu that reloads with its choice.
 (() => {
-  document.querySelectorAll('select[data-submit], input[type=file][data-submit]:not([data-voice])').forEach((s) => s.addEventListener('change', () => s.form.submit()));
+  document.querySelectorAll('select[data-submit], input[type=radio][data-submit], input[type=file][data-submit]:not([data-voice])').forEach((s) => s.addEventListener('change', () => s.form.submit()));
   document.querySelectorAll('[data-act]').forEach((box) => {
     const buttons = [...box.querySelectorAll('[data-act-view]')];
     buttons.forEach((b) => b.addEventListener('click', () => {
@@ -285,6 +285,15 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const buttons = document.querySelectorAll('[data-install]');
   // "Install app" in the menu opens the browser's own install question when it has one, and the steps in Settings otherwise.
   document.querySelectorAll('[data-install-link]').forEach((a) => a.addEventListener('click', async (e) => { if (!offer) return; e.preventDefault(); offer.prompt(); await offer.userChoice.catch(() => {}); offer = null; }));
+  // the Install button in Settings: one press asks the browser to install; where a browser cannot be asked (Safari, iPhone) the steps open under "i"
+  const now = document.querySelector('[data-install-now]');
+  const installed = () => { if (now) { now.textContent = 'Installed'; now.disabled = true; } };
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) installed();
+  if (now) now.addEventListener('click', async () => {
+    if (!offer) { const steps = now.closest('.set-card').querySelector('.set-i'); if (steps) steps.open = true; return; }
+    offer.prompt(); await offer.userChoice.catch(() => {}); offer = null;
+  });
+  window.addEventListener('appinstalled', installed);
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; buttons.forEach((b) => { b.hidden = false; }); });
   window.addEventListener('appinstalled', () => { offer = null; buttons.forEach((b) => { b.hidden = true; }); });
   buttons.forEach((b) => b.addEventListener('click', async () => { if (!offer) return; offer.prompt(); await offer.userChoice.catch(() => {}); offer = null; b.hidden = true; }));
