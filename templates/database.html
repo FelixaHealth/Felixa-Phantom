@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Database{% endblock %}
-{% macro recrow(aid, r) %}<li class="dbx-r dbx-rec"><a href="/analysis/{{ aid }}/recordings/{{ r.id }}"><span class="dbx-mic">{{ lu('mic', 26) }}</span><span class="dbx-rt"><b>{{ r.name }}</b><small>{% if r.when %}{{ r.when.strftime('%b') }} {{ r.when.day }} · {% endif %}{{ r.length }}<span class="w"> · open the transcript</span></small></span>{{ lu('chevron-right', 22) }}</a></li>{% endmacro %}
+{% macro recrow(aid, r) %}<li class="dbx-r dbx-rec"><a href="/analysis/{{ aid }}/recordings/{{ r.id }}"><span class="dbx-mic">{{ lu('mic', 26) }}</span><span class="dbx-rt"><b>{{ r.name }}</b><small>{% if r.when %}{{ r.when.strftime('%b') }} {{ r.when.day }} · {% endif %}{{ r.length }}<span class="w"> · open the transcript</span></small></span>{{ lu('chevron-right', 22) }}</a><form class="sw-form" method="post" action="/analysis/{{ aid }}/recordings/{{ r.id }}/delete"><button class="sw-rm" hidden aria-label="Remove {{ r.name }}">Remove?</button></form></li>{% endmacro %}
 {% block content %}
 {% set ym = v.month.strftime('%Y-%m') %}{% set dq = ('&d=' ~ v.chosen.isoformat()) if v.chosen else '' %}
 <div class="shell"><div class="stage dbx">

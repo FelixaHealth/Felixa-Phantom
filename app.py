@@ -3269,14 +3269,14 @@ def recording_include(aid: AnalysisId, rid: int, to: str = Form('')):
 
 
 @app.post('/analysis/{aid}/recordings/{rid}/delete')
-def recording_delete(aid: AnalysisId, rid: int):
+def recording_delete(aid: AnalysisId, rid: int, to: str = Form('')):
     rec = recordings.get(aid, rid) if store.get_analysis(aid) else None
     if not rec:
         return not_found()
     if store.active_job(aid):
         return redirect(f'/analysis/{aid}/recordings/{rid}', 'Wait for the current task to finish before deleting it.')
     recordings.delete(aid, rid)
-    return redirect(f'/database?open={aid}', f'Deleted "{rec["name"]}".')
+    return redirect('/soon/live' if to == 'live' else f'/database?open={aid}', f'Deleted "{rec["name"]}".')
 
 
 @app.get('/whisper-models/{path:path}')
