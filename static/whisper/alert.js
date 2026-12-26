@@ -1,0 +1,64 @@
+// Heated moments while the recording runs. The speech is turned into text on this device, a few seconds at a time, and read with the word rules (the
+// same kind of list as rules.py: English, no context); a voice that turns much louder than it has been counts too. Nothing is sent anywhere, and the
+// text is not kept. A signal to look, not a verdict: a word can be misheard, quoted or joked.
+import { pipeline, env } from './transformers.js';
+
+env.allowLocalModels = false;
+env.remoteHost = new URL('../../whisper-models/', import.meta.url).href;
+env.useBrowserCache = true;
+env.useWasmCache = false;
+env.backends.onnx.wasm.wasmPaths = { mjs: new URL('./ort-wasm-simd-threaded.mjs', import.meta.url).href, wasm: new URL('./ort-wasm-simd-threaded.wasm', import.meta.url).href };
+env.backends.onnx.wasm.numThreads = 1;
+env.backends.onnx.wasm.proxy = false;
+
+const KINDS = [
+  ['Threat', /\b(i( will|'ll) (find|kill|hurt) you|you('re| are) dead|watch your back|you('ll| will) regret|kill yourself|kys)\b/i],
+  ['Insult', /\b(idiots?|stupid|dumb|morons?|loser|trash|garbage|useless|clown|noob|pathetic|worthless|jerk|asshole|bitch|waste of space|nobody likes you|everyone hates you|you('re| are) a joke)\b/i],
+  ['Hostile words', /\b(shut up|get lost|piss off|screw you|fuck you|hate you|fight me|how dare you|you should be ashamed|what('s| is) wrong with you)\b/i],
+  ['Swearing', /\b(fuck(ing)?|bullshit)\b/i],
+];
+const ABOUT_ONESELF = /\b(i'm|i am|i feel)( so| such)?( an?)? (idiot|stupid|dumb|loser|trash|useless|pathetic|worthless)\b/gi;
+const LONGEST = 6, LEAST = 0.8, GAP = 0.6;
+
+let parts = [], have = 0, quiet = 0, floor, waiting = 0, chain = Promise.resolve();
+let levels = [], loudFor = 0, loudSaid = -99, clock = 0;
+const asr = pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', { dtype: 'q8', device: 'wasm' });
+asr.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
+
+export const read = (text) => { const t = text.replace(/’/g, "'").replace(ABOUT_ONESELF, ''); const k = KINDS.find(([, rx]) => rx.test(t)); return k ? k[0] : null; };
+
+async function words(audio) {
+  const out = await (await asr)(audio, { language: 'english', task: 'transcribe' });
+  const kind = read(out.text || '');
+  if (kind) postMessage({ kind });
+}
+
+function flush(rate) {
+  const all = new Float32Array(have); let at = 0;
+  for (const p of parts) { all.set(p, at); at += p.length; }
+  parts = []; have = 0;
+  if (all.length < LEAST * rate || waiting > 2) return;        // the device is behind: skip rather than fall further back
+  const audio = new Float32Array(Math.floor(all.length * 16000 / rate)), step = rate / 16000;
+  for (let i = 0; i < audio.length; i++) { const a = Math.floor(i * step), b = Math.max(a + 1, Math.floor((i + 1) * step)); let s = 0; for (let j = a; j < b; j++) s += all[j]; audio[i] = s / (b - a); }
+  waiting++;
+  chain = chain.then(() => words(audio)).catch(() => {}).then(() => { waiting--; });
+}
+
+// much louder than this conversation has been: more than twice the middle level of the speech so far, for most of a second
+function loudness(rms, seconds) {
+  if (levels.length > 60) {
+    const middle = [...levels].sort((a, b) => a - b)[levels.length >> 1];
+    loudFor = rms > Math.max(0.1, middle * 2.2) ? loudFor + seconds : 0;
+    if (loudFor > 0.7 && clock - loudSaid > 8) { loudSaid = clock; loudFor = 0; postMessage({ kind: 'Raised voice' }); }
+  }
+  if (!loudFor) { levels.push(rms); if (levels.length > 600) levels.shift(); }
+}
+
+self.onmessage = ({ data: { pcm, rate } }) => {
+  let sum = 0; for (const v of pcm) sum += v * v;
+  const rms = Math.sqrt(sum / pcm.length), seconds = pcm.length / rate;
+  clock += seconds;
+  floor = floor === undefined ? Math.min(rms, 0.01) : rms < floor ? rms : floor * 1.005 + 0.00002;
+  if (rms > Math.max(0.02, floor * 3)) { parts.push(pcm); have += pcm.length; quiet = 0; loudness(rms, seconds); } else quiet += seconds;
+  if (have >= LONGEST * rate || (quiet >= GAP && have)) flush(rate);
+};
