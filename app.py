@@ -1153,10 +1153,9 @@ def run_extras(aid, a=None) -> dict:
     a = a or store.get_analysis(aid)
     gate = licence_gate()
     record = store.run_record(a)
-    engine = engine_label(record['engine'] or None) if record else ''
     allowed = gate is None or gate.allows('highrisk')                        # a check that kept no matches (an older one) is not matched on these pages: Policies does it
     kept = allowed and record is not None and 'found' in record
-    return {'marks': envsetup.marks(aid) if kept else None, 'used': runsettings.used(a, engine), 'unmatched': allowed and not kept}
+    return {'marks': envsetup.marks(aid) if kept else None, 'used': runsettings.used(a), 'unmatched': allowed and not kept}
 
 
 # ---- creating a workplace ----------------------------------------------------------------
@@ -1355,15 +1354,15 @@ SETUP9 = list(enumerate(envsetup.STEPS, 1))
 
 def setup_engine(a):
     """The engine an AI step of the setup would ask: the one a check of this environment starts on. Returns (engine, label, provider or '', what stops it)."""
-    engine = forced_engine(a)
+    engine = forced_engine({**dict(a), 'engine': None})
     gate = licence_gate()
     why = ''
     if rules.is_rules(engine):
-        why = 'Word rules has no AI. Choose an AI engine in Settings.'
+        why = engine_words('Word rules has no AI. Choose an AI engine in Settings.')
     elif gate is not None and not (gate.allows('analysis') and licence.engine_allowed(gate.st.get('engine'), engine)):
-        why = 'Your plan does not include an AI engine for this.'
+        why = 'Your plan does not include AI help for this.'
     elif cloud.is_cloud(engine) and not cloud.available(engine):
-        why = f'{cloud.provider(engine)} is not set up here. Choose another engine in Settings.'
+        why = engine_words(f'{cloud.provider(engine)} is not set up here. Choose another engine in Settings.')
     return engine, engine_label(engine), cloud.provider(engine) if cloud.is_cloud(engine) else '', why
 
 
@@ -1374,7 +1373,7 @@ def setup_ask(a, instructions, text, consented):
     if why:
         return '', why
     if provider and not consented:
-        return '', f'Tick the box to confirm that this text may be sent to {provider}.'
+        return '', 'Tick the box to confirm that this text may be sent to an outside AI service.'
     call = pipeline.engine_call({'engine': engine, 'cloud_ok': int(consented)})
     gate = licence_gate()
     try:
@@ -1382,7 +1381,7 @@ def setup_ask(a, instructions, text, consented):
             answer, _model = call(instructions, text)
     except RuntimeError as e:
         log.warning('setup AI step failed: %s', e)
-        return '', 'The engine did not answer. Try again, or choose another engine in Settings.'
+        return '', 'The AI did not answer. Please try again.'
     if gate is not None and used:
         licence.report_usage(gate.token, used)
     return answer, ''
@@ -2172,12 +2171,31 @@ def settings_page(request: Request):
     current = store.setting('default_engine')
     if current and current not in {v for v, _l, _g in choices}:
         current = ''
-    return render(request, 'settings.html', rail={'steps': [], 'foot': None, 'setup': False}, engine_choices=choices, default_engine=current,
+    lab = engine_settings() if research() else None
+    return render(request, 'settings.html', lab=lab, rail={'steps': [], 'foot': None, 'setup': False}, engine_choices=choices, default_engine=current,
                   default_sensitivity=store.setting('default_sensitivity') if store.setting('default_sensitivity') in store.SENSITIVITIES else 'medium',
                   sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
                   login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')), switches_editable=cloud.switches_editable(), codex_offered=cloud.codex_offered(), codex_ready=cloud.codex_available(), openai_key=bool(config.openai_key()), openai_on=cloud.openai_available(),
                   retention_days=store.retention_days(), retention_choices=store.RETENTION_CHOICES)
+
+
+def engine_settings() -> dict:
+    """The engine list of Settings: what can run now, which one new analyses use, and whether Ollama reads beside it."""
+    local = config.local_model_enabled()
+    models = local_models() if local else []
+    engines = workplace.engine_options(models, config.model_name(), 1, None, 1, cloud.CLAUDE_MODELS, cloud.available(),
+                                       cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), rules=True, avg_chars=0,
+                                       codex_models=cloud.CODEX_MODELS if cloud.codex_offered() else (), codex_ready=cloud.codex_available())
+    if not local:
+        engines = [e for e in engines if e['kind'] != 'local']
+    installed = any(m['name'] in (config.model_name(), config.model_name() + ':latest') for m in models)
+    got = engine_step({'engine': None, 'model_used': '', 'ollama_alongside': None}, engines, local, installed, models)
+    got['on'] = [e for e in got['engine_rows'] if e['ready']]
+    got['off'] = [e for e in got['engine_rows'] if not e['ready']]
+    got['beside'] = bool(local and alongside.reader_model(models))
+    got['beside_on'] = store.setting('ollama_alongside') != '0'
+    return got
 
 
 MEMBER_ACTIONS = ('add', 'update', 'remove', 'invite')
@@ -2254,16 +2272,18 @@ async def settings_switches(request: Request):
 @app.post('/settings')
 async def settings_save(request: Request):
     form = await request.form()
-    full = 'default_engine' in form          # the page no longer has the engine list: a form that still sends it is read as before, one that does not leaves the saved engine as it is
+    full = research() and 'default_engine' in form          # the page no longer has the engine list: a form that still sends it is read as before, one that does not leaves the saved engine as it is
     engine = str(form.get('default_engine', '')).strip()
     if full and engine not in {v for v, _l, _g in engine_choices()}:
         return redirect('/settings', 'Choose one of the engines in the list.')
-    sens = str(form.get('default_sensitivity', 'medium'))
+    sens = str(form.get('default_sensitivity') or store.setting('default_sensitivity') or 'medium')
     if sens not in store.SENSITIVITIES:
         return redirect('/settings', 'Choose how strict the check should be.')
     if full:
         store.set_setting('default_engine', engine)
     store.set_setting('default_sensitivity', sens)
+    if research() and 'ollama_shown' in form:
+        store.set_setting('ollama_alongside', '1' if form.get('ollama_alongside') == '1' else '0')
     if 'retention_days' in form:
         keep = str(form.get('retention_days', '')).strip()
         if not keep.isdigit() or int(keep) not in store.RETENTION_CHOICES:
@@ -2520,7 +2540,7 @@ def check_rows(a, units_n, in_scope=None, sources=1, avg_chars=None):
             ('layers', 'Volume', '' if volume is None else 'All of them' if volume == 0 else f'{volume:,} messages'),
             ('lock', 'Privacy', 'Names replaced'),
             ('calendar', 'Time frame', span), ('gauge', 'Sensitivity', SENSITIVITY_LABELS.get(a['vibe_sensitivity'] or 'medium', '')),
-            ('target', 'Price', price_label(a['engine'], units_n if in_scope is None else in_scope, volume, sources, avg_chars)), ('cpu', 'Engine', engine_label(a['engine']) if a['engine'] else '')]
+            *([('target', 'Price', price_label(a['engine'], units_n if in_scope is None else in_scope, volume, sources, avg_chars)), ('cpu', 'Engine', engine_label(a['engine']) if a['engine'] else '')] if research() else [])]
 
 
 def price_label(engine, units_n, volume, sources=1, avg_chars=None) -> str:
@@ -2600,7 +2620,7 @@ def check_context(a, step):
         ctx['codex_offered'] = cloud.codex_offered()
         ctx['codex_ready'] = cloud.codex_available()
         ctx['cloud_ok'] = bool(a['cloud_ok'])
-        ctx['summary_rows'] = ctx['summary_rows'][:-2] + [('target', 'Price', price_label(ctx['engine'], in_scope or ctx['estimate_n'], a['check_volume'], max(1, len(evidence)), avg_chars)), ('cpu', 'Engine', engine_label(ctx['engine']))]          # what is selected now is what will run
+        ctx['summary_rows'] = ctx['summary_rows'][:-2 if research() else None] + ([('target', 'Price', price_label(ctx['engine'], in_scope or ctx['estimate_n'], a['check_volume'], max(1, len(evidence)), avg_chars)), ('cpu', 'Engine', engine_label(ctx['engine']))] if research() else [])          # what is selected now is what will run
     return ctx
 
 
@@ -2624,10 +2644,32 @@ def quick_picks(rows) -> list:
     return out
 
 
-def engine_locked() -> bool:
-    """True when the Felixa master chooses the engine: a licence that is not paid (a trial). Only a paid licence, or a copy with no master at all, picks its own engine."""
+def research() -> bool:
+    """Who may see and choose the engine: the owner's own copy (no master) and an organization the master marks as testing. Everyone else never learns which engine reads."""
+    if not licence.enabled():
+        return True
     gate = licence_gate()
-    return gate is not None and gate.st.get('state') != 'active'
+    return bool(gate is not None and gate.st.get('testing'))
+
+
+def engine_locked() -> bool:
+    """True when the engine is not this person's to choose: everyone but research. The master's readers decide."""
+    return not research()
+
+
+def engine_words(specific: str) -> str:
+    """A message that names an engine is only for research; anyone else reads the plain one."""
+    return specific if research() else 'The analysis cannot run right now. Please try again later.'
+
+
+ENGINE_NAMES = re.compile(r'claude|anthropic|ollama|openai|chatgpt|codex|gpt-|word rules|llama|qwen|mistral|gemma', re.I)
+
+
+def plain_job(job):
+    """A task's message as this person may read it: no engine is named."""
+    if job and not research() and ENGINE_NAMES.search(str(job.get('message') or '')):
+        job = {**dict(job), 'message': 'The analysis did not finish. Please try again later.' if job.get('status') == 'failed' else 'Reading your messages…' if job.get('status') in ('queued', 'running') else 'Finished.'}
+    return job
 
 
 def forced_engine(a) -> str:
@@ -2748,6 +2790,7 @@ def analytics_page(request: Request, aid: AnalysisId):
     ctx['period_now'] = now
     ctx['period_options'] = list(ANALYTICS_PERIODS) + ([('custom', 'Custom dates: ' + (ctx['period_text'] or 'saved'))] if ctx['period_now'] == 'custom' else [])
     ctx['busy'] = bool(store.active_job(aid))
+    ctx['outside'] = cloud.is_cloud(forced_engine({**dict(a), 'engine': None}))
     ctx['evaluate'] = EVALUATE
     ctx['rec_folders'] = store.folder_tree(aid)
     ctx['ran_before'] = bool(store.latest_vibe(aid) or analysis.metrics_for(aid))      # a check was already made with these choices: every light starts green
@@ -2816,28 +2859,30 @@ async def analytics_run(request: Request, aid: AnalysisId):
         stamp = '%Y-%m-%dT%H:%M'
         fields.update(period_start=(span[1] - chosen).strftime(stamp), period_end=span[1].strftime(stamp), period_tz=0)
     engine = str(form.get('engine', '')).strip()
-    if engine_locked():                                  # a trial: the master chooses, whatever the form says
+    if engine_locked():                                  # not research: whatever the form says
         engine = forced_engine(a)
     if not engine and form.get('engine_list'):          # the page lists the engines as radio buttons: none ticked means none was chosen, not "the model on this computer"
         return redirect(here, 'Choose an engine in the Engine window.')
+    if not engine and not form.get('engine_list'):      # the Run step has no engine: the one set in Settings, else the usual one
+        engine = forced_engine({**dict(a), 'engine': None})
     sent = False
     if rules.is_rules(engine):
         pass
     elif cloud.is_cloud(engine):
         if not cloud.known(engine):
-            return redirect(here, 'Choose an engine from the list.')
+            return redirect(here, engine_words('Choose an engine from the list.'))
         if not cloud.available(engine):
-            return redirect(here, 'Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
-                            else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.')
+            return redirect(here, engine_words('Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
+                            else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.'))
         if form.get('cloud_ok') != '1':
-            return redirect(here, f'Tick the box to confirm that your messages may be sent to {cloud.provider(engine)} to be read.')
+            return redirect(here, 'Tick the box to confirm that your messages may be sent to an outside AI service to be read.')
         sent = True
     else:
         if not config.local_model_enabled():
-            return redirect(here, 'This app runs without a model of its own. Choose a Claude engine.')
+            return redirect(here, engine_words('This app runs without a model of its own. Choose a Claude engine.'))
         installed = [m['name'] for m in local_models()]
         if engine and engine != config.model_name() and engine not in installed:
-            return redirect(here, 'That engine is not downloaded on this computer. Choose one from the list.')
+            return redirect(here, engine_words('That engine is not downloaded on this computer. Choose one from the list.'))
     chosen = set(form.getlist('evaluate')) if form.get('evaluate_sent') else VIBE_PARTS | TONE_PARTS
     want_vibe, want_tones = bool(chosen & VIBE_PARTS), bool(chosen & TONE_PARTS)
     if not (want_vibe or want_tones):
@@ -2845,10 +2890,14 @@ async def analytics_run(request: Request, aid: AnalysisId):
     gate = licence_gate()
     offered = (config.local_model_enabled() and not alongside.is_ollama(engine)
                and (gate is None or licence.engine_allowed(gate.st.get('engine'), config.model_name())))
-    if offered and form.get('ollama_alongside') == '1':
+    if not research():
+        along = 0
+    elif offered and form.get('ollama_alongside') == '1':
         along = 1
     elif offered and form.get('ollama_shown'):
         along = 0
+    elif offered and not form.get('engine') and store.setting('ollama_alongside') != '0' and alongside.reader_model(local_models()):
+        along = 1
     else:                                               # not asked this time: an earlier "no" is kept
         along = 0 if a['ollama_alongside'] == 0 else None
     if 'run_folder' in form:                             # where the finished run is filed on the Database page
@@ -2867,6 +2916,8 @@ def check_get(request: Request, aid: AnalysisId, step: int):
         return redirect(f'/analysis/{aid}/analytics')
     if not 1 <= step <= CHECK_LAST:
         raise PageError(404, 'Step not found', f'There is no step {step}. A new check has steps 1 to {CHECK_LAST}.', back=(f'/analysis/{aid}/check/1', 'Go to step 1'))
+    if step == CHECK_LAST and not research():          # the old last step lists engines: everyone else runs from Analytics
+        return redirect(f'/analysis/{aid}/analytics')
     return render(request, 'check.html', **check_context(a, step))
 
 
@@ -3021,17 +3072,17 @@ async def check_run(request: Request, aid: AnalysisId):
         if not cloud.known(engine):
             return redirect(f'/analysis/{aid}/check/6', 'Choose an engine from the list.')
         if not cloud.available(engine):
-            return redirect(f'/analysis/{aid}/check/6', 'Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
-                            else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.')
+            return redirect(f'/analysis/{aid}/check/6', engine_words('Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
+                            else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.'))
         if form.get('cloud_ok') != '1':
-            return redirect(f'/analysis/{aid}/check/6', f'Tick the box to confirm that your messages may be sent to {cloud.provider(engine)} to be read.')
+            return redirect(f'/analysis/{aid}/check/6', 'Tick the box to confirm that your messages may be sent to an outside AI service to be read.')
         sent = True
     else:
         if not config.local_model_enabled():
-            return redirect(f'/analysis/{aid}/check/6', 'This app runs without a model of its own. Choose a Claude engine.')
+            return redirect(f'/analysis/{aid}/check/6', engine_words('This app runs without a model of its own. Choose a Claude engine.'))
         installed = [m['name'] for m in local_models()]
         if engine and engine != config.model_name() and engine not in installed:
-            return redirect(f'/analysis/{aid}/check/6', 'That engine is not downloaded on this computer. Choose one from the list.')
+            return redirect(f'/analysis/{aid}/check/6', engine_words('That engine is not downloaded on this computer. Choose one from the list.'))
     store.update_analysis(aid, engine=engine if engine and engine != config.model_name() else None, cloud_ok=int(sent),
                           **({'check_volume': workplace.DEFAULT_VOLUME} if a['check_volume'] is None else {}))
     return start_job(aid, 'full')
@@ -3039,6 +3090,8 @@ async def check_run(request: Request, aid: AnalysisId):
 
 @app.post('/analysis/{aid}/check/6/test-login')
 def check_test_login(aid: AnalysisId):
+    if not research():
+        return redirect(f'/analysis/{aid}/analytics')
     """One tiny question to Claude Code, so a person can see at once whether their login works. No message of theirs is sent."""
     if not store.get_analysis(aid):
         return not_found()
@@ -3050,6 +3103,8 @@ def check_test_login(aid: AnalysisId):
 
 @app.post('/analysis/{aid}/check/6/test-codex')
 def check_test_codex(aid: AnalysisId):
+    if not research():
+        return redirect(f'/analysis/{aid}/analytics')
     """One tiny question to Codex, so a person can see at once whether their OpenAI login works. No message of theirs is sent."""
     if not store.get_analysis(aid):
         return not_found()
@@ -3493,6 +3548,11 @@ def start_job(aid, kind):
     if not a:
         return not_found()
     destination = f'/analysis/{aid}/workspace'
+    if engine_locked() and a['engine']:                                 # a choice made earlier is not this person's to keep
+        usual = forced_engine(a)
+        if usual != a['engine'] and (a['cloud_ok'] or not cloud.is_cloud(usual)):
+            store.update_analysis(aid, engine=usual)
+            a = store.get_analysis(aid)
     if not store.count_units(aid):
         return redirect(destination, 'Add some communication to analyze first.')
     period = store.period_coverage(a)
@@ -3503,15 +3563,14 @@ def start_job(aid, kind):
         pass                                                                                   # word lists need nothing to be ready
     elif cloud.is_cloud(a['engine']):
         if not cloud.available(a['engine']):
-            return redirect(destination, 'That engine is not available here, so it cannot run. Choose another engine.')
+            return redirect(destination, engine_words('That engine is not available here, so it cannot run. Choose another engine.'))
     elif not local_model_ready(a['engine']):
         return redirect(destination, 'The model is still preparing. Please retry shortly.')
     gate = licence_gate()
     if gate is not None:
         wanted = gate.st.get('engine')
         if not licence.engine_allowed(wanted, a['engine']):
-            names = {'claude': 'Claude', 'claude_login': 'Claude login', 'openai_login': 'OpenAI login', 'ollama': 'Ollama'}
-            return redirect(f'/analysis/{aid}/analytics?step=4', 'Choose ' + ' or '.join(names.get(k, k) for k in sorted(licence.engines_of(wanted))) + ' for this check.')   # straight to the Engine step, where it is chosen
+            return redirect(f'/analysis/{aid}/analytics?step=4', 'Press Go to run the analysis again.' if not research() else 'Your plan does not include the engine set in Settings. Choose another there.')
     with JOB_LOCK:
         if store.active_job(aid):
             return redirect(destination, 'A task is already in progress.')
@@ -3575,6 +3634,7 @@ def job_status(aid: AnalysisId):
         job.pop('result', None)
         a = store.get_analysis(aid)
         job['progress'] = progress_of(job)
+        job = plain_job(job)
     return JSONResponse(job or {})
 
 

@@ -2484,7 +2484,7 @@ summary.ia::-webkit-details-marker{display:none}
 
 /* Analytics: the same flow as the Hermit app. Five steps in one row, one step at a time in place, Back and Next under it. */
 .an-flow{display:flex;flex-direction:column;gap:8px;align-items:stretch;--sc:#dc9114;--scs:#fff3d1;--scd:#7a4a00}
-.an-flow[data-step="2"]{--sc:#2f6b47;--scs:#e4f0e6;--scd:#14502a}.an-flow[data-step="3"]{--sc:#d4552a;--scs:#ffebe2;--scd:#8a2f12}.an-flow[data-step="4"]{--sc:#1f8a5a;--scs:#e0f4ea;--scd:#14573a}.an-flow[data-step="5"]{--sc:#555a52;--scs:#ececE6;--scd:#2f332e}
+.an-flow[data-step="2"]{--sc:#2f6b47;--scs:#e4f0e6;--scd:#14502a}.an-flow[data-step="3"]{--sc:#d4552a;--scs:#ffebe2;--scd:#8a2f12}.an-flow[data-step="4"]{--sc:#555a52;--scs:#ececE6;--scd:#2f332e}.an-flow[data-step="5"]{--sc:#555a52;--scs:#ececE6;--scd:#2f332e}
 .an-flow .an-main{display:contents}
 .an-flow .an-fts{order:0;display:flex;flex-wrap:wrap;gap:6px}
 .an-flow .an-ft{--tc:#dc9114;--tb:#fff3d1;--tt:#7a4a00;flex:1 1 0;min-width:0;height:34px;display:flex;align-items:center;gap:6px;padding:0 8px;border:1px solid var(--tc);border-radius:8px;background:var(--tb);color:var(--tt);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
@@ -2565,7 +2565,7 @@ html body .sidebar .side-nav>.side-link.sx-insights.on{background:var(--sx-activ
 .stage .an-flow .an-nb{height:44px;padding:0 18px;border:1px solid rgba(224,179,84,.6);border-radius:10px;background:transparent;color:var(--soft);font-weight:700}
 .stage .an-flow .an-nh{color:#d8d1bd;line-height:1.3}
 .stage .an-flow .an-nav .an-actions{padding:0;gap:10px;grid-column:auto}
-.stage .an-flow:not([data-step="5"]) .an-nav .an-actions{display:none}
+.stage .an-flow:not([data-step="4"]) .an-nav .an-actions{display:none}
 .stage .an-flow .an-nav .an-hint{color:#d8d1bd;font-size:13px}
 .stage .an-flow .an-nav .an-run{min-height:44px;padding:0 20px;gap:8px;border-radius:10px;font-size:15px;white-space:nowrap}
 .stage .an-flow .an-nb.pri:not([disabled]),.stage .an-flow .an-nav .an-run:not([disabled]),.stage .an-flow[data-has-source="0"] .sp-choose{background:#ffc341;border:2px solid #7a5608;color:#17120a;animation:an-blink 1.2s ease-in-out infinite}
@@ -3696,3 +3696,14 @@ a.pm-link{display:flex;align-items:center;gap:8px;padding:9px 12px;color:var(--i
 .stage .an-flow .an-fold .more{flex:none;margin:0}
 :root[data-theme="dark"] .stage .an-flow .an-fold{border-color:#3a3f26}
 }
+
+/* Settings: the engine list (research only), one engine one row */
+body.app .stage.settings .set-eng{flex-wrap:wrap}
+body.app .stage.settings .set-englist{display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%;max-width:none;flex:1 0 100%;margin:0;grid-column:1/-1}
+.set-engrow{display:flex;align-items:center;gap:8px;min-height:36px;margin:0;border-top:1px solid var(--line);cursor:pointer;white-space:nowrap;min-width:0}
+.set-engrow input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--green)}
+.set-engrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.set-engrow small{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.set-engrow.off{opacity:.55;cursor:default}
+.set-englist>details>summary{font-size:14px;min-height:36px;display:flex;align-items:center;border-top:1px solid var(--line);cursor:pointer;color:var(--muted)}
+body.app .an-rpanel .an-outside{display:flex;align-items:center;gap:8px;margin:0;padding:6px 12px}

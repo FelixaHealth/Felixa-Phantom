@@ -365,7 +365,7 @@ def render_html(vibe: dict | None, *, assets: bool = True, notice: str = '') -> 
                'upload to start tracking trends and unlock the behaviour forecast.</p>')
     notes = ''.join(f'<li>{E(x)}</li>' for x in vibe.get('notes', []))
     out.append(f'<details><summary>How Vibe Check works</summary><p>{E(METHOD)}</p>'
-               f'<p class="vc-note">Sources: {E(src_names)}. Model: {E(", ".join(vibe.get("models") or []) or "not recorded")}. '
+               f'<p class="vc-note">Sources: {E(src_names)}. '
                f'Method {E(vibe["version"])}.</p>{"<ul>" + notes + "</ul>" if notes else ""}</details>')
     out.append('</section>')
     return ''.join(out)

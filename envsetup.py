@@ -303,12 +303,12 @@ TITLES = ['Name the place', 'Where does it live?', 'Who is in the chat?', 'What 
           'Which languages are used?', 'How sensitive should Phantom be?', 'Let AI learn about this place', 'Check and save']
 ABOUT = ['A game, channel, server, company or community. Not a person. Only the name is needed; the rest helps the report speak your language.',
          'Optional. Choose every place where the conversation happens, and how its messages come in. Live connections are not ready yet, so add messages by upload for now.',
-         'The age group moves the suggested level and an AI engine is told it. Under 18 or unknown: a laugh no longer excuses a dig.',
-         'Pick one or more. The strictest one suggests the level and an AI engine is told them. With Word rules, in games, social, talk and creative places a laugh excuses an insult.',
-         'Add them if you have them. Once you confirm the checklist, an AI engine is told its rows and Word rules apply its Swearing and Insults rows. Until then it changes nothing.',
-         'Pick every language people write in. An AI engine is told. Word rules, High Risk rules and policy matching have English word lists only, so this does not change them.',
+         'The age group moves the suggested level and the reading is told it. Under 18 or unknown: a laugh no longer excuses a dig.',
+         'Pick one or more. The strictest one suggests the level and the reading is told them. In games, social, talk and creative places a laugh excuses an insult.',
+         'Add them if you have them. Once you confirm the checklist, the reading follows its rows. Until then it changes nothing.',
+         'Pick every language people write in. The reading is told. High Risk rules and policy matching have English word lists only, so this does not change them.',
          'Phantom suggests a level from the age and the frame. You can change it. This level is what an analysis uses.',
-         'Research comes last. Paste text about the place (a rating page, reviews, comments) and the AI of your engine drafts rows from it; this app does not search the web. It covers places such as games, channels and communities, never individual people. What you keep is stored with the environment, the pasted text is not. An AI engine is told the kept rows; Word rules do not use them.',
+         'Research comes last. Paste text about the place (a rating page, reviews, comments) and the AI drafts rows from it; this app does not search the web. It covers places such as games, channels and communities, never individual people. What you keep is stored with the environment, the pasted text is not. An AI engine is told the kept rows; Word rules do not use them.',
          'Check the summary, then press Save.']
 
 

@@ -194,7 +194,6 @@ def csv_rows(ctx) -> list:
     """The report as rows: the same blocks as the page and the PDF, with each chart as its table and every text as a cell."""
     a, vibe = ctx['a'], ctx['vibe']
     rows = [['Felixa Phantom analysis', ctx['aid']], ['Environment', a['person_name']], ['Kind', a['subject_type']], ['Area', a['person_role']], ['Chat', a['channel']],
-            ['Model', a['model_used']],
             ['Generated', ctx['generated']]]
     if ctx['period']:
         rows += [['Review period', period_span(ctx['period'])], ['Units left out (dated outside the period)', ctx['period']['outside']],

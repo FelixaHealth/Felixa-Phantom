@@ -16,20 +16,21 @@ from test_app import AppCase  # noqa: E402
 
 
 class Analytics(AppCase):
-    def test_the_page_has_the_hermit_flow_five_steps_in_one_row_and_a_run_step(self):
+    def test_the_page_has_the_hermit_flow_four_steps_in_one_row_and_a_run_step(self):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/analytics')
         self.assertEqual(page.status_code, 200)
-        for needle in ('an-ftt">Source<', 'an-full">Timeframe and volume<', 'an-ftt">Sensitivity<', 'an-ftt">Engine<', 'an-ftt">Run<', 'data-nav="next"', 'data-run-step',
-                       'id="win-source"', 'id="win-time"', 'id="win-volume"', 'id="win-sens"', 'aria-label="Metrics"', 'id="win-engine"',
-                       'Run Analysis', 'name="engine"', 'name="vibe_sensitivity"'):
+        for needle in ('an-ftt">Source<', 'an-full">Timeframe and volume<', 'an-ftt">Sensitivity<', 'an-ftt">Run<', 'data-nav="next"', 'data-run-step',
+                       'id="win-source"', 'id="win-time"', 'id="win-volume"', 'id="win-sens"', 'aria-label="Metrics"',
+                       'Run Analysis', 'name="vibe_sensitivity"'):
             self.assertIn(needle, page.text, needle)
         self.assertNotIn('class="an-prog"', page.text, 'the side list of progress is gone: the steps are the progress')
-        self.assertEqual(page.text.count('class="an-ft"'), 5)
+        self.assertEqual(page.text.count('class="an-ft"'), 4)
         for gone in ('Privacy', 'Upload Data', 'What to evaluate', 'Number of Messages'):
             self.assertNotIn(gone, page.text, gone)
         self.assertIn('data-has-source="1"', page.text, 'the Source light is green once messages are added')
-        self.assertIn('Word rules', page.text, 'every engine shows with its time and price')
+        for hidden in ('Word rules', 'name="engine"', 'id="win-engine"'):
+            self.assertNotIn(hidden, page.text, 'no engine is named')
         self.assertEqual(self.client.get('/analysis/9999/analytics').status_code, 404)
 
     def test_the_source_window_is_only_for_adding(self):

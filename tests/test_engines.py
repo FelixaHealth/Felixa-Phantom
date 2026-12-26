@@ -125,7 +125,7 @@ class Engines(AppCase):
             self.assertEqual(len(re.findall(r'name="engine" value="openai:[\w.-]+"\s*disabled', page)), 0)
             self.assertNotIn('OpenAI is not set up on this server yet', page)
             r = self.client.post(f'/analysis/{aid}/check/6', data={'engine': 'openai:gpt-4o-mini'})
-            self.assertIn('OpenAI to be read', flash(r))
+            self.assertIn('outside AI service to be read', flash(r))
             self.assertIsNone(self.store.latest_job(aid))
             for bad in ('openai:gpt-9', 'openai:'):
                 self.assertIn('Choose an engine', flash(self.client.post(f'/analysis/{aid}/check/6', data={'engine': bad, 'cloud_ok': '1'})))

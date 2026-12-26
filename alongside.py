@@ -20,7 +20,7 @@ from vibe_check import ingest, run_vibe_check
 from vibe_check.common import short_date, type_label
 
 log = logging.getLogger('bei.alongside')
-WAITING = 'Waiting for Ollama to finish reading alongside…'
+WAITING = 'Waiting for the second reading to finish…'
 
 
 def is_ollama(engine) -> bool:

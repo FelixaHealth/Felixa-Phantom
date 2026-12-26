@@ -2673,8 +2673,8 @@ class PdfLayout(MeasuresCase):
     def evidence_of(self, sources) -> int:
         return self.scenario(f'{sources} sources', lambda: self.checked(messages(48, hot=(16, 23)), at(48, days_ago(40)), sources=[f'#room-{i % sources}' for i in range(48)]))
 
-    def test_the_evidence_page_keeps_the_list_the_model_line_and_the_whole_method_together_with_room_to_spare(self):
-        """Up to four sources: the list of evidence, the Model line and all the entries of How this report works sit on the last page, in that order, with at least
+    def test_the_evidence_page_keeps_the_list_and_the_whole_method_together_with_room_to_spare(self):
+        """Up to four sources: the list of evidence and all the entries of How this report works sit on the last page, in that order, with at least
         40 points left under the last line (so that a little more text, or a wider font, does not push the last entry alone onto a page of its own)."""
         import analysis
         for sources in (1, 2, 4):
@@ -2684,7 +2684,7 @@ class PdfLayout(MeasuresCase):
             self.assertEqual([i for i, text in enumerate(pages) if 'Evidence loaded' in text], [len(pages) - 1], f'{sources} sources: the evidence is on the last page')
             page = squeeze(FOOTER.sub('', pages[-1]))
             self.assertEqual(len(self.store.evidence_by_source(aid)), sources)
-            order = [page.find(squeeze(part)) for part in ('Evidence and how this report works', 'Evidence loaded', 'Model: qwen2.5:7b.', 'How this report works')]
+            order = [page.find(squeeze(part)) for part in ('Evidence and how this report works', 'Evidence loaded', 'How this report works')]
             self.assertNotIn(-1, order, sources)
             self.assertEqual(order, sorted(order), sources)
             at_last = -1
@@ -2701,7 +2701,7 @@ class PdfLayout(MeasuresCase):
         pages = pdf_pages(self.client.get(f'/analysis/{aid}/report.pdf').content)
         evidence = next(i for i, text in enumerate(pages) if 'Evidence loaded' in text)
         self.assertEqual(evidence, len(pages) - 2)
-        self.assertIn('Model: qwen2.5:7b.', pages[evidence])                                             # the model line stays under the evidence it rated
+        self.assertNotIn('qwen2.5:7b', ' '.join(pages))                                                  # the report names no engine
         method = FOOTER.sub('', pages[-1])
         self.assertTrue(method.startswith('How this report works'), method[:80])                        # the method starts the page, heading first, and is not cut
         for heading, text in analysis.HOW_IT_WORKS:

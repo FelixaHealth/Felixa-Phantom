@@ -567,7 +567,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   if (win) win._closePanel = closePanel;                         // the window's Back and Esc close the panel first
 })();
 
-// Analytics: five steps in one row, the same as in the Hermit app (Source, Timeframe and volume, Engine, Sensitivity, Run). One step at a time, Back and Next under it.
+// Analytics: five steps in one row, the same as in the Hermit app (Source, Timeframe and volume, Sensitivity, Run). One step at a time, Back and Next under it.
 (() => {
   const board = document.querySelector('[data-an-board]');
   if (!board) return;
@@ -582,7 +582,6 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     { c: 'source', wins: ['win-source'], keys: ['source'] },
     { c: 'time', wins: ['win-time', 'win-volume'], keys: ['time', 'volume'] },
     { c: 'sens', wins: ['win-sens'], keys: ['sens'] },
-    { c: 'engine', wins: ['win-engine'], keys: ['engine'] },
     { c: 'run', wins: [], keys: [] },
   ];
   const tabs = [...board.querySelectorAll('.an-ft')], runPanel = board.querySelector('[data-run-step]');
@@ -593,7 +592,6 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     time: () => { const s = val('period'), a = val('period_start'), b = val('period_end'); return (a && a.value) || (b && b.value) ? 'Custom dates' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     volume: () => { const c = val('volume_custom'), s = val('volume'); const n = c && c.value.trim(); return n && /^\d+$/.test(n) ? Number(n).toLocaleString() + ' messages' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     sens: () => { const r = form.querySelector('input[name=vibe_sensitivity]:checked'); return r && r.nextElementSibling ? r.nextElementSibling.textContent.trim() : ''; },
-    engine: () => { const r = form.querySelector('input[name=engine]:checked'); return r ? r.dataset.name : ''; },
   };
   const isOn = k => k === 'source' ? board.dataset.hasSource === '1' : (board.dataset.ran === '1' || ok.has(k));
   const stepOn = i => STEPS[i].keys.length ? STEPS[i].keys.every(isOn) : false;
@@ -602,23 +600,6 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     Object.keys(sums).forEach(k => board.querySelectorAll('[data-sum="' + k + '"]').forEach(s => { const t = sums[k](); if (t) s.textContent = t; }));
   };
   const touch = el => { const w = el.closest('.an-win'); if (w && w.dataset.key && w.dataset.key !== 'source') { ok.add(w.dataset.key); save(); } refresh(); };
-  // The engine window: a quick choice ticks its engine in the list, and "Ollama reads alongside" follows whether the chosen engine is Ollama itself.
-  const along = form.querySelector('[data-along]');
-  const engineNow = () => {
-    const r = form.querySelector('input[name=engine]:checked');
-    form.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(!!r && b.dataset.pick === r.value)));
-    if (!along || along.dataset.ready !== '1') return;
-    const own = !!r && r.dataset.ollama === '1', why = form.querySelector('[data-along-why]');
-    along.disabled = own;
-    along.checked = !own && along.dataset.want === '1';
-    if (why) why.textContent = own ? why.dataset.ownText : why.dataset.readyText;
-  };
-  form.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
-    const r = [...form.querySelectorAll('input[name=engine]')].find(x => x.value === b.dataset.pick);
-    if (r && !r.disabled) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); r.closest('label').scrollIntoView({ block: 'nearest' }); }
-  }));
-  if (along) along.addEventListener('change', () => { along.dataset.want = along.checked ? '1' : '0'; });
-  form.addEventListener('change', e => { if (e.target.name === 'engine') engineNow(); });
   form.addEventListener('change', e => { touch(e.target); gate(); });
   form.addEventListener('input', e => { if (e.target.matches('input[type=number],input[type=date]')) touch(e.target); });
 
@@ -684,7 +665,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     if (hint) hint.textContent = cur === 0 && board.dataset.hasSource !== '1' ? 'Add messages first.' : '';
     const at = document.querySelector('.an-status [data-at]'), doing = document.querySelector('.an-status [data-doing]');
     if (at) at.textContent = (cur + 1) + '/' + STEPS.length;
-    if (doing) doing.textContent = ['Choose your chat', 'Set time window', 'Check the level', 'Pick an engine', 'Ready to run'][cur];
+    if (doing) doing.textContent = ['Choose your chat', 'Set time window', 'Check the level', 'Ready to run'][cur];
     refresh();
     gate();
     if (focus) tabs[cur].focus({ preventScroll: true });
@@ -696,7 +677,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
     e.preventDefault(); go((cur + d + STEPS.length) % STEPS.length, true);
   });
-  // ?step=2 opens on Timeframe (Continue after a recording comes this way) and ?step=4 on Engine (a check whose reader is not allowed); the mark is used once, and only when there are messages to work on.
+  // ?step=2 opens on Timeframe (Continue after a recording comes this way) and ?step=4 on Run (a check to start again); the mark is used once, and only when there are messages to work on.
   const address = new URL(location.href), asked = address.searchParams.get('step');
   if (asked !== null) { address.searchParams.delete('step'); history.replaceState(history.state, '', address.pathname + address.search + address.hash); }
   go(asked === '2' && board.dataset.hasSource === '1' ? 1 : 0);
@@ -813,18 +794,6 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
   const why = b.form.querySelector('.es-why'); why.hidden = !why.hidden; b.setAttribute('aria-expanded', String(!why.hidden));
   const i = why.querySelector('input'); i.required = !why.hidden; if (!why.hidden) i.focus();
 }))();
-/* Engine step: the engines that cannot be picked fold into one row; a tap opens them. */
-(function () {
-  const list = document.querySelector('.an-engs[data-fold]');
-  if (!list) return;
-  const n = list.querySelectorAll('.an-eng input:disabled').length;
-  if (!n) return;
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'an-offrow';
-  const paint = () => { const open = list.classList.contains('all'); b.textContent = 'Not connected · ' + n + (open ? '  ▴' : '  ▾'); b.setAttribute('aria-expanded', String(open)); };
-  b.addEventListener('click', () => { list.classList.toggle('all'); paint(); });
-  list.classList.add('folding'); list.after(b); paint();
-})();
 
 // A swipe to the left on a row shows its red "Remove" button. The swipe alone removes nothing; a swipe right, a tap elsewhere or a moment's wait puts it away.
 (() => {

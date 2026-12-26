@@ -40,7 +40,7 @@ def describe(job) -> dict:
             current = 'rate'
         elif (m := VIBE.search(message)):
             current = 'vibe'
-        elif 'ollama' in low:
+        elif 'ollama' in low or 'second reading' in low:
             current = 'report'
         elif 'guidance' in low:
             current = 'guide'
