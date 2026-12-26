@@ -113,8 +113,8 @@ class Picker(AppCase):
     # ---- icons ------------------------------------------------------------------------------
     def test_the_three_levels_and_every_health_metric_are_offered_each_with_its_own_icon(self):
         page = self.page(self.chat())
-        sens = page[page.index('id="win-sens"'):page.index('id="win-health"')]
-        health = page[page.index('id="win-health"'):page.index('id="win-engine"')]
+        sens = page[page.index('id="win-sens"'):page.index('id="win-engine"')]
+        health = page[page.index('id="an-run-step"'):]
         self.assertEqual(re.findall(r'name="vibe_sensitivity" value="(\w+)"', sens), ['high', 'medium', 'low'], 'Strict, Normal, Relaxed')
         self.assertIn('name="age_group"', sens)
         self.assertIn('name="env_type"', sens)

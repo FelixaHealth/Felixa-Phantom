@@ -200,8 +200,8 @@ ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('r
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'), ('ollama_alongside', 'INTEGER'),
                               ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('skip_sources', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'"), ('age_group', 'TEXT'), ('env_type', 'TEXT'), ('sens_reason', 'TEXT'),
                               ('policies_json', 'TEXT'), ('setup_json', 'TEXT'), ('research_json', 'TEXT'),
-                              ('run_json', 'TEXT'), ('verdicts_json', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
-                 'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
+                              ('run_json', 'TEXT'), ('verdicts_json', 'TEXT'), ('run_folder', 'INTEGER')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                 'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER'), ('folder_id', 'INTEGER')],
                  'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
 
 
@@ -1190,8 +1190,36 @@ def delete_folder(aid, fid) -> bool:
         c.execute('UPDATE folders SET parent_id=? WHERE parent_id=? AND analysis_id=?', (up, fid, aid))
         c.execute('UPDATE communication_units SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
         c.execute('UPDATE recordings SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
+        c.execute('UPDATE measure_history SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
         c.execute('DELETE FROM folders WHERE id=? AND analysis_id=?', (fid, aid))
     return True
+
+
+def file_run(aid):
+    """Puts the analytic just saved into the folder chosen on the Run step: `run_folder` is a folder id, 0 for a new folder, or None for no folder. A re-run of
+    the same messages replaces its analytic, so one that is already filed keeps its folder when "new" was chosen."""
+    a = get_analysis(aid)
+    want = a['run_folder'] if a else None
+    if want is None:
+        return
+    with db() as c:
+        row = c.execute('SELECT id, created_at, folder_id FROM measure_history WHERE analysis_id=? ORDER BY created_at DESC, id DESC LIMIT 1', (aid,)).fetchone()
+    if not row:
+        return
+    have = {r['id'] for r in folder_rows(aid)}
+    if want == 0:
+        if row['folder_id'] in have:
+            return
+        want = add_folder(aid, 'Run ' + str(row['created_at'] or '')[:16].replace('T', ' '))
+    if want and (a['run_folder'] == 0 or want in have):
+        with db() as c:
+            c.execute('UPDATE measure_history SET folder_id=? WHERE id=?', (want, row['id']))
+
+
+def run_folders(aid) -> dict:
+    """The folder of each filed analytic of a community, by the time it was made."""
+    with db() as c:
+        return {r['created_at']: r['folder_id'] for r in c.execute('SELECT created_at, folder_id FROM measure_history WHERE analysis_id=? AND folder_id IS NOT NULL', (aid,))}
 
 
 def delete_check(aid, created) -> bool:

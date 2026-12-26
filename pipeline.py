@@ -127,6 +127,10 @@ def _behaviour(aid, call, progress, limit=None) -> tuple:
         analysis.calculate_metrics(aid)
         measures.save_snapshot(aid, rated)                      # the numbers of this check, kept before the guidance step so a cancel there cannot lose them
         facts.record(aid)                                       # the fixed, versioned numbers (facts.py) that progress reports and forecasts read
+        try:
+            store.file_run(aid)                                 # into the folder chosen on the Run step; never part of the reading
+        except Exception:
+            log.exception('the run was not filed (analysis %s)', aid)
     except analysis.AnalysisError as e:
         return None, [str(e)]
     except Exception:

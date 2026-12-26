@@ -37,6 +37,8 @@ class FakeMaster:
             return 200, dict(self.status)
         if path == '/api/license/use':
             return self.use_code, {**self.status, 'allowed': self.use_code == 200}
+        if path == '/api/license/wish':
+            return 201, {'ok': True}
         return 404, {}
 
 
@@ -69,6 +71,15 @@ class Licence(VaultCase):
         page = client.get('/vault/open').text
         self.assertIn('lic-input', page)
         self.assertIn('data-licence', page)
+
+    def test_a_source_request_reaches_the_felixa_team(self):
+        r = self.signed_in().post('/source-request', json={'name': '  Signal   export '})
+        self.assertEqual((r.status_code, r.json()), (200, {'sent': True}))
+        self.assertIn(('POST', '/api/license/wish', {'text': 'Signal export', 'product': 'phantom'}, 'T' * 30), self.master.calls)
+        client = self.signed_in()
+        self.assertEqual(client.post('/source-request', json={'name': ' '}).status_code, 400)
+        self.master.reach = False
+        self.assertEqual(client.post('/source-request', json={'name': 'Signal'}).json(), {'sent': False})
 
     def test_the_sign_in_page_has_the_lost_code_form_the_passkey_lock_and_the_master_address(self):
         page = self.browser().get('/vault/open').text

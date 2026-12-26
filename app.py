@@ -2202,6 +2202,19 @@ async def settings_members(request: Request):
     return await members_call(request, licence.members)
 
 
+@app.post('/source-request')
+async def source_request(request: Request):
+    """"Request a source" of the Upload Data step. It is sent when this visit has a licence; without one there is nobody to send it to and the page says so."""
+    name = ' '.join(str((await json_dict(request)).get('name') or '').split())[:60]
+    if not name:
+        return JSONResponse({'error': 'Say which source'}, status_code=400)
+    gate = licence_gate()
+    if gate is None:
+        return JSONResponse({'sent': False})
+    status, _ = await run_in_threadpool(licence.wish, gate.token, name)
+    return JSONResponse({'sent': status == 201})
+
+
 @app.post('/settings/members/{action}')
 async def settings_members_change(request: Request, action: str):
     if action not in MEMBER_ACTIONS:
@@ -2838,6 +2851,9 @@ async def analytics_run(request: Request, aid: AnalysisId):
         along = 0
     else:                                               # not asked this time: an earlier "no" is kept
         along = 0 if a['ollama_alongside'] == 0 else None
+    if 'run_folder' in form:                             # where the finished run is filed on the Database page
+        name, pick = str(form.get('run_folder_name', '')).strip(), str(form.get('run_folder', ''))
+        fields['run_folder'] = (store.add_folder(aid, name) if name else int(pick) if pick.isdigit() else 0)
     store.update_analysis(aid, engine=engine or None, cloud_ok=int(sent), ollama_alongside=along, **fields)          # the person's own choice is kept as chosen
     return start_job(aid, 'full' if want_vibe and want_tones else 'vibe' if want_vibe else 'tones')
 
@@ -3159,7 +3175,7 @@ def run_again(aid) -> str:
     """After new messages: starts the check again with the choices already saved, when one was made before. A paid or outside service is never
     sent anything on its own. Returns the sentence that tells the person what happens to the new messages."""
     a = store.get_analysis(aid)
-    later = 'Press Run Analysis to include it in the results.'
+    later = 'Press Go to include it in the results.'
     if not (store.latest_vibe(aid) or analysis.metrics_for(aid)) or store.active_job(aid):
         return later
     gate = licence_gate()
