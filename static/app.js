@@ -431,7 +431,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const g = GUIDES[key]; if (!g || !(g.u || []).length) return { list: [], go: [] };
     if (w === 'u' || (w === 't' && AUDIO_FROM_EXPORT.includes(key))) {
       const list = g.u.slice();
-      list.push(w === 'u' ? (g.last || 'Drop the file in the box below, or click the box to choose it.') : 'Press Choose a recording below. It becomes text on this computer.');
+      list.push(w === 'u' ? (g.last || 'Drop the file in the box below, or click the box to choose it.') : 'Press Choose a recording below.');
       return { list, go: g.go || [] };
     }
     return { list: [], go: [] };

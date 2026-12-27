@@ -85,8 +85,8 @@
       d.className = 'dr-pick';
       d.setAttribute('aria-labelledby', 'dr-pick-h');
       d.innerHTML = '<div class="dr-ph"><h3 id="dr-pick-h">Choose one chat</h3><button type="button" class="sp-x" data-act="x" aria-label="Close without adding">&times;</button></div>'
-        + '<p class="dr-note">Only the chat you choose is read. Names and numbers are not shown or kept.</p><ul class="dr-list"></ul>';
-      d.querySelector('.dr-note').textContent += ` A longer chat adds its newest ${limit.toLocaleString('en-US')} messages.`;
+        + '<p class="dr-note"></p><ul class="dr-list"></ul>';
+      d.querySelector('.dr-note').textContent = `A longer chat adds its newest ${limit.toLocaleString('en-US')} messages.`;
       const list = d.querySelector('ul');
       let picked = null;
       const show = (from) => {

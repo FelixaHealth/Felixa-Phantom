@@ -163,7 +163,7 @@ class Ask(AppCase):
         r = self.client.get('/ask')
         self.assertEqual((r.status_code, r.headers['location'].split('?')[0]), (303, f'/analysis/{self.aid}/ask'))
         chat = self.client.get(f'/analysis/{self.aid}/ask').text
-        for needle in ('data-ask', 'What should I do first?', 'Nothing you type here is kept', '/static/ask.js'):
+        for needle in ('data-ask', 'What should I do first?', '/static/ask.js'):
             self.assertIn(needle, chat)
         self.assertNotIn('coming next', chat)
         self.store.delete_everything()

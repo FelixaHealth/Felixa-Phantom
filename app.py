@@ -306,7 +306,7 @@ def vault_page(error='', paused=''):
     <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
     <label class="fl" for="su-org">Organisation name (optional)</label><input id="su-org" autocomplete="organization" maxlength="80">
     <div class="hr"><button type="submit" id="su-start" class="pri">Start free trial</button><button type="button" id="su-back">Back</button></div></form>
-    <form id="lic-login" class="si sg" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters. You can change them later in Settings.</p>
+    <form id="lic-login" class="si sg" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters.</p>
     <label class="fl" for="lg-mail">E-mail</label><input id="lg-mail" type="email" readonly>
     <label class="fl" for="lg-pw">Password</label><input id="lg-pw" type="password" autocomplete="new-password">
     <div class="hr"><button type="submit" id="lg-go" class="pri">Save login</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
@@ -346,7 +346,7 @@ def vault_page(error='', paused=''):
     <label class="fl" for="lic-mail">E-mail</label><input id="lic-mail" type="email" autocomplete="email" style="letter-spacing:0">
     <div class="hr"><button type="button" id="lic-lost-go" class="pri">E-mail me a new code</button><button type="button" id="lic-lost-back">Back</button></div></div>
     <div id="lic-pk" class="si sg" hidden><h1 class="lk-h">Signed in</h1><p class="lk-b">Lock this device with a passkey?</p>
-    <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you; nothing about the passkey leaves it.</p>
+    <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you.</p>
     <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
     <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
     <div id="lic-paused" class="si sg" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
@@ -457,8 +457,8 @@ main img.logo{display:none!important}
     .lk-msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#ffe3a0}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
     <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil-logo flogo" src="/logo-anim.webp?v=2" alt="Felixa Phantom" width="210" height="210"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
-    <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
-    <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
+    <p id="vault-msg">Opening your workspace.</p>""" + message + """
+    <div id="vault-choose" hidden>
     <button type="button" id="vault-new">Start a new workspace</button>
     <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
     <script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-form.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome-parallel.js" defer></script><script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
@@ -2305,7 +2305,7 @@ async def settings_delete_selected(request: Request):
     done = sum(1 for aid in ids if store.delete_analysis(aid))
     unshare_workplaces(before)
     left = len(ids) - done
-    return redirect('/settings#danger', f'Deleted {done} {"environment" if done == 1 else "environments"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
+    return redirect('/settings#danger', f'Deleted {done} {"environment" if done == 1 else "environments"}.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
 
 @app.post('/settings/delete-all')
@@ -2316,7 +2316,7 @@ async def settings_delete_all(request: Request):
     before = [(r['wid'], r['person_name']) for r in map(store.get_analysis, [w['id'] for w in store.workplaces(limit=100000)]) if r]
     done, left = store.delete_everything()
     unshare_workplaces(before)
-    return redirect('/settings', f'Deleted {done} {"environment" if done == 1 else "environments"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
+    return redirect('/settings', f'Deleted {done} {"environment" if done == 1 else "environments"}.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
 
 @app.get('/dashboard', response_class=HTMLResponse)
@@ -3513,7 +3513,7 @@ def cleared_message(units, had_results):
         return 'There was no evidence to delete.'
     gone = f'{units:,} communication unit{"" if units == 1 else "s"}'
     if had_results:
-        gone += ' and every result built from them (ratings, guidance, Vibe Check, report, PDF and CSV)'
+        gone += ' and results built from them (ratings, guidance, Vibe Check, report, PDF and CSV)'
     return f'Deleted {gone}. The analysis details and the numbers of earlier checks (scores and counts, never messages, names or file names) are kept, so trends survive a re-upload.'
 
 

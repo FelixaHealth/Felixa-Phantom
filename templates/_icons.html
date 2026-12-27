@@ -63,6 +63,6 @@
 {% macro icon(name) %}<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ ICONS[name]|safe }}</svg>{% endmacro %}
 {% macro dropzone(required=False, name='files', accept='', title='Drop files here, or click to choose', chips=['Excel', 'CSV', 'Word', 'PDF', 'Text', 'JSON', 'Zip', 'Audio', 'Screenshots', 'chat.db', 'and more'], icon_name='upload') %}<label class="dropzone"><input type="file" name="{{ name }}"{% if accept %} accept="{{ accept }}"{% endif %} multiple{% if required %} required{% endif %}>
 <span class="dz-icon">{{ icon(icon_name) }}</span><strong>{{ title }}</strong>
-<span class="dz-hint">Up to {{ max_file_mb }} MB each. The files are read on this computer.</span>
+<span class="dz-hint">Up to {{ max_file_mb }} MB each.{% if not vault_on() %} The files are read on this computer.{% endif %}</span>
 <span class="dz-chips">{% for c in chips %}<span>{{ c }}</span>{% endfor %}</span>
 <span class="dz-picked" aria-live="polite"></span></label>{% endmacro %}

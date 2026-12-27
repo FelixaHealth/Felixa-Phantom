@@ -47,7 +47,7 @@
 </div>
 <dialog class="wp-dialog" id="new-info" aria-labelledby="new-info-h"><div class="nr-help"><h2 id="new-info-h">Run new analytics</h2><p>Add messages, pick a reader, get a report. You see the time and price before it runs.</p>
 <div class="wd-act"><button type="button" class="btn" data-close data-act="x">Close</button></div></div></dialog>
-{% if evidence %}<dialog class="wp-dialog" id="msg-info" aria-labelledby="msg-info-h"><div class="nr-help"><h2 id="msg-info-h">Stored on this computer</h2><p>Your messages are kept in the database on the machine that runs {{ product }} until you delete them. An uploaded file itself is discarded once it has been read.</p><p>{{ '{:,}'.format(units_n) }} communication units loaded.{% if period_text %} {{ period_text }}{% endif %}</p>
+{% if evidence %}<dialog class="wp-dialog" id="msg-info" aria-labelledby="msg-info-h"><div class="nr-help"><h2 id="msg-info-h">Stored{% if not vault_on() %} on this computer{% endif %}</h2>{% if not vault_on() %}<p>Your messages are kept in the database on the machine that runs {{ product }} until you delete them.</p>{% endif %}<p>{{ '{:,}'.format(units_n) }} communication units loaded.{% if period_text %} {{ period_text }}{% endif %}</p>
 <div class="wd-act"><button type="button" class="btn" data-close data-act="x">Close</button></div></div></dialog>{% endif %}
 <dialog class="wp-dialog" id="wp-look" aria-labelledby="wp-look-h"><form method="post" action="/analysis/{{ a.id }}/look" class="set-form"><h2 id="wp-look-h">Name, icon and colour</h2>
 <label class="field">Name<input name="name" value="{{ a.person_name or '' }}" required maxlength="200"></label>{{ picker(a.icon, a.color) }}

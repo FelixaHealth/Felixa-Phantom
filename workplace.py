@@ -10,6 +10,7 @@ import re
 
 import prices
 import config
+import vault
 
 # ---- the choices -----------------------------------------------------------------------
 ENVIRONMENTS = [('Online community', 'A forum, server or group that people join online'),
@@ -262,7 +263,7 @@ def engine_options(models, default, messages, volume, sources=1, cloud_models=()
                 installed, billions = True, params_billions(name, installed_copy.get('details'))
         out.append({'name': name, 'label': name, 'kind': 'local', 'default': name == default, 'installed': installed, 'billions': billions,
                     'size': f'{billions:g}B parameters', 'estimate': estimate(messages, volume, billions, sources),
-                    'tag': 'Fastest' if billions <= 4 else 'Balanced' if billions <= 9 else 'Best', 'price': 'Free, runs on this computer', 'cost': 'Free'})
+                    'tag': 'Fastest' if billions <= 4 else 'Balanced' if billions <= 9 else 'Best', 'price': 'Free' if vault.enabled() else 'Free, runs on this computer', 'cost': 'Free'})
     for model, label, about, seconds in cloud_models:
         out.append({'name': 'claude:' + model, 'label': label, 'kind': 'cloud', 'default': False, 'installed': cloud_ready, 'billions': None,
                     'size': about, 'estimate': estimate(messages, volume, None, sources, per_call=seconds),
@@ -279,7 +280,7 @@ def engine_options(models, default, messages, volume, sources=1, cloud_models=()
                     'tag': 'Balanced', 'price': 'Uses your ChatGPT plan, no key', 'cost': 'Included in your plan'})
     if rules:
         out.append({'name': 'rules:words', 'label': 'Word rules (no AI)', 'kind': 'rules', 'default': False, 'installed': True, 'billions': None,
-                    'size': 'Word lists, no language model', 'estimate': estimate(messages, volume, None, sources, per_call=0.02), 'tag': 'Fastest', 'price': 'Free, nothing leaves this computer', 'cost': 'Free'})
+                    'size': 'Word lists, no language model', 'estimate': estimate(messages, volume, None, sources, per_call=0.02), 'tag': 'Fastest', 'price': 'Free' if vault.enabled() else 'Free, nothing leaves this computer', 'cost': 'Free'})
     for model, label, about, seconds in openai_models:
         out.append({'name': 'openai:' + model, 'label': label, 'kind': 'openai', 'default': False, 'installed': openai_ready, 'billions': None,
                     'size': about, 'estimate': estimate(messages, volume, None, sources, per_call=seconds),
