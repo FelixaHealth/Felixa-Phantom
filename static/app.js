@@ -1,3 +1,10 @@
+/* phones: the frame stays put and only its inside scrolls; the old window scroll calls follow the frame */
+(()=>{ const f=document.querySelector('body>.main-col'); if(!f||!window.matchMedia||!matchMedia('(max-width:640px)').matches) return;
+  const to=window.scrollTo.bind(window);
+  window.scrollTo=(a,b)=>{ if(typeof a==='object') f.scrollTo(a); else f.scrollTo(a,b); to(0,0); };
+  try{ Object.defineProperty(window,'scrollY',{configurable:true,get:()=>f.scrollTop}); Object.defineProperty(window,'pageYOffset',{configurable:true,get:()=>f.scrollTop}); }catch(e){}
+  f.addEventListener('scroll',()=>window.dispatchEvent(new Event('scroll')),{passive:true});
+})();
 (() => {
   const root = document.documentElement;
   const toggle = document.getElementById('theme-toggle');
@@ -448,7 +455,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
       const a = document.createElement('a'); a.className = 'sp-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = label + ' \u2197'; links.appendChild(a);
     });
     prev.hidden = at === 0; next.hidden = last;
-    forms.forEach(f => { f.hidden = !last || f.dataset.way !== way; });    // the box comes with the last step
+    forms.forEach(f => { f.hidden = f.dataset.way !== way || !(last || way === 'u' || way === 't'); });    // upload and audio show their box at once, with the steps above it
     if (!last) next.focus({ preventScroll: true });
   };
   prev.addEventListener('click', () => { if (at > 0) { at--; showStep(); } });

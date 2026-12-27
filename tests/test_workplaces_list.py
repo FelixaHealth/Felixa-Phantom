@@ -54,7 +54,8 @@ class RecordingWindow(AppCase):
         aid = self.new_analysis(name='Night Owls')
         page = self.client.get(f'/analysis/{aid}/analytics').text
         import voice
-        self.assertEqual(page.count('class="an-btn an-ibtn'), 2 if voice.available() else 1)      # choose a recording / record audio (only where speech to text is installed): icons, not big buttons
+        self.assertEqual(page.count('class="an-btn an-ibtn'), 1 if voice.available() else 0)      # record audio stays an icon
+        self.assertEqual(page.count('class="sp-vdz"'), 1)  # choosing a recording is a drop box
         self.assertIn('id="rec-win"', page)
         for hook in ('data-rec-stop', 'data-rec-save', 'data-rec-cancel', 'data-rec-clear', 'data-rec-go'):
             self.assertIn(hook, page, hook)
