@@ -448,7 +448,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
       const a = document.createElement('a'); a.className = 'sp-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = label + ' \u2197'; links.appendChild(a);
     });
     prev.hidden = at === 0; next.hidden = last;
-    forms.forEach(f => { f.hidden = !last || f.dataset.way !== way; });    // the box comes with the last step
+    forms.forEach(f => { f.hidden = f.dataset.way !== way || !(last || way === 'u' || way === 't'); });    // upload and audio show their box at once, with the steps above it
     if (!last) next.focus({ preventScroll: true });
   };
   prev.addEventListener('click', () => { if (at > 0) { at--; showStep(); } });

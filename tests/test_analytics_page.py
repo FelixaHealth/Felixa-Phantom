@@ -145,9 +145,9 @@ class Analytics(AppCase):
         for key in ('panel.showModal', "panel.style.setProperty('--sc'", 'navigator.mediaDevices.getUserMedia({ audio: true })', "micShow('granted')", "micShow(e && (e.name === 'NotAllowedError'"):
             self.assertIn(key, js)
 
-    def test_the_page_script_shows_one_step_at_a_time_and_the_box_with_the_last_step(self):
+    def test_the_page_script_shows_one_step_at_a_time_with_the_upload_box_there_from_the_start(self):
         js = self.client.get('/static/app.js').text
-        for key in ('const showStep', "'Step ' + (at + 1) + ' of ' + list.length", 'f.hidden = !last', 'g[2] || 0'):
+        for key in ('const showStep', "'Step ' + (at + 1) + ' of ' + list.length", "way === 'u' || way === 't'", 'g[2] || 0'):
             self.assertIn(key, js)
 
     def test_run_analysis_saves_every_choice_and_starts_the_check(self):
