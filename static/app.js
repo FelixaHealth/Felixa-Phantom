@@ -814,24 +814,43 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
   const i = why.querySelector('input'); i.required = !why.hidden; if (!why.hidden) i.focus();
 }))();
 
-// A swipe to the left on a row shows its red "Remove" button. The swipe alone removes nothing; a swipe right, a tap elsewhere or a moment's wait puts it away.
+// Each row that can be removed has a small red "<" handle on its right edge: a tap on it, or a swipe to the left anywhere on the row, shows "Remove".
+// Neither removes anything; a swipe right, a tap elsewhere or a moment's wait puts the button away.
 (() => {
   let x = 0, y = 0, row = null;
   const rows = '.dbx-rows > li, .live-recs li, .orx .cm-list > li, .orx .om-list > li.om-row';
   const away = (b) => { b.hidden = true; clearTimeout(b.t); };
+  const show = (b) => {
+    document.querySelectorAll('.sw-rm:not([hidden])').forEach((o) => { if (o !== b) away(o); });
+    b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => { b.hidden = true; }, 8000);
+  };
+  // A thumb moves in an arc: the swipe counts as soon as it goes clearly more sideways than up or down.
+  const move = (t) => {
+    if (!row || !t) return;
+    const dx = t.clientX - x, dy = t.clientY - y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    const b = row.querySelector('.sw-rm'); row = null;
+    if (b) (dx < 0 ? show : away)(b);
+  };
   document.addEventListener('touchstart', (e) => {
     const t = e.touches[0]; row = e.touches.length === 1 && e.target.closest ? e.target.closest(rows) : null;
     document.querySelectorAll('.sw-rm:not([hidden])').forEach((b) => { if (!row || !row.contains(b)) away(b); });
     if (row) { x = t.clientX; y = t.clientY; }
   }, { passive: true });
-  document.addEventListener('touchend', (e) => {
-    const t = e.changedTouches[0], li = row; row = null;
-    if (!li || !t || Math.abs(t.clientY - y) > 35) return;
-    const b = li.querySelector('.sw-rm'); if (!b) return;
-    if (t.clientX - x > 40) return away(b);
-    if (t.clientX - x > -60) return;
-    b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => { b.hidden = true; }, 5000);
-  }, { passive: true });
+  document.addEventListener('touchmove', (e) => move(e.touches[0]), { passive: true });
+  document.addEventListener('touchend', (e) => { move(e.changedTouches[0]); row = null; }, { passive: true });
+
+  const cues = () => document.querySelectorAll(rows).forEach((li) => {
+    if (!li.querySelector('.sw-rm') || li.querySelector(':scope > .sw-cue')) return;
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'sw-cue';
+    c.setAttribute('aria-label', 'Show the remove button');
+    c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+    c.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const b = li.querySelector('.sw-rm'); if (b) show(b); });
+    li.appendChild(c);
+  });
+  cues();
+  new MutationObserver(cues).observe(document.body, { childList: true, subtree: true });
 })();
 
 /* Run step: "+" swaps the folder list for a name box; the folder is made when the run starts. */
