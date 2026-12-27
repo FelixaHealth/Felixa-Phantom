@@ -3860,3 +3860,29 @@ html.rail .stage.orx .cm-list summary.cm-row .cm-name{font-size:14px}}
 html[data-theme=dark] body .appbar :is(.menu-btn,.top-mode,a.top-mic){width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;border-radius:12px!important}
 body .appbar a.top-mic{display:grid;place-items:center;position:relative}}
 @media screen and (max-width:700px){html body .appbar{padding-top:18px!important}}
+
+/* Source: where people talk and how messages come in */
+.au-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+.au-chips .pl-chip{margin:0;min-width:0}
+.au-chips .pl-chip span{width:100%;justify-content:center;padding:0 3px;white-space:nowrap;border-radius:9px;font-size:12.5px}
+.au-chips .au-p{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.au-chips .au-other{display:none;grid-column:1/-1}
+.au-chips:has(input[value=Other]:checked) .au-other{display:block}
+/* set-up: seven steps, five ages on one row */
+.su-ages{grid-template-columns:repeat(5,minmax(0,1fr))}.su-ages .other-field{grid-column:1/-1}
+.su-ages .pl-chip span{font-size:11px}
+@media screen and (max-width:860px){.su-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.au-talk{margin:8px 0 0}
+.au-talk>summary{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding:0 12px;border:1px solid #d7ccb4;border-radius:11px;background:#fffdf8;font-weight:700;font-size:13px;cursor:pointer;list-style:none}
+.au-talk>summary::after{content:'▸'}.au-talk[open]>summary::after{content:'▾'}
+.au-talk .au-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+.au-talk .au-chips .au-p{grid-column:1/-1}
+html body .au-chips .pl-chip input:checked+span,html body .su .su-row .pl-chip input:checked+span,html body .su .su-act .su-next{background:#2f7d54!important;border-color:#23613f!important;color:#fff!important}
+@media screen{:root[data-theme="dark"] .au-talk>summary{background:#1f1d10;border-color:#6d5d2a;color:#f6e9bd}}
+
+/* age sits in its own frame and colour inside Audience */
+html body .su .su-ages,html body .au-row>.pick:first-of-type{border:2px solid #c98008!important;border-radius:13px;background:#fbe8bd;padding:5px!important;box-sizing:border-box;gap:4px}
+html body .au-row>.pick:first-of-type{flex:1 0 100%;width:100%;grid-column:1/-1}
+@media screen{:root[data-theme="dark"] .su .su-ages,:root[data-theme="dark"] .au-row>.pick:first-of-type{background:#33290c!important}}
+html body .au-chips .pl-chip span{white-space:normal;text-align:center;line-height:1.15;min-height:34px;display:flex;align-items:center;justify-content:center}

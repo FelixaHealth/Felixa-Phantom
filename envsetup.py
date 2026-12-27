@@ -298,18 +298,19 @@ def view(a) -> dict:
             'all_frames': FRAMES, 'all_languages': LANGUAGES, 'levels': LEVELS}
 
 # ---- the nine steps of setting an environment up -----------------------------------------
-STEPS = ['Name', 'Connect', 'Age group', 'Frame', 'Policies', 'Languages', 'Level', 'Research', 'Review']
+STEPS = ['Name', 'Connect', 'Age group', 'Frame', 'Policies', 'Languages', 'Audience', 'Check', 'Save']
+SHOWN = (1, 4, 5, 7, 8, 9)      # the steps set-up shows: connecting is done in New Analysis, age sits in Audience, languages are gone
 TITLES = ['Name the place', 'Where does it live?', 'Who is in the chat?', 'What kind of place is it?', 'Policies',
-          'Which languages are used?', 'How sensitive?', 'Let AI learn about this place', 'Check and save']
+          'Which languages are used?', 'Audience', 'Let AI learn about this place', 'Save']
 ABOUT = ['A game, channel, server, company or community. Not a person. Only the name is needed; the rest helps the report speak your language.',
          'Optional. Choose every place where the conversation happens, and how its messages come in. Live connections are not ready yet, so add messages by upload for now.',
          'The age group moves the suggested level and the reading is told it. Under 18 or unknown: a laugh no longer excuses a dig.',
          'Pick one or more. The strictest one suggests the level and the reading is told them. In games, social, talk and creative places a laugh excuses an insult.',
          'Add them if you have them. Once you confirm the checklist, the reading follows its rows. Until then it changes nothing.',
          'Pick every language people write in. The reading is told. High Risk rules and policy matching have English word lists only, so this does not change them.',
-         'Phantom suggests a level from the age and the frame. You can change it. This level is what an analysis uses.',
-         'Research comes last. Paste text about the place (a rating page, reviews, comments) and the AI drafts rows from it; this app does not search the web. It covers places such as games, channels and communities, never individual people. What you keep is stored with the environment. An AI engine is told the kept rows; Word rules do not use them.',
-         'Check the summary, then press Save.']
+         'Who is in the chat. Phantom suggests how strict to be from the age and the frame. You can change it. This level is what an analysis uses.',
+         'This comes last. Paste text about the place (a rating page, reviews, comments) and the AI drafts rows from it; this app does not search the web. It covers places such as games, channels and communities, never individual people. What you keep is stored with the environment. An AI engine is told the kept rows; Word rules do not use them.',
+         'Look over the summary, then press Save.']
 
 
 def read_rules_text(name: str, data: bytes) -> tuple:

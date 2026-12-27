@@ -140,11 +140,11 @@ class NineSteps(AppCase):
     def test_from_name_to_saved(self):
         aid = self.start()
         for n in range(1, 10):
-            self.assertEqual(self.client.get(f'/analysis/{aid}/setup/{n}').status_code, 200, n)
+            self.assertEqual(self.client.get(f'/analysis/{aid}/setup/{n}', follow_redirects=False).status_code, 200 if n in envsetup.SHOWN else 303, n)
         self.assertEqual(self.step(aid, 1, workplace_name='x').headers['location'], f'/analysis/{aid}/setup/1')
         r = self.step(aid, 1, workplace_name='Chess club', preset='learning', environment='Online community', area='Other', area_other='Chess', members='1,200',
                       user_name='Sam', user_role='Moderator', goals=['Are people engaged?'])
-        self.assertEqual(r.headers['location'], f'/analysis/{aid}/setup/2')
+        self.assertEqual(r.headers['location'], f'/analysis/{aid}/setup/4')
         self.step(aid, 2, channel=['Discord', 'Other'], channel_other='Mastodon', connection='live')
         self.step(aid, 3, age_group='other', age_other='Mixed')
         self.step(aid, 4, frame=['learn', 'games'], kind=['learn:Youth club', 'tech:Company chat'])
@@ -174,7 +174,7 @@ class NineSteps(AppCase):
 
     def test_back_keeps_what_is_right_and_a_draft_can_be_discarded(self):
         aid = self.start()
-        self.assertEqual(self.step(aid, 4, go='back', frame=['games']).headers['location'], f'/analysis/{aid}/setup/3')
+        self.assertEqual(self.step(aid, 4, go='back', frame=['games']).headers['location'], f'/analysis/{aid}/setup/1')
         self.step(aid, 1, go='discard')
         self.assertIsNone(self.store.get_analysis(aid))
         kept = self.new_analysis()

@@ -1436,12 +1436,11 @@ def setup_page_context(a, n):
     on = len([p for p in mine if p['enabled']])
     review = [('Name', a['person_name'] or '', 1), ('Kind', ' · '.join(x for x in (a['subject_type'], a['person_role'], f'{a["members"]} members' if a['members'] else '') if x), 1),
               ('You', ' · '.join(x for x in (a['user_name'], a['user_role']) if x), 1), ('Goals', '; '.join([workplace.shown_goal(g) for g in goals] + ([a['goal_text']] if a['goal_text'] else [])), 1),
-              ('Connect', ' · '.join(x for x in (a['channel'], 'Live (API)' if a['connection'] == 'live' else 'Upload') if x), 2),
-              ('Age group', s['age_other'] if age == 'other' else ages.get(age, 'Not set'), 3), ('Frame', v['frame_text'], 4),
+              ('Audience', s['age_other'] if age == 'other' else ages.get(age, 'Not set'), 7), ('Frame', v['frame_text'], 4),
               ('Policies', f'HR-SAFETY + {on} on' + (f' · checklist of {len(s["rules"])} ' + ('confirmed' if s['rules_ok'] else 'not confirmed')), 5),
-              ('Languages', v['language_text'], 6), ('Sensitivity', dict(envsetup.LEVELS)[v['level']], 7),
-              ('Research', f'{len(research_rows(a))} kept', 8)]
-    return {'a': a, 'n': n, 'last': len(SETUP9), 'title': envsetup.TITLES[n - 1], 'about': envsetup.ABOUT[n - 1], 's': s, 'v': v,
+              ('Sensitivity', dict(envsetup.LEVELS)[v['level']], 7),
+              ('Check', f'{len(research_rows(a))} kept', 8)]
+    return {'a': a, 'n': n, 'last': len(SETUP9), 'shown': envsetup.SHOWN, 'title': envsetup.TITLES[n - 1], 'about': envsetup.ABOUT[n - 1], 's': s, 'v': v,
             'env': env, 'env_other': env_other, 'area': area, 'area_other': area_other, 'channels_on': channels_on + ([workplace.OTHER] if channel_other else []),
             'channel_other': channel_other, 'role': role, 'role_other': role_other, 'goals': goals, 'age': age, 'review': review,
             'environments': workplace.ENVIRONMENTS, 'areas': workplace.AREAS, 'channels': workplace.CHANNELS, 'roles': workplace.USER_ROLES, 'goal_options': workplace.GOAL_OPTIONS,
@@ -1466,6 +1465,8 @@ def setup_get(request: Request, aid: AnalysisId, n: int):
         return not_found()
     if not 1 <= n <= len(SETUP9):
         return redirect(f'/analysis/{aid}/setup/1')
+    if n not in envsetup.SHOWN:
+        return redirect(f'/analysis/{aid}/setup/{4 if n == 2 else 7}')
     return render(request, 'setup.html', **setup_page_context(a, n))
 
 
@@ -1558,11 +1559,19 @@ async def setup_save(aid, n, form) -> str:
         elif level in workplace.LEVELS:
             store.update_analysis(aid, vibe_sensitivity=level, **({'sens_reason': reason} if level == 'low' else {}))
         age, chosen = str(form.get('age_group', '')), [f for f in form.getlist('frame') if f in envsetup.FRAME_NAMES]      # the audience sits on this step too
-        if age in {x[0] for x in workplace.AGES} and age != a['age_group']:
-            store.update_analysis(aid, age_group=age)
-            envsetup.save_setup(aid, age_other='')
         if chosen and set(chosen) != set(envsetup.frames(a)):
             save_frames(aid, chosen, envsetup.setup(a).get('frame_other') if 'other' in chosen else None)
+        other = words(form, 'age_other')
+        if age == 'other' and not other:
+            wrong.append('Say what "Other" is first.')
+        elif age == 'other' or age in {x[0] for x in workplace.AGES}:
+            value, typed = ('unk', other) if age == 'other' else (age, '')
+            if value != a['age_group'] or typed != (envsetup.setup(a).get('age_other') or ''):
+                store.update_analysis(aid, age_group=value)
+                envsetup.save_setup(aid, age_other=typed)
+                now = store.get_analysis(aid)
+                if now['env_type']:
+                    store.update_analysis(aid, env_type=envsetup.strictest(value, envsetup.frames(now)))
     elif n == 8:
         wrong += save_research(aid, form)
         if form.get('go') == 'research':
@@ -1688,7 +1697,7 @@ async def setup_post(request: Request, aid: AnalysisId, n: int):
     wrong = await setup_save(aid, n, form)
     share_workplace(aid)
     if go == 'back':
-        return redirect(f'/analysis/{aid}/setup/{max(1, n - 1)}')
+        return redirect(f'/analysis/{aid}/setup/{max((x for x in envsetup.SHOWN if x < n), default=1)}')
     if wrong:
         return redirect(here, wrong)
     if go.startswith('goto:') and go[5:].isdigit() and 1 <= int(go[5:]) <= len(SETUP9):      # a step picked in the row of steps: what was changed here is saved first
@@ -1696,7 +1705,7 @@ async def setup_post(request: Request, aid: AnalysisId, n: int):
     if go != 'next':
         return redirect(here)
     if n < len(SETUP9):
-        return redirect(f'/analysis/{aid}/setup/{n + 1}')
+        return redirect(f'/analysis/{aid}/setup/{min(x for x in envsetup.SHOWN if x > n)}')
     row = store.get_analysis(aid)
     if not row['person_name']:
         return redirect(f'/analysis/{aid}/setup/1', 'Name the environment first.')
@@ -2818,6 +2827,8 @@ def analytics_page(request: Request, aid: AnalysisId):
     a = {**dict(a), 'skip_sources': ''}          # a new analysis reads every source that is loaded
     ctx = check_context(a, CHECK_LAST)
     volume_now = 'all' if a['check_volume'] == 0 else str(a['check_volume']) if a['check_volume'] else ('all' if ctx['volume'] >= ctx['units_n'] and ctx['units_n'] else str(ctx['volume']))
+    listed, typed = workplace.split_channels(a['channel'])
+    ctx.update(channels=workplace.CHANNELS, channels_on=listed + ([workplace.OTHER] if typed else []), channel_other=typed, discord_url=workplace.DISCORD_BOT_URL)
     ctx['volume_now'] = volume_now
     ctx['volume_options'] = [(str(v), f'{v:,} messages') for v in ctx['volumes']] + [('all', f'All messages ({ctx["units_n"]:,})' if ctx['units_n'] else 'All messages')]
     if ctx['custom']:
@@ -2854,6 +2865,12 @@ async def analytics_run(request: Request, aid: AnalysisId):
         return redirect(f'/analysis/{aid}/workspace', BUSY_SETTINGS)
     form = await request.form()
     fields = {}
+    if form.getlist('channel'):      # where people talk and how messages come in are chosen under Source
+        channel, error = workplace.pick_channels(form)
+        if not error:
+            fields['channel'] = channel
+    if form.get('connection') in ('upload', 'live'):
+        fields['connection'] = str(form.get('connection'))
     sens = str(form.get('vibe_sensitivity', ''))
     if sens not in pipeline.SENSITIVITIES:
         return redirect(here, 'Choose how sensitive the check should be.')
