@@ -3711,6 +3711,8 @@ body.app .an-rpanel .an-outside{display:flex;align-items:center;gap:8px;margin:0
 .stage .an-flow .an-rpanel .an-sum :is(dt,dd).an-need{color:#b3261e!important;font-weight:700;cursor:pointer}
 .stage .an-flow .an-rpanel .an-sum dd.an-need{text-decoration:underline}
 @media screen{:root[data-theme="dark"] .stage .an-flow .an-rpanel .an-sum :is(dt,dd).an-need{color:#ff6b5e!important}}
+/* Terms and Logout share one row */
+.side-row{display:flex;gap:4px}.sidebar .side-foot .side-row>*{flex:1 1 0;min-width:0}.side-row .side-form{display:flex}
 
 /* phones: the analysis lines up, as in Hermit. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
 @media screen and (max-width:700px){

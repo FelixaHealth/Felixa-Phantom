@@ -35,6 +35,14 @@ class FakeMaster:
             return 401, {'error': 'Not allowed'}
         if path == '/api/license/status':
             return 200, dict(self.status)
+        if path == '/api/license/terms' and method == 'GET':
+            return 200, {'needed': bool(self.status.get('terms')), 'email': '', 'intro': 'I confirm that:', 'notes': ['A note.'],
+                         'boxes': [{'key': k, 'text': k, 'url': 'https://master.test/legal/terms'} for k in ('terms', 'privacy', 'acceptable_use')]}
+        if path == '/api/license/terms':
+            if not all((body.get('boxes') or {}).get(k) is True for k in ('terms', 'privacy', 'acceptable_use')):
+                return 400, {'error': 'Tick all three boxes to continue.'}
+            self.status['terms'] = False
+            return 200, {'ok': True}
         if path == '/api/license/use':
             return self.use_code, {**self.status, 'allowed': self.use_code == 200}
         if path == '/api/license/wish':
@@ -63,6 +71,22 @@ class Licence(VaultCase):
         client = self.browser()
         self.assertEqual(self.open(client).status_code, 200)
         return client
+
+    def test_the_agreement_is_accepted_before_a_workspace_opens(self):
+        self.master.status['terms'] = True
+        client = self.browser()
+        r = self.open(client)
+        self.assertEqual((r.status_code, r.json()['error'], len(r.json()['terms']['boxes'])), (409, 'terms_needed', 3))
+        self.assertNotIn('set-cookie', r.headers)                                       # no workspace was opened
+        head = {'x-phantom-licence': 'T' * 30}
+        r = client.post('/vault/terms', json={'boxes': {'terms': True}}, headers=head)
+        self.assertEqual((r.status_code, r.json()['error']), (400, 'Tick all three boxes to continue.'))
+        ticks = {'terms': True, 'privacy': True, 'acceptable_use': True}
+        self.assertEqual(client.post('/vault/terms', json={'boxes': ticks, 'email': 'a@example.test'}, headers=head).status_code, 200)
+        self.assertIn(('POST', '/api/license/terms', {'boxes': ticks, 'email': 'a@example.test'}, 'T' * 30), self.master.calls)
+        self.assertEqual(self.open(client).status_code, 200)
+        self.assertIn('lic-terms', client.get('/vault/open').text)
+        self.assertIn('https://master.test/legal/terms', client.get('/vault/open').text)
 
     def test_a_visit_needs_a_code_and_the_page_asks_for_one(self):
         client = self.browser()

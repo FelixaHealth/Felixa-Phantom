@@ -295,6 +295,7 @@ def vault_page(error='', paused=''):
     lic = licence.enabled()
     ask = licence.request_url()
     ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
+    terms_link = f'<a class="tm-link" href="{html_escape(licence.terms_url(), quote=True)}" target="_blank" rel="noopener">Terms</a>' if lic else ''
     code_box = ('''<div id="lic-setup" class="si" hidden><h1 class="sr">Felixa Phantom</h1><p id="su-days" class="sr">Try Phantom free. No card needed.</p>
     <button type="button" id="su-go" class="pri">Start free trial</button>
     <div class="or" id="su-or"><span>or</span></div>
@@ -351,8 +352,16 @@ def vault_page(error='', paused=''):
     <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
     <div id="lic-paused" class="si sg" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
     <button type="button" id="lic-again">Enter a new code</button><button type="button" id="lic-ask-full">Ask for full access</button></div>
+    <div id="lic-terms" class="si sg" hidden><h1 class="lk-h">Terms</h1><p id="tm-intro"></p>
+    <input id="tm-mail" type="email" autocomplete="email" maxlength="200" placeholder="Your e-mail" aria-label="Your e-mail" hidden>
+    <div id="tm-boxes"></div><div id="tm-notes"></div>
+    <div class="hr"><button type="button" id="tm-go" class="pri" disabled>Accept and Continue</button><button type="button" id="tm-back">Back</button></div></div>
     <style>
 #vault-msg:empty{display:none}
+#tm-boxes{display:grid;gap:10px;margin:12px 0}.si label.tm-box{display:grid!important;grid-template-columns:22px 1fr;gap:10px;margin:0!important;padding:12px;border:1px solid rgba(255,255,255,.3);border-radius:12px;font:400 15px/1.5 system-ui,sans-serif!important;color:#fff!important;cursor:pointer}
+.si .tm-box input{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:1px 0 0!important;accent-color:#e8c14e}.tm-box a{margin-left:6px;color:#ffe81a;white-space:nowrap}
+#tm-notes p{margin:0 0 8px;font-size:13px;line-height:1.45;color:#c9c9c9}
+.tm-link{display:block;margin:6px 0 12px;text-align:center;color:#ffe81a;font:400 14px system-ui,sans-serif}main:has(#lic-terms:not([hidden])) .tm-link{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
 #lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
 .si{display:flex!important;flex-direction:column!important;gap:0!important;text-align:left!important}
@@ -460,7 +469,7 @@ main img.logo{display:none!important}
     <p id="vault-msg">Opening your workspace.</p>""" + message + """
     <div id="vault-choose" hidden>
     <button type="button" id="vault-new">Start a new workspace</button>
-    <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
+    <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + terms_link + """</main>
     <script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-form.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome-parallel.js" defer></script><script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
 
 
@@ -706,6 +715,12 @@ async def vault_open_post(request: Request):
         gate = licence.Gate(device, answer, time.monotonic())
         if gate.locked:
             return JSONResponse({'error': 'paused', 'status': licence.summary(answer)}, status_code=402)
+        if answer.get('terms'):                                                     # the Felixa agreement is accepted before a workspace opens
+            status, terms = licence.terms(device)
+            if status != 200:
+                return JSONResponse({'error': 'The Felixa team cannot be reached. Try again soon.'}, status_code=503)
+            if terms.get('needed'):
+                return JSONResponse({'error': 'terms_needed', 'terms': terms}, status_code=409)
     try:
         trial = bool(gate and not body and gate.st.get('state') == 'trial')            # a new workspace of a trial starts with the demo in it, ready to explore
         token = vault.open_session(body or None, gate, demo_data.load if trial else None)
@@ -714,6 +729,23 @@ async def vault_open_post(request: Request):
     response = JSONResponse({'ok': True, 'status': licence.summary(gate.st) if gate else None})
     response.set_cookie(vault.COOKIE, token, max_age=None, secure=True, httponly=True, samesite='strict', path='/')
     return response
+
+
+@app.post('/vault/terms')
+async def vault_terms(request: Request):
+    """"Accept and Continue" of the Felixa agreement, passed on to the master, which keeps the record and sends the copy."""
+    device = request.headers.get('x-phantom-licence', '')[:200]
+    if not licence.enabled() or not device:
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    try:
+        b = await request.json()
+        body = {'boxes': b.get('boxes'), 'email': str(b.get('email') or '')[:200]}
+    except (ValueError, AttributeError):
+        return JSONResponse({'error': 'Tick all three boxes to continue.'}, status_code=400)
+    status, answer = await run_in_threadpool(licence.accept_terms, device, body)
+    if status == 200:
+        return JSONResponse({'ok': True})
+    return JSONResponse({'error': answer.get('error') or 'The Felixa team cannot be reached. Try again soon.'}, status_code=status or 503)
 
 
 @app.get('/vault/export')
@@ -1023,7 +1055,7 @@ templates.env.filters['long'] = lambda d: _long_date(d.isoformat())
 templates.env.filters['shown_goal'] = workplace.shown_goal
 templates.env.globals.update(
     env_view=lambda aid: envsetup.view(store.get_analysis(aid)), communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
-    org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, shown=store.shown_color, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, licence_view=licence_view, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
+    terms_url=licence.terms_url, org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, shown=store.shown_color, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, licence_view=licence_view, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     unit_limit=config.max_units, max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
     asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'radar.js', 'device-read.js', 'chatdb.js', 'flatten.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js', 'whisper/live.js', 'whisper/alert.js', 'report.js', 'report-page.js'))).hexdigest()[:8])
 

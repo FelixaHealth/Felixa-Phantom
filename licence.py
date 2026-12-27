@@ -193,6 +193,20 @@ def request_url() -> str:
     return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, parts.query, parts.fragment or REQUEST_FORM))
 
 
+def terms(token: str) -> tuple[int, dict]:
+    """The Felixa agreement's accept screen for this device: the boxes word for word, or {'needed': False}. The master keeps the text and the record."""
+    return _call('GET', '/api/license/terms', token=token)
+
+
+def accept_terms(token: str, body: dict) -> tuple[int, dict]:
+    return _call('POST', '/api/license/terms', body, token=token)
+
+
+def terms_url() -> str:
+    """Where the agreement can be read, or '' with no master."""
+    return master() + '/legal/terms' if enabled() else ''
+
+
 def summary(st: dict) -> dict:
     """What the page may show: no token, only the plain status."""
     keep = ('org_name', 'state', 'reason', 'trial_ends', 'paid_until', 'limits', 'used', 'remaining', 'features', 'engine', 'message', 'pay_note', 'product')

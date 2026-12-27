@@ -106,7 +106,7 @@
     var codeBox = document.getElementById('lic-code'), pausedBox = document.getElementById('lic-paused'), why = document.getElementById('lic-why');
     var token = function () { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
     var setupBox = document.getElementById('lic-setup'), trialBox = document.getElementById('lic-trial'), loginBox = document.getElementById('lic-login');
-    var SCREENS = ['lic-setup', 'lic-trial', 'lic-code', 'lic-member', 'lic-passcode', 'lic-forgot', 'lic-ask', 'lic-wait', 'lic-lost', 'lic-login', 'lic-pk', 'lic-paused'];
+    var SCREENS = ['lic-setup', 'lic-trial', 'lic-code', 'lic-member', 'lic-passcode', 'lic-forgot', 'lic-ask', 'lic-wait', 'lic-lost', 'lic-login', 'lic-pk', 'lic-paused', 'lic-terms'];
     var hideScreens = function () {
       choose.hidden = true; SCREENS.forEach(function (id) { var e = document.getElementById(id); if (e) { e.hidden = true; } });
       if (typeof poll !== 'undefined' && poll) { clearInterval(poll); poll = null; }
@@ -124,6 +124,32 @@
       msg.textContent = 'Access paused'; why.textContent = text || 'Access is paused.';
       document.getElementById('lic-backup').hidden = !blobAvailable;
     };
+    /* The Felixa agreement, accepted once before the workspace opens. The words come from the master exactly as written. */
+    var showTerms = function (t, blob) {
+      hideScreens(); msg.textContent = '';
+      var box = document.getElementById('lic-terms'), mail = document.getElementById('tm-mail'), go = document.getElementById('tm-go');
+      var list = document.getElementById('tm-boxes'), notes = document.getElementById('tm-notes');
+      var ticks = function () { return Array.prototype.slice.call(list.querySelectorAll('input')); };
+      var ready = function () { go.disabled = !(ticks().every(function (c) { return c.checked; }) && (mail.hidden || /\S@\S+\.\S/.test(mail.value))); };
+      document.getElementById('tm-intro').textContent = t.intro; list.textContent = ''; notes.textContent = '';
+      t.boxes.forEach(function (b) {
+        var row = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'), a = document.createElement('a');
+        row.className = 'tm-box'; c.type = 'checkbox'; c.name = b.key; c.onchange = ready;
+        s.textContent = b.text; a.href = b.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read';
+        s.appendChild(a); row.appendChild(c); row.appendChild(s); list.appendChild(row);
+      });
+      t.notes.forEach(function (n) { var p = document.createElement('p'); p.textContent = n; notes.appendChild(p); });
+      mail.hidden = !!t.email; mail.oninput = ready; ready(); box.hidden = false;
+      document.getElementById('tm-back').onclick = function () { box.hidden = true; showSignIn(); };
+      go.onclick = function () {
+        var boxes = {}; ticks().forEach(function (c) { boxes[c.name] = c.checked; });
+        go.disabled = true; msg.textContent = '';
+        fetch('/vault/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': token() }, body: JSON.stringify({ boxes: boxes, email: mail.value.trim() }) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok) { throw new Error(j.error || 'Something went wrong. Try again.'); } }); })
+          .then(function () { box.hidden = true; start(blob); })
+          .catch(function (e) { msg.textContent = e.message; ready(); });
+      };
+    };
     var tries = 0;
     var start = function (blob) {
       msg.textContent = 'Opening your workspace.'; choose.hidden = true;
@@ -133,6 +159,7 @@
         .then(function (x) {
           if (x.ok) { location.href = safeNext(); return; }
           if (licensed && x.status === 401 && x.j && x.j.error === 'code_needed') { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter the code the Felixa team sent you.'); return; }
+          if (licensed && x.status === 409 && x.j && x.j.error === 'terms_needed') { showTerms(x.j.terms, blob); return; }
           if (licensed && x.status === 402) { get('workspace').then(function (b) { pendingBlob = b || null; showPaused(x.j.status && x.j.status.message, !!b); }); return; }
           if (licensed && x.status === 503 && tries < 6) { tries += 1; msg.textContent = ((x.j && x.j.error) || 'The Felixa team cannot be reached.') + ' Trying again.'; setTimeout(function () { start(blob); }, 5000); return; }          /* the saved activation stays */
           show((x.j && x.j.error) || 'The workspace could not be opened.');

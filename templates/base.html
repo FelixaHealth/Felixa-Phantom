@@ -40,7 +40,7 @@
 </div>
 </nav>
 <div class="side-foot">{% if update_ready %}<a class="side-update" href="/settings#updates">{{ icon('spark') }}<span>Update ready</span></a>{% endif %}
-{% if vault_on() %}<button class="side-link small" type="button" data-vault-close>{{ icon('logout') }}<span>Logout</span></button>{% elif password_on() %}<form method="post" action="/logout" class="side-form"><button class="side-link small" type="submit">{{ icon('logout') }}<span>Logout</span></button></form>{% endif %}</div>
+{% if terms_url() %}<div class="side-row"><a class="side-link small" href="{{ terms_url() }}" target="_blank" rel="noopener">{{ icon('file') }}<span>Terms</span></a>{% endif %}{% if vault_on() %}<button class="side-link small" type="button" data-vault-close>{{ icon('logout') }}<span>Logout</span></button>{% elif password_on() %}<form method="post" action="/logout" class="side-form"><button class="side-link small" type="submit">{{ icon('logout') }}<span>Logout</span></button></form>{% endif %}{% if terms_url() %}</div>{% endif %}</div>
 </aside>
 <div class="main-col">
 <header class="appbar no-print">
