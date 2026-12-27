@@ -172,6 +172,17 @@ CREATE TABLE IF NOT EXISTS check_facts(
   facts_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_checkfacts_analysis ON check_facts(analysis_id);
+CREATE TABLE IF NOT EXISTS offences(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  analysis_id INTEGER NOT NULL,
+  person TEXT NOT NULL,
+  code TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT '',
+  day TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  confirmed_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(analysis_id, ref)
+);
 CREATE TABLE IF NOT EXISTS app_settings(
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -202,7 +213,7 @@ ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('r
                               ('policies_json', 'TEXT'), ('setup_json', 'TEXT'), ('research_json', 'TEXT'),
                               ('run_json', 'TEXT'), ('verdicts_json', 'TEXT'), ('run_folder', 'INTEGER')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER'), ('folder_id', 'INTEGER')],
-                 'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
+                 'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER'), ('person', 'TEXT')]}
 
 
 @contextlib.contextmanager
@@ -469,6 +480,8 @@ def units_for(aid, in_period=False) -> list:
     messages dated outside its review period."""
     with db() as c:
         units = [dict(r) for r in c.execute('SELECT * FROM communication_units WHERE analysis_id=? ORDER BY id', (aid,))]
+    for u in units:
+        u.pop('person', None)                    # the Parent ID goes to no engine, share or export: `people` is the one place it is read
     if in_period:
         a = get_analysis(aid)
         units = chosen_only(units, a)
@@ -571,6 +584,7 @@ def add_units(aid, units, source_type: str) -> int:
     """Inserts vibe_check-style units ({'text','source','timestamp','role','external_id'}). Every unit is made confidential first (confidential.protect): speakers and
     names become aliases (P1, P2 ...), contact details are masked and the IDs are new. Returns how many were stored, never exceeding the per-analysis cap."""
     import confidential
+    import parentid
     import timestamps
     room = max(0, config.max_units() - count_units(aid))
     units = timestamps.normalize(units[:room])['units']        # dates such as 25/03/2026 10:15 become ISO, so the time views can read them
@@ -580,14 +594,14 @@ def add_units(aid, units, source_type: str) -> int:
         ids = [r['external_id'] for r in c.execute('SELECT external_id FROM communication_units WHERE analysis_id=?', (aid,))]
     first_label, first_id = confidential.next_numbers(senders, ids)
     rows = []
-    for u in confidential.protect(units, first_label, first_id):
+    for u in confidential.protect(units, first_label, first_id, parentid.maker()):
         role = str(u.get('role') or '').upper()   # no role stays NULL: a chat with many authors is not 'the person'
         rows.append((aid, u['external_id'], role if role in ('SUBJECT', 'AUDIENCE') else None,
-                     source_type, str(u.get('source') or 'Upload')[:200], str(u.get('timestamp') or ''), u['text'], u['sender'], u['reply_to']))
+                     source_type, str(u.get('source') or 'Upload')[:200], str(u.get('timestamp') or ''), u['text'], u['sender'], u['reply_to'], u['person']))
     if rows:
         with db() as c:
-            c.executemany('INSERT INTO communication_units(analysis_id,external_id,actor_role,source_type,source_label,timestamp,text,sender,reply_to) '
-                          'VALUES(?,?,?,?,?,?,?,?,?)', rows)
+            c.executemany('INSERT INTO communication_units(analysis_id,external_id,actor_role,source_type,source_label,timestamp,text,sender,reply_to,person) '
+                          'VALUES(?,?,?,?,?,?,?,?,?,?)', rows)
         follow_newest(aid, before)
     return len(rows)
 
@@ -666,7 +680,8 @@ def clear_evidence(aid, recordings=True):
     the settings used, see MEASURE_FIELDS).
     The records of the imported files go with the messages (see has_upload), so a file can be uploaded again.
     Finished tasks go too: their message ("Your report is ready: ...") describes results that no longer exist.
-    A queued or running task is never touched, so its worker still finds its row."""
+    A queued or running task is never touched, so its worker still finds its row.
+    Confirmed records (`offences`) stay: they hold a Parent ID, a code and a day, no message, name or file name, and go after their own 180 days."""
     with UPLOAD_LOCK, db() as c:                                                    # not between the storing of a file and the note about it (see add_upload)
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
@@ -722,6 +737,48 @@ def search_messages(text, limit=40) -> list:
     return [{'analysis_id': r['analysis_id'], 'workplace': r['person_name'] or 'Environment', 'text': r['text'], 'timestamp': r['timestamp'] or ''} for r in rows]
 
 
+def people(aid) -> dict:
+    """{message number: Parent ID} for the messages whose writer has one."""
+    with db() as c:
+        return {r['id']: r['person'] for r in c.execute("SELECT id, person FROM communication_units WHERE analysis_id=? AND person != ''", (aid,))}
+
+
+def add_offence(aid, person, code, kind, day, ref) -> None:
+    with db() as c:
+        c.execute('INSERT OR IGNORE INTO offences(analysis_id, person, code, kind, day, ref) VALUES(?,?,?,?,?,?)', (aid, person, code, kind, day, ref))
+
+
+def remove_offence(aid, ref) -> None:
+    with db() as c:
+        c.execute('DELETE FROM offences WHERE analysis_id=? AND ref=?', (aid, ref))
+
+
+def offence_people() -> list:
+    """The confirmed records of the whole workspace, one entry for each person, the newest first: {'person', 'n', 'codes', 'last'}."""
+    out = {}
+    with db() as c:
+        for r in c.execute('SELECT person, code, day FROM offences ORDER BY day DESC, id DESC'):
+            p = out.setdefault(r['person'], {'person': r['person'], 'n': 0, 'codes': [], 'last': r['day']})
+            p['n'] += 1
+            if r['code'] not in p['codes']:
+                p['codes'].append(r['code'])
+    return list(out.values())
+
+
+def forget_person(person) -> None:
+    """Deletes every record of one Parent ID."""
+    with db() as c:
+        c.execute('DELETE FROM offences WHERE person=?', (person,))
+    empty_log()
+
+
+def expire_offences(days, now=None) -> int:
+    now = now or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    cutoff = (now - datetime.timedelta(days=days)).strftime('%Y-%m-%d %H:%M:%S')
+    with db() as c:
+        return c.execute('DELETE FROM offences WHERE confirmed_at < ?', (cutoff,)).rowcount
+
+
 def delete_everything() -> tuple:
     """Deletes every workplace with everything saved for it. Returns (workplaces deleted, workplaces left because a task was running for them)."""
     with db() as c:
@@ -738,7 +795,7 @@ def delete_analysis(aid) -> bool:
             return False
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
-        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'alongside_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders', 'recordings'):
+        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'alongside_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders', 'recordings', 'offences'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute('DELETE FROM analyses WHERE id=?', (aid,))
     empty_log()

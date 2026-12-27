@@ -4025,3 +4025,6 @@ html.rail body #rail button.on::before{content:"";position:absolute;left:-3px;to
   .stage.settings .seg span{padding:3px 6px;font-size:12px}
   .stage.settings [data-install-row] strong{font-size:12px}
 }
+/* Parent ID on a confirmed match and in the records list */
+.pid{font-variant-numeric:tabular-nums;letter-spacing:.02em}.pm-list li>.pid,.pl-found small .pid{display:block;color:var(--accent);font-size:12px;font-weight:650}.pm-list li{flex-wrap:wrap}.pm-list li>.pid{flex:0 0 100%;white-space:nowrap}
+.pl-records{margin-top:8px}.pl-records .pl-id{font-size:13.5px}

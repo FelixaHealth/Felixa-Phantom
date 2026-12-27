@@ -7,7 +7,8 @@ The approach is Felixa Hermit's (`anonymise.py`, `namepseudo.py`, `mask.py` ther
  - The names of the speakers are replaced wherever they stand inside the text, as the alias ("thanks Anna" becomes "thanks P1"; Anna's, Annas, Zoe/Zoë and @Anna too).
  - Emails, links, @handles, phone and card numbers and street addresses become [email], [link], [handle], [phone] and [address] (`mask.py`).
  - Every message gets a new ID (M1, M2 ...), and a reply is rewritten to the alias of the person it answers. A reply to someone who is not in the chat becomes "unknown" (None).
-   No ID, user name or column from the file is kept: a unit holds only its text, source, time, role, alias and new ID.
+   No ID, user name or column from the file is kept: a unit holds only its text, source, time, role, alias, new ID and Parent ID (a one-way hash of the name, see
+   `parentid.py`).
 The map from the original names and IDs to the new ones exists only inside one call. It is never stored, returned or logged.
 
 Limits, plainly: this is pseudonymisation, not anonymisation. A name nobody wrote a message under (someone only talked about), a nickname, a misspelling or a name in another
@@ -35,8 +36,9 @@ def next_numbers(senders, ids) -> tuple:
     return max(labels, default=0) + 1, max(numbers, default=0) + 1
 
 
-def protect(units, first_label=1, first_id=1) -> list:
-    """Copies of the units with aliases, masked text and new IDs. The input is not changed."""
+def protect(units, first_label=1, first_id=1, person=None) -> list:
+    """Copies of the units with aliases, masked text and new IDs. The input is not changed. `person` (parentid.maker) gives each unit its Parent ID from the
+    original name, which is read here and nowhere kept."""
     spoken = []                                                 # (key, spelling) of each speaker in the order they first write
     seen = {}
     raw = []
@@ -60,6 +62,7 @@ def protect(units, first_label=1, first_id=1) -> list:
         text = mask.mask_text(DISCORD_MENTION.sub('[handle]', text))
         d['text'] = MENTION_LEFT.sub('@member', text)
         d['sender'] = alias.get(_key(who)) if who else None
+        d['person'] = person(who) if person and who else ''
         target = str(u.get('reply_to') or privacy.mention_of(u.get('text')) or '').strip().lstrip('@')
         reply = alias.get(_key(target))
         if reply is None and target in original_ids:                   # the reply names a message: it becomes the person who wrote that message

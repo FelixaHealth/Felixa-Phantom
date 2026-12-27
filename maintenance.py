@@ -8,6 +8,7 @@ messages go, so a check that ran before facts.py existed is not lost.
 import logging
 
 import facts
+import parentid
 import store
 
 log = logging.getLogger('bei')
@@ -17,6 +18,7 @@ def expire(now=None) -> list:
     """Deletes the messages of every workplace in the open workspace that is past the retention time. Returns the ids cleared. Never raises."""
     cleared = []
     try:
+        store.expire_offences(parentid.RETENTION_DAYS, now)
         for aid in store.expirable(store.retention_days(), now):
             try:
                 facts.record(aid)                       # keep the numbers first
