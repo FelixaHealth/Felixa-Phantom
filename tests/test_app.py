@@ -5113,7 +5113,7 @@ class WorkplaceManagement(AppCase):
             self.assertIn(f'<option value="{second}">Side Tab Two</option>', top, path)
             self.assertNotIn('Never Finished', top, 'a community that was never set up is not listed')
             self.assertNotIn('Results dashboard', top, path)                              # the top bar has no picker: the environments are listed in the side menu
-            listed = page.split('id="gi-org" hidden>', 1)[1].split('</div>', 1)[0]           # folded until asked
+            listed = page.split('id="gi-org">', 1)[1].split('</div>', 1)[0]                  # listed open: the side menu is where an environment is chosen
             self.assertIn(f'href="/?w={second}"><span>Side Tab Two</span>', listed, path)
             self.assertNotIn('Never Finished', listed, 'a community that was never set up is not listed')
             self.assertNotIn('rail-wps', page, path)

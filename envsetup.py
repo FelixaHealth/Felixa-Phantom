@@ -299,8 +299,8 @@ def view(a) -> dict:
 
 # ---- the nine steps of setting an environment up -----------------------------------------
 STEPS = ['Name', 'Connect', 'Age group', 'Frame', 'Policies', 'Languages', 'Level', 'Research', 'Review']
-TITLES = ['Name the place', 'Where does it live?', 'Who is in the chat?', 'What kind of place is it?', 'Does it have written rules?',
-          'Which languages are used?', 'How sensitive should Phantom be?', 'Let AI learn about this place', 'Check and save']
+TITLES = ['Name the place', 'Where does it live?', 'Who is in the chat?', 'What kind of place is it?', 'Policies',
+          'Which languages are used?', 'How sensitive?', 'Let AI learn about this place', 'Check and save']
 ABOUT = ['A game, channel, server, company or community. Not a person. Only the name is needed; the rest helps the report speak your language.',
          'Optional. Choose every place where the conversation happens, and how its messages come in. Live connections are not ready yet, so add messages by upload for now.',
          'The age group moves the suggested level and the reading is told it. Under 18 or unknown: a laugh no longer excuses a dig.',

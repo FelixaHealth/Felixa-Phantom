@@ -67,7 +67,7 @@ SENSITIVITY_HELP = {
 AGES = [
     ('u13', 'Under 13', 2, 'Under 13 adds two steps of caution.'),
     ('t', '13 to 17', 1, 'Ages 13 to 17 add one step of caution.'),
-    ('ad', 'Adults 18+', 0, 'Adults 18+ add no caution.'),
+    ('ad', '18+', 0, 'Ages 18+ add no caution.'),
     ('unk', 'Unknown', None, 'Unknown age always means Strict.'),
 ]
 AUDIENCE_ENVS = [
