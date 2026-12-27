@@ -676,7 +676,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const go = (i, focus) => {
     cur = Math.max(0, Math.min(STEPS.length - 1, i));
     const want = STEPS[cur].wins;
-    all.forEach(w => { if (want.includes(w.id)) { if (!w.open) w.show(); } else if (w.open) w.close(); });
+    all.forEach(w => { if (want.includes(w.id)) { if (!w.open) { w.show(); if (w.contains(document.activeElement)) document.activeElement.blur(); } } else if (w.open) w.close(); });
     if (runPanel) runPanel.hidden = STEPS[cur].c !== 'run';
     board.dataset.step = String(cur + 1); board.dataset.many = want.length > 1 ? '1' : '0';
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === cur)); t.tabIndex = k === cur ? 0 : -1; });
