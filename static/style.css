@@ -3751,3 +3751,13 @@ html body .stage.orx .orx-card .cm-list .cm-tools a.cm-tb:first-child{background
 li:has(.sw-rm:not([hidden]))>.sw-cue{visibility:hidden}
 .stage.orx .cm-list>li :is(.cm-tools,.cm-go),.stage.orx .om-row .om-acts{translate:-9px 0}
 }
+
+/* phones: the folder choice is as wide as its words */
+@media screen and (max-width:700px){
+ body .stage .an-flow .an-fold .pick{flex:0 1 auto;width:auto;margin-right:auto}
+ body .stage .an-flow .an-fold .pick button{flex:0 0 auto;width:auto;padding-left:14px;padding-right:14px}
+}
+@media screen and (max-width:700px){
+ body .stage .sp-choose{white-space:nowrap}
+ body .stage .sp-choose::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat}
+}
