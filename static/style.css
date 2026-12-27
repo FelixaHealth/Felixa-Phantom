@@ -4029,6 +4029,29 @@ html.rail body #rail button.on::before{content:"";position:absolute;left:-3px;to
 .pid{font-variant-numeric:tabular-nums;letter-spacing:.02em}.pm-list li>.pid,.pl-found small .pid{display:block;color:var(--accent);font-size:12px;font-weight:650}.pm-list li{flex-wrap:wrap}.pm-list li>.pid{flex:0 0 100%;white-space:nowrap}
 .pl-records{margin-top:8px}.pl-records .pl-id{font-size:13.5px}
 
+/* phones: the strip and the menu are one column of rows, so every icon stays where it is when the names open */
+@media screen and (max-width:700px){
+html.rail[data-side=open] body #rail{display:none}
+html.rail body #rail{padding:6px 0;gap:4px}
+html body #rail button.more{margin-bottom:8px!important;color:#f7c45a!important}
+html body aside#side#side.sidebar{padding:6px 0 8px!important;gap:0}
+html body aside#side#side .sx-head{display:flex;align-items:center;gap:10px;box-sizing:border-box;height:44px!important;min-height:44px!important;margin:0 0 12px!important;padding:0 52px 0 52px!important;border:0!important}
+html body aside#side#side .sx-head .sx-brand{flex:none;margin:0 auto 0 0!important;padding:0!important}
+html body aside#side#side .sx-head .sx-logo{width:38px!important;height:38px!important;border-radius:10px}
+html body aside#side#side>.side-fold{position:absolute!important;left:2px;top:8px;width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#f7c45a!important;transform:none!important;z-index:20}
+html body aside#side#side>.side-pin{position:absolute!important;right:8px;top:9px;left:auto;margin:0!important;z-index:20}
+html body aside#side#side .side-nav{display:flex;flex-direction:column;gap:4px;margin:0!important;padding:0!important}
+html body aside#side#side .side-nav>:is(.sx-g,a.side-link,.side-wp){box-sizing:border-box;height:44px!important;min-height:44px!important;margin:0 2px!important;width:calc(100% - 4px)!important;border-radius:10px}
+html body aside#side#side .side-nav>.sx-g{padding:0!important}
+html body aside#side#side .side-nav :is(.sx-g>a.sx-gl,.side-wp>a.side-link),html body aside#side#side .side-nav>a.side-link{display:flex;align-items:center;gap:10px!important;box-sizing:border-box;height:44px!important;padding:0 6px 0 9px!important;transform:none!important}
+html body aside#side#side .side-nav :is(.sx-g>a.sx-gl,.side-wp>a.side-link,a.side-link:not(.sub))>:is(.ic,svg,img):first-child,html body aside#side#side .side-nav>a.side-link>:is(.ic,svg,img):first-child{flex:none;width:22px!important;height:22px!important;margin:0!important}
+html body #rail button{height:44px!important;min-height:44px!important}
+html body.app aside#side#side.sidebar{width:200px!important;min-width:0!important}
+html body aside#side#side .side-nav .sx-gl span,html body aside#side#side .side-nav>a.side-link span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html body aside#side#side .sx-head{gap:4px;padding:0 46px 0 46px!important}
+html body aside#side#side .side-foot{padding-left:4px!important;padding-right:4px!important}
+html body aside#side#side .side-foot .side-link{gap:6px!important;padding:0 4px!important;font-size:13px}
+}
 /* Policies: one item one row; a message opens on a tap, a writer's record is one tap away */
 .pl-top{flex-wrap:wrap}.pl-top .pl-env{margin-left:auto}
 .pl-row .pl-id{flex:1 1 0;max-width:none;min-width:0}.pl-hr .pl-id{flex:none}
