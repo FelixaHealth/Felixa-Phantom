@@ -114,13 +114,7 @@
   function init() {
     var cards = document.querySelectorAll('[data-share-card]'), sets = document.querySelectorAll('[data-share-settings]');
     var render = function () { Array.prototype.forEach.call(cards, card); Array.prototype.forEach.call(sets, settings); };
-    var st = load();
-    if (st.answer) { render(); return; }
-    var waitWelcome = function () {                        /* the first-run welcome screen goes first; the question comes after it */
-      var seen = false; try { seen = !!sessionStorage.getItem('phantom-welcomed'); } catch (e) { seen = true; }
-      if (document.getElementById('welcome') && !seen) { setTimeout(waitWelcome, 400); } else { ask(render); }
-    };
-    waitWelcome();
+    render();                                            /* no window of its own: the question is on the terms screen, and Settings holds the switch */
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

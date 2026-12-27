@@ -360,7 +360,7 @@ def vault_page(error='', paused=''):
 #vault-msg:empty{display:none}
 #tm-boxes{display:grid;gap:10px;margin:12px 0}.si label.tm-box{display:grid!important;grid-template-columns:22px 1fr;gap:10px;margin:0!important;padding:12px;border:1px solid rgba(255,255,255,.3);border-radius:12px;font:400 15px/1.5 system-ui,sans-serif!important;color:#fff!important;cursor:pointer}
 .si .tm-box input{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:1px 0 0!important;accent-color:#e8c14e}.tm-box a{margin-left:6px;color:#ffe81a;white-space:nowrap}
-#tm-notes p{margin:0 0 8px;font-size:13px;line-height:1.45;color:#c9c9c9}
+.si #tm-notes p{margin:0 0 8px!important;font-size:13px!important;line-height:1.45!important;color:#c9c9c9!important}
 .tm-link{display:block;margin:6px 0 12px;text-align:center;color:#ffe81a;font:400 14px system-ui,sans-serif}main:has(#lic-terms:not([hidden])) .tm-link{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
 #lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
@@ -740,11 +740,14 @@ async def vault_terms(request: Request):
     try:
         b = await request.json()
         body = {'boxes': b.get('boxes'), 'email': str(b.get('email') or '')[:200]}
+        if b.get('training'):                    # the optional box about training was ticked
+            body['training'] = str(b['training'])[:100]
     except (ValueError, AttributeError):
         return JSONResponse({'error': 'Tick all three boxes to continue.'}, status_code=400)
     status, answer = await run_in_threadpool(licence.accept_terms, device, body)
     if status == 200:
-        return JSONResponse({'ok': True})
+        shared = answer.get('training')          # the optional box was ticked: the sharing token is for this device's browser, and nothing is kept here
+        return JSONResponse({'ok': True, **({'training': shared} if isinstance(shared, dict) else {})})
     return JSONResponse({'error': answer.get('error') or 'The Felixa team cannot be reached. Try again soon.'}, status_code=status or 503)
 
 

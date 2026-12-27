@@ -24,6 +24,7 @@ class FakeMaster:
         self.reach = True
         self.calls = []
         self.use_code = 200
+        self.sharing = None
 
     def __call__(self, method, path, body=None, token=''):
         self.calls.append((method, path, body, token))
@@ -42,7 +43,7 @@ class FakeMaster:
             if not all((body.get('boxes') or {}).get(k) is True for k in ('terms', 'privacy', 'acceptable_use')):
                 return 400, {'error': 'Tick all three boxes to continue.'}
             self.status['terms'] = False
-            return 200, {'ok': True}
+            return 200, {'ok': True, **({'training': self.sharing} if body.get('training') else {})}
         if path == '/api/license/use':
             return self.use_code, {**self.status, 'allowed': self.use_code == 200}
         if path == '/api/license/wish':
@@ -87,6 +88,15 @@ class Licence(VaultCase):
         self.assertEqual(self.open(client).status_code, 200)
         self.assertIn('lic-terms', client.get('/vault/open').text)
         self.assertIn('https://master.test/legal/terms', client.get('/vault/open').text)
+
+    def test_the_optional_box_about_training_is_passed_on_and_its_token_goes_to_the_browser(self):
+        self.master.status['terms'] = True
+        self.master.sharing = {'install_id': 'INS-ABCDEF', 'token': 'k' * 43, 'version': '1'}
+        client = self.browser()
+        ticks = {'terms': True, 'privacy': True, 'acceptable_use': True}
+        r = client.post('/vault/terms', json={'boxes': ticks, 'email': 'a@example.test', 'training': 'h' * 64}, headers={'x-phantom-licence': 'T' * 30})
+        self.assertEqual(r.json(), {'ok': True, 'training': self.master.sharing})
+        self.assertIn(('POST', '/api/license/terms', {'boxes': ticks, 'email': 'a@example.test', 'training': 'h' * 64}, 'T' * 30), self.master.calls)
 
     def test_a_visit_needs_a_code_and_the_page_asks_for_one(self):
         client = self.browser()
