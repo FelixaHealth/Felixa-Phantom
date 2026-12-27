@@ -5,10 +5,35 @@
 <div class="shell"><div class="stage settings">
 <div class="set-top"><h1>Settings</h1><button data-act="spark" class="btn quiet set-welcome" type="button" data-show-welcome>Welcome screen</button>{% call info('settings') %}<p>Settings for the whole app. They apply to every environment; an environment keeps its own details in its Settings button.</p>{% endcall %}</div>
 
+<section class="panel set-card set-link" id="about" aria-labelledby="set-about">{{ title('set-about', 'layers', 'c-moss', 'About this app') }}
+<a class="set-go" href="https://www.felixahealth.com/phantom/" target="_blank" rel="noopener">Website <span aria-hidden="true">›</span></a></section>
+
+<section class="panel set-card" id="install" aria-labelledby="set-install">{{ title('set-install', 'plus', 'c-orange', 'Install app') }}
+<div class="set-ctl" data-install-row><button type="button" class="btn primary set-save" data-install-now>Install</button></div>
+{% call info('installing the app') %}<p><strong>Chrome or Edge on a computer:</strong> press <em>Install app</em> under Settings in the menu, or the install icon at the right end of the address bar.</p>
+<p><strong>Safari on a Mac:</strong> File, then Add to Dock.</p>
+<p><strong>iPhone or iPad:</strong> open it in Safari, press Share, then Add to Home Screen.</p>
+<p><strong>Android:</strong> open it in Chrome, press the three dots, then Install app.</p>
+<p>A phone can only install it from a secure address (https) or from the computer that runs it. On your home Wi-Fi, Add to Home Screen still puts the icon on the home screen.</p>{% endcall %}</section>
+
+<section class="panel set-card" id="set-decipher" aria-labelledby="set-decipher-h">{{ title('set-decipher-h', 'file', 'c-brown', 'Decipher') }}
+<div class="set-ctl"><a class="btn primary set-save" href="https://www.felixahealth.com/assets/Felixa-Decipher.dmg?v=2.2.1" download="Felixa-Decipher.dmg" data-decipher>Install</a></div>
+{% call info('Decipher') %}<p>A Mac app that reads your Messages and saves one chat as a file for Phantom. Apple Silicon Macs (M1 or newer).</p><p><a href="/decipher">Setup steps</a></p>{% endcall %}</section>
+
+{% if vault_on() %}<section class="panel set-card" id="backup" aria-labelledby="set-backup" data-backup>{{ title('set-backup', 'file', 'c-moss', 'Backup') }}
+{% call info('backups') %}<p>Your workspace, with its recordings, is kept only in this browser. Save a backup to keep it safe or move it to another device. Anyone with the file can read it.</p>{% endcall %}
+<div class="set-ctl"><button type="button" class="btn primary set-save" data-backup-get>Download</button><button type="button" class="btn quiet set-save" data-backup-put>Restore</button><input type="file" accept=".zip,.phantom" data-backup-file aria-label="Backup file" hidden></div>
+<div class="bk-ask" role="alert" data-backup-ask hidden><span>Restore this backup? It replaces everything in the workspace now.</span><button type="button" class="btn primary set-save" data-backup-yes>Restore now</button><button type="button" class="btn quiet set-save" data-backup-no>Keep mine</button></div>
+<p class="bk-msg" role="status" data-backup-msg></p></section>
+
+{% endif %}{% if contrib_master() %}<section class="panel set-card" id="sharing" aria-labelledby="set-sharing">{{ title('set-sharing', 'shield', 'c-green', 'Training') }}
+{% call info('training') %}<p>Deleting removes your shared chats from the queue. Models that were already trained cannot be un-trained.</p>{% endcall %}
+<div class="set-ctl" data-share-settings></div></section>
+{% endif %}
 <section class="panel set-card" id="organization" aria-labelledby="set-org">{{ title('set-org', 'building', 'c-moss', 'Organization') }}
 <form method="post" action="/settings/organization" class="set-ctl set-grow"><input name="org_name" value="{{ org_name() }}" maxlength="80" autocomplete="organization" placeholder="Name" aria-label="Organization name"><button class="btn primary set-save">Save</button></form></section>
 
-<section class="panel set-card" id="set-check" aria-labelledby="set-check-h">{{ title('set-check-h', 'play', 'c-orange', 'Sensitivity Level') }}
+<section class="panel set-card" id="set-check" aria-labelledby="set-check-h">{{ title('set-check-h', 'play', 'c-orange', 'Level') }}
 {% call info('the sensitivity level') %}<p>Each new environment and each new check begins with this. You can still change it on the check's own steps.</p>{% for key, label, help in sens_options %}<p><b>{{ label }}:</b> {{ help }}</p>{% endfor %}{% endcall %}
 <form method="post" action="/settings" class="set-ctl"><div class="seg" role="radiogroup" aria-label="Sensitivity Level">{% for key, label, help in sens_options %}<label><input type="radio" data-submit name="default_sensitivity" value="{{ key }}"{% if default_sensitivity == key %} checked{% endif %}><span title="{{ label }}">{{ label.split(' (')[0] }}</span></label>{% endfor %}</div><noscript><button class="btn primary">Save settings</button></noscript></form></section>
 
@@ -21,28 +46,7 @@
 {% set lv = licence_view() %}{% if lv %}<section class="panel set-card" id="licence" aria-labelledby="set-licence">{{ title('set-licence', 'shield', 'c-orange', 'Licence') }}
 <p class="set-ctl">{% if lv.org_name %}<span>{{ lv.org_name }}</span><span aria-hidden="true">·</span>{% endif %}<strong>{{ {'trial': 'Free trial', 'active': 'Active', 'locked': 'Paused', 'setup': 'Being set up'}.get(lv.state, 'Not known') }}{% if lv.until %} until {{ lv.until }}{% endif %}</strong></p></section>
 {% endif %}
-{% if contrib_master() %}<section class="panel set-card" id="sharing" aria-labelledby="set-sharing">{{ title('set-sharing', 'shield', 'c-green', 'Training') }}
-{% call info('training') %}<p>Deleting removes your shared chats from the queue. Models that were already trained cannot be un-trained.</p>{% endcall %}
-<div class="set-ctl" data-share-settings></div></section>
-{% endif %}
-<section class="panel set-card" id="install" aria-labelledby="set-install">{{ title('set-install', 'plus', 'c-orange', 'Install as an app') }}
-<div class="set-ctl"><button type="button" class="btn primary set-save" data-install-now>Install</button></div>
-{% call info('installing the app') %}<p><strong>Chrome or Edge on a computer:</strong> press <em>Install app</em> under Settings in the menu, or the install icon at the right end of the address bar.</p>
-<p><strong>Safari on a Mac:</strong> File, then Add to Dock.</p>
-<p><strong>iPhone or iPad:</strong> open it in Safari, press Share, then Add to Home Screen.</p>
-<p><strong>Android:</strong> open it in Chrome, press the three dots, then Install app.</p>
-<p>A phone can only install it from a secure address (https) or from the computer that runs it. On your home Wi-Fi, Add to Home Screen still puts the icon on the home screen.</p>{% endcall %}</section>
-
-<section class="panel set-card set-link" id="about" aria-labelledby="set-about">{{ title('set-about', 'layers', 'c-moss', 'About this app') }}
-<a class="set-go" href="https://www.felixahealth.com/phantom/" target="_blank" rel="noopener">Website <span aria-hidden="true">›</span></a></section>
-
-{% if vault_on() %}<section class="panel set-card" id="backup" aria-labelledby="set-backup" data-backup>{{ title('set-backup', 'file', 'c-moss', 'Backup') }}
-{% call info('backups') %}<p>Your workspace, with its recordings, is kept only in this browser. Save a backup to keep it safe or move it to another device. Anyone with the file can read it.</p>{% endcall %}
-<div class="set-ctl"><button type="button" class="btn primary set-save" data-backup-get>Download</button><button type="button" class="btn quiet set-save" data-backup-put>Restore</button><input type="file" accept=".zip,.phantom" data-backup-file aria-label="Backup file" hidden></div>
-<div class="bk-ask" role="alert" data-backup-ask hidden><span>Restore this backup? It replaces everything in the workspace now.</span><button type="button" class="btn primary set-save" data-backup-yes>Restore now</button><button type="button" class="btn quiet set-save" data-backup-no>Keep mine</button></div>
-<p class="bk-msg" role="status" data-backup-msg></p></section>
-
-{% endif %}<section class="danger-panel" id="danger" aria-labelledby="danger-title"><div class="danger-head"><span class="danger-ic">{{ icon('warning') }}</span><div><h2 id="danger-title">Danger zone</h2><p>Permanent. Download what you need first.</p></div></div>
+<section class="danger-panel" id="danger" aria-labelledby="danger-title"><div class="danger-head"><span class="danger-ic">{{ icon('warning') }}</span><div><h2 id="danger-title">Danger zone</h2><p>Permanent. Download what you need first.</p></div></div>
 {% if workplaces_list %}<div class="danger-row"><div class="dr-text"><h3>Delete the environments I choose</h3></div>
 <details class="delete-confirm"><summary data-act="minus" class="btn danger-outline">{{ icon('minus') }} Choose and delete…</summary>
 <form method="post" action="/settings/delete-selected"><p>Tick the ones to erase, with their messages, results and the numbers of earlier checks. The others stay.</p><ul class="pick-list">{% for w in workplaces_list %}<li><label><input type="checkbox" name="ids" value="{{ w.id }}"> {{ w.person_name }}{% if w.channel %} <small>{{ w.channel }}</small>{% endif %}</label></li>{% endfor %}</ul><p>This cannot be undone. Type <strong>delete</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" autocomplete="off" aria-label="Type delete to confirm"><button data-act="minus" class="btn danger">Delete the ticked environments</button></form></details></div>{% endif %}

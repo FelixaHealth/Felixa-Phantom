@@ -5215,7 +5215,7 @@ class InstallableApp(AppCase):
         self.assertIn('data-install', page)
         self.assertIn('Install app', page)
         settings = self.client.get('/settings').text
-        self.assertIn('Install as an app', settings)
+        self.assertIn('Install app</h2>', settings)
         self.assertIn('Add to Home Screen', settings)
         js = self.client.get('/static/app.js').text
         self.assertIn("register('/sw.js')", js)

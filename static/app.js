@@ -300,6 +300,13 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     if (!offer) { const steps = now.closest('.set-card').querySelector('.set-i'); if (steps) steps.open = true; return; }
     offer.prompt(); await offer.userChoice.catch(() => {}); offer = null;
   });
+  // Apple lets no website install itself: on an iPhone, iPad or Safari the row shows the two taps in place of a button that cannot work
+  const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const safari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|FxiOS|Firefox|Android/.test(ua);
+  if (now && !now.disabled && (ios || safari)) { const how = document.createElement('strong'); how.textContent = ios ? 'Share → Home Screen' : 'File → Add to Dock'; now.replaceWith(how); }
+  // Decipher is a Mac app: elsewhere its button says so and opens its page
+  const dcp = document.querySelector('[data-decipher]');
+  if (dcp && (ios || !/Macintosh/.test(ua))) { dcp.textContent = 'Mac only'; dcp.href = '/decipher'; dcp.removeAttribute('download'); dcp.classList.replace('primary', 'quiet'); }
   window.addEventListener('appinstalled', installed);
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; buttons.forEach((b) => { b.hidden = false; }); });
   window.addEventListener('appinstalled', () => { offer = null; buttons.forEach((b) => { b.hidden = true; }); });
