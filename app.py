@@ -740,11 +740,14 @@ async def vault_terms(request: Request):
     try:
         b = await request.json()
         body = {'boxes': b.get('boxes'), 'email': str(b.get('email') or '')[:200]}
+        if b.get('training'):                    # the optional box about training was ticked
+            body['training'] = str(b['training'])[:100]
     except (ValueError, AttributeError):
         return JSONResponse({'error': 'Tick all three boxes to continue.'}, status_code=400)
     status, answer = await run_in_threadpool(licence.accept_terms, device, body)
     if status == 200:
-        return JSONResponse({'ok': True})
+        shared = answer.get('training')          # the optional box was ticked: the sharing token is for this device's browser, and nothing is kept here
+        return JSONResponse({'ok': True, **({'training': shared} if isinstance(shared, dict) else {})})
     return JSONResponse({'error': answer.get('error') or 'The Felixa team cannot be reached. Try again soon.'}, status_code=status or 503)
 
 

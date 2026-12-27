@@ -129,23 +129,35 @@
       hideScreens(); msg.textContent = '';
       var box = document.getElementById('lic-terms'), mail = document.getElementById('tm-mail'), go = document.getElementById('tm-go');
       var list = document.getElementById('tm-boxes'), notes = document.getElementById('tm-notes');
-      var ticks = function () { return Array.prototype.slice.call(list.querySelectorAll('input')); };
+      var ticks = function () { return Array.prototype.slice.call(list.querySelectorAll('input:not([data-optional])')); };
+      /* the optional answer about training is kept where static/share.js looks for it; one "yes" given before is never undone here */
+      var kept = function () { try { return JSON.parse(localStorage.getItem('phantom.contrib') || 'null') || {}; } catch (e) { return {}; } };
+      var sharing = function () { var s = kept(); return s.answer === 'yes' && !!s.token; };
+      var keep = function (a) {
+        if (!a && sharing()) { return; }
+        try { localStorage.setItem('phantom.contrib', JSON.stringify(a ? { answer: 'yes', install_id: a.install_id, token: a.token } : { answer: 'no' })); } catch (e) { /* no storage */ }
+      };
       var ready = function () { go.disabled = !(ticks().every(function (c) { return c.checked; }) && (mail.hidden || /\S@\S+\.\S/.test(mail.value))); };
       document.getElementById('tm-intro').textContent = t.intro; list.textContent = ''; notes.textContent = '';
-      t.boxes.forEach(function (b) {
+      var addBox = function (b, name) {
         var row = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'), a = document.createElement('a');
-        row.className = 'tm-box'; c.type = 'checkbox'; c.name = b.key; c.onchange = ready;
+        row.className = 'tm-box'; c.type = 'checkbox'; c.name = name; c.onchange = ready;
         s.textContent = b.text; a.href = b.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read';
         s.appendChild(a); row.appendChild(c); row.appendChild(s); list.appendChild(row);
-      });
+        return c;
+      };
+      t.boxes.forEach(function (b) { addBox(b, b.key); });
+      var opt = null;
+      if (t.training && !sharing()) { opt = addBox(t.training, 'training'); opt.setAttribute('data-optional', ''); }
       t.notes.forEach(function (n) { var p = document.createElement('p'); p.textContent = n; notes.appendChild(p); });
       mail.hidden = !!t.email; mail.oninput = ready; ready(); box.hidden = false;
       document.getElementById('tm-back').onclick = function () { box.hidden = true; showSignIn(); };
       go.onclick = function () {
         var boxes = {}; ticks().forEach(function (c) { boxes[c.name] = c.checked; });
+        var share = opt && opt.checked ? t.training.hash : '';
         go.disabled = true; msg.textContent = '';
-        fetch('/vault/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': token() }, body: JSON.stringify({ boxes: boxes, email: mail.value.trim() }) })
-          .then(function (r) { return r.json().then(function (j) { if (!r.ok) { throw new Error(j.error || 'Something went wrong. Try again.'); } }); })
+        fetch('/vault/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': token() }, body: JSON.stringify({ boxes: boxes, email: mail.value.trim(), training: share }) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok) { throw new Error(j.error || 'Something went wrong. Try again.'); } if (opt) { keep(j.training); } }); })
           .then(function () { box.hidden = true; start(blob); })
           .catch(function (e) { msg.textContent = e.message; ready(); });
       };
