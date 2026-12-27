@@ -21,8 +21,8 @@
 {% set lv = licence_view() %}{% if lv %}<section class="panel set-card" id="licence" aria-labelledby="set-licence">{{ title('set-licence', 'shield', 'c-orange', 'Licence') }}
 <p class="set-ctl">{% if lv.org_name %}<span>{{ lv.org_name }}</span><span aria-hidden="true">·</span>{% endif %}<strong>{{ {'trial': 'Free trial', 'active': 'Active', 'locked': 'Paused', 'setup': 'Being set up'}.get(lv.state, 'Not known') }}{% if lv.until %} until {{ lv.until }}{% endif %}</strong></p></section>
 {% endif %}
-{% if contrib_master() %}<section class="panel set-card" id="sharing" aria-labelledby="set-sharing">{{ title('set-sharing', 'shield', 'c-green', 'Sharing for training') }}
-{% call info('sharing for training') %}<p>Deleting removes your shared chats from the queue. Models that were already trained cannot be un-trained.</p>{% endcall %}
+{% if contrib_master() %}<section class="panel set-card" id="sharing" aria-labelledby="set-sharing">{{ title('set-sharing', 'shield', 'c-green', 'Training') }}
+{% call info('training') %}<p>Deleting removes your shared chats from the queue. Models that were already trained cannot be un-trained.</p>{% endcall %}
 <div class="set-ctl" data-share-settings></div></section>
 {% endif %}
 <section class="panel set-card" id="install" aria-labelledby="set-install">{{ title('set-install', 'plus', 'c-orange', 'Install as an app') }}

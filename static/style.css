@@ -1314,7 +1314,7 @@ svg.hr-over{width:100%;display:block;margin:0 auto}.hr-va svg.hr-over{max-height
 
 .wl-stage{width:min(86vw,46vh,380px);height:auto;aspect-ratio:1/.851}.wl-logo{width:100%}
 
-/* Sharing for training */
+/* Training */
 .share-card{padding:16px;margin:12px 0}.share-card h2{margin:0 0 6px;font-size:18px}.share-card p{margin:0 0 10px}
 .share-rights{display:flex;gap:8px;align-items:center;margin:8px 0}.share-msg{min-height:1.2em;color:var(--muted,#555);font-size:14px}
 .share-dialog{border:0;border-radius:18px;padding:0;max-width:min(520px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.4)}.share-dialog::backdrop{background:rgba(0,0,0,.55)}
