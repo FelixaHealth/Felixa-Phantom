@@ -764,7 +764,6 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => {
   if (chat) { if (places.length) chat.parentElement.hidden = true; else places.push(chat); }
   if (link) { if (places.length) { link.hidden = true; if (link.nextElementSibling) link.nextElementSibling.hidden = true; } else places.push(link); }
   if (!places.length) return;
-  document.querySelectorAll('.sx-org .side-link.sub').forEach((a) => { if (a.textContent.trim() === name) a.hidden = true; });
 })();
 /* Phones: a dropdown opens a floating menu over the page, so each one on New analysis shows as one row of buttons instead.
    The select stays in the page, hidden, and keeps the value: a tap sets it and fires the same events as picking from the menu. */
@@ -865,4 +864,34 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
     if (on) name.focus();
   });
   name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); name.blur(); } });
+})();
+
+/* sensitivity: a slider with one colour per level; the words under it stay as the choice itself */
+(() => {
+  const ORDER = ['high', 'medium', 'low'];
+  document.querySelectorAll('.au-lvs, .su-levels').forEach(box => {
+    const radios = [...box.querySelectorAll('input[type=radio]')], by = v => radios.find(r => r.value === v);
+    const r = document.createElement('input'); r.type = 'range'; r.className = 'lv-range'; r.min = '0'; r.max = '2'; r.step = '1'; r.setAttribute('aria-label', 'Sensitivity, from Strict to Relaxed');
+    const sync = () => { const on = radios.find(x => x.checked), v = on ? on.value : 'medium'; r.value = String(ORDER.indexOf(v)); r.dataset.lv = box.dataset.lv = v; };
+    r.addEventListener('input', e => { e.stopPropagation(); const t = by(ORDER[+r.value]); if (t) { t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); } sync(); });
+    r.addEventListener('change', e => e.stopPropagation());
+    box.before(r); (box.closest('form') || box).addEventListener('change', () => setTimeout(sync, 0)); sync();
+  });
+})();
+
+/* phones: a slim strip of the side bar stays open until someone hides it */
+(() => {
+  const sb=document.getElementById('side'); if(!sb) return;
+  const PIN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
+  const X='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const off=()=>{ try{ return localStorage.getItem('rail')==='off'; }catch(e){ return false; } };
+  const set=on=>{ try{ localStorage.setItem('rail',on?'on':'off'); }catch(e){} document.documentElement.classList.toggle('rail',on); };
+  const rail=document.createElement('nav'); rail.id='rail'; rail.setAttribute('aria-label','Side bar');
+  const btn=(label,html,fn)=>{ const b=document.createElement('button'); b.type='button'; b.title=label; b.setAttribute('aria-label',label); b.innerHTML=html; b.addEventListener('click',fn); rail.append(b); return b; };
+  sb.querySelectorAll('.side-nav>.sx-g>a.sx-gl, .side-nav>a.side-link').forEach(a=>{ const ic=a.querySelector('svg,img'), label=a.textContent.trim();
+    const b=btn(label,ic?ic.outerHTML.replace(/ id="[^"]*"/g,''):label[0],()=>{ location.href=a.href; }); if(a.parentElement.classList.contains('on')||a.classList.contains('on')) b.classList.add('on'); });
+  const x=btn('Hide the side bar',X,()=>set(false)); x.className='x';
+  const pin=document.createElement('button'); pin.type='button'; pin.className='side-pin'; pin.title='Keep the side bar open'; pin.setAttribute('aria-label',pin.title); pin.innerHTML=PIN;
+  pin.addEventListener('click',()=>{ set(true); const f=sb.querySelector('.side-fold'); if(f) f.click(); });
+  sb.prepend(pin); document.body.append(rail); document.documentElement.classList.toggle('rail',!off());
 })();

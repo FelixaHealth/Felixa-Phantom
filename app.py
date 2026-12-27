@@ -1554,12 +1554,18 @@ async def setup_save(aid, n, form) -> str:
             wrong.append('Say why before choosing Relaxed.')
         elif level in workplace.LEVELS:
             store.update_analysis(aid, vibe_sensitivity=level, **({'sens_reason': reason} if level == 'low' else {}))
+        age, chosen = str(form.get('age_group', '')), [f for f in form.getlist('frame') if f in envsetup.FRAME_NAMES]      # the audience sits on this step too
+        if age in {x[0] for x in workplace.AGES} and age != a['age_group']:
+            store.update_analysis(aid, age_group=age)
+            envsetup.save_setup(aid, age_other='')
+        if chosen and set(chosen) != set(envsetup.frames(a)):
+            save_frames(aid, chosen, envsetup.setup(a).get('frame_other') if 'other' in chosen else None)
     elif n == 8:
         wrong += save_research(aid, form)
         if form.get('go') == 'research':
             wrong += await run_research(aid, form)
     follow = store.get_analysis(aid)
-    if follow and n == 3:
+    if follow and (n == 3 or (n == 7 and str(form.get('level', '')) == (a['vibe_sensitivity'] or 'medium'))):      # an untouched level follows a new audience
         follow_audience(aid, a)
     return wrong[0] if wrong else ''
 
@@ -1682,6 +1688,8 @@ async def setup_post(request: Request, aid: AnalysisId, n: int):
         return redirect(f'/analysis/{aid}/setup/{max(1, n - 1)}')
     if wrong:
         return redirect(here, wrong)
+    if go.startswith('goto:') and go[5:].isdigit() and 1 <= int(go[5:]) <= len(SETUP9):      # a step picked in the row of steps: what was changed here is saved first
+        return redirect(f'/analysis/{aid}/setup/{go[5:]}')
     if go != 'next':
         return redirect(here)
     if n < len(SETUP9):
@@ -2828,6 +2836,7 @@ def analytics_page(request: Request, aid: AnalysisId):
     ctx['ran_before'] = bool(store.latest_vibe(aid) or analysis.metrics_for(aid))      # a check was already made with these choices: every light starts green
     ctx['audience'] = audience_of(ctx['a'], ctx['ran_before'])
     ctx['sensitivity'] = ctx['audience']['level']
+    ctx['mine'], ctx['written'] = envsetup.policies(ctx['a'])['items'], envsetup.setup(ctx['a'])      # step 3 shows the policies and the written rules
     return render(request, 'analytics.html', **ctx)
 
 

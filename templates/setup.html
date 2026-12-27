@@ -7,6 +7,7 @@
 <div class="pl-top"><h1>{{ title }}</h1>{% call info('this step') %}<p>{{ about }}</p>{% endcall %}<span class="su-n" aria-label="Step {{ n }} of {{ last }}">{{ n }}/{{ last }}</span></div>
 <form method="post" class="su-form" enctype="multipart/form-data">
 <button class="su-default" name="go" value="next" tabindex="-1" aria-hidden="true"></button>
+<nav class="su-steps" aria-label="Steps">{% for ic, l in [('pencil','Name'),('link','Connect'),('users','Age'),('building-2','Place'),('shield-check','Policies'),('globe','Language'),('scale','Level'),('file-text','Research'),('check','Check')] %}<button name="go" value="goto:{{ loop.index }}" formnovalidate{% if loop.index == n %} class="on" aria-current="step"{% endif %}>{{ lu(ic, 18) }}<span>{{ l }}</span></button>{% endfor %}</nav>
 {% if n == 1 %}
 <div class="su-row"><input name="workplace_name" value="{{ a.person_name or '' }}" required minlength="2" maxlength="200" placeholder="Name, for example: Night Owls Guild" aria-label="Name of the environment" autofocus></div>
 <fieldset class="su-row"><legend>Start from</legend>{% for k, l, f in presets %}<label class="pl-chip"><input type="radio" name="preset" value="{{ k }}"{% if s.preset == k %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}</fieldset>
@@ -49,7 +50,10 @@
 <fieldset class="su-row"><legend class="sr-only">Languages</legend>{% for l in v.all_languages %}<label class="pl-chip"><input type="checkbox" name="language" value="{{ l }}"{% if l in v.languages %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}
 <label class="su-wide su-only su-only-Other"><input name="lang_other" value="{{ v.lang_other }}" maxlength="120" placeholder="Other: say which" aria-label="Other language"></label></fieldset>
 {% elif n == 7 %}
-<fieldset class="su-row"><legend class="sr-only">Sensitivity</legend>{% for k, l in v.levels %}<label class="pl-chip"><input type="radio" name="level" value="{{ k }}" required{% if v.level == k %} checked{% endif %}><span>{{ l }}{% if k == recommended %} (recommended){% endif %}</span></label>{% endfor %}
+{% set short = {'games':'Games','tech':'Tech','learn':'Learning','talk':'Talk','sec':'Security'} %}<span class="au-lab">Audience</span>
+<fieldset class="su-row su-ages"><legend class="sr-only">Age group</legend>{% for k, l, add, why in ages %}<label class="pl-chip" title="{{ why }}"><input type="radio" name="age_group" value="{{ k }}"{% if age == k %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}</fieldset>
+<fieldset class="su-row su-frames"><legend class="sr-only">Frame</legend>{% for k, l in v.all_frames %}<label class="pl-chip"><input type="checkbox" name="frame" value="{{ k }}"{% if k in v.frames %} checked{% endif %}><span>{{ short.get(k, l) }}</span></label>{% endfor %}</fieldset>
+<fieldset class="su-row su-levels"><legend class="sr-only">Sensitivity</legend>{% for k, l in v.levels %}<label class="pl-chip"><input type="radio" name="level" value="{{ k }}" required{% if v.level == k %} checked{% endif %}><span>{{ l }}{% if k == recommended %} ★{% endif %}</span></label>{% endfor %}
 <label class="su-wide su-only su-only-low"><input name="reason" value="{{ v.reason }}" maxlength="300" placeholder="Reason for Relaxed (required)" aria-label="Reason for Relaxed (required)"></label></fieldset>
 {% elif n == 8 %}
 {% if engine[3] %}<div class="su-line"><span class="es-val">{{ engine[3] }}</span></div>{% elif drafts %}

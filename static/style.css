@@ -3780,3 +3780,83 @@ li:has(.sw-rm:not([hidden]))>.sw-cue{visibility:hidden}
  body .stage .an-flow .sp>form.sp-add label.sp-dz{width:max-content!important;min-width:0!important;padding:0!important;margin:0!important}
  body .stage .an-flow .sp>form.sp-add .sp-choose{display:flex!important;align-items:center;justify-content:center;width:max-content!important}
 }
+
+/* Policies step: the policies, the audience and the level in one look */
+.au-pol{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.au-p{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:34px;padding:0 12px;border:1px solid #d9cdb4;border-radius:9px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;box-sizing:border-box}
+.au-p.add{background:#dc9114;border-color:#dc9114;color:#2a1d03}
+.au-lab{display:block;margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#76561a}
+.su-ages,.su-frames{display:grid!important;gap:6px;overflow:visible!important}
+.su-ages{grid-template-columns:repeat(4,minmax(0,1fr))}.su-frames{grid-template-columns:repeat(3,minmax(0,1fr))}
+.su-ages .pl-chip span,.su-frames .pl-chip span{width:100%;justify-content:center;padding:0 3px;white-space:nowrap;border-radius:9px}
+input[type=range].lv-range{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:4px 0 0;padding:0;border:0;background:transparent;cursor:pointer;box-shadow:none}
+input[type=range].lv-range::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#9c3a22,#dc9114 50%,#2f7d55)}
+input[type=range].lv-range::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#9c3a22,#dc9114 50%,#2f7d55)}
+input[type=range].lv-range::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;border:4px solid #dc9114;background:#fffdf8;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+input[type=range].lv-range[data-lv=high]::-webkit-slider-thumb{border-color:#9c3a22}
+input[type=range].lv-range[data-lv=low]::-webkit-slider-thumb{border-color:#2f7d55}
+.stage .au .au-lvs,.su .su-levels{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;overflow:visible!important}
+.stage .au .au-lvs .au-lv span,.su .su-levels .pl-chip span{width:100%;height:28px;min-height:28px;border:0!important;background:transparent!important;color:var(--ink)!important;justify-content:center;font-size:13px}
+.stage .au .au-lvs>:first-child span,.su .su-levels>.pl-chip:first-of-type span{justify-content:flex-start}
+.stage .au .au-lvs>:last-child span,.su .su-levels>.pl-chip:last-of-type span{justify-content:flex-end}
+.stage .au .au-lvs input:checked+span,.su .su-levels input:checked+span{font-weight:800!important;font-size:14.5px;color:#a86400!important}
+.stage .au .au-lvs[data-lv=high] input:checked+span,.su .su-levels[data-lv=high] input:checked+span{color:#9c3a22!important}
+.stage .au .au-lvs[data-lv=low] input:checked+span,.su .su-levels[data-lv=low] input:checked+span{color:#2f7d55!important}
+.su .su-levels>.su-wide{grid-column:1/-1}
+/* set-up steps on a phone: every step named, five to a row */
+@media screen and (max-width:860px){.rail-steps ol{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible}
+.rail-steps .rail-title{display:none}
+.rail-steps ol li{min-width:0}.rail-steps ol .rail-item{display:flex;flex-direction:column;gap:2px;padding:5px 0;border-radius:11px;border:1px solid var(--line2);font-size:10.5px;font-weight:700;line-height:1.15;white-space:normal;text-align:center;min-height:52px;justify-content:center;box-sizing:border-box}
+.rail-steps ol .rail-item b{width:24px;height:24px;font-size:12px}
+.rail-steps ol .rail-item span{display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail-steps ol .rail-item.on{background:#f6c453;border-color:#c98008;color:#2a1d03}}
+.su-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 8px;padding:6px;border-radius:14px;background:#f3e9ca;border:1px solid #dcc786}
+.su-steps button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:48px;min-height:0;padding:0;border:1px solid #d7ccb4;border-radius:11px;background:#fffdf8;color:#1f2a1d;font:700 10.5px/1 inherit;font-family:inherit;cursor:pointer}
+.su-steps button.on{background:#f6c453;border-color:#c98008;color:#2a1d03;box-shadow:0 3px 10px rgba(201,128,8,.4)}
+@media screen and (min-width:861px){.su-steps{grid-template-columns:repeat(9,minmax(0,1fr))}}
+html body .stage .au .au-row .pick[aria-label="Type of environment"]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible!important;flex:1 1 100%!important;width:100%!important}
+html body .stage .au .au-row .pick[aria-label="Type of environment"] button{width:100%!important;padding:0 3px!important;min-width:0}
+html body .stage .au .au-row:first-child{flex-wrap:wrap!important}
+
+html body .su .su-steps button{font-size:10.5px!important;line-height:1!important;white-space:nowrap;text-transform:none;letter-spacing:0}
+html body .stage .au{position:relative}
+html body .stage .au .au-row :is(.au-tbl,.au-i){position:absolute;margin:0!important}
+html body .stage .au .au-row .au-tbl{top:-30px;right:34px;width:32px!important;height:26px!important;min-height:26px!important;padding:0!important}
+html body .stage .au .au-row .au-i{top:-27px;right:2px}
+
+/* raised buttons: a lit top, a solid lower edge and a soft shadow; a press pushes it down */
+@media screen{html:not([data-theme=dark]) body :is(button,a.btn,a.cm-tb,a.orx-btn,a.orx-db,a.au-p,a.pl-b,a.su-b,summary.cm-tb,summary.pl-b,.pl-chip span):not(.au-i *,.cm-row,.sw-cue,[class*=wl-],#wl-start):not(.au-lvs *,.su-levels *,.sidebar *,#welcome *,#rail *){box-shadow:inset 0 11px 10px -9px rgba(255,255,255,.75),inset 0 -9px 10px -9px rgba(90,60,0,.3),0 3px 0 rgba(120,95,30,.38),0 6px 11px -3px rgba(60,50,10,.28)!important;transition:transform .08s,box-shadow .08s}
+html:not([data-theme=dark]) body :is(button,a.btn,a.cm-tb,a.orx-btn,a.orx-db,a.au-p,a.pl-b,a.su-b):not(.sw-cue,[class*=wl-],#wl-start,:disabled):not(.sidebar *,#welcome *,#rail *):active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 0 rgba(120,95,30,.38)!important}}
+/* analysis steps: a short word on each, no numbers */
+html body .stage .an-flow .an-fts{display:flex!important;flex-wrap:nowrap!important}
+html body .stage .an-flow .an-fts .an-ft{flex:1 1 0!important;width:auto!important;min-width:0;justify-content:center;padding:0 4px!important}
+html body .stage .an-flow .an-fts .an-ft :is(.an-fn,.an-fs){display:none!important}
+html body .stage .an-flow .an-fts .an-ft .an-ftt{display:block!important;position:static!important;width:auto!important;height:auto!important;clip-path:none!important;flex:0 1 auto;font-size:13px}
+html body .stage .an-flow .an-fts .an-ft .an-ftt .an-full:has(+.an-short){display:none!important}
+html body .stage .an-flow .an-fts .an-ft .an-short{display:inline!important}
+html body .stage .an-flow .an-fts .an-ft .an-ftt{margin:0 auto;text-align:center}
+/* the environment is chosen in the side menu, so the top bar has no second picker */
+html body .appbar .wp-pick{display:none!important}
+
+/* the slim strip of the side bar */
+#rail{display:none}
+@media screen and (max-width:700px){
+html.rail body{padding-left:48px!important}
+html.rail #rail{display:flex;position:fixed;left:0;top:0;bottom:0;width:48px;z-index:40;flex-direction:column;align-items:center;gap:4px;padding:8px 0;background:#242e22;box-sizing:border-box;overflow-y:auto}
+html body #rail button{flex:none;width:40px!important;height:40px!important;min-height:40px!important;min-width:0!important;margin:0!important;padding:0!important;display:grid;place-items:center;border:0!important;border-radius:11px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;color:#efc884!important;cursor:pointer}
+html body #rail button:active,html body #rail button.on{background:rgba(255,255,255,.12)!important}
+html body #rail button :is(svg,img){width:22px;height:22px;object-fit:contain}
+html body #rail button.x{margin-top:auto!important;color:#b9bcae!important}
+}
+.side-pin{position:absolute;left:10px;top:10px;z-index:4;width:34px;height:34px;display:grid;place-items:center;padding:0;border-radius:10px;border:1px solid var(--sx-line);background:var(--sx-hover);color:var(--sx-muted);cursor:pointer}
+@media screen and (min-width:701px){.side-pin{display:none}}
+@media screen and (max-width:700px){html body .sidebar{width:min(236px,72vw)!important}
+html.rail body .an-nav{left:52px!important}}
+@media screen and (max-width:700px){html.rail body{padding-left:44px!important}html.rail #rail{width:44px}html body #rail button{width:36px!important}html.rail body .an-nav{left:48px!important}
+html.rail .stage.orx .cm-list summary.cm-row .cm-name{font-size:14px}}
+
+/* one top row: every control the same size, height, shape and lift */
+@media screen and (max-width:700px){html:not([data-theme=dark]) body .appbar :is(.menu-btn,.top-mode,a.top-mic){width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;padding:0!important;border-radius:12px!important;border:1px solid #d7ccb4!important;background:#fffdf8!important;box-shadow:inset 0 11px 10px -9px rgba(255,255,255,.75),inset 0 -9px 10px -9px rgba(90,60,0,.3),0 3px 0 rgba(150,105,30,.38),0 6px 11px -3px rgba(80,55,10,.28)!important;box-sizing:border-box}
+html[data-theme=dark] body .appbar :is(.menu-btn,.top-mode,a.top-mic){width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;border-radius:12px!important}
+body .appbar a.top-mic{display:grid;place-items:center;position:relative}}
+@media screen and (max-width:700px){html body .appbar{padding-top:18px!important}}
