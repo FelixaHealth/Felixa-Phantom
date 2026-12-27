@@ -169,7 +169,7 @@ def used(a) -> dict | None:
     if rec.get('research'):
         rows.append(('Research', f'{len(rec["research"])} kept row{"" if len(rec["research"]) == 1 else "s"}{ai_only}'))
     on = [p['id'] for p in rec['policies']['items'] if p['enabled']]
-    rows.append(('Policies', ', '.join(['HR-SAFETY', *on]) + f' ({envsetup.version(rec["policies"])})'))
+    rows.append(('Policies', ', '.join(['HR-SAFETY', *on])))
     notes = []
     other = [x for x in rec.get('languages') or [] if x != 'English']
     if other:
