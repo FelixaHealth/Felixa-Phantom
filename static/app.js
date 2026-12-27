@@ -1,3 +1,10 @@
+/* phones: the frame stays put and only its inside scrolls; the old window scroll calls follow the frame */
+(()=>{ const f=document.querySelector('body>.main-col'); if(!f||!window.matchMedia||!matchMedia('(max-width:640px)').matches) return;
+  const to=window.scrollTo.bind(window);
+  window.scrollTo=(a,b)=>{ if(typeof a==='object') f.scrollTo(a); else f.scrollTo(a,b); to(0,0); };
+  try{ Object.defineProperty(window,'scrollY',{configurable:true,get:()=>f.scrollTop}); Object.defineProperty(window,'pageYOffset',{configurable:true,get:()=>f.scrollTop}); }catch(e){}
+  f.addEventListener('scroll',()=>window.dispatchEvent(new Event('scroll')),{passive:true});
+})();
 (() => {
   const root = document.documentElement;
   const toggle = document.getElementById('theme-toggle');
