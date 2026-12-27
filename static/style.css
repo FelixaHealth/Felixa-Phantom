@@ -4002,6 +4002,29 @@ html.rail body #rail button.on::before{content:"";position:absolute;left:-3px;to
 .hc-d .og-d{white-space:nowrap}
 @media(max-width:640px){.hc li{grid-template-columns:minmax(0,5.6rem) minmax(0,1fr) 1.7rem 3.9rem;gap:6px}.hc-n{font-size:13px}.hc-v{font-size:15px}.hc-d .og-d{font-size:11.5px;padding:2px 4px;gap:2px}.hc-d .og-d svg{width:11px;height:11px}.hc-key{font-size:12px}}
 @media screen{:root[data-theme=dark] .hc-t{background:#38382a}}
+
+/* Settings: one thing, one row, on a phone too */
+.stage.settings .set-card{gap:4px 8px;padding:6px 10px}
+.stage.settings .set-card h2{font-size:15px;white-space:nowrap}
+.stage.settings .set-card>.set-ctl{gap:5px;min-width:0}
+.stage.settings .set-ctl .set-save{display:inline-flex;align-items:center;gap:4px;min-height:32px;height:32px;padding:0 10px;white-space:nowrap}
+.stage.settings .set-ctl>strong{font-size:13px;white-space:nowrap}
+.stage.settings .set-ctl a.set-save{text-decoration:none}
+@media(max-width:480px){.stage.settings .set-ic{width:26px;height:26px}.stage.settings .seg span{padding:3px 7px;font-size:12px}}
+@media(max-width:600px){
+  .page:has(.stage.settings):not(#_),.shell:has(>.stage.settings):not(#_){padding-left:6px!important;padding-right:6px!important}
+  .stage.settings:not(#_){gap:6px;padding-left:0;padding-right:0}
+  .stage.settings>.set-card:not(#_){margin:0!important;padding:6px 8px!important;gap:4px 6px;flex-wrap:nowrap}
+  .stage.settings>.set-card#backup:not(#_){flex-wrap:wrap}
+  .stage.settings>.set-card h2:not(#_){font-size:14px!important;margin:0}
+  .stage.settings>.set-card>.set-ic:not(#_){width:24px;height:24px}
+  .stage.settings>.set-card>.set-ctl:not(#_){flex:0 1 auto;margin-left:auto;flex-wrap:nowrap}
+  .stage.settings>.set-card>.set-ctl.set-grow:not(#_){flex:1 1 0}
+  .stage.settings>.set-card>.set-i:not(#_){margin:0;order:3}
+  .stage.settings .set-ctl .set-save:not(#_){padding:0 8px!important;font-size:12px!important}
+  .stage.settings .seg span{padding:3px 6px;font-size:12px}
+  .stage.settings [data-install-row] strong{font-size:12px}
+}
 /* Parent ID on a confirmed match and in the records list */
 .pid{font-variant-numeric:tabular-nums;letter-spacing:.02em}.pm-list li>.pid,.pl-found small .pid{display:block;color:var(--accent);font-size:12px;font-weight:650}.pm-list li{flex-wrap:wrap}.pm-list li>.pid{flex:0 0 100%;white-space:nowrap}
 .pl-records{margin-top:8px}.pl-records .pl-id{font-size:13.5px}

@@ -86,27 +86,25 @@
     host.appendChild(go); host.appendChild(out);
   }
 
-  /* settings */
+  /* settings: one row. The status and its buttons; the numbers sit behind the card's "i" */
   function settings(host) {
+    var more = host.parentNode.querySelector('.set-i > div'), facts = null;
+    if (more) { facts = el('div', ''); more.appendChild(facts); }
     function draw() {
-      var st = load(); clear(host);
-      var line = function (k, v) { var p = el('p', 'share-line'); p.appendChild(el('span', '', k + ': ')); p.appendChild(el('strong', '', v)); host.appendChild(p); };
-      line('Status', agreed(st) ? 'Agreed' : 'Not agreed');
-      if (agreed(st)) {
-        line('Install', st.install_id || '');
-        var shared = el('strong', '', '…'); var p = el('p', 'share-line'); p.appendChild(el('span', '', 'Chats shared: ')); p.appendChild(shared); host.appendChild(p);
-        api('GET', '/api/contribute/status', null, st.token).then(function (r) { if (r.status === 200) { shared.textContent = String(r.json.shared_chats); } else if (r.status === 401) { save({ answer: 'no' }); draw(); } }).catch(function () { shared.textContent = '?'; });
+      var st = load(); clear(host); if (facts) { clear(facts); }
+      host.appendChild(el('strong', '', agreed(st) ? 'Agreed' : 'Not agreed'));
+      if (agreed(st) && facts) {
+        facts.appendChild(el('p', '', 'Install: ' + (st.install_id || '')));
+        var shared = el('p', '', 'Chats shared: …'); facts.appendChild(shared);
+        api('GET', '/api/contribute/status', null, st.token).then(function (r) { if (r.status === 200) { shared.textContent = 'Chats shared: ' + r.json.shared_chats; } else if (r.status === 401) { save({ answer: 'no' }); draw(); } }).catch(function () { shared.textContent = 'Chats shared: ?'; });
       }
-      var row = el('p', 'share-row');
-      row.appendChild(button(agreed(st) ? 'Change my answer' : 'Agree to share', 'btn quiet', agreed(st) ? 'pencil' : 'check', function () { ask(draw); }));
+      host.appendChild(button(agreed(st) ? 'Change' : 'Agree', 'btn quiet set-save', agreed(st) ? 'pencil' : 'check', function () { ask(draw); }));
       if (agreed(st)) {
-        row.appendChild(button('Stop sharing and delete what I shared', 'btn quiet', 'minus', function () {
+        host.appendChild(button('Stop', 'btn quiet set-save', 'minus', function () {
           if (!window.confirm('Stop sharing and delete the chats you shared? Models that were already trained cannot be un-trained.')) { return; }
           api('POST', '/api/contribute/revoke', {}, st.token).then(function () { save({ answer: 'no' }); draw(); }).catch(function () { window.alert('The Felixa team could not be reached. Try again.'); });
         }));
       }
-      host.appendChild(row);
-      host.appendChild(el('p', 'small-note', 'Deleting removes your shared chats from the queue. Models that were already trained cannot be un-trained.'));
     }
     draw();
   }
