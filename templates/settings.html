@@ -36,7 +36,13 @@
 <section class="panel set-card set-link" id="about" aria-labelledby="set-about">{{ title('set-about', 'layers', 'c-moss', 'About this app') }}
 <a class="set-go" href="https://www.felixahealth.com/phantom/" target="_blank" rel="noopener">Website <span aria-hidden="true">›</span></a></section>
 
-<section class="danger-panel" id="danger" aria-labelledby="danger-title"><div class="danger-head"><span class="danger-ic">{{ icon('warning') }}</span><div><h2 id="danger-title">Danger zone</h2><p>Permanent. Download what you need first.</p></div></div>
+{% if vault_on() %}<section class="panel set-card" id="backup" aria-labelledby="set-backup" data-backup>{{ title('set-backup', 'file', 'c-moss', 'Backup') }}
+{% call info('backups') %}<p>Your workspace, with its recordings, is kept only in this browser. Save a backup to keep it safe or move it to another device. Anyone with the file can read it.</p>{% endcall %}
+<div class="set-ctl"><button type="button" class="btn primary set-save" data-backup-get>Download</button><button type="button" class="btn quiet set-save" data-backup-put>Restore</button><input type="file" accept=".zip,.phantom" data-backup-file aria-label="Backup file" hidden></div>
+<div class="bk-ask" role="alert" data-backup-ask hidden><span>Restore this backup? It replaces everything in the workspace now.</span><button type="button" class="btn primary set-save" data-backup-yes>Restore now</button><button type="button" class="btn quiet set-save" data-backup-no>Keep mine</button></div>
+<p class="bk-msg" role="status" data-backup-msg></p></section>
+
+{% endif %}<section class="danger-panel" id="danger" aria-labelledby="danger-title"><div class="danger-head"><span class="danger-ic">{{ icon('warning') }}</span><div><h2 id="danger-title">Danger zone</h2><p>Permanent. Download what you need first.</p></div></div>
 {% if workplaces_list %}<div class="danger-row"><div class="dr-text"><h3>Delete the environments I choose</h3></div>
 <details class="delete-confirm"><summary data-act="minus" class="btn danger-outline">{{ icon('minus') }} Choose and delete…</summary>
 <form method="post" action="/settings/delete-selected"><p>Tick the ones to erase, with their messages, results and the numbers of earlier checks. The others stay.</p><ul class="pick-list">{% for w in workplaces_list %}<li><label><input type="checkbox" name="ids" value="{{ w.id }}"> {{ w.person_name }}{% if w.channel %} <small>{{ w.channel }}</small>{% endif %}</label></li>{% endfor %}</ul><p>This cannot be undone. Type <strong>delete</strong> to confirm.</p><input class="confirm-box" type="text" name="confirm" autocomplete="off" aria-label="Type delete to confirm"><button data-act="minus" class="btn danger">Delete the ticked environments</button></form></details></div>{% endif %}

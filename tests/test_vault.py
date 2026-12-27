@@ -95,6 +95,16 @@ class Vault(VaultCase):
         again = self.visit(blob)                                   # a later visit: the device sends its copy back
         self.assertIn('Keep Me Guild', again.get('/settings').text)
 
+    def test_settings_offers_a_backup_and_the_downloaded_file_restores(self):
+        a = self.visit()
+        self.named(a, 'Backup Guild')
+        page = a.get('/settings').text
+        for part in ('id="backup"', 'data-backup-get', 'data-backup-put', 'data-backup-file', '/settings#backup'):
+            self.assertIn(part, page)
+        r = a.get('/vault/export?download=1')
+        self.assertIn('attachment', r.headers['content-disposition'])
+        self.assertIn('Backup Guild', self.visit(r.content).get('/settings').text)
+
     def test_closing_deletes_the_server_copy(self):
         a = self.visit()
         folder = next(iter(self.vault._VISITS.values())).folder if self.vault.count() == 1 else None

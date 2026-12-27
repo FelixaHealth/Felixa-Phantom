@@ -486,6 +486,44 @@
   setInterval(sync, 15000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { sync(); } });
   window.addEventListener('pagehide', sync);
+  /* Settings, Backup: the workspace as one file in the person's own hands, and back again */
+  var backup = document.querySelector('[data-backup]');
+  if (backup) {
+    var part = function (n) { return backup.querySelector('[data-backup-' + n + ']'); };
+    var say = function (t) { part('msg').textContent = t || ''; };
+    var chosen = null;
+    var download = function (again) {
+      return fetch('/vault/export?download=1', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+        if (r.status === 401 && !again) { return reopen().then(function (ok) { if (!ok) { throw new Error('closed'); } return download(true); }); }
+        if (!r.ok) { throw new Error('refused'); }
+        return r.blob().then(function (b) {
+          var a = document.createElement('a'), url = URL.createObjectURL(b);
+          a.href = url; a.download = 'phantom-backup-' + new Date().toISOString().slice(0, 10) + '.zip';
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+          say('Backup saved to your downloads.');
+        });
+      });
+    };
+    var restore = function (file) {
+      if (busy) { setTimeout(function () { restore(file); }, 300); return; }
+      busy = true;                                     /* no copy of the old workspace may land on top of the restored one */
+      say('Restoring ...');
+      var headers = {}, licence = ''; try { licence = localStorage.getItem('phantom.licence') || ''; } catch (e) { /* no storage */ }
+      if (licence) { headers['X-Phantom-Licence'] = licence; }
+      var back = function (why) { return reopen().then(function () { busy = false; say(why); }); };          /* the file was refused: this device's own copy is opened again */
+      fetch('/vault/open', { method: 'POST', body: file, credentials: 'same-origin', headers: headers })
+        .then(function (r) {
+          if (r.ok) { return put('workspace', file).then(function () { location.reload(); }); }
+          return r.json().then(function (j) { return back(r.status === 400 || r.status === 413 ? j.error : 'The backup could not be restored. Try again.'); });
+        })
+        .catch(function () { return back('The backup could not be restored. Try again.'); });
+    };
+    part('get').addEventListener('click', function () { say('Preparing the backup ...'); download(false).catch(function () { say('The backup could not be made. Reload the page and try again.'); }); });
+    part('put').addEventListener('click', function () { part('file').click(); });
+    part('file').addEventListener('change', function () { chosen = this.files[0] || null; this.value = ''; if (chosen) { say(''); part('ask').hidden = false; } });
+    part('yes').addEventListener('click', function () { part('ask').hidden = true; if (chosen) { restore(chosen); } });
+    part('no').addEventListener('click', function () { part('ask').hidden = true; chosen = null; });
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-vault-close]');
     if (!b) { return; }
