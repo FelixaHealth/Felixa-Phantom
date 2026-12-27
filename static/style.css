@@ -3886,3 +3886,9 @@ html body .su .su-ages,html body .au-row>.pick:first-of-type{border:2px solid #c
 html body .au-row>.pick:first-of-type{flex:1 0 100%;width:100%;grid-column:1/-1}
 @media screen{:root[data-theme="dark"] .su .su-ages,:root[data-theme="dark"] .au-row>.pick:first-of-type{background:#33290c!important}}
 html body .au-chips .pl-chip span{white-space:normal;text-align:center;line-height:1.15;min-height:34px;display:flex;align-items:center;justify-content:center}
+
+/* phones: the assistant sits in the side strip, and the pin leaves the logo alone */
+@media screen and (max-width:700px){
+html.rail body a.help-fab.ask-fab{left:4px!important;right:auto!important;top:auto!important;bottom:52px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;transform:none!important;z-index:41!important}
+html body .sidebar .side-pin{left:auto;right:52px}
+}
