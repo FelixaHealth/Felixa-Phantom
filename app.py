@@ -1746,6 +1746,9 @@ async def policies_post(request: Request, aid: AnalysisId):
     form = await request.form()
     do, code = str(form.get('do', '')), str(form.get('id', ''))[:40]
     here = f'/analysis/{aid}/policies'
+    if do == 'forget':
+        store.forget_person(code)
+        return redirect(here, f'Records of {code} deleted.')
     if do == 'toggle':
         envsetup.toggle_policy(aid, code)
         return redirect(here)

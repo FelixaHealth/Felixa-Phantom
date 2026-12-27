@@ -2,11 +2,13 @@
 
 What each setting does to an analysis is written in `runsettings`. Policies are matched against findings the app has, on this computer, and every match is a
 candidate until a person confirms or dismisses it."""
+import datetime
 import hashlib
 import json
 import re
 
 import high_risk
+import parentid
 import safety_module
 import store
 import taunts
@@ -169,6 +171,30 @@ def set_verdict(aid, key, verdict):
     if verdict in ('confirmed', 'dismissed'):
         data[key] = verdict
     store.update_analysis(aid, verdicts_json=json.dumps(data))
+    _keep_record(aid, key, verdict == 'confirmed')
+
+
+def _keep_record(aid, key, confirmed):
+    """A confirmed match keeps a record under the writer's Parent ID; taking the answer back, or dismissing it, removes it."""
+    view = policy_view(aid)
+    item = next((x for x in view['builtin'] + [f for r in view['rows'] for f in r['found']] if x['key'] == key), None)
+    if not item or not item.get('person'):
+        return
+    ref = parentid.record_ref(item['person'], item['code'], item['when'], item['text'])
+    if confirmed:
+        day = item['when'] or datetime.date.today().isoformat()
+        store.add_offence(aid, item['person'], item['code'], item['kind'], day, ref)
+    else:
+        store.remove_offence(aid, ref)
+
+
+def _with_people(aid, items) -> list:
+    """Each match gets its writer's Parent ID and how many records that person has."""
+    people, seen = store.people(aid), {p['person']: p['n'] for p in store.offence_people()}
+    for x in items:
+        x['person'] = people.get(x['uid'], '')
+        x['seen'] = seen.get(x['person'], 0)
+    return items
 
 
 def match_key(code, item) -> str:
@@ -176,13 +202,15 @@ def match_key(code, item) -> str:
 
 
 def _matches(code, cats, found, said) -> list:
-    seen = {}
+    seen, kinds = {}, {}
     for c in cats:
         seen.update(found.get(c, {}))
+        for uid in found.get(c, {}):
+            kinds.setdefault(uid, c)
     out = []
-    for item in seen.values():
+    for uid, item in seen.items():
         key = match_key(code, item)
-        out.append({**item, 'key': key, 'code': code, 'state': said.get(key, '')})
+        out.append({**item, 'key': key, 'code': code, 'kind': kinds[uid], 'state': said.get(key, '')})
     return out
 
 
@@ -202,6 +230,7 @@ def marks(aid) -> dict:
     for p in data['items']:
         if p['enabled']:
             items += _matches(p['id'], p['categories'], found, said)
+    _with_people(aid, items)
     return {'items': items, 'count': counted(items), 'confirmed': sum(x['state'] == 'confirmed' for x in items), 'dismissed': len(items) - counted(items)}
 
 
@@ -219,7 +248,9 @@ def policy_view(aid) -> dict:
         rerun = bool(record and p['enabled'] and ran.get(p['id']) != p)
         rows.append({'id': p['id'], 'categories': p['categories'], 'enabled': p['enabled'], 'rerun': rerun,
                      'found': _matches(p['id'], p['categories'], found, said) if p['enabled'] and not rerun else []})
-    return {'rows': rows, 'builtin': _matches(BUILTIN, ['hr_safety'], found, said), 'version': version(data), 'read': read}
+    builtin = _matches(BUILTIN, ['hr_safety'], found, said)
+    _with_people(aid, builtin + [f for r in rows for f in r['found']])
+    return {'rows': rows, 'builtin': builtin, 'version': version(data), 'read': read, 'records': store.offence_people()}
 
 
 # ---- frame, age and languages ------------------------------------------------------------
