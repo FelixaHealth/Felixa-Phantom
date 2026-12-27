@@ -148,7 +148,7 @@
       };
       t.boxes.forEach(function (b) { addBox(b, b.key); });
       var opt = null;
-      if (t.training && !sharing()) { opt = addBox(t.training, 'training'); opt.setAttribute('data-optional', ''); }
+      if (t.training) { opt = addBox(t.training, 'training'); opt.setAttribute('data-optional', ''); }
       t.notes.forEach(function (n) { var p = document.createElement('p'); p.textContent = n; notes.appendChild(p); });
       mail.hidden = !!t.email; mail.oninput = ready; ready(); box.hidden = false;
       document.getElementById('tm-back').onclick = function () { box.hidden = true; showSignIn(); };
@@ -156,7 +156,7 @@
         var boxes = {}; ticks().forEach(function (c) { boxes[c.name] = c.checked; });
         var share = opt && opt.checked ? t.training.hash : '';
         go.disabled = true; msg.textContent = '';
-        fetch('/vault/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': token() }, body: JSON.stringify({ boxes: boxes, email: mail.value.trim(), training: share }) })
+        fetch('/vault/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': token() }, body: JSON.stringify({ sharing: sharing(), boxes: boxes, email: mail.value.trim(), training: share }) })
           .then(function (r) { return r.json().then(function (j) { if (!r.ok) { throw new Error(j.error || 'Something went wrong. Try again.'); } if (opt) { keep(j.training); } }); })
           .then(function () { box.hidden = true; start(blob); })
           .catch(function (e) { msg.textContent = e.message; ready(); });
