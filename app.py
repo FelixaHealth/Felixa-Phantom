@@ -742,6 +742,8 @@ async def vault_terms(request: Request):
         body = {'boxes': b.get('boxes'), 'email': str(b.get('email') or '')[:200]}
         if b.get('training'):                    # the optional box about training was ticked
             body['training'] = str(b['training'])[:100]
+        if b.get('sharing') is True:             # this device said yes before: an empty box does not undo that
+            body['sharing'] = True
     except (ValueError, AttributeError):
         return JSONResponse({'error': 'Tick all three boxes to continue.'}, status_code=400)
     status, answer = await run_in_threadpool(licence.accept_terms, device, body)
