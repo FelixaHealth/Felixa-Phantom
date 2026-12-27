@@ -3732,12 +3732,22 @@ body.app .an-rpanel .an-outside{display:flex;align-items:center;gap:8px;margin:0
 .rec-heard b+b{margin-left:-4px}
 
 /* Organization, the same family as Hermit: round medallions with a gold ring, one kind of cream card, golden folders */
-html:not([data-theme=dark]) body .orx :is(.orx-top,.orx-card li[class],.om-list>li){background-color:#fffaf0!important;border:1px solid #ead7a8!important;border-radius:16px!important;box-shadow:0 2px 8px rgba(120,86,20,.08)!important}
+@media screen{html:not([data-theme=dark]) body .orx :is(.orx-top,.orx-card li[class],.om-list>li){background-color:#fffaf0!important;border:1px solid #ead7a8!important;border-radius:16px!important;box-shadow:0 2px 8px rgba(120,86,20,.08)!important}}
 body .orx :is(.orx-av,.cm-ic,.om-av){width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;border:2px solid #f2c25b!important;box-shadow:0 0 0 2px #fff3d4,0 2px 6px rgba(90,60,10,.22)!important;overflow:hidden}
-html:not([data-theme=dark]) body .orx .cm-list>li{background:#fffaf0!important;border:1px solid #ead7a8!important;border-radius:16px!important;box-shadow:0 2px 8px rgba(120,86,20,.08)!important}
-html:not([data-theme=dark]) body .orx .cm-list>li :is(.cm-row,.cm-d){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+@media screen{html:not([data-theme=dark]) body .orx .cm-list>li{background:#fffaf0!important;border:1px solid #ead7a8!important;border-radius:16px!important;box-shadow:0 2px 8px rgba(120,86,20,.08)!important}}
+@media screen{html:not([data-theme=dark]) body .orx .cm-list>li :is(.cm-row,.cm-d){background:transparent!important;border-color:transparent!important;box-shadow:none!important}}
 body .orx .cm-av>*{width:100%!important;height:100%!important;border-radius:50%!important}
 html body .stage.orx .orx-top button.orx-av,html body .stage.orx .orx-card .cm-list .cm-row .cm-av.cm-ed{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;border:2px solid #f2c25b!important;box-shadow:0 0 0 2px #fff3d4,0 2px 6px rgba(90,60,10,.22)!important;overflow:hidden!important;display:grid!important;place-items:center}
 html body .stage.orx .orx-card .cm-list .cm-row .cm-av.cm-ed>*{width:40px!important;height:40px!important;border-radius:50%!important;box-shadow:none!important}
 html body .stage.orx .orx-card .cm-list .cm-tools a.cm-tb:first-child{background:linear-gradient(180deg,#ffd980,#f7a21b)!important;border-color:#d98b0c!important;color:#5c3a00!important}
-html:not([data-theme=dark]) body .orx .orx-card .cm-list>li:has(.cm-d.on){border-color:#f7a21b!important;box-shadow:0 0 0 1px #f7a21b,0 2px 8px rgba(120,86,20,.08)!important}
+@media screen{html:not([data-theme=dark]) body .orx .orx-card .cm-list>li:has(.cm-d.on){border-color:#f7a21b!important;box-shadow:0 0 0 1px #f7a21b,0 2px 8px rgba(120,86,20,.08)!important}}
+/* The red "<" handle: shows on phones that a row can be removed. A mouse keeps the minus buttons. */
+.sw-cue{display:none}
+@media (pointer:coarse){
+.dbx-rows>li,.live-recs li,.orx .cm-list>li,.orx .om-list>li.om-row{position:relative;touch-action:pan-y}
+.stage.orx .sw-cue,.dbx-rows .sw-cue,.live-recs .sw-cue{display:flex!important;align-items:center;justify-content:flex-end;position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:2;width:26px;height:40px;min-height:40px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer}
+.sw-cue svg{width:13px;height:28px;padding:0 1px;box-sizing:border-box;border-radius:8px 0 0 8px;background:#f6e0da;color:#b3392a}
+.stage.orx .cm-list>li>.sw-cue{top:32px}
+li:has(.sw-rm:not([hidden]))>.sw-cue{visibility:hidden}
+.stage.orx .cm-list>li :is(.cm-tools,.cm-go),.stage.orx .om-row .om-acts{translate:-9px 0}
+}
