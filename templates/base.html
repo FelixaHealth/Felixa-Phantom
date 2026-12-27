@@ -36,7 +36,8 @@
 {% if contrib_master() %}<a class="side-link sub" href="/settings#sharing"><span>Sharing for training</span></a>
 {% endif %}<a class="side-link sub" href="/settings#install" data-install-link><span>Install app</span></a>
 <a class="side-link sub" href="/settings#about"><span>About</span></a>
-<a class="side-link sub" href="/settings#danger"><span>Danger zone</span></a>
+{% if vault_on() %}<a class="side-link sub" href="/settings#backup"><span>Backup</span></a>
+{% endif %}<a class="side-link sub" href="/settings#danger"><span>Danger zone</span></a>
 </div>
 </nav>
 <div class="side-foot">{% if update_ready %}<a class="side-update" href="/settings#updates">{{ icon('spark') }}<span>Update ready</span></a>{% endif %}
