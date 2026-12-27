@@ -3948,6 +3948,42 @@ html body summary.cm-row *{white-space:nowrap!important;min-width:0;overflow:hid
 html body fieldset:has(>label.pl-chip){flex-wrap:wrap}
 html body label.pl-chip{font-size:13px!important}}
 
+/* computer: a narrow side menu that stays open, every row on one line and one column of icons */
+@media screen and (min-width:901px){
+html body.app,html[data-side="folded"] body.app{grid-template-columns:232px minmax(0,1fr)!important}
+html body.app aside#side.sidebar,html[data-side="folded"] body.app aside#side.sidebar{display:flex!important;transform:none!important;padding-left:8px;padding-right:8px}
+html body .side-fold,html body .side-unfold{display:none!important}
+html body aside#side.sidebar{padding-top:8px!important}
+html body #side .sx-head{position:relative;padding-top:8px!important;margin-top:0!important}
+html body #side .sx-brand{height:56px!important}
+html body #side .sx-brand img,html body #side .sx-brand>*{max-width:52px!important;max-height:52px!important}
+html body #side #sx-all{position:absolute!important;top:20px;right:4px;margin:0!important}
+html body #side .side-link{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:29px}
+html body #side .g-org,html body #side .g-res,html body #side .g-live,html body #side .g-set{width:28px!important;flex:none}
+}
+@media screen and (min-width:901px){
+html body aside#side .side-nav :is(a.side-link,a.side-link>*,.sx-gl,.sx-gl>*){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important}
+html body aside#side .side-nav .sx-gl{gap:9px!important;padding-right:2px!important;letter-spacing:0!important}
+}
+@media screen and (min-width:901px){
+html body aside#side .side-nav :is(a.side-link:not(.sub),button.side-link:not(.sub),.sx-gl){padding-left:12px!important;margin-left:0!important}
+html body aside#side .side-nav :is(a.side-link:not(.sub),button.side-link:not(.sub),.sx-gl)>svg{width:18px!important;height:18px!important;margin:0 9px 0 0!important;flex:none}
+html body aside#side .side-nav .sx-gl{gap:0!important}
+}
+@media screen and (min-width:901px){
+html body aside#side .side-nav>.sx-g{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;width:auto!important}
+html body aside#side .side-nav>.sx-g>.sx-gl{flex:1 1 auto}
+}
+@media screen and (min-width:901px){
+html body aside#side .side-nav>a.side-link,html body aside#side .side-nav>.sx-g>a.side-link:not(.sub),html body aside#side .side-nav>.sx-g{width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+html body aside#side .side-nav :is(a.side-link:not(.sub),a.sx-gl,button.sx-gl){gap:9px!important}
+html body aside#side .side-nav :is(a.side-link:not(.sub),a.sx-gl,button.sx-gl)>svg{margin:0!important}
+}
+
+/* the slim strip: a tiny guide line, gold where you are */
+html.rail body #rail{background-image:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.16));background-repeat:no-repeat;background-size:1px 100%;background-position:3px 0}
+html.rail body #rail button{position:relative;overflow:visible}
+html.rail body #rail button.on::before{content:"";position:absolute;left:-3px;top:8px;bottom:8px;width:3px;border-radius:3px;background:#efc884}
 /* compare: one environment in one row, a green bar for now and a gold tick for before */
 .hc header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
 .hc header h2{margin:0!important}
