@@ -4052,6 +4052,18 @@ html body aside#side#side .sx-head{gap:4px;padding:0 46px 0 46px!important}
 html body aside#side#side .side-foot{padding-left:4px!important;padding-right:4px!important}
 html body aside#side#side .side-foot .side-link{gap:6px!important;padding:0 4px!important;font-size:13px}
 }
+
+/* the side menu: one quiet background, one gold for icons, a fill only on the row you are on */
+html body aside#side#side.sidebar,html body aside#side#side .side-foot,html body aside#side#side .sx-head,html.rail body #rail#rail{background-color:#1f2a1f!important;background-image:none!important;box-shadow:none!important}
+html body aside#side#side.sidebar{border-right:1px solid rgba(239,200,132,.22)!important}
+html body aside#side#side .side-nav>:is(.sx-g,a.side-link,.side-wp){background:transparent!important;border:0!important;box-shadow:none!important}
+html body aside#side#side .side-nav>:is(.sx-g,a.side-link):is(:hover,.on){background:rgba(239,200,132,.11)!important}
+html body aside#side#side .side-nav :is(.sx-gl,a.side-link:not(.sub)){color:#f3ecdd!important;font-weight:500!important;letter-spacing:.005em!important}
+html body aside#side#side .side-nav :is(.sx-gl,a.side-link:not(.sub))>:is(.ic,svg){color:#efc884!important;stroke:#efc884}
+html body aside#side#side .side-nav>.sx-g{display:flex;align-items:center}
+html body aside#side#side .side-nav .sx-gt{margin-left:auto;width:30px!important;flex:none;background:transparent!important;border:0!important;box-shadow:none!important;opacity:.55}
+html body aside#side#side .side-foot{border-top:1px solid rgba(255,255,255,.09)!important}
+html body aside#side#side :is(.side-pin,#sx-all){background:transparent!important;border:0!important;box-shadow:none!important;color:#b9bcae!important}
 /* Policies: one item one row; a message opens on a tap, a writer's record is one tap away */
 .pl-top{flex-wrap:wrap}.pl-top .pl-env{margin-left:auto}
 .pl-row .pl-id{flex:1 1 0;max-width:none;min-width:0}.pl-hr .pl-id{flex:none}
