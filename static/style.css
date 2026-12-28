@@ -4105,3 +4105,5 @@ html body aside#side#side :is(.side-pin,#sx-all){background:transparent!importan
 .who-chip>i>svg{width:14px;height:14px;fill:#fff;stroke:none}
 .who-chip>b{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .who-chip>i{position:relative;overflow:hidden}.who-chip>i::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(0,0,0,.16))}.who-chip>i>svg{position:relative;z-index:1}
+/* Organization on a phone: a long name takes a second line, never the arrow's place */
+@media screen and (max-width:700px){.stage.orx summary.cm-row .cm-name{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;line-height:1.15;font-size:14px!important;min-width:0}}
