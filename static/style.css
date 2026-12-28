@@ -4106,3 +4106,10 @@ html body aside#side#side :is(.side-pin,#sx-all){background:transparent!importan
 @media screen and (max-width:700px){.stage.orx summary.cm-row .cm-name{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;line-height:1.15;font-size:14px!important;min-width:0}}
 /* Database on a phone: what is inside a folder has its whole row, so dates, counts and names are read in full */
 @media screen and (max-width:700px){.dbx .dbx-urecs{margin-left:14px;margin-right:0}.dbx .dbx-r .dbx-rt{gap:1px 8px;flex-wrap:wrap}.dbx .dbx-r .dbx-rt small{overflow:visible;text-overflow:clip}.dbx .dbx-rec .dbx-rt{display:grid;gap:1px}}
+
+/* phones: the chat button in the top bar, the same size as its neighbours */
+@media screen and (max-width:700px){
+html body .appbar a.help-fab.ask-fab:not(#_):not(#__){position:static!important;flex:0 0 40px;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0 0 0 auto!important;padding:0!important;gap:0;justify-content:center;border-radius:12px!important;font-size:0}
+html body .appbar a.help-fab.ask-fab:not(#_) span{display:none!important}
+html body .appbar a.help-fab.ask-fab~.top-mode{margin-left:0!important}
+}
