@@ -11,7 +11,14 @@
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); });
   }
+  /* a device that knows the e-mail shows it locked, with the passkey first */
+  var EK = 'phantom.email';
+  function who() { try { return localStorage.getItem(EK) || ''; } catch (e) { return ''; } }
+  function known(on) { mail.classList.toggle('back', on); $('mem-who').hidden = !on; $('mem-mail').hidden = on; $('lic-member').querySelector('h1').textContent = on ? 'Welcome back' : 'Sign in'; if (on) { $('mem-who-mail').textContent = who(); $('mem-mail').value = who(); } }
+  known(!!who());
+  $('mem-notyou').addEventListener('click', function () { try { localStorage.removeItem(EK); } catch (e) { /* private mode */ } $('mem-mail').value = ''; known(false); $('mem-mail').focus(); });
   function done(token) {
+    try { if ($('mem-mail').value.trim()) { localStorage.setItem(EK, $('mem-mail').value.trim()); } } catch (e) { /* private mode */ }
     show(''); $('mem-pw').value = ''; $('mem-code').value = ''; ticket = ''; msg.textContent = 'Signed in.';
     document.dispatchEvent(new CustomEvent('phantom-signed-in', { detail: token }));
   }
