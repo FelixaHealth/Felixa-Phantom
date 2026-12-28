@@ -36,7 +36,12 @@
       acts.appendChild(ed); acts.appendChild(rm);
       var sw = el('div', 'sw-form sw-org'), yes = el('button', 'sw-rm'); yes.type = 'button'; yes.hidden = true; yes.setAttribute('aria-label', rm.getAttribute('aria-label')); yes.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>'; yes.appendChild(document.createTextNode('Remove')); yes.addEventListener('click', function () { change('remove', { email: m.email }); }); sw.appendChild(yes); li.appendChild(sw);
     }
-    li.appendChild(acts); return li;
+    li.appendChild(acts);
+    if (mine) {
+      var go = el('span', 'row-go'); go.setAttribute('aria-hidden', 'true'); li.appendChild(go);
+      li.addEventListener('click', function (e) { if (window.matchMedia('(max-width:700px) and (pointer:coarse)').matches && !e.target.closest('button, a')) { open('edit', m); } });
+    }
+    return li;
   }
   function draw(err) {
     list.textContent = '';
