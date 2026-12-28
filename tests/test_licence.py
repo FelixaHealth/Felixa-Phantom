@@ -258,7 +258,7 @@ class Licence(VaultCase):
         for part in ('Create account', 'id="lg-mail"', 'readonly', 'id="lg-pw"'):
             self.assertIn(part, login)
         member = page[page.index('id="lic-member"'):page.index('id="lic-forgot"')]
-        for part in ('aria-label="Email"', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt">', 'Sign in with a passkey', 'Use an access code</span>', 'id="mem-req"', 'Request access</button>', 'id="mem-forgot">Forgot password?', 'id="mem-notyou"'):
+        for part in ('aria-label="Email"', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt">', 'Sign in with a passkey', 'Use an access code</span>', 'id="mem-req"', 'Request access</button>', 'id="mem-trial"', 'id="mem-forgot">Forgot password?', 'id="mem-notyou"'):
             self.assertIn(part, member)
         self.assertIn('src="/static/felixa-logo.webp"', page)                      # the sign-in page shows the Felixa F with its name
         self.assertNotIn('id="lic-lock"', page)                                            # the passkey lock is part of the sign-in page
