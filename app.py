@@ -444,28 +444,6 @@ main img.logo{display:none!important}
 .sg form>.pri{margin-top:14px!important;min-height:48px!important;font-size:18px!important}
 .sg .lk-key{margin-top:8px}.sg .lnk{align-self:center;margin-top:6px!important;color:#f5c518!important;font-size:16px!important}
 .si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
-/* the sign-in column: one width for every control, air that grows with the screen (the same design as Hermit) */
-main[data-vault-open]{--gap:clamp(12px,1.8dvh,16px);--tall:52px}
-main[data-vault-open]:has(#lic-member:not([hidden]),#lic-login:not([hidden])){width:min(360px,calc(100vw - 40px))!important;margin:20px 0}
-body main[data-vault-open] img.sil-logo.flogo{height:clamp(76px,13dvh,120px)!important;margin:0 auto clamp(4px,1.2dvh,12px)!important}
-main[data-vault-open] #lic-member,main[data-vault-open] #lic-login{width:100%!important;gap:var(--gap)!important}
-main[data-vault-open] #lic-member h1.lk-h,main[data-vault-open] #lic-login h1.lk-h{margin:0 0 clamp(4px,1.4dvh,14px)!important;font:700 clamp(24px,3.4dvh,28px)/1.15 system-ui,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:#F6F4EF!important;-webkit-text-fill-color:#F6F4EF!important}
-main[data-vault-open] #lic-member input:not([type=checkbox]),main[data-vault-open] #lic-login input:not([type=checkbox]){height:var(--tall)!important;min-height:var(--tall)!important;border-radius:14px!important;font-size:16px!important;padding:0 52px 0 16px!important}
-main[data-vault-open] #lic-member .ic,main[data-vault-open] #lic-login .ic{width:52px!important;height:var(--tall)!important}
-main[data-vault-open] #lic-member #mem-go,main[data-vault-open] #lic-member #mem-pk,main[data-vault-open] #lic-member .alt,main[data-vault-open] #lic-login #lg-go{width:100%!important;height:var(--tall)!important;min-height:var(--tall)!important;align-self:stretch!important;padding:0 20px!important;font-size:16px!important}
-main[data-vault-open] #lic-member .alt,main[data-vault-open] #lic-member.back #mem-go{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 0 rgba(0,0,0,.35)!important}
-main[data-vault-open] #lic-member .mo{margin:0 4px!important;padding:2px 0}main[data-vault-open] #lic-member .keep{font-size:14px!important}main[data-vault-open] #lic-member .keep input{width:18px!important;height:18px!important}
-main[data-vault-open] #lic-member .lnk{font-size:14px!important;padding:6px 0!important}
-main[data-vault-open] #mem-who{display:inline-flex;align-self:center!important;flex-wrap:wrap;justify-content:center;max-width:100%;box-sizing:border-box;margin:calc(-1 * clamp(4px,1.4dvh,14px)) 0 6px!important;padding:8px 14px!important;gap:10px;border:1px solid rgba(215,210,201,.2);border-radius:999px;font-size:13.5px!important;overflow-wrap:anywhere}
-main[data-vault-open] #mem-who .lnk{font-size:13.5px!important;padding:0!important}
-main[data-vault-open] #lic-member #mem-back{margin-top:clamp(4px,1.4dvh,14px)!important}
-main[data-vault-open] #lic-member.back .lx{order:3}main[data-vault-open] #lic-member.back .mo{order:4}main[data-vault-open] #lic-member.back #mem-go{order:5}
-main[data-vault-open] #lic-member.back:has(#mem-pk:not([hidden])) .or{display:flex!important;order:2}
-main[data-vault-open] #lic-member.back:not(:has(#mem-pk:not([hidden]))) #mem-go{border:0!important;color:#0c1a07!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 50%,#4DBB2B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.45)!important}
-main[data-vault-open] #lic-member .mem-links{margin:clamp(8px,2.4dvh,22px) 0 0!important;gap:8px 28px}
-@media(min-width:600px) and (min-height:700px){main[data-vault-open]:has(#lic-member:not([hidden]),#lic-login:not([hidden])){width:440px!important;box-sizing:border-box;padding:36px 40px 28px!important;border:1px solid rgba(255,255,255,.08);border-radius:28px;background:rgba(255,255,255,.025);box-shadow:0 24px 60px rgba(0,0,0,.35)}}
-@media(max-height:680px){main[data-vault-open]{--gap:9px;--tall:46px}body main[data-vault-open] img.sil-logo.flogo{height:60px!important;margin:0 auto!important}main[data-vault-open] #lic-member h1.lk-h{margin-bottom:4px!important;font-size:22px!important}main[data-vault-open] #mem-who{margin-top:-4px!important;padding:5px 12px!important}main[data-vault-open] #lic-member #mem-back{margin-top:2px!important}main[data-vault-open] #lic-member .mem-links{margin-top:4px!important}main[data-vault-open]:has(#lic-member:not([hidden]),#lic-login:not([hidden])){margin:8px 0}}
-@media(min-width:600px) and (min-height:700px) and (max-height:860px){main[data-vault-open]{--tall:48px;--gap:12px}body main[data-vault-open] img.sil-logo.flogo{height:80px!important}main[data-vault-open] #lic-member .mem-links{margin-top:6px!important}}
 
 #lic-forgot .lk-msg{margin:0;min-height:0}
 #lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}
