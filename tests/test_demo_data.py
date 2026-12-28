@@ -1,4 +1,4 @@
-"""The demo data: a trial workspace starts with a community of 100 invented people and a small team, already checked. There is no button. Run with:
+"""The demo data: a trial workspace starts with three short chats of invented people, already checked. There is no button. Run with:
 
     python3 -m unittest tests.test_demo_data -v
 """
@@ -13,22 +13,19 @@ sys.path.insert(0, str(ROOT / 'tests'))
 
 from test_app import AppCase  # noqa: E402
 
-import demo_community  # noqa: E402
 import demo_data  # noqa: E402
+from vibe_check import ingest  # noqa: E402
 
 
-class Community(unittest.TestCase):
-    def test_a_hundred_people_write_and_the_story_runs_from_friendly_to_harsh_and_back(self):
-        units = demo_community.build(datetime.date(2026, 12, 12))
-        self.assertEqual(len({u['sender'] for u in units}), 100)
-        self.assertEqual(units[-1]['timestamp'][:10] <= '2026-12-12', True)
-        weeks = {}
-        for u in units:
-            weeks.setdefault(u['timestamp'][:10] >= '2026-12-06', []).append(u)
-        text = ' '.join(u['text'].lower() for u in units)
-        for kind in ('thank', 'sorry', 'uninstall', 'shut up', "i'll find you", 'nobody wants you', 'are you okay'):
-            self.assertIn(kind, text, kind)
-        self.assertEqual(demo_community.build(datetime.date(2026, 12, 12)), units)           # the same chat every time
+class Chats(unittest.TestCase):
+    def test_three_chats_of_10_to_59_messages_from_at_most_10_people(self):
+        self.assertEqual(len(demo_data.WORKPLACES), 3)
+        for spec in demo_data.WORKPLACES:
+            units = ingest.units_from_file(str(demo_data.DATA / spec['file']), label=spec['file'], clean=False)
+            self.assertTrue(10 <= len(units) <= 59, (spec['file'], len(units)))
+            self.assertEqual(len({u['sender'] for u in units}), spec['members'], spec['file'])
+            self.assertLessEqual(spec['members'], 10)
+            self.assertEqual([u['timestamp'] for u in units], sorted(u['timestamp'] for u in units))
 
 
 class DemoData(AppCase):
@@ -39,7 +36,7 @@ class DemoData(AppCase):
     def test_the_demo_is_filled_in_with_both_workplaces_each_checked_weekly(self):
         aid = demo_data.load()
         self.assertEqual({w['name'] for w in self.store.workplace_names()}, set(demo_data.NAMES))
-        self.assertEqual(self.store.get_analysis(aid)['members'], 100)
+        self.assertEqual(self.store.get_analysis(aid)['members'], 8)
         self.assertEqual(self.store.latest_job(aid)['status'], 'complete')            # read by word rules: no model was needed
         self.assertEqual(self.store.latest_vibe(aid)['status'], 'ok')
         today = datetime.date.today().isoformat()
@@ -48,7 +45,8 @@ class DemoData(AppCase):
             self.assertGreaterEqual(len(dates), 3)
             self.assertEqual(dates, sorted(dates))
             self.assertEqual(dates[-1], f'{today}T18:00:00')
-        self.assertEqual(len(self.store.measure_history(aid)), 6)
+        self.assertEqual(len(self.store.measure_history(aid)), 5)
+        self.assertEqual(self.store.count_units(aid), 55)                              # the newest check holds the whole chat
         for page in ('/', f'/analysis/{aid}/results', f'/analysis/{aid}/report', f'/analysis/{aid}/workspace', f'/analysis/{aid}/safety', f'/analysis/{aid}/track/empathy',
                      f'/analysis/{aid}/track/escalation', '/dashboard'):
             self.assertEqual(self.client.get(page).status_code, 200, page)
@@ -56,8 +54,35 @@ class DemoData(AppCase):
     def test_the_names_of_the_demo_are_aliases_like_any_other_chat(self):
         aid = demo_data.load()
         senders = {u['sender'] for u in self.store.units_for(aid)}
-        self.assertTrue(senders <= {f'P{i}' for i in range(1, 101)}, senders)
-        self.assertGreater(len(senders), 10)
+        self.assertEqual(senders, {f'P{i}' for i in range(1, 9)})
+
+    def test_every_writer_has_a_parent_id_and_it_is_the_same_in_every_environment(self):
+        demo_data.load()
+        ids = {w['name']: set(self.store.people(w['id']).values()) for w in self.store.workplace_names()}
+        for name, mine in ids.items():
+            self.assertTrue(all(p.startswith('P-') for p in mine), mine)
+        self.assertEqual({name: len(mine) for name, mine in ids.items()}, {s['name']: s['members'] for s in demo_data.WORKPLACES})
+        self.assertTrue(ids[demo_data.NAME] & ids[demo_data.TEAM])                   # a person in two chats has one Parent ID
+
+    def _earlier(self, name, members, digest='demo-old-0'):
+        aid = self.new_analysis(name=name)
+        self.store.update_analysis(aid, members=members)
+        self.store.add_upload(aid, 'old demo', [{'text': 'Hello', 'sender': 'Someone', 'timestamp': '2026-10-01T10:00:00'}], digest)
+        return aid
+
+    def test_an_earlier_demo_is_replaced_and_anything_the_person_added_to_is_kept(self):
+        mine = self.new_analysis(name='Mine')
+        self._earlier('Night Owls Community (demo)', 100)
+        self._earlier('Harbour Support Team (demo)', 12)
+        forum = self._earlier('Open Forum (demo)', 340)
+        self.store.add_upload(forum, 'my file', [{'text': 'My own', 'sender': 'Someone', 'timestamp': '2026-10-02T10:00:00'}], 'mine')
+        self.assertEqual(demo_data.renew(), 2)
+        names = {w['name']: w['id'] for w in self.store.workplace_names()}
+        self.assertEqual(set(names), {'Mine', demo_data.NAME, demo_data.TEAM, 'Open Forum (demo)'})
+        self.assertEqual(names['Mine'], mine)
+        self.assertEqual(names['Open Forum (demo)'], forum)
+        self.assertEqual(self.store.count_units(names[demo_data.NAME]), 55)
+        self.assertEqual(demo_data.renew(), 0)                                       # nothing left to replace
 
     def test_there_is_no_demo_button_anywhere_and_no_route_to_load_it(self):
         for page in ('/', '/settings', '/dashboard'):

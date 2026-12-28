@@ -45,7 +45,7 @@ class Ask(AppCase):
         self.assertIn('Start with this', r['text'])
         self.assertEqual(r['pages'][0][1], f'/analysis/{self.aid}/results/alerts')
         r = self.post('Is it better since the last check?').json()
-        self.assertIn('Since the last check', r['text'])
+        self.assertIn('last check', r['text'])                                          # short chats: the answer says they are too short to compare
         r = self.post('what does empathy mean').json()
         self.assertIn('Empathy is', r['text'])
         self.assertEqual(r['pages'][0][1], f'/analysis/{self.aid}/track/empathy')

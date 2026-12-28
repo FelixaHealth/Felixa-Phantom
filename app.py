@@ -723,7 +723,7 @@ async def vault_open_post(request: Request):
                 return JSONResponse({'error': 'terms_needed', 'terms': terms}, status_code=409)
     try:
         trial = bool(gate and not body and gate.st.get('state') == 'trial')            # a new workspace of a trial starts with the demo in it, ready to explore
-        token = vault.open_session(body or None, gate, demo_data.load if trial else None)
+        token = vault.open_session(body or None, gate, demo_data.load if trial else None, demo_data.renew)
     except ValueError as why:
         return JSONResponse({'error': str(why)}, status_code=400)
     response = JSONResponse({'ok': True, 'status': licence.summary(gate.st) if gate else None})
@@ -1937,7 +1937,7 @@ def unshare_workplaces(rows):
     if not gate:
         return
     for wid, name in rows:
-        if name not in demo_data.NAMES and wid and not store.wid_exists(wid):
+        if name not in demo_data.EVERY_NAME and wid and not store.wid_exists(wid):
             licence.send_workplace_removed(gate.token, wid)
 
 

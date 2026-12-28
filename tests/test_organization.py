@@ -173,17 +173,17 @@ class Pages(AppCase):
         night = next(c for c in items if c['name'].startswith('Night Owls'))
         self.assertEqual(night['platform'], 'discord')
         self.assertGreaterEqual(night['checks'], 5)
-        self.assertIsNotNone(night['usual'])                                                     # six checks: enough history
+        self.assertIsNotNone(night['usual'])                                                     # five checks: enough history
         forum = next(c for c in items if c['name'].startswith('Open Forum'))
         self.assertEqual(forum['platform'], 'reddit')
-        team = next(c for c in items if c['name'].startswith('Harbour'))
+        team = next(c for c in items if c['name'].startswith('Guild Officers'))
         self.assertIsNone(team['usual'])                                                         # three checks: not yet
 
     def test_compare_communities_has_every_community_and_a_row_for_the_own_usual(self):
         import demo_data
         demo_data.load()
         page = self.client.get('/compare').text
-        for needle in ('Night Owls Community', 'Harbour Support Team', 'Health score', 'Vibe Check', 'Heated per 100', 'Care per 100', 'Against its own usual', 'Not enough history yet'):
+        for needle in ('Night Owls Community', 'Guild Officers', 'Health score', 'Vibe Check', 'Heated per 100', 'Care per 100', 'Against its own usual', 'Not enough history yet'):
             self.assertIn(needle, page, needle)
         self.assertIn('class="side-link sub on" href="/compare"', page)
 

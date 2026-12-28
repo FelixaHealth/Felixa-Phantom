@@ -147,7 +147,7 @@ class Licence(VaultCase):
         trial = self.signed_in()
         names = [line for line in re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', trial.get('/').text)]
         self.assertIn('Night Owls Community (demo)', names)
-        self.assertIn('Harbour Support Team (demo)', names)
+        self.assertIn('Guild Officers (demo)', names)
         self.assertNotIn('action="/demo"', trial.get('/').text)                                 # there is no button: the demo is simply there
         self.master.status['state'] = 'active'
         paid = self.signed_in()
