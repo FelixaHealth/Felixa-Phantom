@@ -1340,7 +1340,7 @@ def organization_response(request):
 
 
 # Menu entries that are announced but not built. Each opens a page that says so, so no link pretends to work.
-SOON = {'predictive': ('Predictive analytics', 'A forecast of where an environment\u2019s conversation is heading.'),
+SOON = {'predictive': ('Forecast', 'A forecast of where an environment\u2019s conversation is heading.'),
         'live': ('Live', 'Felixa Phantom will read new messages as they arrive.'),
         'live-connect': ('Connect', 'Link a chat that is happening now, so new messages arrive by themselves.'),}
 
