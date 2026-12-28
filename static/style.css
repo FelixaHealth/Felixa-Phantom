@@ -4109,7 +4109,33 @@ html body aside#side#side :is(.side-pin,#sx-all){background:transparent!importan
 
 /* phones: the chat button in the top bar, the same size as its neighbours */
 @media screen and (max-width:700px){
-html body .appbar a.help-fab.ask-fab:not(#_):not(#__){position:static!important;flex:0 0 40px;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0 0 0 auto!important;padding:0!important;gap:0;justify-content:center;border-radius:12px!important;font-size:0}
+html body .appbar a.help-fab.ask-fab:not(#_):not(#__){position:relative!important;inset:auto!important;flex:0 0 40px;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0 0 0 auto!important;padding:0!important;gap:0;justify-content:center;border-radius:12px!important;font-size:0}
 html body .appbar a.help-fab.ask-fab:not(#_) span{display:none!important}
 html body .appbar a.help-fab.ask-fab~.top-mode{margin-left:0!important}
 }
+
+/* A row on a phone: ">" goes deeper, a swipe to the left removes, and there are no buttons on it */
+.row-go{display:none}
+.dbx .dbx-uf{position:relative}.dbx .dbx-uf>.sw-form{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0;z-index:3}
+@media screen and (max-width:700px){
+html body .sw-cue.sw-cue.sw-cue{display:none!important}
+html body .stage.orx .orx-card .cm-list .cm-tools{display:none!important}
+html body .stage.orx .orx-card.om .om-list .om-row .om-acts{display:none!important}
+html body .stage.orx .cm-list>li summary.cm-row .cm-go,html body .stage.orx .om-row .row-go{translate:none;align-self:center;justify-self:end;margin:0;grid-row:1/-1;grid-column:-2/-1}
+html body .stage.orx .om-row .row-go{display:inline-flex;grid-area:c;color:#16251d}
+html body .stage.orx .cm-list>li>.sw-org{top:50%;transform:translateY(-50%)}
+html body .stage.orx summary.cm-row .cm-n svg{display:none!important}
+html body .stage.orx summary.cm-row .cm-n i{display:inline!important;font-style:normal}
+html body .stage.orx .orx-card.om .om-row{cursor:pointer}
+.dbx .dbx-r :is(.dbx-i,.dbx-more),.dbx .dbx-uf .dbx-minus{display:none!important}
+.dbx .dbx-r .row-go{display:inline-flex;justify-self:end;color:#16251d;grid-column:-2/-1}
+.dbx .dbx-r>a.row-go::after{content:"";position:absolute;inset:0}
+.dbx .dbx-r>.sw-form{z-index:3}
+.dbx .dbx-chev :is(svg,.dbx-xi){display:none!important}
+.dbx .dbx-chev .row-go{display:inline-flex;transition:transform .15s}
+.dbx .dbx-chev .row-go svg{display:block!important}
+.dbx details.dbx-f[open]>summary .dbx-chev .row-go{transform:rotate(90deg)}
+.dbx .dbx-ft small .w{display:inline!important}
+html body .stage.orx .cm-list>li:has(.sw-rm:not([hidden])) .cm-n.m2{visibility:hidden}
+}
+@media screen{:root[data-theme="dark"] .dbx .row-go,:root[data-theme="dark"] .stage.orx .om-row .row-go{color:#f1ede2}}
