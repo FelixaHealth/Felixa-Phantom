@@ -4134,3 +4134,6 @@ html body .dbx .dbx-f[open]>summary .dbx-chev::after{transform:rotate(135deg)}
 html body .stage.orx .cm-list .cm-row .cm-name{grid-row:1/-1;align-self:center}
 html body .dbx .dbx-rows>li.dbx-rec{padding-right:8px!important;margin-right:0}html body .dbx .dbx-rec>a{padding-right:6px}html body .dbx .dbx-rec>a>svg{margin-left:auto}
 }
+/* the top bar's title stays on one line */
+@media screen{body.app .appbar .home-top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}}
+@media screen and (max-width:700px){body.app .appbar .home-top>div:first-child{display:none}body.app .appbar .home-top{flex:1}body.app .appbar .home-actions{width:auto;margin-right:auto}}

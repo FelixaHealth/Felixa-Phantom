@@ -45,3 +45,7 @@ main[data-vault-open] .hr{justify-content:center;align-items:center;gap:14px}
 /* the recorder's "continue" button keeps one glyph, the arrow */
 /* the steps bubble and the microphone row of the Source pop-up: the way forward is gold */
 .ia.sp-bnext:not(#_),.ia.sp-mic-b:not(#_){background:var(--metal-gold,#e8c14e)!important;color:#2a1d03!important;border:1px solid var(--metal-gold-edge,#9a7008)!important;text-shadow:none!important}
+/* the add buttons: small, flat, one colour */
+[data-act="plus"].ia:not(#_):not(#__):not(#___),a.btn-gold[data-act="plus"]:not(#_):not(#__):not(#___){width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;background-image:none!important;border:1px solid rgba(120,120,110,.45)!important;color:currentColor!important;box-shadow:none!important;filter:none!important}
+[data-act="plus"].ia:not(#_):not(#__):not(#___) svg.ic{width:14px!important;height:14px!important;stroke:currentColor!important}
+.add-wp[data-act="plus"]:not(#_):not(#__):not(#___) svg.ic,.add-wp[data-act="plus"]:not(#_):not(#__):not(#___) svg.ic *{color:var(--ink,#1d2a1c)!important;stroke:var(--ink,#1d2a1c)!important}
