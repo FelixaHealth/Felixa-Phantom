@@ -365,7 +365,7 @@ def vault_page(error='', paused=''):
 /* Sign in and Create account: the same design as Hermit (same sizes, same order; only the colours differ) */
 html:has(main[data-vault-open]){background:#09080B!important}
 main[data-vault-open] img.sil-logo{animation:none!important}
-main[data-vault-open]{width:min(340px,calc(100vw - 32px))!important;padding:30px 0 0!important;gap:10px!important}
+main[data-vault-open]{width:min(340px,calc(100vw - 32px))!important;padding:0!important;gap:10px!important}
 main[data-vault-open] img.sil-logo{height:84px!important;width:auto!important;object-fit:contain!important;margin:0 auto 2px!important}
 #lic-member,#lic-login{display:flex!important;flex-direction:column!important;gap:10px!important}#lic-member[hidden],#lic-login[hidden]{display:none!important}
 #lic-member h1.lk-h,#lic-login h1.lk-h{margin:0 0 -4px!important;text-align:center!important;font:700 14px/1 system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#C6F58A!important;-webkit-text-fill-color:#C6F58A!important}
@@ -423,7 +423,7 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 .sil{display:none}
 @media(max-width:600px),(max-height:800px){
 }
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:linear-gradient(180deg,#100F13 0%,#09080B 100%) fixed!important;align-content:start!important;place-items:start center!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:linear-gradient(180deg,#100F13 0%,#09080B 100%) fixed!important;align-content:center!important;place-items:center!important}
 main img.logo{display:none!important}
 .sil{display:none!important}
 .flogo{object-fit:cover}
