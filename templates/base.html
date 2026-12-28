@@ -18,8 +18,9 @@
 <div class="sx-g sx-grow{% if path.endswith('/results') %} on{% endif %}" id="g-res-row"><a class="sx-gl" href="{{ go('/results') }}"{% if path.endswith('/results') %} aria-current="page"{% endif %}><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Results</span></a><button class="sx-gt" type="button" id="g-res" aria-expanded="true" aria-controls="gi-res" aria-label="Show or hide the pages of Results" title="Show or hide the pages of Results"><i class="chev" aria-hidden="true"></i></button></div><div class="sx-gi" id="gi-res">
 <a class="side-link sub{% if '/results/vibe' in path %} on{% endif %}" href="{{ go('/results/vibe') }}"><span>Vibe Check</span></a>
 <a class="side-link sub{% if '/results/sentiment' in path or '/results/passive' in path %} on{% endif %}" href="{{ go('/results/sentiment') }}"><span>Sentiment</span></a>
-{% for k, label in [('escalation','Heated language'),('empathy','Empathy')] %}<a class="side-link sub{% if '/track/' + k in path %} on{% endif %}" href="{{ go('/track/' + k) }}"><span>{{ label }}</span></a>
+{% for k, label in [('empathy','Empathy')] %}<a class="side-link sub{% if '/track/' + k in path %} on{% endif %}" href="{{ go('/track/' + k) }}"><span>{{ label }}</span></a>
 {% endfor %}<a class="side-link sub{% if '/results/alerts' in path %} on{% endif %}" href="{{ go('/results/alerts') }}"><span>Badges &amp; Alerts</span></a>
+<a class="side-link sub{% if '/track/escalation' in path %} on{% endif %}" href="{{ go('/track/escalation') }}"><span>Heated language</span></a>
 <a class="side-link sub{% if '/safety' in path or '/incident/' in path %} on{% endif %}" href="{{ go('/safety') }}"><span>High Risk</span></a>
 <a class="side-link sub{% if path.startswith('/compare') %} on{% endif %}" href="/compare"><span>Compare</span></a>
 <a class="side-link sub{% if path == '/soon/predictive' %} on{% endif %}" href="/soon/predictive"><span>Forecast</span></a>
