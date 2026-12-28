@@ -89,6 +89,15 @@ class Licence(VaultCase):
         self.assertIn('lic-terms', client.get('/vault/open').text)
         self.assertIn('https://master.test/legal/terms', client.get('/vault/open').text)
 
+    def test_the_words_of_the_agreement_reach_the_create_account_screen(self):
+        self.master.status['terms'] = True
+        client = self.browser()
+        r = client.get('/vault/terms-text', headers={'x-phantom-licence': 'T' * 30})
+        self.assertEqual((r.status_code, r.json()['needed'], len(r.json()['boxes'])), (200, True, 3))
+        self.assertEqual(client.get('/vault/terms-text').json(), {'needed': False})                  # no device, nothing to show
+        self.master.status['terms'] = False
+        self.assertEqual(client.get('/vault/terms-text', headers={'x-phantom-licence': 'T' * 30}).json()['needed'], False)
+
     def test_the_optional_box_about_training_is_passed_on_and_its_token_goes_to_the_browser(self):
         self.master.status['terms'] = True
         self.master.sharing = {'install_id': 'INS-ABCDEF', 'token': 'k' * 43, 'version': '1'}
@@ -246,7 +255,7 @@ class Licence(VaultCase):
             self.assertIn(part, trial)
         self.assertLess(trial.index('su-name'), trial.index('su-org'))                     # name and e-mail first; the organisation is optional and last
         login = page[page.index('id="lic-login"'):page.index('id="lic-ask"')]
-        for part in ('Create your login', 'id="lg-mail"', 'readonly', 'id="lg-pw"'):
+        for part in ('Create account', 'id="lg-mail"', 'readonly', 'id="lg-pw"'):
             self.assertIn(part, login)
         member = page[page.index('id="lic-member"'):page.index('id="lic-forgot"')]
         for part in ('>Email</label>', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt">', 'Sign in with a passkey', 'Use a code</span>', 'id="mem-req" class="alt">', 'Request access</span>', 'id="mem-forgot">Forgot password?', '&larr; Back'):

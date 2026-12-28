@@ -307,10 +307,11 @@ def vault_page(error='', paused=''):
     <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
     <label class="fl" for="su-org">Organisation name (optional)</label><input id="su-org" autocomplete="organization" maxlength="80">
     <div class="hr"><button type="submit" id="su-start" class="pri">Start free trial</button><button type="button" id="su-back">Back</button></div></form>
-    <form id="lic-login" class="si sg" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters.</p>
-    <label class="fl" for="lg-mail">E-mail</label><input id="lg-mail" type="email" readonly>
-    <label class="fl" for="lg-pw">Password</label><input id="lg-pw" type="password" autocomplete="new-password">
-    <div class="hr"><button type="submit" id="lg-go" class="pri">Save login</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
+    <form id="lic-login" class="si sg" hidden novalidate><h1 class="lk-h" title="Use at least 12 characters.">Create account</h1>
+    <div class="lx"><input id="lg-mail" type="email" readonly aria-label="E-mail"><b class="ic" title="Your e-mail"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></b></div>
+    <div class="lx"><input id="lg-pw" type="password" autocomplete="new-password" placeholder="Password" aria-label="Password"><button type="button" class="ic" id="lg-eye" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><u id="lg-bar"></u></div>
+    <div id="lg-agree"></div><p class="lg-note" id="lg-about" hidden><b class="i">i</b> About these terms</p>
+    <div class="hr"><button type="submit" id="lg-go" class="pri">Create account</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
     <form id="lic-ask" class="si sg" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p>Tell the Felixa team who you are. You get a code once they approve.</p>
     <label class="fl" for="rq-name">Your name</label><input id="rq-name" autocomplete="name" maxlength="80" style="letter-spacing:0">
     <label class="fl" for="rq-mail">Your e-mail</label><input id="rq-mail" type="email" autocomplete="email" maxlength="120" style="letter-spacing:0">
@@ -361,6 +362,23 @@ def vault_page(error='', paused=''):
 #tm-boxes{display:grid;gap:10px;margin:12px 0}.si label.tm-box{display:grid!important;grid-template-columns:22px 1fr;gap:10px;margin:0!important;padding:12px;border:1px solid rgba(255,255,255,.3);border-radius:12px;font:400 15px/1.5 system-ui,sans-serif!important;color:#fff!important;cursor:pointer}
 .si .tm-box input{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:1px 0 0!important;accent-color:#e8c14e}.tm-box a{margin-left:6px;color:#ffe81a;white-space:nowrap}
 .si #tm-notes p{margin:0 0 8px!important;font-size:13px!important;line-height:1.45!important;color:#c9c9c9!important}
+#lic-login h1.lk-h{margin:0 0 12px!important;text-align:center!important;font:700 17px/1 system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#C6F58A!important;-webkit-text-fill-color:#C6F58A!important;cursor:help}#lic-login h1.lk-h:after{content:"i";display:inline-grid;place-items:center;width:17px;height:17px;margin-left:8px;vertical-align:middle;border-radius:50%;border:1px solid rgba(215,210,201,.35);color:#9FB09A;-webkit-text-fill-color:#9FB09A;font:600 11px/1 system-ui;letter-spacing:0;text-transform:none}
+#lic-login .lx{position:relative;margin:0 0 10px}#lic-login input[type=email],#lic-login input[type=password],#lic-login input[type=text]{min-height:46px!important;height:46px!important;padding:0 44px 0 14px!important;border-radius:12px!important;border:1px solid rgba(215,210,201,.28)!important;background:rgba(16,24,15,.85)!important;font:400 15px system-ui,sans-serif!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+#lic-login input:focus{border-color:#7BDC4A!important}#lic-login input[readonly]{color:#9FB09A!important}
+#lic-login .ic{position:absolute!important;right:0!important;top:0!important;width:44px!important;height:46px!important;min-height:0!important;display:grid!important;place-items:center!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#9FB09A!important}
+#lic-login button.ic{cursor:pointer}#lic-login button.ic:hover{color:#7BDC4A!important}#lic-login .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lic-login .lx u{position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none;pointer-events:none}
+#lic-login .lx u:after{content:"";display:block;height:100%;width:var(--w,0%);background:linear-gradient(90deg,#4DBB2B,#C6F58A);border-radius:2px;transition:width .15s}
+#lg-agree{display:grid;gap:8px;margin:0 0 8px}
+#lg-agree label.ck{display:flex!important;align-items:flex-start;gap:10px;margin:0!important;padding:8px 12px;border-radius:10px;border:1px solid rgba(215,210,201,.18);background:rgba(16,24,15,.85);font:400 12.5px/1.3 system-ui,sans-serif!important;color:#F2F2EA!important;cursor:pointer}
+#lg-agree .ck input{appearance:none;-webkit-appearance:none;flex:none;width:18px!important;height:18px!important;min-height:0!important;margin:1px 0 0!important;padding:0!important;border-radius:5px!important;border:1.5px solid #7BDC4A!important;background:transparent!important;display:grid;place-items:center;cursor:pointer;box-shadow:none}
+#lg-agree .ck input:checked{background:#7BDC4A!important}#lg-agree .ck input:checked:after{content:"";width:5px;height:9px;border:solid #0c1a07;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#lg-agree .ck.all{padding:6px 12px;font-weight:600!important;border-color:rgba(123,220,74,.45)}#lg-agree .ck span{flex:1}#lg-agree .ck .rd{color:#C6F58A;text-decoration:none;font-size:14px;line-height:1.2}
+.si p.lg-note{margin:0 0 10px!important;display:flex;gap:8px;justify-content:center;align-items:center;font:400 12px system-ui,sans-serif!important;color:#9FB09A!important;cursor:help}
+.lg-note .i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid rgba(215,210,201,.35);font:600 11px/1 system-ui;font-style:normal}
+#lic-login #lg-go{min-height:46px!important;height:46px!important;border-radius:999px!important;border:0!important;font:700 15px system-ui,sans-serif!important;color:#0c1a07!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 48%,#4DBB2B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 22px rgba(110,220,70,.30)!important}
+#lic-login #lg-go:active{transform:translateY(1px)}#lic-login #lg-go:disabled{opacity:.45;box-shadow:none!important;cursor:not-allowed}
+main:has(#lic-login:not([hidden])) .tm-link{display:none}
 .tm-link{display:block;margin:6px 0 12px;text-align:center;color:#ffe81a;font:400 14px system-ui,sans-serif}main:has(#lic-terms:not([hidden])) .tm-link{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
 #lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
@@ -729,6 +747,16 @@ async def vault_open_post(request: Request):
     response = JSONResponse({'ok': True, 'status': licence.summary(gate.st) if gate else None})
     response.set_cookie(vault.COOKIE, token, max_age=None, secure=True, httponly=True, samesite='strict', path='/')
     return response
+
+
+@app.get('/vault/terms-text')
+async def vault_terms_text(request: Request):
+    """The words of the agreement for the Create account screen: the same text the accept screen shows, from the master."""
+    device = request.headers.get('x-phantom-licence', '')[:200]
+    if not licence.enabled() or not device:
+        return JSONResponse({'needed': False})
+    status, answer = await run_in_threadpool(licence.terms, device)
+    return JSONResponse(answer if status == 200 and isinstance(answer, dict) else {'needed': False})
 
 
 @app.post('/vault/terms')

@@ -293,16 +293,57 @@
         hideScreens(); msg.textContent = ''; loginBox.hidden = false;
         document.getElementById('lg-mail').value = trialCtx ? trialCtx.email : ''; document.getElementById('lg-skip').hidden = true; document.getElementById('lg-pw').focus();
         document.getElementById('lg-skip').onclick = function () { trialCtx = null; signedIn(tok); };
+        var pwBox = document.getElementById('lg-pw'), bar = document.getElementById('lg-bar'), eye = document.getElementById('lg-eye'), agree = document.getElementById('lg-agree'), go = document.getElementById('lg-go'), wording = null;
+        pwBox.oninput = function () { bar.style.setProperty('--w', Math.min(100, pwBox.value.length / 12 * 100) + '%'); };
+        eye.onclick = function () { var hide = pwBox.type === 'password'; pwBox.type = hide ? 'text' : 'password'; eye.title = hide ? 'Hide password' : 'Show password'; eye.setAttribute('aria-label', eye.title); };
+        document.getElementById('lg-about').hidden = true; agree.textContent = '';
+        var ticks = function () { return Array.prototype.slice.call(agree.querySelectorAll('input:not([data-optional]):not(.allbox)')); };
+        var ready = function () { var on = ticks().every(function (c) { return c.checked; }), a = agree.querySelector('.all input'); if (a) { var o = agree.querySelector('input[data-optional]'); a.checked = on && ticks().length > 0 && (!o || o.checked); } go.disabled = !!wording && !on; };
+        var kept = function () { try { return JSON.parse(localStorage.getItem('phantom.contrib') || 'null') || {}; } catch (e) { return {}; } };
+        fetch('/vault/terms-text', { credentials: 'same-origin', headers: { 'X-Phantom-Licence': tok } }).then(function (r) { return r.ok ? r.json() : { needed: false }; }).then(function (t) {
+          if (!t.needed) { return; }
+          wording = t;
+          var all = document.createElement('label'), allBox = document.createElement('input'), allText = document.createElement('span');
+          all.className = 'ck all'; allBox.type = 'checkbox'; allText.textContent = 'Tick all';
+          allBox.className = 'allbox'; allBox.onchange = function () { Array.prototype.slice.call(agree.querySelectorAll('input:not(.allbox)')).forEach(function (c) { c.checked = allBox.checked; }); ready(); };
+          all.appendChild(allBox); all.appendChild(allText); agree.appendChild(all);
+          var rows = t.boxes.map(function (b) { return [b.key, b.text, b.url, false]; });
+          if (t.training) { rows.push(['training', t.training.text, t.training.url, true]); }
+          rows.forEach(function (x) {
+            var l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'), a = document.createElement('a');
+            l.className = 'ck'; c.type = 'checkbox'; c.name = x[0]; c.onchange = ready; if (x[3]) { c.setAttribute('data-optional', ''); }
+            s.textContent = x[1]; a.href = x[2]; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Read'; a.className = 'rd'; a.textContent = '\u2197';
+            l.appendChild(c); l.appendChild(s); l.appendChild(a); agree.appendChild(l);
+          });
+          Array.prototype.slice.call(agree.querySelectorAll('input')).forEach(function (c) { c.checked = true; });
+          var about = document.getElementById('lg-about'); about.hidden = false; about.title = t.notes.join(' '); ready();
+        }).catch(function () {});
+        var accept = function () {
+          if (!wording) { return Promise.resolve(true); }
+          var boxes = {}; ticks().forEach(function (c) { boxes[c.name] = c.checked; });
+          var opt = agree.querySelector('input[data-optional]'), share = opt && opt.checked && wording.training ? wording.training.hash : '';
+          var sharing = kept().answer === 'yes' && !!kept().token;
+          return fetch('/vault/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': tok }, body: JSON.stringify({ sharing: sharing, boxes: boxes, email: document.getElementById('lg-mail').value, training: share }) })
+            .then(function (r) { return r.json().then(function (j) {
+              if (!r.ok) { msg.textContent = j.error || 'Something went wrong. Try again.'; return false; }
+              if (opt) { try { if (j.training) { localStorage.setItem('phantom.contrib', JSON.stringify({ answer: 'yes', install_id: j.training.install_id, token: j.training.token })); } else if (!sharing) { localStorage.setItem('phantom.contrib', JSON.stringify({ answer: 'no' })); } } catch (e) { /* no storage */ } }
+              return true;
+            }); });
+        };
         loginBox.onsubmit = function (e) {
           e.preventDefault();
-          var pw = document.getElementById('lg-pw').value, go = document.getElementById('lg-go');
-          if (!pw) { msg.textContent = 'Choose a password.'; return; }
+          var pw = pwBox.value;
+          if (pw.length < 12) { msg.textContent = 'Use a password of at least 12 characters.'; return; }
+          if (wording && !ticks().every(function (c) { return c.checked; })) { msg.textContent = 'Tick the three boxes to continue.'; return; }
           go.disabled = true; msg.textContent = 'Saving.';
           fetch('/vault/member/setup', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': tok }, body: JSON.stringify({ password: pw }), credentials: 'same-origin' })
             .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
             .then(function (x) {
+              if (x.ok && x.j.ok) {
+                pwBox.value = ''; msg.textContent = '';
+                return accept().then(function (ok) { if (ok) { trialCtx = null; signedIn(tok); } else { go.disabled = false; document.getElementById('lg-skip').hidden = false; } });
+              }
               go.disabled = false;
-              if (x.ok && x.j.ok) { document.getElementById('lg-pw').value = ''; trialCtx = null; signedIn(tok); return; }
               msg.textContent = (x.j && x.j.error) || 'The login could not be saved.';
               if (x.status === 409) { document.getElementById('lg-skip').hidden = false; }
             })
