@@ -49,3 +49,6 @@ main[data-vault-open] .hr{justify-content:center;align-items:center;gap:14px}
 [data-act="plus"].ia:not(#_):not(#__):not(#___),a.btn-gold[data-act="plus"]:not(#_):not(#__):not(#___){width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;background-image:none!important;border:1px solid rgba(120,120,110,.45)!important;color:currentColor!important;box-shadow:none!important;filter:none!important}
 [data-act="plus"].ia:not(#_):not(#__):not(#___) svg.ic{width:14px!important;height:14px!important;stroke:currentColor!important}
 .add-wp[data-act="plus"]:not(#_):not(#__):not(#___) svg.ic,.add-wp[data-act="plus"]:not(#_):not(#__):not(#___) svg.ic *{color:var(--ink,#1d2a1c)!important;stroke:var(--ink,#1d2a1c)!important}
+/* the chat button: golden, readable in light and dark */
+html body .appbar a.help-fab.ask-fab:not(#_):not(#__):not(#___) svg.ic{stroke:#c98a06!important;color:#c98a06!important}
+:root[data-theme="dark"] body .appbar a.help-fab.ask-fab:not(#_):not(#__):not(#___) svg.ic{stroke:#ffc83a!important;color:#ffc83a!important;filter:drop-shadow(0 0 3px rgba(255,200,58,.45))}
