@@ -396,7 +396,19 @@ main:has(#lic-login:not([hidden])) .tm-link{display:none}
 #lic-member.back #mem-pk{order:-1;border:0!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 48%,#4DBB2B 100%)!important;color:#0c1a07!important;font-weight:700!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 22px rgba(110,220,70,.30)!important}
 #lic-member.back #mem-pk svg{stroke:#0c1a07}#lic-member.back #mem-who{order:-2}#lic-member.back h1{order:-3}
 #lic-member.back #mem-go{background:transparent!important;color:#F2F2EA!important;box-shadow:none!important;border:1px solid rgba(123,220,74,.7)!important;height:44px!important;min-height:44px!important;font-size:14px!important}
-#lic-member.back .or{display:none}
+#lic-member.back .or{display:none!important}main:has(#lic-member:not([hidden])) .tm-link{color:#C6F58A}
+main[data-vault-open]{width:min(340px,calc(100vw - 32px))!important;padding:16px 0 0!important;gap:8px!important}
+.sil-logo{height:96px!important;margin:10px auto 0!important}@media(max-width:600px),(max-height:800px){.sil-logo{height:84px!important;margin:8px auto 0!important}}
+#lic-member,#lic-login{gap:8px!important}
+#lic-member h1.lk-h,#lic-login h1.lk-h{font-size:15px!important;margin:0 0 2px!important}
+#lic-member input,#lic-login input[type=email],#lic-login input[type=password],#lic-login input[type=text]{min-height:42px!important;height:42px!important;font-size:14px!important}
+#lic-member .ic,#lic-login .ic{height:42px!important}
+#lic-member #mem-go,#lic-login #lg-go{min-height:42px!important;height:42px!important;font-size:14px!important;margin:0!important}
+#lic-member .alt{min-height:40px!important;height:40px!important;font-size:13px!important;margin:0!important}
+#lic-member .or{margin:0!important;font-size:12px!important}#lic-member .mo{margin:-4px 0 0}#lic-member .lnk,#lic-member .back{font-size:12px!important}
+#lic-member .mem-links{margin:0!important}#lic-member .pri{margin-top:0!important}
+#lg-agree{gap:6px!important;margin:0!important}#lg-agree label.ck{padding:6px 10px!important;font-size:12px!important}.si p.lg-note{margin:0!important}
+.tm-link{margin:2px 0 8px!important;font-size:12px!important}
 .tm-link{display:block;margin:6px 0 12px;text-align:center;color:#ffe81a;font:400 14px system-ui,sans-serif}main:has(#lic-terms:not([hidden])) .tm-link{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
 #lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
@@ -424,7 +436,7 @@ body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){b
 main img.logo{display:none!important}
 .sil{display:none!important}
 .flogo{object-fit:cover}
-.sil-logo{display:block!important;width:auto!important;height:150px!important;object-fit:contain!important;margin:14px auto 6px!important;animation:flo 5s ease-in-out infinite}@keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@media (prefers-reduced-motion:reduce){.sil-logo{animation:none}}
+.sil-logo{display:block!important;width:auto!important;height:150px!important;object-fit:contain!important;margin:14px auto 6px!important;animation:flo 5s ease-in-out infinite}@keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@media (prefers-reduced-motion:reduce){.sil-logo{animation:none}}
 @media(max-width:600px),(max-height:800px){.sil-logo{width:auto!important;height:120px!important;margin:0 auto 4px!important}}
 .sg h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
 .sg p{margin:0 0 8px!important;font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}
