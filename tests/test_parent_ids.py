@@ -56,6 +56,20 @@ class ParentIds(AppCase):
         self.assertNotIn('zofia', dump)
         self.assertNotIn('brandon', dump)
 
+    def test_an_unnamed_writer_gets_an_id_for_one_chat_only(self):
+        a = self.make(chat(1, 'You', 'Person A', 'Speaker 1'))
+        b = self.make(chat(5, 'You', 'Person A', 'Speaker 1'))                         # the same labels in another chat
+        first, later = self.ids(a), self.ids(b)
+        one = first['I will kill you after the match']
+        self.assertRegex(one, r'^T-[A-Z2-7]{12}$')
+        self.assertEqual(one, first['this is total bullshit'])                         # held together inside the chat
+        self.assertNotEqual(one, first['thanks for nothing'])
+        self.assertNotEqual(one, later['I will kill you after the match'])             # never linked across chats
+        self.assertEqual(parentid.maker([{'text': 'hi'}])('Deleted User'), '')         # may cover several people
+        self.answer(a, 'confirmed')
+        self.assertIn(f'{one} · 1 chat', self.client.get(f'/analysis/{a}/policies').text)
+        self.store.delete_everything()                                                # its record does not stay for the other tests
+
     def test_a_placeholder_is_not_a_person(self):
         make = parentid.maker()
         for label in ('P1', 'Speaker 2', 'Person A', 'P B', 'zzspk0001', 'You', 'me', 'Unknown', '', '  '):
