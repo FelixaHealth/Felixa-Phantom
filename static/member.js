@@ -14,7 +14,7 @@
   /* a device that knows the e-mail shows it locked, with the passkey first */
   var EK = 'phantom.email';
   function who() { try { return localStorage.getItem(EK) || ''; } catch (e) { return ''; } }
-  function known(on) { mail.classList.toggle('back', on); $('mem-who').hidden = !on; $('mem-mail').hidden = on; $('lic-member').querySelector('h1').textContent = on ? 'Welcome back' : 'Sign in'; if (on) { $('mem-who-mail').textContent = who(); $('mem-mail').value = who(); } }
+  function known(on) { mail.classList.toggle('back', on); $('mem-who').hidden = !on; $('mem-mail').hidden = on; $('lic-member').querySelector('h1').textContent = 'Sign in'; if (on) { $('mem-who-mail').textContent = who(); $('mem-mail').value = who(); } }
   known(!!who());
   $('mem-notyou').addEventListener('click', function () { try { localStorage.removeItem(EK); } catch (e) { /* private mode */ } $('mem-mail').value = ''; known(false); $('mem-mail').focus(); });
   /* "Keep me signed in" unticked: the device token lives for this browser session only */
