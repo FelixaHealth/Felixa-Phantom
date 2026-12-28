@@ -894,3 +894,20 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
   });
 })();
 
+
+/* phones: the chat button sits in the top bar with the other controls, never over a row */
+(() => {
+  const chat=document.querySelector('a.help-fab.ask-fab'), bar=document.querySelector('.appbar'), next=bar&&bar.querySelector('.top-mode'), mq=matchMedia('(max-width:700px)');
+  if(!chat||!next) return;
+  const home=document.createComment('chat'); chat.before(home);
+  const place=()=>{ if(mq.matches) next.before(chat); else home.after(chat); };
+  mq.addEventListener('change',place); place();
+})();
+/* the chat button takes its neighbour's face, in light and in dark */
+(() => {
+  const chat=document.querySelector('.appbar a.help-fab.ask-fab'), next=document.querySelector('.appbar .top-mode');
+  if(!chat||!next) return;
+  const dress=()=>{ const c=getComputedStyle(next);
+    ['background-image','background-color','border-top','border-right','border-bottom','border-left','box-shadow','color'].forEach(k=>chat.style.setProperty(k,c.getPropertyValue(k),'important')); };
+  dress(); new MutationObserver(()=>setTimeout(dress,50)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
+})();
