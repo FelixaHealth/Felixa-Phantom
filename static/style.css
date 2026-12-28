@@ -4134,6 +4134,17 @@ html body .dbx .dbx-f[open]>summary .dbx-chev::after{transform:rotate(135deg)}
 html body .stage.orx .cm-list .cm-row .cm-name{grid-row:1/-1;align-self:center}
 html body .dbx .dbx-rows>li.dbx-rec{padding-right:8px!important;margin-right:0}html body .dbx .dbx-rec>a{padding-right:6px}html body .dbx .dbx-rec>a>svg{margin-left:auto}
 }
+
+/* phones: a member's row opens with ">" like every other row, and a folder's counts keep their words */
+.stage.orx .om-row .row-go{display:none}
+@media screen and (max-width:700px) and (pointer:coarse){
+html body .stage.orx .orx-card.om .om-list .om-row .om-acts{display:none!important}
+html body .stage.orx .orx-card.om .om-list .om-row .row-go{display:block;grid-area:c;align-self:center;justify-self:end;width:8px;height:8px;margin-right:4px;border-top:2.2px solid var(--ink,#16251d);border-right:2.2px solid var(--ink,#16251d);transform:rotate(45deg)}
+html body .stage.orx .orx-card.om .om-list .om-row{cursor:pointer}
+html body .stage.orx .om-row:has(.sw-rm:not([hidden])) .row-go{visibility:hidden}
+html body .dbx .dbx-f:not(.dbx-uf) .dbx-ft small{max-width:none!important}
+html body .dbx .dbx-f:not(.dbx-uf) .dbx-ft small .w{display:inline!important}
+}
 /* the top bar's title stays on one line */
 @media screen{body.app .appbar .home-top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}}
 @media screen and (max-width:700px){body.app .appbar .home-top>div:first-child{display:none}body.app .appbar .home-top{flex:1}body.app .appbar .home-actions{width:auto;margin-right:auto}}
