@@ -832,7 +832,7 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
 // Neither removes anything; a swipe right, a tap elsewhere or a moment's wait puts the button away.
 (() => {
   let x = 0, y = 0, row = null;
-  const rows = '.dbx-rows > li, .live-recs li, .orx .cm-list > li, .orx .om-list > li.om-row';
+  const rows = '.dbx-rows > li, .dbx-folders > .dbx-uf, .live-recs li, .orx .cm-list > li, .orx .om-list > li.om-row';
   const away = (b) => { b.hidden = true; clearTimeout(b.t); };
   const show = (b) => {
     document.querySelectorAll('.sw-rm:not([hidden])').forEach((o) => { if (o !== b) away(o); });
