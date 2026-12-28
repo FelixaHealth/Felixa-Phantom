@@ -594,7 +594,7 @@ def add_units(aid, units, source_type: str) -> int:
         ids = [r['external_id'] for r in c.execute('SELECT external_id FROM communication_units WHERE analysis_id=?', (aid,))]
     first_label, first_id = confidential.next_numbers(senders, ids)
     rows = []
-    for u in confidential.protect(units, first_label, first_id, parentid.maker()):
+    for u in confidential.protect(units, first_label, first_id, parentid.maker(chat=units)):
         role = str(u.get('role') or '').upper()   # no role stays NULL: a chat with many authors is not 'the person'
         rows.append((aid, u['external_id'], role if role in ('SUBJECT', 'AUDIENCE') else None,
                      source_type, str(u.get('source') or 'Upload')[:200], str(u.get('timestamp') or ''), u['text'], u['sender'], u['reply_to'], u['person']))
