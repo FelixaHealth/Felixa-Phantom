@@ -894,22 +894,3 @@ if(head){const mark=document.createComment('head');head.before(mark);slot.append
   });
 })();
 
-/* phones: a slim strip of the side bar stays open until someone hides it */
-(() => {
-  const sb=document.getElementById('side'); if(!sb) return;
-  const PIN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
-  const X='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  const off=()=>{ try{ return localStorage.getItem('rail')==='off'; }catch(e){ return false; } };
-  const set=on=>{ try{ localStorage.setItem('rail',on?'on':'off'); }catch(e){} document.documentElement.classList.toggle('rail',on); };
-  const rail=document.createElement('nav'); rail.id='rail'; rail.setAttribute('aria-label','Side bar');
-  const btn=(label,html,fn)=>{ const b=document.createElement('button'); b.type='button'; b.title=label; b.setAttribute('aria-label',label); b.innerHTML=html; b.addEventListener('click',fn); rail.append(b); return b; };
-  sb.querySelectorAll('.side-nav>.sx-g>a.sx-gl, .side-nav>a.side-link').forEach(a=>{ const ic=a.querySelector('svg,img'), label=a.textContent.trim();
-    const b=btn(label,ic?ic.outerHTML.replace(/ id="[^"]*"/g,''):label[0],()=>{ location.href=a.href; }); if(a.parentElement.classList.contains('on')||a.classList.contains('on')) b.classList.add('on'); });
-  // ">" opens the names beside the same icons; the menu's "<" leaves the icons
-  const more=btn('Open the menu','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',()=>{ const f=sb.querySelector('.side-fold'); if(f) f.click(); }); more.className='more'; rail.prepend(more);
-  const shut=sb.querySelector('.side-fold'); if(shut&&innerWidth<=700) shut.innerHTML=more.innerHTML.replace('M9 5l7 7-7 7','M15 5l-7 7 7 7');
-  const x=btn('Hide the side bar',X,()=>set(false)); x.className='x';
-  const pin=document.createElement('button'); pin.type='button'; pin.className='side-pin'; pin.title='Keep the side bar open'; pin.setAttribute('aria-label',pin.title); pin.innerHTML=PIN;
-  pin.addEventListener('click',()=>{ set(true); const f=sb.querySelector('.side-fold'); if(f) f.click(); });
-  sb.prepend(pin); document.body.append(rail); document.documentElement.classList.toggle('rail',!off());
-})();
