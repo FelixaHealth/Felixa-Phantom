@@ -4109,7 +4109,28 @@ html body aside#side#side :is(.side-pin,#sx-all){background:transparent!importan
 
 /* phones: the chat button in the top bar, the same size as its neighbours */
 @media screen and (max-width:700px){
-html body .appbar a.help-fab.ask-fab:not(#_):not(#__){position:static!important;flex:0 0 40px;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0 0 0 auto!important;padding:0!important;gap:0;justify-content:center;border-radius:12px!important;font-size:0}
+html body .appbar a.help-fab.ask-fab:not(#_):not(#__){position:relative!important;inset:auto!important;flex:0 0 40px;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0 0 0 auto!important;padding:0!important;gap:0;justify-content:center;border-radius:12px!important;font-size:0}
 html body .appbar a.help-fab.ask-fab:not(#_) span{display:none!important}
 html body .appbar a.help-fab.ask-fab~.top-mode{margin-left:0!important}
+}
+
+/* phones: one row says what it is and ">" says it opens. A tap goes in, a swipe to the left removes; the round buttons, the counts and the red handle stay off the row */
+.dbx-uf{position:relative;touch-action:pan-y}.dbx-uf>.sw-form{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:3}
+@media screen and (max-width:700px) and (pointer:coarse){
+html body :is(.stage.orx,.dbx-rows,.dbx-folders,.live-recs) .sw-cue{display:none!important}
+html body .stage.orx .cm-list .cm-row .cm-n{display:none!important}
+html body .stage.orx .cm-list .cm-row .cm-go{align-self:center;justify-self:end;margin:0;translate:none}
+html body .stage.orx .cm-list>li .cm-d:not([open])+.cm-tools{display:none!important}
+html body .stage.orx .cm-list>li .cm-d[open]+.cm-tools{position:static;justify-content:flex-end;padding:6px 8px 8px;translate:none}
+html body .stage.orx .cm-list>li>.sw-org{top:13px}
+html body .dbx .dbx-r .dbx-i.bars,html body .dbx .dbx-r .dbx-more,html body .dbx .dbx-uf>form:not(.sw-form){display:none!important}
+html body .dbx .dbx-r{padding-right:34px!important}
+html body .dbx .dbx-r .dbx-i.eye{position:absolute;inset:0;width:auto;height:auto;z-index:1;border-radius:0;background:none}
+html body .dbx .dbx-r .dbx-i.eye svg,html body .dbx .dbx-f>summary .dbx-chev>*{display:none!important}
+html body .dbx .dbx-r .dbx-i.eye::after,html body .dbx .dbx-f>summary .dbx-chev::after{content:"";width:8px;height:8px;border-top:2.2px solid currentColor;border-right:2.2px solid currentColor;transform:rotate(45deg)}
+html body .dbx .dbx-r .dbx-i.eye::after{position:absolute;right:15px;top:calc(50% - 5px);color:var(--ink,#16251d)}
+html body .dbx .dbx-f>summary .dbx-chev{width:20px;height:20px;place-items:center;transform:none}
+html body .dbx .dbx-f[open]>summary .dbx-chev::after{transform:rotate(135deg)}
+html body .stage.orx .cm-list .cm-row .cm-name{grid-row:1/-1;align-self:center}
+html body .dbx .dbx-rows>li.dbx-rec{padding-right:8px!important;margin-right:0}html body .dbx .dbx-rec>a{padding-right:6px}html body .dbx .dbx-rec>a>svg{margin-left:auto}
 }
