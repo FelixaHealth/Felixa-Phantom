@@ -4064,9 +4064,6 @@ html body aside#side#side .side-nav>.sx-g{display:flex;align-items:center}
 html body aside#side#side .side-nav .sx-gt{margin-left:auto;width:30px!important;flex:none;background:transparent!important;border:0!important;box-shadow:none!important;opacity:.55}
 html body aside#side#side .side-foot{border-top:1px solid rgba(255,255,255,.09)!important}
 html body aside#side#side :is(.side-pin,#sx-all){background:transparent!important;border:0!important;box-shadow:none!important;color:#b9bcae!important}
-
-/* phones: the strip's ">" opens the menu, so the bar needs no second button */
-@media screen and (max-width:700px){html.rail body.app .appbar .menu-btn{display:none}}
 /* Policies: one item one row; a message opens on a tap, a writer's record is one tap away */
 .pl-top{flex-wrap:wrap}.pl-top .pl-env{margin-left:auto}
 .pl-row .pl-id{flex:1 1 0;max-width:none;min-width:0}.pl-hr .pl-id{flex:none}
