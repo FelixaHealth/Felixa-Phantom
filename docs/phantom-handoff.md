@@ -9,7 +9,7 @@ Felixa Phantom is the renamed Felixa Community Health app (FastAPI, Jinja2, SQLi
 - Results show what was analysed: chat, source, comments, members, timeframe.
 - Track graphs by timeframe, by messages or by incident; locked options with a padlock where a chat has no times.
 - Context rules: a message that only mentions an insult, aims it at the speaker, or opens with a fake apology is read differently.
-- High Risk rebuilt; demo chat `sample_data/demo_night_owls.csv`.
+- High Risk rebuilt; sample chats `sample_data/sample_raid_night.csv`, `sample_officers.csv`, `sample_open_channel.csv`.
 
 ## Mockups only, not built
 - Metallic look: polished gold in place of orange, polished metallic green side menu, warm bright silver page background.

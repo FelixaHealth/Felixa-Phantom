@@ -1,14 +1,15 @@
-"""Demo data: a community of 100 invented people and a small team, with finished checks, so every trial of Felixa Phantom opens with something to explore. It loads by itself when a trial workspace is created.
+"""Demo data: three short chats of invented people with finished checks, so every trial of Felixa Phantom opens with something to explore. It loads by itself
+when a trial workspace is created.
 
-The messages are the invented chats in `sample_data/`. They are read by the Word rules engine, which needs no model and sends nothing anywhere, so the
-demo works on every deployment and costs nothing. Each workplace is checked several times over growing stretches of its chat, and each check is dated
-at the end of its stretch, so the trend, progress, forecast and de-escalation pages have a history to draw. The workplaces carry "(demo)" in their name."""
+The chats are in `sample_data/`: 10 to 59 messages each, from at most 10 invented people, so every writer gets an alias and a Parent ID like in any upload.
+They are read by the Word rules engine, which needs no model and sends nothing anywhere, so the demo works on every deployment and costs nothing. Each
+environment is checked several times as its chat grows, and each check is dated a week after the one before, so the trend, progress, forecast and
+de-escalation pages have a history to draw. The environments carry "(demo)" in their name."""
 import datetime
 import json
 from pathlib import Path
 
 import communities
-import demo_community
 import pipeline
 import rules
 import store
@@ -17,9 +18,13 @@ from vibe_check.common import parse_ts
 
 DATA = Path(__file__).resolve().parent / 'sample_data'
 NAME = 'Night Owls Community (demo)'
-TEAM = 'Harbour Support Team (demo)'
+TEAM = 'Guild Officers (demo)'
 FORUM = 'Open Forum (demo)'
 NAMES = (NAME, TEAM, FORUM)
+
+# The demo a workspace may still hold from before: its name, its member count, and the environment that takes its place.
+EARLIER = {NAME: (100, NAME), 'Harbour Support Team (demo)': (12, TEAM), FORUM: (340, FORUM)}
+EVERY_NAME = frozenset(NAMES) | frozenset(EARLIER)
 
 def newest() -> datetime.date:
     """The day of the newest check of every demo workplace: today, so the demo always looks current."""
@@ -27,12 +32,12 @@ def newest() -> datetime.date:
 
 
 WORKPLACES = [
-    dict(name=NAME, kind='Online community', area='Gaming', channel='Discord', members=100, checks=6, goals=['Is my community healthy?', 'How do people communicate?', 'Why are people leaving?'],
-         built=True),
-    dict(name=TEAM, kind='Team', area='Customer service', channel='Slack', members=12, checks=3, goals=['How do people communicate?', 'Is my community healthy?'],
-         files=['sample_guild_chat.csv', 'sample_team_retro.txt']),
-    dict(name=FORUM, kind='Online community', area='Media and creators', channel='Reddit', members=340, checks=4, goals=['Is my community healthy?', 'Are people engaged?'],
-         files=['demo_night_owls.csv']),
+    dict(name=NAME, kind='Online community', area='Gaming', channel='Discord', members=8, checks=5, goals=['Is my community healthy?', 'How do people communicate?', 'Why are people leaving?'],
+         file='sample_raid_night.csv'),
+    dict(name=TEAM, kind='Team', area='Gaming', channel='Discord', members=5, checks=3, goals=['How do people communicate?', 'Is my community healthy?'],
+         file='sample_officers.csv'),
+    dict(name=FORUM, kind='Online community', area='Gaming', channel='Reddit', members=10, checks=4, goals=['Is my community healthy?', 'Are people engaged?'],
+         file='sample_open_channel.csv'),
 ]
 
 
@@ -55,49 +60,58 @@ def _restamp(aid, when: str):
         c.execute('UPDATE jobs SET created_at=? WHERE id=(SELECT MAX(id) FROM jobs WHERE analysis_id=?)', (when, aid))
 
 
-def _stretches(units, n) -> list:
-    """The units cut into `n` stretches with as many messages each, oldest first, as (last day, units). A message with no date goes with the last stretch."""
-    dated = sorted(((parse_ts(u['timestamp']), u) for u in units if parse_ts(u['timestamp'])), key=lambda x: x[0])
-    undated = [u for u in units if not parse_ts(u['timestamp'])]
-    out = []
-    for i in range(n):
-        part = dated[len(dated) * i // n: len(dated) * (i + 1) // n]
-        if part:
-            out.append((part[-1][0].date(), [u for _, u in part] + (undated if i == n - 1 else [])))
-    return out
+def _so_far(units, n, i, end) -> list:
+    """The chat as it stood at check `i` of `n` (the first i+1 parts of n), moved in time so that its last message is the day before `end`."""
+    part = units[:-(-len(units) * (i + 1) // n)]
+    shift = end - datetime.timedelta(days=1) - parse_ts(part[-1]['timestamp']).date()
+    return [dict(u, timestamp=(parse_ts(u['timestamp']) + shift).isoformat(timespec='seconds')) for u in part]
 
 
 def _build(spec, newest) -> int:
     aid = store.create_analysis()
     store.update_analysis(aid, subject_type=spec['kind'], person_name=spec['name'], person_role=spec['area'], channel=spec['channel'], platform=communities.from_channel(spec['channel']), user_name='Demo owner',
                           user_role='Owner or founder', members=spec['members'], goals_json=json.dumps(spec['goals']), goal_text='', status='ready')
-    if spec.get('built'):
-        units = demo_community.build(newest)                                          # 100 invented people, six weeks, one story
-    else:
-        units = [u for name in spec['files'] for u in ingest.units_from_file(str(DATA / name), label=name, clean=False)]
-    parts = _stretches(units, spec['checks'])
-    for i, (_, mine) in enumerate(parts):
-        end = newest - datetime.timedelta(days=7 * (len(parts) - 1 - i))               # a check a week, every workplace's newest on the same day
+    units = ingest.units_from_file(str(DATA / spec['file']), label=spec['file'], clean=False)
+    for i in range(spec['checks']):
+        end = newest - datetime.timedelta(days=7 * (spec['checks'] - 1 - i))           # a check a week, every environment's newest on the same day
         store.new_check(aid)                                                          # a new check starts from nothing; the numbers of earlier ones stay
         store.update_analysis(aid, engine=rules.ENGINE)
-        store.add_upload(aid, 'demo community chat' if spec.get('built') else (spec['files'][0] if len(spec['files']) == 1 else 'chat export'), mine, f'demo-{spec["name"]}-{i}')
+        store.add_upload(aid, 'sample chat', _so_far(units, spec['checks'], i, end), f'demo-{spec["name"]}-{i}')
         jid = store.create_job(aid, 'full')
         pipeline.run_job(jid, aid, 'full')
         _restamp(aid, datetime.datetime.combine(end, datetime.time(18)).isoformat(timespec='seconds'))
     return aid
 
 
+def _only_demo(aid) -> bool:
+    """Whether nothing but the demo was ever added to this environment."""
+    with store.db() as c:
+        rows = c.execute('SELECT content_hash FROM sources WHERE analysis_id=?', (aid,)).fetchall()
+    return bool(rows) and all(str(r['content_hash'] or '').startswith('demo-') for r in rows)
+
+
+def renew() -> int:
+    """Puts the current demo in the place of an earlier one that the person has not added anything to, and returns how many environments were replaced."""
+    done = 0
+    for w in store.workplace_names():
+        members, name = EARLIER.get(w['name'], (None, None))
+        if name and store.get_analysis(w['id'])['members'] == members and _only_demo(w['id']) and store.delete_analysis(w['id']):
+            _build(next(s for s in WORKPLACES if s['name'] == name), newest())
+            done += 1
+    return done
+
+
 def loaded() -> bool:
     """Whether this workspace already holds a demo workplace."""
-    return any(w['name'] in NAMES for w in store.workplace_names())
+    return any(w['name'] in EVERY_NAME for w in store.workplace_names())
 
 
 def remove() -> int:
     """Deletes the demo workplaces and everything they hold, and returns how many went. A workplace is a demo one by its name alone."""
-    return sum(1 for w in store.workplace_names() if w['name'] in NAMES and store.delete_analysis(w['id']))
+    return sum(1 for w in store.workplace_names() if w['name'] in EVERY_NAME and store.delete_analysis(w['id']))
 
 
 def load() -> int:
-    """Creates the demo workplaces in the current workspace, runs their checks, and returns the id of the first one."""
+    """Creates the demo environments in the current workspace, runs their checks, and returns the id of the first one."""
     ids = [_build(spec, newest()) for spec in WORKPLACES]
     return ids[0]

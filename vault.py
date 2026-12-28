@@ -12,6 +12,7 @@ A workspace file from outside is checked before it is used: it must be a zip wit
 import contextlib
 import hashlib
 import io
+import logging
 import os
 import secrets
 import shutil
@@ -23,6 +24,8 @@ import zipfile
 from pathlib import Path
 
 import config
+
+log = logging.getLogger(__name__)
 
 COOKIE = '__Host-phantom_vault'
 DB_NAME = 'felixa.db'
@@ -138,7 +141,7 @@ def check_blob(blob: bytes) -> bytes:
     return data
 
 
-def open_session(blob: bytes | None = None, gate=None, seed=None) -> str:
+def open_session(blob: bytes | None = None, gate=None, seed=None, renew=None) -> str:
     """Starts a visit with the person's workspace (or an empty one) and returns the random key for the cookie. ValueError for a workspace file that cannot be used."""
     data = check_blob(blob) if blob else None
     folder = Path(tempfile.mkdtemp(prefix='visit-', dir=root()))
@@ -156,6 +159,11 @@ def open_session(blob: bytes | None = None, gate=None, seed=None) -> str:
                 seed()                                  # a brand new workspace may start with something in it (the demo of a trial)
             if data is not None:
                 maintenance.expire()                    # messages past the retention time go when the workspace is opened; the numbers stay
+                if renew is not None:
+                    try:
+                        renew()                         # a demo the person has not touched is brought up to date
+                    except Exception:
+                        log.exception('the demo could not be renewed')     # the workspace opens all the same
         finally:
             config.WORKSPACE.reset(tok)
     except BaseException:

@@ -3028,6 +3028,17 @@ body.app .results-hub .module .spark{display:none}
 body.app .results-hub .module .mod-val{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0}.results-hub .module .mod-val strong{font-size:18px}
 body.app .results-hub .module .vs{margin:0;font-size:12px;white-space:nowrap}
 @media(max-width:600px){body.app .results-hub .module .vs{font-size:0}body.app .results-hub .module .delta{font-size:12px;padding:2px 7px}}
+@media(max-width:600px){body.app .results-hub a.hcard.module{gap:6px}body.app .results-hub .module .hc-top{gap:6px}body.app .results-hub .module .hc-top h2{font-size:13px!important;white-space:nowrap}
+body.app .results-hub .module .mod-val{gap:4px}body.app .results-hub .module .mod-val strong{font-size:16px!important}body.app .results-hub .module .chip-lvl{font-size:11px;padding:2px 6px}}
+@media(max-width:600px){body.app .results-hub .home-row.r3:not(.links) .hcard{min-width:0;padding:10px 6px}body.app .results-hub .home-row.r3:not(.links) h2{font-size:12.5px!important;overflow-wrap:normal;word-break:normal}
+body.app .results-hub .home-row.r3 .hc-big{display:flex;align-items:baseline;flex-wrap:nowrap;white-space:nowrap}body.app .results-hub .home-row.r3 .hc-big strong{font-size:24px!important}body.app .results-hub .home-row.r3 .hc-big span{font-size:10px!important}
+body.app .results-hub .home-row.r3 .delta{font-size:11px;white-space:nowrap;padding:2px 5px;gap:2px}body.app .results-hub .home-row.r3 .vs{font-size:11px;white-space:nowrap}}
+@media(max-width:430px){body.app .results-hub .module .hc-ic{display:none}}
+@media(max-width:359px){body.app .results-hub .module .chip-lvl{display:none}body.app .results-hub .home-row.r3:not(.links) .hcard{padding:8px 3px}body.app .results-hub .home-row.r3:not(.links) h2{font-size:11.5px!important}
+body.app .results-hub .home-row.r3 .donut{width:66px;height:66px}body.app .results-hub .home-row.r3 .sent b{font-size:10px;padding:0 1px;min-width:0;overflow:hidden}body.app .results-hub .home-row.r3 .delta{font-size:10px;padding:2px 3px}
+body.app .results-hub .home-row.r3:not(.links){gap:4px}body.app .results-hub .home-row.r3:not(.links) h2{font-size:10.5px!important;letter-spacing:-.01em}body.app .results-hub .home-row.r3 .delta .ic,body.app .results-hub .home-row.r3 .delta svg{width:9px;height:9px}
+body.app .results-hub .bar-light{gap:6px!important;padding-left:2px!important;padding-right:2px!important}body.app .results-hub .bar-light strong{font-size:11.5px!important;white-space:nowrap!important}body.app .results-hub .module .hc-top h2{font-size:12px!important}
+body.app .results-hub .rnav a{font-size:11.5px!important;padding-left:4px!important;padding-right:4px!important;min-width:0}body.app .results-hub .rnav a svg{display:none}}
 body.app .results-hub .ovsec{padding:0;margin:0;border:0;background:none;box-shadow:none}
 body.app .results-hub .ovx-h{margin:0}.results-hub .ovx-h p,.results-hub .og-cmp p{display:none}.results-hub .ovx-h h2{margin:2px 0 6px;font-size:16px}
 body.app .results-hub .og-two{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:0 12px}
