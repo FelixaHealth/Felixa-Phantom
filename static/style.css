@@ -4145,3 +4145,6 @@ html body .stage.orx .om-row:has(.sw-rm:not([hidden])) .row-go{visibility:hidden
 html body .dbx .dbx-f:not(.dbx-uf) .dbx-ft small{max-width:none!important}
 html body .dbx .dbx-f:not(.dbx-uf) .dbx-ft small .w{display:inline!important}
 }
+/* the top bar's title stays on one line */
+@media screen{body.app .appbar .home-top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}}
+@media screen and (max-width:700px){body.app .appbar .home-top>div:first-child{display:none}body.app .appbar .home-top{flex:1}body.app .appbar .home-actions{width:auto;margin-right:auto}}
