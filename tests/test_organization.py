@@ -168,22 +168,20 @@ class Pages(AppCase):
     def test_a_community_with_checks_has_a_score_and_its_own_usual_reading(self):
         import demo_data
         demo_data.load()
-        items = organization.cards()
-        self.assertGreaterEqual(len(items), 2)
-        night = next(c for c in items if c['name'].startswith('Night Owls'))
-        self.assertEqual(night['platform'], 'discord')
-        self.assertGreaterEqual(night['checks'], 5)
-        self.assertIsNotNone(night['usual'])                                                     # five checks: enough history
-        forum = next(c for c in items if c['name'].startswith('Open Forum'))
-        self.assertEqual(forum['platform'], 'reddit')
-        team = next(c for c in items if c['name'].startswith('Guild Officers'))
-        self.assertIsNone(team['usual'])                                                         # three checks: not yet
+        self.with_chat(name='Gamma')
+        items = {c['name']: c for c in organization.cards()}
+        env = items['Env1']
+        self.assertEqual(env['platform'], 'discord')
+        self.assertGreaterEqual(env['checks'], 5)
+        self.assertIsNotNone(env['usual'])                                                       # five checks: enough history
+        self.assertIsNone(items['Gamma']['usual'])                                               # one check: not yet
 
     def test_compare_communities_has_every_community_and_a_row_for_the_own_usual(self):
         import demo_data
         demo_data.load()
+        self.with_chat(name='Gamma')
         page = self.client.get('/compare').text
-        for needle in ('Night Owls Community', 'Guild Officers', 'Health score', 'Vibe Check', 'Heated per 100', 'Care per 100', 'Against its own usual', 'Not enough history yet'):
+        for needle in ('Env1', 'Gamma', 'Health score', 'Vibe Check', 'Heated per 100', 'Care per 100', 'Against its own usual', 'Not enough history yet'):
             self.assertIn(needle, page, needle)
         self.assertIn('class="side-link sub on" href="/compare"', page)
 

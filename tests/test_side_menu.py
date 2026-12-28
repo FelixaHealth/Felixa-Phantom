@@ -135,7 +135,7 @@ class SideMenu(AppCase):
         self.assertLess(top.index('data-theme-switch'), top.index('class="top-mic"'))     # the microphone stays on the right
         about = self.client.get('/settings').text
         self.assertIn('href="https://www.felixahealth.com/phantom/"', about)          # what was under Help is on the website
-        order = [menu.index(x) for x in ('Organization', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', '<span>Settings</span>')]
+        order = [menu.index(x) for x in ('<span>Demo Org</span>', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', '<span>Settings</span>')]
         self.assertEqual(order, sorted(order))                 # the order of the design
         self.assertEqual(menu.count('/report"'), 1)                      # one Report link, no Full report, no second link
         for gone in ('Full report', 'Reports', 'Overview', 'Track', 'Trends', 'Conflict', 'De-escalation'):

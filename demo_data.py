@@ -1,10 +1,11 @@
-"""Demo data: three short chats of invented people with finished checks, so every trial of Felixa Phantom opens with something to explore. It loads by itself
+"""Demo data: one organization, "Demo Org", with one environment, "Env1", so every trial of Felixa Phantom opens with something to explore. It loads by itself
 when a trial workspace is created.
 
+Env1 holds two folders. "Sample Chat" has three short chats of invented people with finished checks; "Sample Voice" is where voice recordings go.
 The chats are in `sample_data/`: 10 to 59 messages each, from at most 10 invented people, so every writer gets an alias and a Parent ID like in any upload.
-They are read by the Word rules engine, which needs no model and sends nothing anywhere, so the demo works on every deployment and costs nothing. Each
-environment is checked several times as its chat grows, and each check is dated a week after the one before, so the trend, progress, forecast and
-de-escalation pages have a history to draw. The environments carry "(demo)" in their name."""
+They are read by the Word rules engine, which needs no model and sends nothing anywhere, so the demo works on every deployment and costs nothing. The
+environment is checked several times as its chats grow, and each check is dated a week after the one before, so the trend, progress, forecast and
+de-escalation pages have a history to draw."""
 import datetime
 import json
 from pathlib import Path
@@ -17,13 +18,13 @@ from vibe_check import ingest
 from vibe_check.common import parse_ts
 
 DATA = Path(__file__).resolve().parent / 'sample_data'
-NAME = 'Night Owls Community (demo)'
-TEAM = 'Guild Officers (demo)'
-FORUM = 'Open Forum (demo)'
-NAMES = (NAME, TEAM, FORUM)
+ORG = 'Demo Org'
+NAME = 'Env1'
+NAMES = (NAME,)
+CHAT_FOLDER, VOICE_FOLDER = 'Sample Chat', 'Sample Voice'
 
-# The demo a workspace may still hold from before: its name, its member count, and the environment that takes its place.
-EARLIER = {NAME: (100, NAME), 'Harbour Support Team (demo)': (12, TEAM), FORUM: (340, FORUM)}
+# The demo environments a workspace may still hold from before, each with its member count. The current demo takes their place.
+EARLIER = {'Night Owls Community (demo)': (100, 8), 'Guild Officers (demo)': (5,), 'Harbour Support Team (demo)': (12,), 'Open Forum (demo)': (340, 10)}
 EVERY_NAME = frozenset(NAMES) | frozenset(EARLIER)
 
 def newest() -> datetime.date:
@@ -32,12 +33,9 @@ def newest() -> datetime.date:
 
 
 WORKPLACES = [
-    dict(name=NAME, kind='Online community', area='Gaming', channel='Discord', members=8, checks=5, goals=['Is my community healthy?', 'How do people communicate?', 'Why are people leaving?'],
-         file='sample_raid_night.csv'),
-    dict(name=TEAM, kind='Team', area='Gaming', channel='Discord', members=5, checks=3, goals=['How do people communicate?', 'Is my community healthy?'],
-         file='sample_officers.csv'),
-    dict(name=FORUM, kind='Online community', area='Gaming', channel='Reddit', members=10, checks=4, goals=['Is my community healthy?', 'Are people engaged?'],
-         file='sample_open_channel.csv'),
+    dict(name=NAME, kind='Online community', area='Gaming', channel='Discord', checks=5,
+         goals=['Is my community healthy?', 'How do people communicate?', 'Why are people leaving?'],
+         files=['sample_raid_night.csv', 'sample_officers.csv', 'sample_open_channel.csv']),
 ]
 
 
@@ -70,16 +68,24 @@ def _so_far(units, n, i, end) -> list:
 def _build(spec, newest) -> int:
     aid = store.create_analysis()
     store.update_analysis(aid, subject_type=spec['kind'], person_name=spec['name'], person_role=spec['area'], channel=spec['channel'], platform=communities.from_channel(spec['channel']), user_name='Demo owner',
-                          user_role='Owner or founder', members=spec['members'], goals_json=json.dumps(spec['goals']), goal_text='', status='ready')
-    units = ingest.units_from_file(str(DATA / spec['file']), label=spec['file'], clean=False)
+                          user_role='Owner or founder', goals_json=json.dumps(spec['goals']), goal_text='', status='ready')
+    chats = [ingest.units_from_file(str(DATA / name), label=f'Sample chat {k}', clean=False) for k, name in enumerate(spec['files'], 1)]
     for i in range(spec['checks']):
-        end = newest - datetime.timedelta(days=7 * (spec['checks'] - 1 - i))           # a check a week, every environment's newest on the same day
+        end = newest - datetime.timedelta(days=7 * (spec['checks'] - 1 - i))           # a check a week, the newest on the day of loading
         store.new_check(aid)                                                          # a new check starts from nothing; the numbers of earlier ones stay
         store.update_analysis(aid, engine=rules.ENGINE)
-        store.add_upload(aid, 'sample chat', _so_far(units, spec['checks'], i, end), f'demo-{spec["name"]}-{i}')
+        units = [u for k, chat in enumerate(chats) for u in _so_far(chat, spec['checks'], i, end - datetime.timedelta(days=len(chats) - 1 - k))]
+        store.add_upload(aid, 'Sample chats', units, f'demo-{spec["name"]}-{i}')        # one import, so a person in two chats has one alias
+        store.update_analysis(aid, members=len(set(store.people(aid).values())))
         jid = store.create_job(aid, 'full')
         pipeline.run_job(jid, aid, 'full')
         _restamp(aid, datetime.datetime.combine(end, datetime.time(18)).isoformat(timespec='seconds'))
+    folder = store.add_folder(aid, CHAT_FOLDER)
+    store.add_folder(aid, VOICE_FOLDER)
+    for k in range(len(chats)):
+        store.move_source(aid, f'Sample chat {k + 1}', folder)
+    if not store.org_name():                                                           # a name the person gave stays
+        store.set_setting('org_name', ORG)
     return aid
 
 
@@ -90,25 +96,34 @@ def _only_demo(aid) -> bool:
     return bool(rows) and all(str(r['content_hash'] or '').startswith('demo-') for r in rows)
 
 
+def _is_demo(w) -> bool:
+    """Whether a workplace is a demo one. An earlier demo is known by its name; "Env1" is a name a person may use too, so it also has to hold nothing but the demo."""
+    return w['name'] in EARLIER or (w['name'] == NAME and _only_demo(w['id']))
+
+
 def renew() -> int:
-    """Puts the current demo in the place of an earlier one that the person has not added anything to, and returns how many environments were replaced."""
+    """Puts the current demo in the place of earlier ones that the person has not added anything to, and returns how many environments were replaced."""
     done = 0
     for w in store.workplace_names():
-        members, name = EARLIER.get(w['name'], (None, None))
-        if name and store.get_analysis(w['id'])['members'] == members and _only_demo(w['id']) and store.delete_analysis(w['id']):
-            _build(next(s for s in WORKPLACES if s['name'] == name), newest())
+        members = EARLIER.get(w['name'])
+        if members and store.get_analysis(w['id'])['members'] in members and _only_demo(w['id']) and store.delete_analysis(w['id']):
             done += 1
+    if done and not any(w['name'] == NAME for w in store.workplace_names()):
+        load()
     return done
 
 
 def loaded() -> bool:
     """Whether this workspace already holds a demo workplace."""
-    return any(w['name'] in EVERY_NAME for w in store.workplace_names())
+    return any(_is_demo(w) for w in store.workplace_names())
 
 
 def remove() -> int:
-    """Deletes the demo workplaces and everything they hold, and returns how many went. A workplace is a demo one by its name alone."""
-    return sum(1 for w in store.workplace_names() if w['name'] in EVERY_NAME and store.delete_analysis(w['id']))
+    """Deletes the demo workplaces and everything they hold, and returns how many went."""
+    gone = sum(1 for w in store.workplace_names() if _is_demo(w) and store.delete_analysis(w['id']))
+    if gone and not store.workplace_names() and store.org_name() == ORG:
+        store.set_setting('org_name', '')
+    return gone
 
 
 def load() -> int:

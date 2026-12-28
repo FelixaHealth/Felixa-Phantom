@@ -19,12 +19,12 @@ from vibe_check import ingest  # noqa: E402
 
 class Chats(unittest.TestCase):
     def test_three_chats_of_10_to_59_messages_from_at_most_10_people(self):
-        self.assertEqual(len(demo_data.WORKPLACES), 3)
-        for spec in demo_data.WORKPLACES:
-            units = ingest.units_from_file(str(demo_data.DATA / spec['file']), label=spec['file'], clean=False)
-            self.assertTrue(10 <= len(units) <= 59, (spec['file'], len(units)))
-            self.assertEqual(len({u['sender'] for u in units}), spec['members'], spec['file'])
-            self.assertLessEqual(spec['members'], 10)
+        files = demo_data.WORKPLACES[0]['files']
+        self.assertEqual(len(files), 3)
+        for name in files:
+            units = ingest.units_from_file(str(demo_data.DATA / name), label=name, clean=False)
+            self.assertTrue(10 <= len(units) <= 59, (name, len(units)))
+            self.assertLessEqual(len({u['sender'] for u in units}), 10)
             self.assertEqual([u['timestamp'] for u in units], sorted(u['timestamp'] for u in units))
 
 
@@ -33,36 +33,34 @@ class DemoData(AppCase):
         super().setUp()
         self.store.delete_everything()                                                   # every test starts from an empty workspace
 
-    def test_the_demo_is_filled_in_with_both_workplaces_each_checked_weekly(self):
+    def test_the_demo_is_one_environment_of_one_organization_checked_weekly(self):
         aid = demo_data.load()
-        self.assertEqual({w['name'] for w in self.store.workplace_names()}, set(demo_data.NAMES))
-        self.assertEqual(self.store.get_analysis(aid)['members'], 8)
+        self.assertEqual(self.store.org_name(), 'Demo Org')
+        self.assertEqual([w['name'] for w in self.store.workplace_names()], ['Env1'])
         self.assertEqual(self.store.latest_job(aid)['status'], 'complete')            # read by word rules: no model was needed
         self.assertEqual(self.store.latest_vibe(aid)['status'], 'ok')
-        today = datetime.date.today().isoformat()
-        for w in self.store.workplace_names():                                          # each workplace has a history of dated checks, one a week
-            dates = [r['created_at'] for r in self.store.measure_history(w['id'])]
-            self.assertGreaterEqual(len(dates), 3)
-            self.assertEqual(dates, sorted(dates))
-            self.assertEqual(dates[-1], f'{today}T18:00:00')
-        self.assertEqual(len(self.store.measure_history(aid)), 5)
-        self.assertEqual(self.store.count_units(aid), 55)                              # the newest check holds the whole chat
+        dates = [r['created_at'] for r in self.store.measure_history(aid)]
+        self.assertEqual(len(dates), 5)
+        self.assertEqual(dates, sorted(dates))
+        self.assertEqual(dates[-1], f'{datetime.date.today().isoformat()}T18:00:00')
         for page in ('/', f'/analysis/{aid}/results', f'/analysis/{aid}/report', f'/analysis/{aid}/workspace', f'/analysis/{aid}/safety', f'/analysis/{aid}/track/empathy',
-                     f'/analysis/{aid}/track/escalation', '/dashboard'):
+                     f'/analysis/{aid}/track/escalation', '/dashboard', f'/database?open={aid}'):
             self.assertEqual(self.client.get(page).status_code, 200, page)
 
-    def test_the_names_of_the_demo_are_aliases_like_any_other_chat(self):
+    def test_the_three_chats_sit_in_sample_chat_and_sample_voice_waits_for_recordings(self):
+        aid = demo_data.load()
+        folders = {f['name']: f for f in self.store.folder_tree(aid)}
+        self.assertEqual(set(folders), {'Sample Chat', 'Sample Voice'})
+        self.assertEqual(folders['Sample Chat']['sources'], 3)
+        self.assertEqual(folders['Sample Voice']['sources'], 0)
+
+    def test_every_writer_is_an_alias_with_one_parent_id(self):
         aid = demo_data.load()
         senders = {u['sender'] for u in self.store.units_for(aid)}
-        self.assertEqual(senders, {f'P{i}' for i in range(1, 9)})
-
-    def test_every_writer_has_a_parent_id_and_it_is_the_same_in_every_environment(self):
-        demo_data.load()
-        ids = {w['name']: set(self.store.people(w['id']).values()) for w in self.store.workplace_names()}
-        for name, mine in ids.items():
-            self.assertTrue(all(p.startswith('P-') for p in mine), mine)
-        self.assertEqual({name: len(mine) for name, mine in ids.items()}, {s['name']: s['members'] for s in demo_data.WORKPLACES})
-        self.assertTrue(ids[demo_data.NAME] & ids[demo_data.TEAM])                   # a person in two chats has one Parent ID
+        people = self.store.people(aid)
+        self.assertTrue(all(s.startswith('P') for s in senders), senders)
+        self.assertEqual(len(senders), len(set(people.values())))                     # a person in two chats is one person
+        self.assertEqual(self.store.get_analysis(aid)['members'], len(senders))
 
     def _earlier(self, name, members, digest='demo-old-0'):
         aid = self.new_analysis(name=name)
@@ -72,17 +70,22 @@ class DemoData(AppCase):
 
     def test_an_earlier_demo_is_replaced_and_anything_the_person_added_to_is_kept(self):
         mine = self.new_analysis(name='Mine')
-        self._earlier('Night Owls Community (demo)', 100)
-        self._earlier('Harbour Support Team (demo)', 12)
-        forum = self._earlier('Open Forum (demo)', 340)
+        self._earlier('Night Owls Community (demo)', 8)
+        self._earlier('Guild Officers (demo)', 5)
+        forum = self._earlier('Open Forum (demo)', 10)
         self.store.add_upload(forum, 'my file', [{'text': 'My own', 'sender': 'Someone', 'timestamp': '2026-10-02T10:00:00'}], 'mine')
         self.assertEqual(demo_data.renew(), 2)
         names = {w['name']: w['id'] for w in self.store.workplace_names()}
-        self.assertEqual(set(names), {'Mine', demo_data.NAME, demo_data.TEAM, 'Open Forum (demo)'})
+        self.assertEqual(set(names), {'Mine', 'Env1', 'Open Forum (demo)'})
         self.assertEqual(names['Mine'], mine)
         self.assertEqual(names['Open Forum (demo)'], forum)
-        self.assertEqual(self.store.count_units(names[demo_data.NAME]), 55)
         self.assertEqual(demo_data.renew(), 0)                                       # nothing left to replace
+
+    def test_an_environment_of_the_persons_own_called_env1_is_not_the_demo(self):
+        mine = self.new_analysis(name='Env1')
+        self.assertFalse(demo_data.loaded())
+        self.assertEqual(demo_data.remove(), 0)
+        self.assertEqual(self.store.workplace_names()[0]['id'], mine)
 
     def test_there_is_no_demo_button_anywhere_and_no_route_to_load_it(self):
         for page in ('/', '/settings', '/dashboard'):

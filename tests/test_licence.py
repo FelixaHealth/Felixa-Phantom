@@ -146,8 +146,8 @@ class Licence(VaultCase):
     def test_a_new_trial_workspace_opens_with_the_demo_in_it_and_a_paid_one_opens_empty(self):
         trial = self.signed_in()
         names = [line for line in re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', trial.get('/').text)]
-        self.assertIn('Night Owls Community (demo)', names)
-        self.assertIn('Guild Officers (demo)', names)
+        self.assertIn('Env1', names)
+        self.assertNotIn('Night Owls Community (demo)', names)
         self.assertNotIn('action="/demo"', trial.get('/').text)                                 # there is no button: the demo is simply there
         self.master.status['state'] = 'active'
         paid = self.signed_in()
