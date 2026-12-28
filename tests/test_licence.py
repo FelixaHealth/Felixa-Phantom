@@ -443,10 +443,10 @@ if __name__ == '__main__':
 class SideMenu(unittest.TestCase):
     def test_menu_groups_each_page_once(self):
         html = open('templates/base.html').read()
-        for label in ('Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Report'):
+        for label in ('Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Report', 'Heated language'):
             self.assertEqual(html.count('<span>' + label + '</span>'), 1, label)
         self.assertIn('<span>Results</span></a><button class="sx-gt"', html)
-        for k in ('Heated language', 'Empathy'):
+        for k in ('Empathy',):
             self.assertEqual(html.count("'" + k + "'"), 1, k)
         for k in ('Trends', 'Conflict', 'De-escalation'):
             self.assertNotIn("'" + k + "'", html, k)
