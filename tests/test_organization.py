@@ -18,6 +18,15 @@ def check(aid, day, health, n=100, **kw):
             'empathy': kw.get('empathy'), 'passive': None, 'heated': kw.get('heated'), 'episodes': None}
 
 
+def three_communities():
+    """Three checked communities to compare: five, three and four weeks of checks."""
+    import demo_data
+    for name, channel, checks in (('Night Owls Community', 'Discord', 5), ('Guild Officers', 'Discord', 3), ('Open Forum', 'Reddit', 4)):
+        chats = tuple((f'chat {i}', demo_data.CHATS[i % 3][1]) for i in range(checks))
+        demo_data._build(dict(name=name, kind='Online community', area='Gaming', channel=channel, members=10, goals=['Is my community healthy?'],
+                              chats=chats, folder='Chats'), demo_data.newest())
+
+
 class Catalog(unittest.TestCase):
     def test_every_platform_has_a_unique_key_a_group_and_an_icon(self):
         keys = [p['key'] for p in communities.PLATFORMS]
@@ -166,8 +175,7 @@ class Pages(AppCase):
         self.assertIn('Felixa Gaming', self.client.get('/organization').text)
 
     def test_a_community_with_checks_has_a_score_and_its_own_usual_reading(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         items = organization.cards()
         self.assertGreaterEqual(len(items), 2)
         night = next(c for c in items if c['name'].startswith('Night Owls'))
@@ -180,16 +188,14 @@ class Pages(AppCase):
         self.assertIsNone(team['usual'])                                                         # three checks: not yet
 
     def test_compare_communities_has_every_community_and_a_row_for_the_own_usual(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         page = self.client.get('/compare').text
         for needle in ('Night Owls Community', 'Guild Officers', 'Health score', 'Vibe Check', 'Heated per 100', 'Care per 100', 'Against its own usual', 'Not enough history yet'):
             self.assertIn(needle, page, needle)
         self.assertIn('class="side-link sub on" href="/compare"', page)
 
     def test_compare_reads_as_cards_and_says_what_to_do_when_a_timeframe_is_empty(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         page = self.client.get('/compare?mode=timeframes&days=30').text
         self.assertEqual(page.count('class="cmt-row'), 5, 'four measures and the checks row')
         self.assertIn('data-k="Last 30 days"', page, 'each value says which timeframe it is, which the phone layout shows')
@@ -201,8 +207,7 @@ class Pages(AppCase):
         self.assertIn('class="table-wrap cm-wide"', people, 'the table stays for wider screens')
 
     def test_compare_timeframes_for_the_organization_and_for_one_community(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         first = self.store.workplace_names()[0]['id']
         for url in ('/compare?mode=timeframes', f'/compare?mode=timeframes&community={first}&days=90&against=year', '/compare?mode=timeframes&days=7'):
             r = self.client.get(url)
@@ -260,8 +265,7 @@ class CreateAsksThreeThings(AppCase):
 
 class DatabaseAndDepth(AppCase):
     def test_the_database_is_a_calendar_and_one_folder_for_each_community(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         page = self.client.get('/database').text
         for needle in ('dbx-cal', 'dbx-folders', 'Mon', 'Sun', ' analytic', 'dbx-rows', 'messages'):
             self.assertIn(needle, page, needle)

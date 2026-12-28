@@ -2,7 +2,7 @@
 {% block content %}
 <div class="shell"><div class="stage vc">
 {{ assets|safe }}
-{% if demo_loaded() %}<section class="panel demo-note"><p><strong>Demo data is loaded.</strong></p>{% call more() %}<p>Sample environments of invented people sit next to your own, so every page has something to show.</p>{% endcall %}<form method="post" action="/demo/remove"><button class="btn" type="submit" data-act="minus">Remove the demo data</button></form></section>{% endif %}
+{% if demo_loaded() %}<section class="panel demo-note"><p><strong>Demo data is loaded.</strong></p>{% call more() %}<p>A sample environment of invented people sits next to your own, so every page has something to show.</p>{% endcall %}<form method="post" action="/demo/remove"><button class="btn" type="submit" data-act="minus">Remove the demo data</button></form></section>{% endif %}
 {% if empty %}<section class="panel dash-empty"><h2>No results yet</h2><p>Run your first analytics in an environment, and its numbers appear here. Each later check adds a point to the lines.</p><div class="dash-empty-actions">{% if top_workplaces %}<a data-act="folder" class="btn primary" href="/analysis/{{ top_workplaces[0].id }}/workspace">{{ icon('plus') }} Open {{ top_workplaces[0].name }}</a>{% else %}<a data-act="plus" class="btn primary" href="/new">{{ icon('plus') }} Create an environment</a>{% endif %}</div></section>
 {% else %}
 <details class="dash-filter"><summary><span>Filters</span><small>{% if f.workplace or f.kind or f.platform or f.range != 'all' %}Active{% else %}All environments · all time{% endif %}</small></summary><section class="panel"><form method="get" action="/dashboard" class="dash-form" id="dash-form"><div class="dash-filters">
