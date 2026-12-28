@@ -1,0 +1,16 @@
+[
+ [2, 1, "Evening, can you both hear me?"],
+ [5, 2, "Yes, loud and clear."],
+ [9, 3, "Me too. Are we planning Friday?"],
+ [14, 1, "Yes. Same time as last week, eight o'clock."],
+ [21, 2, "I might be late, my shift ends at half past seven."],
+ [27, 1, "Again? You were late the last two times."],
+ [33, 2, "I know, I am sorry. I cannot change the shift."],
+ [40, 3, "We can start with the short run and wait for you."],
+ [47, 1, "Fine. But please tell us earlier next time."],
+ [53, 2, "I will. I will post it in the channel on Monday."],
+ [60, 3, "Thanks, that helps a lot."],
+ [64, 1, "Sorry for snapping. It has been a long week."],
+ [70, 2, "No problem. See you both on Friday."],
+ [74, 3, "See you!"]
+]

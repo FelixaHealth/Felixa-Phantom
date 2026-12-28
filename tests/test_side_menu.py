@@ -115,7 +115,7 @@ class SideMenu(AppCase):
         for here in ('/results/vibe', '/results/sentiment', '/results/alerts', '/track/escalation', '/track/empathy', '/report', f'/analysis/{aid}/results"'):
             self.assertIn(here, menu)
         self.assertNotIn('appear here after the first analysis', menu)
-        for label in ('Organization', 'Analysis', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', 'Compare', 'Report', 'Settings'):
+        for label in ('Demo Org', 'Analysis', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', 'Compare', 'Report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
         self.assertNotIn('<span>All results</span>', menu)
@@ -135,7 +135,7 @@ class SideMenu(AppCase):
         self.assertLess(top.index('data-theme-switch'), top.index('class="top-mic"'))     # the microphone stays on the right
         about = self.client.get('/settings').text
         self.assertIn('href="https://www.felixahealth.com/phantom/"', about)          # what was under Help is on the website
-        order = [menu.index(x) for x in ('Organization', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', '<span>Settings</span>')]
+        order = [menu.index(x) for x in ('Demo Org', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', '<span>Settings</span>')]
         self.assertEqual(order, sorted(order))                 # the order of the design
         self.assertEqual(menu.count('/report"'), 1)                      # one Report link, no Full report, no second link
         for gone in ('Full report', 'Reports', 'Overview', 'Track', 'Trends', 'Conflict', 'De-escalation'):

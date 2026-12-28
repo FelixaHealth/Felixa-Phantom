@@ -5,7 +5,7 @@
 <section class="rcd-card">
 <h1>{{ rec.name }}</h1>
 <p class="rcd-meta">{{ rec.created_at[:10] }}{% if rec.seconds %} · {{ length }}{% endif %} · {% if included %}In the analysis ({{ included }} message{{ '' if included == 1 else 's' }}){% elif lines %}Not in the current analysis{% else %}No speech found{% endif %}</p>
-{% if rec.size %}<audio controls preload="metadata" data-src="/analysis/{{ a.id }}/recordings/{{ rec.id }}/audio"></audio>{% else %}<p class="small-note">The sound of this recording was not kept.</p>{% endif %}
+{% if rec.size %}<audio controls preload="metadata" data-src="/analysis/{{ a.id }}/recordings/{{ rec.id }}/audio"></audio>{% else %}<p class="small-note">{% if (rec.digest or '').startswith('demo-') %}A written sample: there is no sound.{% else %}The sound of this recording was not kept.{% endif %}</p>{% endif %}
 <div class="rcd-act">
 {% if included %}<a data-act="run" class="btn primary" href="/analysis/{{ a.id }}/analytics" aria-label="Run Analysis">Go</a><a data-act="chart" class="btn" href="/analysis/{{ a.id }}/results">Results</a>
 {% elif lines %}<form method="post" action="/analysis/{{ a.id }}/recordings/{{ rec.id }}/include"><button data-act="plus" class="btn primary"{% if busy %} disabled{% endif %}>Add to the analysis</button></form>{% endif %}
