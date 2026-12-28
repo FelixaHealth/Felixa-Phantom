@@ -13,7 +13,7 @@
   }
   /* a device that knows the e-mail shows it locked, with the passkey first */
   var EK = 'phantom.email';
-  function who() { try { return localStorage.getItem(EK) || ''; } catch (e) { return ''; } }
+  function who() { try { localStorage.removeItem(EK); } catch (e) { /* private mode */ } return ''; }
   function known(on) { mail.classList.toggle('back', on); $('mem-who').hidden = !on; $('mem-mail').hidden = on; $('lic-member').querySelector('h1').textContent = 'Sign in'; if (on) { $('mem-who-mail').textContent = who(); $('mem-mail').value = who(); } }
   known(!!who());
   $('mem-notyou').addEventListener('click', function () { try { localStorage.removeItem(EK); } catch (e) { /* private mode */ } $('mem-mail').value = ''; known(false); $('mem-mail').focus(); });
@@ -22,7 +22,6 @@
   try { if (localStorage.getItem('phantom.temp') === '1' && sessionStorage.getItem('phantom.alive') !== '1') { localStorage.removeItem(LK); localStorage.removeItem('phantom.temp'); } } catch (e) { /* private mode */ }
   function done(token) {
     try { var keep = $('mem-keep'); if (keep && !keep.checked) { localStorage.setItem('phantom.temp', '1'); sessionStorage.setItem('phantom.alive', '1'); } else { localStorage.removeItem('phantom.temp'); } } catch (e) { /* private mode */ }
-    try { if ($('mem-mail').value.trim()) { localStorage.setItem(EK, $('mem-mail').value.trim()); } } catch (e) { /* private mode */ }
     show(''); $('mem-pw').value = ''; $('mem-code').value = ''; ticket = ''; msg.textContent = 'Signed in.';
     document.dispatchEvent(new CustomEvent('phantom-signed-in', { detail: token }));
   }
