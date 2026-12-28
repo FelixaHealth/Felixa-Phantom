@@ -331,12 +331,12 @@ def vault_page(error='', paused=''):
     <p id="mem-who" hidden><i></i><span id="mem-who-mail"></span><button type="button" class="lnk" id="mem-notyou">Not you?</button></p>
     <input id="mem-mail" type="email" autocomplete="username" placeholder="Email" aria-label="Email">
     <div class="lx"><input id="mem-pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button type="button" class="ic" id="mem-eye" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    <div class="mo"><button type="button" class="lnk" id="mem-forgot">Forgot password?</button></div>
+    <div class="mo"><label class="keep"><input type="checkbox" id="mem-keep" checked> Keep me signed in</label><button type="button" class="lnk" id="mem-forgot">Forgot password?</button></div>
     <button type="submit" id="mem-go" class="pri">Sign in</button>
     <button type="button" id="mem-pk" class="alt"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17 12v3M20 12v2"/></svg><span>Sign in with a passkey</span></button>
     <div class="or"><span>or</span></div>
     <button type="button" id="mem-back" class="alt"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg><span>Use an access code</span></button>
-    <p class="mem-links"><button type="button" class="lnk" id="mem-req">Request access</button><button type="button" class="lnk" id="mem-trial">Start free trial</button></p><button type="button" id="mem-set" hidden>Back</button></form>
+    <p class="mem-links"><button type="button" class="lnk" id="mem-trial">Start free trial</button><button type="button" class="lnk" id="mem-req">Request access</button></p><button type="button" id="mem-set" hidden>Back</button></form>
     <form id="lic-forgot" class="si sg" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
     <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
     <p class="lk-msg" id="fg-msg" role="status" aria-live="polite"></p>
@@ -363,22 +363,23 @@ def vault_page(error='', paused=''):
 .si .tm-box input{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:1px 0 0!important;accent-color:#e8c14e}.tm-box a{margin-left:6px;color:#ffe81a;white-space:nowrap}
 .si #tm-notes p{margin:0 0 8px!important;font-size:13px!important;line-height:1.45!important;color:#c9c9c9!important}
 /* Sign in and Create account: the same design as Hermit (same sizes, same order; only the colours differ) */
-main[data-vault-open]{width:min(340px,calc(100vw - 32px))!important;padding:12px 0 0!important;gap:10px!important}
-main[data-vault-open] img.sil-logo{height:84px!important;width:auto!important;object-fit:contain!important;margin:0 auto 12px!important;animation:flo 5s ease-in-out infinite}
-@keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){main[data-vault-open] img.sil-logo{animation:none}}
+html:has(main[data-vault-open]){background:#09080B!important}
+main[data-vault-open] img.sil-logo{animation:none!important}
+main[data-vault-open]{width:min(340px,calc(100vw - 32px))!important;padding:30px 0 0!important;gap:10px!important}
+main[data-vault-open] img.sil-logo{height:84px!important;width:auto!important;object-fit:contain!important;margin:0 auto 2px!important}
 #lic-member,#lic-login{display:flex!important;flex-direction:column!important;gap:10px!important}#lic-member[hidden],#lic-login[hidden]{display:none!important}
-#lic-member h1.lk-h,#lic-login h1.lk-h{margin:0 0 6px!important;text-align:center!important;font:700 14px/1 system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#C6F58A!important;-webkit-text-fill-color:#C6F58A!important}
+#lic-member h1.lk-h,#lic-login h1.lk-h{margin:0 0 -4px!important;text-align:center!important;font:700 14px/1 system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#C6F58A!important;-webkit-text-fill-color:#C6F58A!important}
 #lic-login h1.lk-h{cursor:help}#lic-login h1.lk-h:after{content:"i";display:inline-grid;place-items:center;width:16px;height:16px;margin-left:8px;vertical-align:middle;border-radius:50%;border:1px solid rgba(215,210,201,.35);color:#9FB09A;-webkit-text-fill-color:#9FB09A;font:600 10px/1 system-ui;letter-spacing:0;text-transform:none}
 #lic-member input,#lic-login input[type=email],#lic-login input[type=password],#lic-login input[type=text]{box-sizing:border-box!important;width:100%!important;min-height:44px!important;height:44px!important;padding:0 44px 0 14px!important;border-radius:12px!important;border:1px solid rgba(215,210,201,.26)!important;background:rgba(16,24,15,.85)!important;color:#F2F2EA!important;font:400 14px system-ui,sans-serif!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
-#lic-member input:focus,#lic-login input:focus{border-color:#7BDC4A!important;outline:none!important}#lic-login input[readonly]{color:#9FB09A!important}
+#lic-member input:focus,#lic-login input:focus{border-color:rgba(215,210,201,.5)!important;outline:none!important}#lic-login input[readonly]{color:#9FB09A!important}
 #lic-member .lx,#lic-login .lx{position:relative}
 #lic-member .ic,#lic-login .ic{position:absolute!important;right:0!important;top:0!important;width:44px!important;height:44px!important;min-height:0!important;display:grid!important;place-items:center!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#9FB09A!important;cursor:pointer}
 #lic-member .ic:hover,#lic-login button.ic:hover{color:#7BDC4A!important}#lic-member svg,#lic-login .ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #lic-login .lx u{position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none;pointer-events:none}
 #lic-login .lx u:after{content:"";display:block;height:100%;width:var(--w,0%);background:linear-gradient(90deg,#4DBB2B,#C6F58A);border-radius:2px;transition:width .15s}
-#lic-member .mo{display:flex!important;justify-content:flex-end;margin:0 2px}
+#lic-member .mo{display:flex!important;justify-content:space-between;align-items:center;margin:0 2px}#lic-member .keep{display:flex!important;align-items:center;gap:8px;margin:0!important;font:400 12.5px system-ui,sans-serif!important;color:#E6E3DC!important;cursor:pointer}#lic-member .keep input{appearance:none;-webkit-appearance:none;width:16px!important;height:16px!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:5px!important;border:1.5px solid #7BDC4A!important;background:transparent!important;display:grid;place-items:center;box-shadow:none;cursor:pointer}#lic-member .keep input:checked{background:#7BDC4A!important}#lic-member .keep input:checked:after{content:"";width:4px;height:8px;border:solid #0c1a07;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 #lic-member .lnk{width:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;font:400 12.5px system-ui,sans-serif!important;color:#C6F58A!important;text-decoration:underline!important;text-underline-offset:3px}
-#lic-member #mem-go,#lic-login #lg-go{width:100%!important;min-height:44px!important;height:44px!important;margin:0!important;border-radius:999px!important;border:0!important;font:700 14px system-ui,sans-serif!important;color:#0c1a07!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 50%,#4DBB2B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px rgba(110,220,70,.28)!important}
+#lic-member #mem-go,#lic-login #lg-go{width:100%!important;min-height:44px!important;height:44px!important;margin:0!important;border-radius:999px!important;border:0!important;font:700 14px system-ui,sans-serif!important;color:#0c1a07!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 50%,#4DBB2B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.45)!important}
 #lic-member #mem-go:active,#lic-login #lg-go:active{transform:translateY(1px)}#lic-login #lg-go:disabled{opacity:.45;box-shadow:none!important;cursor:not-allowed}
 #lic-member .alt{width:100%!important;min-height:44px!important;height:44px!important;margin:0!important;padding:0 14px!important;border-radius:999px!important;border:1px solid rgba(123,220,74,.6)!important;background:transparent!important;color:#F2F2EA!important;font:600 14px system-ui,sans-serif!important;gap:9px!important;display:flex!important;align-items:center!important;justify-content:center!important}
 #lic-member .alt svg{stroke:#7BDC4A}
@@ -386,7 +387,7 @@ main[data-vault-open] img.sil-logo{height:84px!important;width:auto!important;ob
 #lic-member .mem-links{display:flex!important;flex-direction:row!important;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin:2px 0 0!important}
 #mem-who{margin:-2px 0 2px!important;display:flex;align-items:center;justify-content:center;gap:8px;font:400 12.5px system-ui,sans-serif!important;color:#9FB09A!important}#mem-who i{width:7px;height:7px;border-radius:50%;background:#7fd68a;box-shadow:0 0 6px #7fd68a}
 #lic-member #mem-pk{order:5}#lic-member #mem-go{order:4}#lic-member .mo{order:3}#lic-member .or{order:6}#lic-member #mem-back{order:7}#lic-member .mem-links{order:8}
-#lic-member.back #mem-pk{order:1;border:0!important;color:#0c1a07!important;font-weight:700!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 50%,#4DBB2B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px rgba(110,220,70,.28)!important}
+#lic-member.back #mem-pk{order:1;border:0!important;color:#0c1a07!important;font-weight:700!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 50%,#4DBB2B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.45)!important}
 #lic-member.back #mem-pk svg{stroke:#0c1a07}#lic-member.back .lx{order:2}#lic-member.back #mem-who{order:0}#lic-member.back h1{order:-1}
 #lic-member.back #mem-go{background:transparent!important;color:#F2F2EA!important;box-shadow:none!important;border:1px solid rgba(123,220,74,.6)!important}#lic-member.back .or{display:none!important}
 #lg-agree{display:grid;gap:6px}
@@ -396,7 +397,9 @@ main[data-vault-open] img.sil-logo{height:84px!important;width:auto!important;ob
 #lg-agree .ck.all{border-color:rgba(123,220,74,.45);font-weight:600!important}#lg-agree .ck span{flex:1}#lg-agree .ck .rd{color:#C6F58A;text-decoration:none;font-size:14px;line-height:1.2}
 .si p.lg-note{margin:0!important;display:flex;gap:8px;justify-content:center;align-items:center;font:400 11.5px system-ui,sans-serif!important;color:#9FB09A!important;cursor:help}
 .lg-note .i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid rgba(215,210,201,.35);font:600 10px/1 system-ui;font-style:normal}
-.tm-link{margin:0 0 8px!important;font:400 11.5px system-ui,sans-serif!important;color:#9FB09A!important}main:has(#lic-login:not([hidden])) .tm-link{display:none}
+.tm-link{display:none!important;margin:0 0 8px!important;font:400 11.5px system-ui,sans-serif!important;color:#9FB09A!important}main:has(#lic-login:not([hidden])) .tm-link{display:none}
+#lic-member #mem-go,#lic-member #mem-pk,#lic-member .alt{width:auto!important;align-self:center!important;padding:0 28px!important}
+#lic-member{width:min(280px,100%)!important;margin:0 auto!important}
 .tm-link{display:block;margin:6px 0 12px;text-align:center;color:#ffe81a;font:400 14px system-ui,sans-serif}main:has(#lic-terms:not([hidden])) .tm-link{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
 #lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
@@ -420,11 +423,11 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 .sil{display:none}
 @media(max-width:600px),(max-height:800px){
 }
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:#242e22!important;align-content:start!important;place-items:start center!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:linear-gradient(180deg,#100F13 0%,#09080B 100%) fixed!important;align-content:start!important;place-items:start center!important}
 main img.logo{display:none!important}
 .sil{display:none!important}
 .flogo{object-fit:cover}
-.sil-logo{display:block!important;width:auto!important;height:150px!important;object-fit:contain!important;margin:14px auto 6px!important;animation:flo 5s ease-in-out infinite}@keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@media (prefers-reduced-motion:reduce){.sil-logo{animation:none}}
+.sil-logo{display:block!important;width:auto!important;height:150px!important;object-fit:contain!important;margin:14px auto 6px!important}@keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@media (prefers-reduced-motion:reduce){.sil-logo{animation:none}}
 @media(max-width:600px),(max-height:800px){.sil-logo{width:auto!important;height:120px!important;margin:0 auto 4px!important}}
 .sg h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
 .sg p{margin:0 0 8px!important;font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}

@@ -17,7 +17,11 @@
   function known(on) { mail.classList.toggle('back', on); $('mem-who').hidden = !on; $('mem-mail').hidden = on; $('lic-member').querySelector('h1').textContent = on ? 'Welcome back' : 'Sign in'; if (on) { $('mem-who-mail').textContent = who(); $('mem-mail').value = who(); } }
   known(!!who());
   $('mem-notyou').addEventListener('click', function () { try { localStorage.removeItem(EK); } catch (e) { /* private mode */ } $('mem-mail').value = ''; known(false); $('mem-mail').focus(); });
+  /* "Keep me signed in" unticked: the device token lives for this browser session only */
+  var LK = 'phantom.licence';
+  try { if (localStorage.getItem('phantom.temp') === '1' && sessionStorage.getItem('phantom.alive') !== '1') { localStorage.removeItem(LK); localStorage.removeItem('phantom.temp'); } } catch (e) { /* private mode */ }
   function done(token) {
+    try { var keep = $('mem-keep'); if (keep && !keep.checked) { localStorage.setItem('phantom.temp', '1'); sessionStorage.setItem('phantom.alive', '1'); } else { localStorage.removeItem('phantom.temp'); } } catch (e) { /* private mode */ }
     try { if ($('mem-mail').value.trim()) { localStorage.setItem(EK, $('mem-mail').value.trim()); } } catch (e) { /* private mode */ }
     show(''); $('mem-pw').value = ''; $('mem-code').value = ''; ticket = ''; msg.textContent = 'Signed in.';
     document.dispatchEvent(new CustomEvent('phantom-signed-in', { detail: token }));
