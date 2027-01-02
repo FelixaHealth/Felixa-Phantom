@@ -28,7 +28,7 @@ class OfMessage(unittest.TestCase):
 class OnThePages(AppCase):
     def test_the_flags_are_listed_by_name_on_the_alerts_and_the_flagged_page(self):
         aid = self.with_chat()
-        self.run_job(aid, path='analytics', incognito='off', period='all', volume='all', vibe_sensitivity='medium', engine=rules.ENGINE)
+        self.run_job(aid, path='analytics', incognito='off', period='all', volume='all', vibe_sensitivity='medium', engine='qwen2.5:7b')
         import report
         ctx = report.build(aid)
         found = ctx['felixa_flags']

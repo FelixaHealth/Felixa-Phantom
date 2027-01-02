@@ -1446,7 +1446,7 @@ def setup_engine(a):
     gate = licence_gate()
     why = ''
     if rules.is_rules(engine):
-        why = engine_words('Word rules has no AI. Choose an AI engine in Settings.')
+        why = engine_words('Choose an AI engine in Settings.')
     elif gate is not None and not (gate.allows('analysis') and licence.engine_allowed(gate.st.get('engine'), engine)):
         why = 'Your plan does not include AI help for this.'
     elif cloud.is_cloud(engine) and not cloud.available(engine):
@@ -2265,7 +2265,6 @@ def engine_choices():
         out += [(f'claudecode:{m}', f'{name} · {about}', 'Your Claude login') for m, name, about, _s in cloud.LOGIN_MODELS]
     if config.local_model_enabled():
         out.append((config.model_name(), f'{config.model_name()} · runs on this computer', 'Felixa engine'))
-    out.append(('rules:words', 'Word rules · no AI, nothing leaves this computer', 'Other engines'))
     if cloud.available():
         out += [(f'claude:{m}', f'{name} · {about}', 'Anthropic API') for m, name, about, _s in cloud.CLAUDE_MODELS]
     if cloud.openai_available():
@@ -2293,7 +2292,7 @@ def engine_settings() -> dict:
     local = config.local_model_enabled()
     models = local_models() if local else []
     engines = workplace.engine_options(models, config.model_name(), 1, None, 1, cloud.CLAUDE_MODELS, cloud.available(),
-                                       cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), rules=True, avg_chars=0,
+                                       cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), avg_chars=0,
                                        codex_models=cloud.CODEX_MODELS if cloud.codex_offered() else (), codex_ready=cloud.codex_available())
     if not local:
         engines = [e for e in engines if e['kind'] != 'local']
@@ -2709,7 +2708,7 @@ def check_context(a, step):
         est_n = in_scope or (volume or workplace.DEFAULT_VOLUME)
         ctx['estimate_example'], ctx['estimate_n'] = example, est_n
         ctx['engines'] = workplace.engine_options(models, config.model_name(), est_n, volume, max(1, len(evidence)), cloud.CLAUDE_MODELS, cloud.available(),
-                                                  cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), rules=True, avg_chars=avg_chars,
+                                                  cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), avg_chars=avg_chars,
                                                   codex_models=cloud.CODEX_MODELS if cloud.codex_offered() else (), codex_ready=cloud.codex_available())
         if not local:
             ctx['engines'] = [e for e in ctx['engines'] if e['kind'] != 'local']
@@ -2742,9 +2741,9 @@ def quick_picks(rows) -> list:
     ready = {e['name']: e for e in rows if e['ready']}
     local = sorted((e for e in ready.values() if e['kind'] == 'local'), key=lambda e: e['billions'])
     small, large, own = [e['name'] for e in local[:1]], [e['name'] for e in local[-1:]], [config.model_name()]
-    orders = (('cheap', 'Least expensive', ['claudecode:haiku', *small, 'claude:claude-haiku-5-5', 'openai:gpt-4o-mini', 'codex:default', 'rules:words']),
-              ('balanced', 'Most balanced', [USUAL_LOGIN, *own, 'claude:claude-sonnet-5-5', 'openai:gpt-4o', 'codex:default', *small, 'rules:words']),
-              ('best', 'Best', ['claudecode:opus', 'claude:claude-opus-5-5', 'openai:gpt-4o', 'codex:default', *large, 'rules:words']))
+    orders = (('cheap', 'Least expensive', ['claudecode:haiku', *small, 'claude:claude-haiku-5-5', 'openai:gpt-4o-mini', 'codex:default']),
+              ('balanced', 'Most balanced', [USUAL_LOGIN, *own, 'claude:claude-sonnet-5-5', 'openai:gpt-4o', 'codex:default', *small]),
+              ('best', 'Best', ['claudecode:opus', 'claude:claude-opus-5-5', 'openai:gpt-4o', 'codex:default', *large]))
     out = []
     for key, label, order in orders:
         name = next((n for n in order if n in ready), '')
@@ -2785,7 +2784,7 @@ def forced_engine(a) -> str:
     local = config.local_model_enabled()
     models = local_models() if local else []
     engines = workplace.engine_options(models, config.model_name(), 1, None, 1, cloud.CLAUDE_MODELS, cloud.available(),
-                                       cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), rules=True, avg_chars=0,
+                                       cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), avg_chars=0,
                                        codex_models=cloud.CODEX_MODELS if cloud.codex_offered() else (), codex_ready=cloud.codex_available())
     if not local:
         engines = [e for e in engines if e['kind'] != 'local']
@@ -2984,7 +2983,7 @@ async def analytics_run(request: Request, aid: AnalysisId):
         engine = forced_engine({**dict(a), 'engine': None})
     sent = False
     if rules.is_rules(engine):
-        pass
+        return redirect(here, engine_words('Choose an AI engine from the list.'))
     elif cloud.is_cloud(engine):
         if not cloud.known(engine):
             return redirect(here, engine_words('Choose an engine from the list.'))
@@ -3184,7 +3183,7 @@ async def check_run(request: Request, aid: AnalysisId):
     engine = forced_engine(a) if engine_locked() else str(form.get('engine', '')).strip()
     sent = False
     if rules.is_rules(engine):
-        pass                                                                       # word lists: no model to download, nothing to send
+        return redirect(f'/analysis/{aid}/check/6', 'Choose an AI engine from the list.')      # every reader is an AI
     elif cloud.is_cloud(engine):
         if not cloud.known(engine):
             return redirect(f'/analysis/{aid}/check/6', 'Choose an engine from the list.')
@@ -3677,7 +3676,7 @@ def start_job(aid, kind):
         return redirect(destination, f'All {period["total"]:,} communication units are dated outside the review period '
                                      f'({report.period_span(period)}). Change the time frame in the New check, or choose all dates.')
     if rules.is_rules(a['engine']):
-        pass                                                                                   # word lists need nothing to be ready
+        pass                                                                                   # only the sample data and old checks hold it: nobody can pick it any more
     elif cloud.is_cloud(a['engine']):
         if not cloud.available(a['engine']):
             return redirect(destination, engine_words('That engine is not available here, so it cannot run. Choose another engine.'))

@@ -97,9 +97,10 @@ class Picker(AppCase):
         return self.client.get('/settings').text
 
     def press_run(self, aid, **data):
-        form = {'vibe_sensitivity': 'medium', 'volume': 'all', 'period': 'all', 'engine_list': '1', 'engine': rules.ENGINE}
-        form.update(data)
-        return self.client.post(f'/analysis/{aid}/analytics', data=form)
+        """A check whose main reader is not Ollama and sends nothing anywhere: the sample data's reader, set in the record, because the page offers AI engines only."""
+        along = 1 if data.get('ollama_alongside') == '1' else 0 if data.get('ollama_shown') else None
+        self.store.update_analysis(aid, engine=rules.ENGINE, cloud_ok=0, ollama_alongside=along)
+        return self.client.post(f'/analysis/{aid}/run-ai')
 
     def run_it(self, aid, **data):
         with mock.patch.object(analysis.time, 'sleep', lambda s: None):
@@ -132,7 +133,7 @@ class Picker(AppCase):
         self.claude_program()
         page = self.settings()
         self.assertEqual(ticked(page), ['claudecode:sonnet'])
-        for value in ('claudecode:haiku', 'claudecode:sonnet', 'claudecode:opus', 'qwen2.5:7b', rules.ENGINE):
+        for value in ('claudecode:haiku', 'claudecode:sonnet', 'claudecode:opus', 'qwen2.5:7b'):
             self.assertNotIn('disabled', radio(page, value), value)
         self.assertIn('disabled', radio(page, 'claude:claude-sonnet-5-5'), 'no key on the server')
         self.assertIn('Not connected', page)
@@ -149,14 +150,14 @@ class Picker(AppCase):
     def test_the_engine_chosen_in_settings_is_the_one_a_run_uses(self):
         self.claude_program()
         aid = self.chat()
-        self.store.update_analysis(aid, engine='qwen2.5:7b')                       # an earlier check of this environment
-        self.client.post('/settings', data={'default_engine': rules.ENGINE})
-        self.assertEqual(ticked(self.settings()), [rules.ENGINE])
+        self.store.update_analysis(aid, engine='claudecode:haiku', cloud_ok=1)        # an earlier check of this environment
+        self.client.post('/settings', data={'default_engine': 'qwen2.5:7b'})
+        self.assertEqual(ticked(self.settings()), ['qwen2.5:7b'])
         with mock.patch.object(analysis.time, 'sleep', lambda s: None):
             r = self.client.post(f'/analysis/{aid}/analytics', data={'vibe_sensitivity': 'medium', 'volume': 'all', 'period': 'all'})
             self.assertEqual(r.status_code, 303, r.text)
             wait_job(self.client, aid)
-        self.assertEqual(self.store.get_analysis(aid)['engine'], rules.ENGINE)
+        self.assertEqual(self.store.get_analysis(aid)['engine'], 'qwen2.5:7b')
 
     def test_no_engine_ticked_starts_nothing(self):
         aid = self.chat()

@@ -25,7 +25,7 @@ class SourceChoice(AppCase):
         self.keys = {e['source_label']: json.dumps([e['source_label'], e['source_type']]) for e in self.store.evidence_by_source(self.aid)}
 
     def run_check(self, **more):
-        data = {'vibe_sensitivity': 'medium', 'volume': 'all', 'period': 'all', 'engine': 'rules:words', 'engine_list': '1', **more}
+        data = {'vibe_sensitivity': 'medium', 'volume': 'all', 'period': 'all', 'engine': 'qwen2.5:7b', 'engine_list': '1', **more}
         return self.client.post(f'/analysis/{self.aid}/analytics', data=data, follow_redirects=False)
 
     def read(self):

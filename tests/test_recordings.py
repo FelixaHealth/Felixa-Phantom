@@ -39,7 +39,7 @@ class Kept(AppCase):
         self.fail('the check did not finish')
 
     def run_check(self, aid, period='all'):
-        self.client.post(f'/analysis/{aid}/analytics', data={'vibe_sensitivity': 'medium', 'volume': 'all', 'period': period, 'engine': 'rules:words'})
+        self.client.post(f'/analysis/{aid}/analytics', data={'vibe_sensitivity': 'medium', 'volume': 'all', 'period': period, 'engine': 'qwen2.5:7b'})
         self.finish(aid)
 
     def rated(self, aid, name):

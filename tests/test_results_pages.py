@@ -86,7 +86,7 @@ class Prices(unittest.TestCase):
         return workplace.calls_for(n, 0, 1)
 
     def test_free_engines_have_no_price_and_paid_ones_do(self):
-        for engine in ('qwen2.5:7b', 'rules:words'):
+        for engine in ('qwen2.5:7b',):
             self.assertIsNone(prices.per_million(engine))
             self.assertEqual(prices.text(engine, self.parts()), '')
         haiku = prices.text('claude:claude-haiku-5-5', self.parts())
@@ -106,10 +106,10 @@ class Prices(unittest.TestCase):
 
     def test_the_engine_options_carry_the_price_text(self):
         opts = workplace.engine_options([], 'qwen2.5:7b', 1000, 0, 1, [('claude-haiku-5-5', 'Claude Haiku 5.5', 'x', 3.0)], True, [('sonnet', 'Claude Sonnet', 'x', 9.0)], True,
-                                         [('gpt-4o-mini', 'GPT-4o mini', 'x', 3.0)], True, rules=True)
+                                         [('gpt-4o-mini', 'GPT-4o mini', 'x', 3.0)], True)
         by = {o['name']: o for o in opts}
         self.assertEqual(by['qwen2.5:7b']['cost'], 'Free')
-        self.assertEqual(by['rules:words']['cost'], 'Free')
+        self.assertNotIn('rules:words', by)
         self.assertTrue(by['claude:claude-haiku-5-5']['cost'].startswith(('About', 'Under')))
         self.assertEqual(by['claudecode:sonnet']['cost'], 'Included in your plan')
         self.assertIn('at API prices', by['claudecode:sonnet']['cost_note'])
