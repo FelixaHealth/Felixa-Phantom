@@ -181,13 +181,13 @@ class NineSteps(AppCase):
         self.step(kept, 1, go='discard')
         self.assertIsNotNone(self.store.get_analysis(kept))
 
-    def test_word_rules_cannot_detect_rules(self):
+    def test_an_old_word_rules_default_is_not_used_to_detect_rules(self):
         aid = self.start()
         self.store.set_setting('default_engine', 'rules:words')
         self.addCleanup(self.store.set_setting, 'default_engine', '')
         r = self.step(aid, 5, go='detect', policy_mode='Paste text', policy_text='No spoilers.')
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/setup/5')
-        self.assertIn('Word rules has no AI', self.client.get(f'/analysis/{aid}/setup/5').text)
+        self.assertNotIn('Word rules', self.client.get(f'/analysis/{aid}/setup/5').text)      # an old default that named them is not used: the usual AI engine reads
 
     def test_a_rule_without_its_quote_is_dropped(self):
         found = envsetup.parse_rules('{"rules":[{"rule":"Spoilers","stance":"Not allowed","quote":"no spoilers"},{"rule":"Invented","stance":"Allowed","quote":"be nice"}]}', 'Please: No Spoilers.')

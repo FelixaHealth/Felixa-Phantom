@@ -152,10 +152,10 @@ class Analytics(AppCase):
 
     def test_run_analysis_saves_every_choice_and_starts_the_check(self):
         aid = self.with_chat()
-        r = self.run_job(aid, path='analytics', period='all', volume='all', vibe_sensitivity='high', engine=rules.ENGINE)
+        r = self.run_job(aid, path='analytics', period='all', volume='all', vibe_sensitivity='high', engine='qwen2.5:7b')
         self.assertEqual(r['status'], 'complete')
         a = self.store.get_analysis(aid)
-        self.assertEqual((a['check_volume'], a['vibe_sensitivity'], a['engine']), (0, 'high', rules.ENGINE))
+        self.assertEqual((a['check_volume'], a['vibe_sensitivity'], a['engine']), (0, 'high', 'qwen2.5:7b'))
 
     def test_what_to_evaluate_picks_which_passes_run(self):
         aid = self.with_chat()
@@ -163,7 +163,7 @@ class Analytics(AppCase):
         for label in ('Vibe Check', 'Sentiment', 'Health Score', 'Heated language', 'Empathy', 'Passive-aggressive'):
             self.assertIn(f'<strong>{label}</strong>', page)
         self.assertNotIn('<strong>Conflict</strong>', page)
-        base = dict(path='analytics', period='all', volume='all', vibe_sensitivity='medium', engine=rules.ENGINE, evaluate_sent='1')
+        base = dict(path='analytics', period='all', volume='all', vibe_sensitivity='medium', engine='qwen2.5:7b', evaluate_sent='1')
         self.run_job(aid, evaluate=['health', 'empathy'], **base)
         self.assertTrue(analysis.metrics_for(aid), 'the tone pass ran')
         self.assertIsNone(self.store.latest_vibe(aid), 'no Vibe Check was asked for')
@@ -172,8 +172,8 @@ class Analytics(AppCase):
 
     def test_a_missing_or_wrong_choice_comes_back_to_the_page_with_a_reason(self):
         aid = self.with_chat()
-        for data, said in (({'vibe_sensitivity': 'nope', 'volume': 'all', 'engine': rules.ENGINE}, 'sensitive'),
-                           ({'vibe_sensitivity': 'low', 'volume': 'x', 'engine': rules.ENGINE}, 'how many'),
+        for data, said in (({'vibe_sensitivity': 'nope', 'volume': 'all', 'engine': 'qwen2.5:7b'}, 'sensitive'),
+                           ({'vibe_sensitivity': 'low', 'volume': 'x', 'engine': 'qwen2.5:7b'}, 'how many'),
                            ({'vibe_sensitivity': 'low', 'volume': 'all', 'engine': 'claude:haiku'}, '')):
             r = self.client.post(f'/analysis/{aid}/analytics', data=data)
             self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/analytics'))
@@ -186,7 +186,7 @@ class Analytics(AppCase):
 
     def test_one_added_source_can_be_removed_with_its_results_and_added_again(self):
         aid = self.with_chat()
-        self.run_job(aid, path='analytics', period='all', volume='all', vibe_sensitivity='medium', engine=rules.ENGINE)
+        self.run_job(aid, path='analytics', period='all', volume='all', vibe_sensitivity='medium', engine='qwen2.5:7b')
         sources = self.store.evidence_by_source(aid)
         self.assertTrue(sources)
         first, others = sources[0], sources[1:]
@@ -209,14 +209,14 @@ class Analytics(AppCase):
         self.assertIn(f'max="{have}"', page)
         typed = max(1, have // 2)
         self.run_job(aid, path='analytics', period='all', volume='all', volume_custom=str(typed), period_start=first.isoformat(), period_end=last.isoformat(),
-                     vibe_sensitivity='medium', engine=rules.ENGINE)
+                     vibe_sensitivity='medium', engine='qwen2.5:7b')
         a = self.store.get_analysis(aid)
         self.assertEqual(a['check_volume'], typed)
         self.assertTrue(a['period_start'].startswith(first.isoformat()) and a['period_end'].startswith(last.isoformat()))
         day = datetime.timedelta(days=1)
         for data in ({'volume_custom': str(have + 1)}, {'volume_custom': 'many'}, {'period_start': last.isoformat(), 'period_end': first.isoformat()}, {'period_start': 'soon'},
                      {'period_start': (first - day).isoformat()}, {'period_end': (last + day).isoformat()}):
-            r = self.client.post(f'/analysis/{aid}/analytics', data={'vibe_sensitivity': 'low', 'volume': 'all', 'engine': rules.ENGINE, **data})
+            r = self.client.post(f'/analysis/{aid}/analytics', data={'vibe_sensitivity': 'low', 'volume': 'all', 'engine': 'qwen2.5:7b', **data})
             self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/analytics'), data)
 
     def test_the_workplace_page_lists_the_sources_with_a_remove_button_and_no_engine_card(self):
@@ -236,7 +236,7 @@ class Analytics(AppCase):
         self.assertIn('has no results yet', page.text)
         self.assertIn(f'href="/analysis/{aid}/analytics"', page.text)
         self.assertIn(f'href="/analysis/{aid}/results"', page.text.split('</aside>', 1)[0], 'the menu is whole before the first analysis too')
-        self.run_job(aid, path='analytics', period='all', volume='all', vibe_sensitivity='medium', engine=rules.ENGINE)
+        self.run_job(aid, path='analytics', period='all', volume='all', vibe_sensitivity='medium', engine='qwen2.5:7b')
         done = self.client.get(f'/analysis/{aid}/results')
         self.assertEqual(done.status_code, 200)
         self.assertNotIn('has no results yet', done.text)

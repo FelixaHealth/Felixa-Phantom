@@ -31,7 +31,7 @@ class Settings(AppCase):
         self.assertIn('href="https://www.felixahealth.com/phantom/"', page)          # About is one row that opens the website
 
     def test_saved_defaults_come_back_and_are_used_by_new_workplaces_and_new_checks(self):
-        r = self.client.post('/settings', data={'default_engine': 'rules:words', 'default_sensitivity': 'low'})          # a Settings page from before the engine list left it
+        r = self.client.post('/settings', data={'default_engine': 'qwen2.5:7b', 'default_sensitivity': 'low'})          # a Settings page from before the engine list left it
         self.assertIn('Settings saved', flash(r))
         page = self.client.get('/settings').text
         self.assertRegex(page, r'name="default_sensitivity" value="low" checked')
@@ -39,17 +39,17 @@ class Settings(AppCase):
         self.assertEqual(self.store.get_analysis(aid)['vibe_sensitivity'], 'low')
         self.store.new_check(aid)
         engine_page = self.client.get(f'/analysis/{aid}/check/6').text
-        self.assertRegex(engine_page, r'value="rules:words"\s+checked')
+        self.assertRegex(engine_page, r'value="qwen2.5:7b"\s+checked')
         self.client.post('/settings', data={'default_engine': '', 'default_sensitivity': 'medium'})
         self.store.new_check(aid)
 
     def test_saving_the_page_changes_the_strictness_and_leaves_the_other_defaults_as_they_are(self):
-        self.store.set_setting('default_engine', 'rules:words')
+        self.store.set_setting('default_engine', 'qwen2.5:7b')
         self.store.set_setting('retention_days', '7')
         r = self.client.post('/settings', data={'default_sensitivity': 'low'})                  # all the page sends now
         self.assertIn('Settings saved', flash(r))
         self.assertEqual(self.store.setting('default_sensitivity'), 'low')
-        self.assertEqual((self.store.setting('default_engine'), self.store.retention_days()), ('rules:words', 7))
+        self.assertEqual((self.store.setting('default_engine'), self.store.retention_days()), ('qwen2.5:7b', 7))
         self.assertIn('Choose how strict', flash(self.client.post('/settings', data={'default_sensitivity': 'wild'})))
         self.assertEqual(self.store.setting('default_sensitivity'), 'low')
 

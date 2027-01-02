@@ -93,21 +93,23 @@ class Engines(AppCase):
         felixa, other = page.index('Felixa engine'), page.index('<details class="other-engines"')
         self.assertLess(felixa, other, 'the Felixa engine comes first')
         fold = page[other:]
-        order = [fold.index(x) for x in ('Word rules', 'Anthropic API', 'OpenAI API')]
-        self.assertEqual(order, sorted(order), 'Word rules, then Anthropic API, then OpenAI API sit under Other engines')
-        for kind in ('rules', 'cloud', 'openai'):
+        order = [fold.index(x) for x in ('Anthropic API', 'OpenAI API')]
+        self.assertEqual(order, sorted(order), 'Anthropic API, then OpenAI API sit under Other engines')
+        self.assertNotIn('Word rules', page)
+        for kind in ('cloud', 'openai'):
             self.assertIn('class="tag tag-', fold)
         for tag in ('tag-fastest', 'tag-balanced'):
             self.assertIn(tag, page)
-        self.assertIn('Free, nothing leaves this computer', page)
         self.assertIn('Uses your OpenAI key', page)
         self.assertIn('Your Claude login', page)                                                  # with a Claude Code here it is a choice; without, a sentence says where it works
         self.assertEqual(len(re.findall(r'name="engine" value="openai:[\w.-]+"\s*disabled', page)), 2, 'off until the server has a key')
 
-    def test_the_word_rules_run_a_whole_check_with_no_model_and_nothing_sent(self):
+    def test_the_reader_of_the_sample_data_runs_a_whole_check_with_no_model_and_nothing_sent(self):
         aid = self.with_chat()
         self.fake.calls.clear()
-        job = self.run_job(aid, path='check/6', engine='rules:words')                                # no consent box: nothing leaves this computer
+        self.assertIn('Choose an AI engine', flash(self.client.post(f'/analysis/{aid}/check/6', data={'engine': 'rules:words'})))      # nobody can pick it
+        self.store.update_analysis(aid, engine='rules:words', cloud_ok=0)
+        job = self.run_job(aid)                                                                      # only the sample data and old checks hold it
         self.assertEqual(job['status'], 'complete', job)
         self.assertEqual(self.fake.calls, [], 'no request reached any model')
         row = self.store.get_analysis(aid)
